@@ -177,3 +177,31 @@ Closed by the 1–7 Nov rounds: crew sessions recorded/revoked (reset signs out 
 - Quote copy protection (C9, 28 Nov) is a deterrent: a screenshot or a photo still works and the words still reach the phone. Parked hardening: the crew member's name as a faint watermark across the paper; screenshot blocking in the phone build (a new package); serving the quote as an image instead of text. The job page (scope, addresses, paint names) is deliberately left selectable — Josh to say if the scope should be protected too.
 - Sign pad (C9): the native branch (`react-native-signature-canvas`) is built but unverified until the phone-build pass; a stroke begun at the very edge of a real phone screen can trigger the browser's back-swipe.
 - C9 verdict leftovers (28 Nov, main e009140): (a) a small drawing prints small — the whole pad is scaled into 180 × 60 on the PDF, so a signature across half the pad is about 20 mm wide; later, crop the picture to the ink in `SignaturePad.tsx` before sending. (b) The contract wording on the crew's own document screen is still selectable and copyable (the quote and the PDF copy are protected, this is not) — one small crew round if Josh wants it. (c) The full backend suite is not green before or after C9 (order-dependent reds; `test_c5::test_13` "Event loop is closed" in mixed runs) — a round of its own some day.
+
+## Open as of 29 Nov 2026 (Josh asked "what else is in the parking lots?"; main e009140; C10 running, C11 held)
+
+Everything above this line is history; most of it is built (push, invites, flagged sign-in, password reset by code, Scope, weather pill, crew sessions). Re-checked closed on main today: `tests/c6b_api.py` gone, `StackHdr` `titleTestID`, the VideoPlayer web `origin`, `test_crew_signup_audit::test_09`. Still open:
+
+**Ready or nearly ready**
+1. C11 — phone alerts stay on after Sign out (spec + brief written; held behind C10 and Josh's "send").
+2. Contract wording on the crew's own document screen is still copyable (quote and PDF copy are protected) — one small round, Josh to say.
+3. Drawn signature prints small — crop the picture to the ink.
+
+**Waiting on a decision from Josh**
+4. Protect the job page's scope text from copying too, or leave it so crew can copy an address or a paint name (left selectable on purpose).
+5. Quote protection hardening: the crew member's name as a faint watermark; the quote as a picture instead of text; screenshot blocking (phone build only).
+6. Scope tick-off: crew tick each quoted line, the owner sees progress, the daily report starts from the ticked lines (E2). Not built.
+7. "Must read" welcome sections with a Got it per section. Not built.
+
+**Before launch**
+8. One pass on a real phone / the store build: the native signature pad, a real text message of the join link, hours with real numbers, alerts on iPhone and Android.
+9. Terms gate for existing crew (follow-up G): prototype and spec kept; needed before launch or at the first Terms change once crew exist.
+10. Set-your-password link instead of the temporary password in the owner's invite email.
+11. Crew notice still lists "emergency contact" as collected; reword at its next version (admin side owns the legal pages).
+12. The full backend test suite has order-dependent failures; a clean-up round.
+
+**Small, not re-checked today**: the Scope lightbox caption and back label (8 Nov); crew 403 on a crew-visible attachment's PDF (8 Nov); Inbox order of read vs unread (10 Nov).
+
+**Admin chat's list** (`admin-chat-handover.md`, 26 items): among them the admin halves of invites (Send, Approve), the unauthenticated blob route and crew signature rows, the client's quote signature not printed on the quote PDF, the lower-case month on the contract PDF.
+
+**The app's own `memory/PARKING_LOT.md` on GitHub**: PL-1 tester feedback link (18 Sept) and one test entry; nothing else.
