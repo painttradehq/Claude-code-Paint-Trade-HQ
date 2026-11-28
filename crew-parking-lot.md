@@ -205,3 +205,11 @@ Everything above this line is history; most of it is built (push, invites, flagg
 **Admin chat's list** (`admin-chat-handover.md`, 26 items): among them the admin halves of invites (Send, Approve), the unauthenticated blob route and crew signature rows, the client's quote signature not printed on the quote PDF, the lower-case month on the contract PDF.
 
 **The app's own `memory/PARKING_LOT.md` on GitHub**: PL-1 tester feedback link (18 Sept) and one test entry; nothing else.
+
+### Josh's answers, 29 Nov (on the open list above)
+- 2 and 3 (contract wording copyable; small drawn signature): **add** → now parts B and C of Round C11 (`c11-alerts-stay-on-notes.md` v2).
+- 4 (job page scope text): **"let them"** — stays copyable. Closed.
+- 5 (watermark, quote as a picture, screenshot blocking): **"no need"**. Closed.
+- 6 (scope tick-off, owner sees progress, daily report starts from the ticks): **yes** → its own round, prototype first.
+- 7 ("must read" welcome sections with a Got it each): **yes** → its own round, prototype first.
+- Order from here: C10 (running) → C11 (held for "send") → must-read (smaller) → tick-off (larger; both have an admin half for the admin chat).
