@@ -1,19 +1,19 @@
-Round C10 — The crew demo: once after the update, two small moving pictures show the crew where the time clock went and how to see the whole job line by line; replayable from Me. Frontend only. Save this message as `memory/specs/crew/c10-round-message.md` and the spec below (from "# C10 —" to the end) as `memory/specs/crew/c10-crew-demo-notes.md`. The prototype is the `c1-crew-shell.html` Josh uploads with this message (260,072 bytes, md5 247fcbbb5d582b3f485379e2e6b1894c): save it over `memory/specs/crew/c1-crew-shell.html`. Open it at 390 × 844 first, then 360 × 800: `?screen=app&tab=today&demo=1` (the demo; watch each picture for a full five-second loop) and `?screen=app&tab=me` → What's new in the app. Everything else in the prototype is live already or was Round C9's.
+Round C10 — The crew demo: once after the update, two small moving pictures show the crew where the time clock went and how to see the whole job line by line; replayable from Me. Frontend only. Save this message as `memory/specs/crew/c10-round-message.md` and the spec below (from "# C10 —" to the end) as `memory/specs/crew/c10-crew-demo-notes.md`. The prototype is the `c1-crew-shell.html` Josh uploads with this message (260,072 bytes, md5 247fcbbb5d582b3f485379e2e6b1894c): save it over `memory/specs/crew/c1-crew-shell.html`. If it has not arrived when you read this, or its size or md5 differ, save this message and the spec and wait for it; do not build from the older shell. Open it at 390 × 844 first, then 360 × 800: `?screen=app&tab=today&demo=1` (the demo; watch each picture for a full five-second loop) and `?screen=app&tab=me` → What's new in the app. Everything else in the prototype is live already or was Round C9's.
 
 Rules for this round:
 1. Touch only: new `components/crew/AppDemo.tsx`; `app/employee/(tabs)/dashboard.tsx` (the state, the focus flag, the effect and the mount in §4.2); `app/employee/(tabs)/me.tsx` (the state, the one row and the mount in §4.3). Nothing under `app/admin/*`; `components/crew/PhotoSheet.tsx`, `components/crew/EdgeClock.tsx` and the backend untouched. No new package, no image or video file, no env change. If something you need is not on this list, stop and say so in the report rather than widening.
 2. Every string is in §3; the pictures' sizes, colours and positions are the prototype's `/* ---- C10 */` CSS block; the sheet itself is the live `Sheet`, unchanged. Where the prototype and the spec differ, the spec wins. No notices, no banners, no other pop-up; the demo is the one sheet. The crew app has no AI of any kind.
 3. It opens by itself once per crew member on a phone and never again by itself; it never opens over the accomplishment popup, during onboarding, on the PIN screen or on any screen but the Dashboard. Closing it any way marks it seen.
 4. The pictures are plain views animated with `Animated` (§4.1); under reduced motion they stand still.
-5. Testing agent at **390 × 844 first, then 360 × 800**, with a **phone user agent and touch**, on the `TS_` tenant: §6 items 1–10. `TS_` rows only, deleted at the end; the owner's real tenant read-only; no `rm -rf` outside `memory/tmp` and `/tmp`.
+5. Testing agent at **390 × 844 first, then 360 × 800**, with a **phone user agent and touch**, on the `TS_` tenant, seeded and reached only through the dry-run test server (`PTHQ_TEST_BASE_URL` set, as Round C9's `c9_ui.py`), never the preview backend: §6 items 1–10. `TS_` rows only, deleted at the end; the owner's real tenant read-only; no `rm -rf` outside `memory/tmp` and `/tmp`.
 6. Create the What's new entry as a **Draft** (text in §7). Never publish.
-7. Report at the end, starting with the words **"Round C10 done"**, as `memory/reports/roundC10-crew-demo-report.md`: each verify item (§6) as agent-tested or Unverified with the testing-agent iteration numbers at both sizes; the screenshots of the three pages (paths); the key name other harnesses must set; backend changes (none), env changes (none); then a "spec silences" list for the owner. Then stop. Do not start another round. Do not offer next action items.
+7. Report at the end, starting with the words **"Round C10 done"**, as `memory/reports/roundC10-crew-demo-report.md`: each verify item (§6) as agent-tested or Unverified with the testing-agent iteration numbers at both sizes; the screenshots of the two pages (paths); the key name other harnesses must set; backend changes (none), env changes (none); then a "spec silences" list for the owner. Then stop. Do not start another round. Do not offer next action items.
 
 Spec (verbatim from `c10-crew-demo-notes.md`):
 
-# C10 — The crew demo (spec v1.2, 28 Nov 2026)
+# C10 — The crew demo (spec v1.3, 28 Nov 2026)
 
-Prototype `c1-crew-shell.html` (260,072 bytes, md5 247fcbbb5d582b3f485379e2e6b1894c) at 390 × 844, then 360 × 800: `?screen=app&tab=today&demo=1` (the demo over the Dashboard), `?screen=app&tab=me` → **What's new in the app** (the replay). Live facts read from `main` at f237013 and checked by a second reader against the pinned libraries' source. Round C9 does not edit the two screens this round edits or `PhotoSheet.tsx`; re-read the cited lines before building. Frontend only; no backend change.
+Prototype `c1-crew-shell.html` (260,072 bytes, md5 247fcbbb5d582b3f485379e2e6b1894c) at 390 × 844, then 360 × 800: `?screen=app&tab=today&demo=1` (the demo over the Dashboard), `?screen=app&tab=me` → **What's new in the app** (the replay). Live facts read from `main` at f237013; every file cited is unchanged at e009140 (Round C9 and the admin round after it touched none of them). Re-read the cited lines before building. Frontend only; no backend change.
 
 ## 1. What this round builds
 
@@ -28,7 +28,7 @@ The quote has no page in the demo (Josh, 28 Nov: "do just the one and two"); not
 
 **Next**, **Back**, **Skip**, two dots, **Got it** on the last. A sideways swipe turns the page. It opens by itself once per crew member on a phone — the first time the Dashboard is ready and in front — and never again by itself. **Me › Account › What's new in the app** plays it again.
 
-## 2. Live facts (main at f237013)
+## 2. Live facts (main at f237013, unchanged at e009140)
 
 - `frontend/app/employee/(tabs)/dashboard.tsx`: `const { user } = useAuthStore()` :31; `notifs, …, loaded: notifsLoaded, load, markRead` from `useCrewStore()` :32; `waited` :34–35 (true after 4 s); `const [popup, setPopup]` :37; the focus effect :39; the popup effect :52–55 (deps `[notifs]`: an unread `accomplishment` notification and no popup → `setPopup`); `const ready = waited || (…)` :69 — so `ready` can turn true on the 4 s timer **before** the notifications have answered; the root views :72; `CrewAlertsCard` :83; `<AccomplishmentPopup …>` :143 (a `Modal`; its close marks the notification read, then clears `popup` when the request returns; its close button is `crew-accomplishment-close`). `notifType` is imported :11.
 - Tabs stay mounted once visited (no `freezeOnBlur` in `(tabs)/_layout.tsx`), so an effect on the Dashboard keeps running while another tab or a pushed screen is in front. expo-router here exports `useFocusEffect` (used :39), not `useIsFocused`.
@@ -86,7 +86,7 @@ Me row: title `What's new in the app`, sub `A short tour of the changes`.
 
 ## 5. Backend
 
-None. No route, no setting, no test file. (`pytest --collect-only` stays at the count Round C9 leaves.)
+None. No route, no setting, no test file, and no `pytest` run (a bare `pytest --collect-only` seeds against the preview backend — PRD, 28 Nov).
 
 ## 6. Verify (testing agent, 390 × 844 first, then 360 × 800, iPhone UA with touch, TS_ Alpha; the owner's tenant read-only)
 

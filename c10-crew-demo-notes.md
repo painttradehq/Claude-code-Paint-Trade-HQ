@@ -1,6 +1,6 @@
-# C10 — The crew demo (spec v1.2, 28 Nov 2026)
+# C10 — The crew demo (spec v1.3, 28 Nov 2026)
 
-Prototype `c1-crew-shell.html` (260,072 bytes, md5 247fcbbb5d582b3f485379e2e6b1894c) at 390 × 844, then 360 × 800: `?screen=app&tab=today&demo=1` (the demo over the Dashboard), `?screen=app&tab=me` → **What's new in the app** (the replay). Live facts read from `main` at f237013 and checked by a second reader against the pinned libraries' source. Round C9 does not edit the two screens this round edits or `PhotoSheet.tsx`; re-read the cited lines before building. Frontend only; no backend change.
+Prototype `c1-crew-shell.html` (260,072 bytes, md5 247fcbbb5d582b3f485379e2e6b1894c) at 390 × 844, then 360 × 800: `?screen=app&tab=today&demo=1` (the demo over the Dashboard), `?screen=app&tab=me` → **What's new in the app** (the replay). Live facts read from `main` at f237013; every file cited is unchanged at e009140 (Round C9 and the admin round after it touched none of them). Re-read the cited lines before building. Frontend only; no backend change.
 
 ## 1. What this round builds
 
@@ -15,7 +15,7 @@ The quote has no page in the demo (Josh, 28 Nov: "do just the one and two"); not
 
 **Next**, **Back**, **Skip**, two dots, **Got it** on the last. A sideways swipe turns the page. It opens by itself once per crew member on a phone — the first time the Dashboard is ready and in front — and never again by itself. **Me › Account › What's new in the app** plays it again.
 
-## 2. Live facts (main at f237013)
+## 2. Live facts (main at f237013, unchanged at e009140)
 
 - `frontend/app/employee/(tabs)/dashboard.tsx`: `const { user } = useAuthStore()` :31; `notifs, …, loaded: notifsLoaded, load, markRead` from `useCrewStore()` :32; `waited` :34–35 (true after 4 s); `const [popup, setPopup]` :37; the focus effect :39; the popup effect :52–55 (deps `[notifs]`: an unread `accomplishment` notification and no popup → `setPopup`); `const ready = waited || (…)` :69 — so `ready` can turn true on the 4 s timer **before** the notifications have answered; the root views :72; `CrewAlertsCard` :83; `<AccomplishmentPopup …>` :143 (a `Modal`; its close marks the notification read, then clears `popup` when the request returns; its close button is `crew-accomplishment-close`). `notifType` is imported :11.
 - Tabs stay mounted once visited (no `freezeOnBlur` in `(tabs)/_layout.tsx`), so an effect on the Dashboard keeps running while another tab or a pushed screen is in front. expo-router here exports `useFocusEffect` (used :39), not `useIsFocused`.
@@ -73,7 +73,7 @@ Me row: title `What's new in the app`, sub `A short tour of the changes`.
 
 ## 5. Backend
 
-None. No route, no setting, no test file. (`pytest --collect-only` stays at the count Round C9 leaves.)
+None. No route, no setting, no test file, and no `pytest` run (a bare `pytest --collect-only` seeds against the preview backend — PRD, 28 Nov).
 
 ## 6. Verify (testing agent, 390 × 844 first, then 360 × 800, iPhone UA with touch, TS_ Alpha; the owner's tenant read-only)
 
