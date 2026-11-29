@@ -123,6 +123,11 @@ Everything the admin chat has specced so far is built, except the items below. O
 
 **Noted for the future (his words):** Stripe payments on invoices; bank transfer removed then.
 
+### From the crew chat — 29 Nov
+
+- **Must reads — the owner's page** (Josh, 29 Nov, with the crew chat's note: "we are building the crew side in the other chat and it needs your help"). The crew side is the crew chat's Round C12, Part 3 (sent to Emergent 29 Nov; not on GitHub when read — `main` `e009140`). This chat's half: Settings › Crew app › Must reads — the list editor, "Read by n of total" with who has not, the line beside Save, the joining step on a phone. **Prototype `settings-crew-must-reads.html` (96 of 96 at 1440 and 1024); message `must-reads-owner-side-message.md` — not sent: it waits for C12 to be on GitHub and accepted, then Josh's "send".** His call: whether the empty state offers three starter examples.
+- **The crew chat keeps a list for this chat** — `admin-chat-handover.md` on its branch `claude/zealous-gauss-wx3xn1`, 27 items. Not yet gone through with Josh. The ones that read as needed before launch: item 15 (birthday notices go to every business's crew — cross-business), item 24 (the image route serves private rows without a sign-in check), items 22–23 (the admin half of invites: Send for the join link, Approve and the waiting badge).
+
 ## On hold by your call (specs exist)
 
 - **Round 77 — Dashboard home diet** (`dashboard-diet-notes.md`): superseded — Rounds 85 and 86 took the dashboard's server time on production from 10,094 ms to 270 ms (25 Oct).
