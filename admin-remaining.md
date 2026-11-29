@@ -167,8 +167,14 @@ Everything the admin chat has specced so far is built, except the items below. O
 - **First proposal, not taken:** an owner-only Delete forever tile on the record with a panel listing what goes (`delete-forever.html`, removed).
 - **Josh's decision, 29 Nov:** "All documents such as estimates, invoices, projects — regardless of whether they have payment records — are archivable, and if so the numbers like paid invoices and all are taken off the dashboard revenue and all, and only come back if the action is undone. And the Archive is the only place that has the Delete forever option."
 - **Written to that:** Archive works on every quote, invoice and project, each on its own; an archived record counts nowhere and Restore puts it back exactly (the status it had is remembered); projects get an archive (today they can only be deleted) and a Projects tab in the Archive; Delete forever leaves the drawers, the project page and Lucy; in the Archive an invoice and a project can always be deleted forever, a quote is held while anything made from it still exists.
-- **Prototype `archive-anything.html`** (183 of 183 — 1440, 1024 and the locked-down viewer); **message `archive-anything-message.md` — DRAFT, waits for Josh's "send"** and for Part 4 (Terms) to clear at Emergent. Note for the crew chat: `crew-chat-note-archived-projects.md` (an archived project leaves the crew app; server only).
+- **Prototype `archive-anything.html`** (183 of 183 — 1440, 1024 and the locked-down viewer); **message `archive-anything-message.md` — SENT 29 Nov 23:46 UTC on Josh's "send it"**. Emergent waits for Josh to upload `archive-anything.html` to its chat. Note for the crew chat: `crew-chat-note-archived-projects.md` (an archived project leaves the crew app; server only).
 - **Left as today, told to Josh:** who can do it (the owner and office admins who can archive and delete now); clients keep their own Delete on an archived client; the next invoice number is counted from the newest invoice, so deleting the newest one frees its number.
+
+### 29 Nov 23:46 UTC — checked before sending
+
+- **Terms on the quote (Part 4) is BUILT and on GitHub** (`40eb586`, `main` `59944df`, 29 Nov 10:51 UTC) — the four-part round is complete. The testing agent passed every state at 1440 and 1024.
+- **Emergent's notes on Part 4:** the Review & send line keeps today's words ("… · terms from Settings") and swaps in the two new sentences when terms are changed or absent; revising an accepted quote was not put on screen (only the refusal while accepted was tested); the emailed PDF uses the same code as the download and no email was sent to check it; older quotes with plain-text terms print as before and show in the card as "Changed for this quote"; removing every term sends the quote out with no Terms section until Reset; What's new draft #47 now has 23 cards (two added), unpublished.
+- Emergent still asks Josh whether to fix the security audit and code review findings. Not answered by this chat.
 
 ## On hold by your call (specs exist)
 

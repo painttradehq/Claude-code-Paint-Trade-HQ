@@ -1,4 +1,4 @@
-# Archive anything · archived counts nowhere · Delete forever only in the Archive — DRAFT, NOT SENT (waits for Josh's "send")
+# Archive anything · archived counts nowhere · Delete forever only in the Archive — SENT to Emergent 29 Nov 23:46 UTC on Josh's word ("send it"), after Part 4 (Terms) was on GitHub (`59944df`) and Emergent was stopped
 
 Josh, 29 Nov, first: "We need to establish a way to be able to delete records such as the estimates and invoices that have a paid mark. Currently it's not possible unless we delete all records in the account. I have some test records that are marked paid and now we can't delete them, and it's affecting the revenue calculation and all."
 
@@ -27,13 +27,13 @@ A first proposal (a Delete forever tile on the record, owner only) was shown to 
 
 ---
 
-## The message for Emergent
+## The message as sent
 
 # Archive anything · archived counts nowhere · Delete forever only in the Archive
 
 **Josh's rules, first:** no test runs on his account — not signed in to, not read, not written; every database read carries the TS_ business's own filter; seed only through the dry-run server; TS_ rows only, removed after; nothing leaves.
 
-From the admin chat. A round of its own — if Part 4 (Terms on the quote) is under way, finish it first. It is not an answer to your audit and review questions; change nothing for them. Josh uploads `archive-anything.html` with this message — save it as `memory/specs/records/archive-anything.html`. Build it as the prototype shows: same words, same order, same states. The second line of the prototype's black bar ("What your Dashboard counts…") is the prototype's own — do not build it. **If the file is not with you yet, wait for it.**
+From the admin chat, on `main` 59944df. A round of its own — Part 4 (Terms on the quote) is done and read. It is not an answer to your audit and review questions; change nothing for them. Josh uploads `archive-anything.html` with this message — save it as `memory/specs/records/archive-anything.html`. Build it as the prototype shows: same words, same order, same states. The second line of the prototype's black bar ("What your Dashboard counts…") is the prototype's own — do not build it. **If the file is not with you yet, wait for it.**
 
 Josh: "All documents such as estimates, invoices, projects — regardless of whether they have payment records — are archivable, and if so the numbers like paid invoices and all are taken off the dashboard revenue and all, and only come back if the action is undone. And the Archive is the only place that has the Delete forever option."
 
