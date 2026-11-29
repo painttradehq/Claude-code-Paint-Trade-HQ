@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The work, ticked off — the owner's side — Paint Trade HQ</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500..700&family=Inter:wght@400..700&family=IBM+Plex+Mono:wght@400..700&display=swap');
+:root{ --accent:#4B3E86; --accent-hover:#5C4C9E; --accent-bg:#F1EEFA; --accent-ink:#34295E; --success:#1C8A4B; --success-bg:#E7F6ED; --warning:#B45309; --warning-bg:#FCF0E1; --danger:#C6382E; --danger-bg:#FBEAEA; --bg:#FAF9F6; --surface:#FFFFFF; --surface-sunken:#F4F2EE; --border:#E7E3DA; --border-strong:#D8D3C7; --text-primary:#1E1C1A; --text-secondary:#6B675F; --text-muted:#9B968A; --font-display:'Fraunces',Georgia,serif; --font-body:'Inter',-apple-system,sans-serif; --font-mono:'IBM Plex Mono',Consolas,monospace; }
+*{ box-sizing:border-box; } html,body{ margin:0; background:var(--bg); color:var(--text-primary); font-family:var(--font-body); font-size:14px; }
+button{ font:inherit; cursor:pointer; }
+.app{ display:grid; grid-template-columns:260px minmax(0,1fr); min-height:100vh; }
+.side{ background:var(--surface); border-right:1px solid var(--border); padding:18px 16px; display:flex; flex-direction:column; }
+.brand{ display:flex; align-items:center; gap:10px; padding:4px 4px 18px; } .brand .tile{ width:34px; height:34px; border-radius:9px; background:var(--accent); color:#fff; display:flex; align-items:center; justify-content:center; font-family:var(--font-display); font-weight:700; } .brand b{ font-family:var(--font-display); font-size:16px; display:block; } .brand span{ font-size:11.5px; color:var(--text-muted); }
+.grp{ font-size:11px; color:var(--text-muted); padding:12px 10px 4px; } .nav{ display:flex; align-items:center; gap:10px; padding:9px 10px; border-radius:9px; font-size:14px; } .nav.on{ background:var(--accent-bg); color:var(--accent-ink); font-weight:600; } .nav i{ width:16px; height:16px; border:1.5px solid currentColor; border-radius:4px; opacity:.55; }
+.main{ padding:28px 48px 90px; min-width:0; max-width:1400px; }
+.crumb{ font-size:13px; color:var(--text-muted); margin-bottom:10px; } .crumb b{ color:var(--text-primary); font-weight:600; }
+h1{ font-family:var(--font-display); font-weight:600; font-size:32px; margin:0 0 6px; letter-spacing:-.01em; }
+.pill{ display:inline-block; font-size:10.5px; letter-spacing:.08em; text-transform:uppercase; font-weight:600; color:var(--text-muted); background:var(--surface-sunken); border-radius:999px; padding:3px 9px; } .pill.go{ color:var(--accent-ink); background:var(--accent-bg); } .pill.ok{ color:var(--success); background:var(--success-bg); }
+.meta{ color:var(--text-secondary); font-size:13px; margin:8px 0 18px; }
+.card{ background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:18px 22px; max-width:1180px; margin-bottom:16px; }
+.card.ghost{ border-style:dashed; color:var(--text-muted); font-size:13px; padding:14px 22px; }
+.ch{ display:flex; align-items:flex-end; gap:12px; flex-wrap:wrap; border-bottom:2px solid var(--text-primary); padding-bottom:8px; } .ch h3{ margin:0; font-family:var(--font-display); font-weight:600; font-size:22px; } .ch .ts{ color:var(--text-secondary); font-size:12.5px; margin-top:2px; }
+.lnk{ border:none; background:none; color:var(--accent); font-weight:600; font-size:13px; padding:0; text-decoration:underline; text-underline-offset:2px; }
+/* the work card */
+.wk-top{ margin-left:auto; display:flex; align-items:center; gap:14px; flex-wrap:wrap; justify-content:flex-end; }
+.wk-n{ font-family:var(--font-mono); font-size:13.5px; font-weight:600; white-space:nowrap; } .wk-n.all{ color:var(--success); }
+.wk-bar{ width:180px; height:8px; border-radius:99px; background:var(--surface-sunken); overflow:hidden; } .wk-bar i{ display:block; height:100%; background:var(--accent); border-radius:99px; } .wk-bar.all i{ background:var(--success); }
+.wk-area{ display:flex; align-items:baseline; gap:10px; margin-top:16px; padding-bottom:6px; border-bottom:1px solid var(--border); }
+.wk-area b{ font-size:11.5px; letter-spacing:.08em; text-transform:uppercase; color:var(--text-secondary); font-weight:700; } .wk-area span{ margin-left:auto; font-family:var(--font-mono); font-size:12.5px; color:var(--text-muted); } .wk-area span.all{ color:var(--success); }
+.wk-line{ display:flex; align-items:center; gap:12px; padding:10px 0; border-bottom:1px solid var(--border); min-width:0; }
+.wk-o{ flex:0 0 22px; width:22px; height:22px; border-radius:50%; border:2px solid var(--border-strong); display:flex; align-items:center; justify-content:center; color:#fff; font-size:13px; font-weight:700; } .wk-line.done .wk-o{ background:var(--success); border-color:var(--success); }
+.wk-name{ flex:1 1 0; min-width:0; font-size:14px; overflow-wrap:anywhere; } .wk-line.done .wk-name{ color:var(--text-secondary); }
+.wk-who{ flex:0 0 auto; font-size:12.5px; color:var(--success); font-weight:600; white-space:nowrap; }
+.wk-note{ font-size:12.5px; color:var(--text-muted); margin-top:12px; } .wk-empty{ font-size:13.5px; color:var(--text-secondary); padding:16px 0 4px; }
+/* right panel */
+.scrim{ position:fixed; inset:0; background:rgba(30,26,20,.35); z-index:40; display:flex; justify-content:flex-end; } .scrim[hidden]{ display:none; }
+.drawer{ width:440px; max-width:92%; height:100%; background:var(--bg); border-left:1px solid var(--border); box-shadow:-12px 0 40px rgba(20,16,10,.18); display:flex; flex-direction:column; }
+.dhead{ display:flex; align-items:center; gap:10px; padding:18px 22px; border-bottom:1px solid var(--border); background:var(--surface); } .dhead .t{ flex:1; min-width:0; } .dhead h2{ font-family:var(--font-display); font-weight:600; font-size:19px; margin:0; } .dhead .s{ font-size:12.5px; color:var(--text-muted); margin-top:3px; }
+.dclose{ border:1px solid var(--border-strong); background:var(--surface); border-radius:8px; width:34px; height:34px; font-size:16px; line-height:1; }
+.dbody{ flex:1; overflow:auto; padding:8px 22px 22px; }
+.hrow{ padding:11px 0; border-bottom:1px solid var(--border); font-size:13.5px; } .hrow b{ font-weight:600; } .hrow small{ display:block; color:var(--text-muted); font-size:12px; margin-top:2px; } .hrow.off b.w{ color:var(--warning); }
+/* job list */
+.board{ display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:14px; max-width:1180px; }
+.colh{ font-size:11.5px; letter-spacing:.08em; text-transform:uppercase; color:var(--text-muted); font-weight:700; margin-bottom:8px; }
+.tile{ background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:12px 14px; margin-bottom:10px; min-width:0; } .tile b{ display:block; font-size:14px; overflow-wrap:anywhere; } .tile small{ color:var(--text-muted); font-size:12.5px; display:block; margin-top:2px; }
+.tk{ display:flex; align-items:center; gap:8px; margin-top:9px; font-family:var(--font-mono); font-size:12px; color:var(--text-secondary); } .tk .wk-bar{ width:70px; height:6px; } .tk.all{ color:var(--success); }
+/* alerts */
+.sw{ display:flex; align-items:center; gap:14px; padding:12px 0; border-bottom:1px solid var(--border); max-width:720px; } .sw .t{ flex:1; font-size:14px; font-weight:500; } .sw .t small{ display:block; font-size:12.5px; color:var(--text-muted); font-weight:400; margin-top:2px; }
+.tog{ width:40px; height:24px; border-radius:99px; border:none; background:var(--border-strong); position:relative; flex-shrink:0; } .tog::after{ content:''; position:absolute; top:3px; left:3px; width:18px; height:18px; border-radius:99px; background:#fff; transition:left .15s; } .tog.on{ background:var(--accent); } .tog.on::after{ left:19px; }
+.buzz{ max-width:360px; background:#1F1B2E; color:#fff; border-radius:14px; padding:12px 14px; margin-top:18px; } .buzz small{ display:block; opacity:.7; font-size:11.5px; margin-bottom:4px; } .buzz b{ display:block; font-size:14px; } .buzz span{ font-size:13px; opacity:.9; }
+.kick{ font-size:11.5px; letter-spacing:.08em; text-transform:uppercase; color:var(--text-muted); font-weight:700; margin:22px 0 4px; }
+.proto{ position:fixed; left:12px; bottom:12px; z-index:60; background:#1E1C1A; color:#fff; border-radius:10px; padding:7px 9px; font-size:11.5px; display:flex; gap:6px; align-items:center; flex-wrap:wrap; max-width:236px; box-shadow:0 6px 18px rgba(0,0,0,.25); }
+.proto b{ font-weight:600; opacity:.75; width:100%; } .proto button{ font-size:11.5px; font-weight:600; border:1px solid rgba(255,255,255,.25); background:none; color:#fff; border-radius:6px; padding:4px 8px; } .proto button.on{ background:#fff; color:#1E1C1A; }
+@media (max-width:1100px){ .main{ padding:22px 24px 90px; } .wk-bar{ width:120px; } }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="brand"><div class="tile">P</div><div><b>Paint Trade HQ</b><span>Sano Painting</span></div></div>
+    <a class="nav"><i></i>Dashboard</a>
+    <div class="grp">Pipeline</div><a class="nav"><i></i>Estimates</a><a class="nav"><i></i>Invoices</a><a class="nav on"><i></i>Live Projects</a><a class="nav"><i></i>CRM</a>
+    <div class="grp">Operations</div><a class="nav"><i></i>Calendar</a><a class="nav"><i></i>Daily Reports</a><a class="nav"><i></i>Timesheets</a>
+  </aside>
+  <main class="main" id="main"></main>
+</div>
+<div class="scrim" id="scrim" hidden><div class="drawer" data-testid="wk-history">
+  <div class="dhead"><div class="t"><h2>Ticks on this job</h2><div class="s" id="hsub"></div></div><button class="dclose" id="hclose" data-testid="wk-history-close" aria-label="Close">×</button></div>
+  <div class="dbody" id="hbody"></div>
+</div></div>
+<div class="proto" data-testid="proto"><b>Prototype only — pick a view:</b>
+  <button data-v="job" data-s="some" class="on">Job · some done</button><button data-v="job" data-s="none">Job · none</button><button data-v="job" data-s="all">Job · all done</button><button data-v="job" data-s="old">Job · older quote</button><button data-v="job" data-s="noquote">Job · no quote</button><button data-v="list">Job list</button><button data-v="alerts">Alerts</button>
+</div>
+<script>
+const $ = (s, r=document) => r.querySelector(s); const $$ = (s, r=document) => [...r.querySelectorAll(s)];
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const AREAS = [
+  { name: 'Living room', lines: [{ id: 'l1', name: 'Walls — prep and two coats' }, { id: 'l2', name: 'Ceiling — two coats' }, { id: 'l3', name: 'Skirting and architraves' }] },
+  { name: 'Hallway', lines: [{ id: 'l4', name: 'Walls — two coats' }, { id: 'l5', name: 'Ceiling — two coats' }, { id: 'l6', name: 'Doors and frames — 4 doors' }] },
+  { name: 'Site & setup', lines: [{ id: 'l7', name: 'Move and cover furniture' }, { id: 'l8', name: 'Final clean and touch-ups' }] },
+];
+const DONE = { some: { l1: ['Tom', 'today 2:14 pm'], l2: ['Tom', 'today 11:40 am'], l7: ['Mia', 'Tue 25 Nov'] }, none: {}, all: { l1: ['Tom', 'Wed 26 Nov'], l2: ['Tom', 'Wed 26 Nov'], l3: ['Mia', 'Thu 27 Nov'], l4: ['Mia', 'Thu 27 Nov'], l5: ['Tom', 'Thu 27 Nov'], l6: ['Mia', 'today 9:05 am'], l7: ['Mia', 'Tue 25 Nov'], l8: ['Tom', 'today 3:30 pm'] } };
+const LOG = { some: [['Tom', true, 'Walls — prep and two coats', 'Living room', 'Today 2:14 pm'], ['Tom', true, 'Ceiling — two coats', 'Living room', 'Today 11:40 am'], ['Mia', false, 'Skirting and architraves', 'Living room', 'Wed 26 Nov 4:02 pm'], ['Mia', true, 'Skirting and architraves', 'Living room', 'Wed 26 Nov 3:51 pm'], ['Mia', true, 'Move and cover furniture', 'Site & setup', 'Tue 25 Nov 7:20 am']], none: [],
+  all: [['Tom', true, 'Final clean and touch-ups', 'Site & setup', 'Today 3:30 pm'], ['Mia', true, 'Doors and frames — 4 doors', 'Hallway', 'Today 9:05 am'], ['Tom', true, 'Ceiling — two coats', 'Hallway', 'Thu 27 Nov 2:10 pm']] };
+let view = 'job', state = 'some';
+const total = AREAS.reduce((n, a) => n + a.lines.length, 0);
+function jobPage(){
+  const head = `<div class="crumb">Live Projects › <b>Wattle St repaint</b></div><h1>Wattle St repaint</h1><span class="pill ${state === 'all' ? 'ok' : 'go'}">In progress</span><div class="meta">Linh Nguyen · 14 Wattle St, Brunswick · EST-0192</div><div class="card ghost">Job site &amp; client · Crew — unchanged, above this card.</div>`;
+  let card;
+  if (state === 'noquote') card = `<section class="card" data-testid="wk-card"><div class="ch"><div><h3>The work</h3><div class="ts">Ticked off by your crew in the crew app</div></div></div><div class="wk-empty" data-testid="wk-empty">This job has no quote, so there are no lines to tick.</div></section>`;
+  else if (state === 'old') card = `<section class="card" data-testid="wk-card"><div class="ch"><div><h3>The work</h3><div class="ts">Ticked off by your crew in the crew app</div></div></div><div class="wk-empty" data-testid="wk-empty">This job's quote is in an older format, so the crew can't tick its lines.</div></section>`;
+  else { const d = DONE[state]; const n = Object.keys(d).length; const all = n === total;
+    card = `<section class="card" data-testid="wk-card"><div class="ch"><div><h3>The work</h3><div class="ts">Ticked off by your crew in the crew app</div></div>
+      <div class="wk-top">${LOG[state].length ? `<button class="lnk" id="hopen" data-testid="wk-history-open">History</button>` : ''}<span class="wk-n ${all ? 'all' : ''}" data-testid="wk-count">${n} of ${total} done</span><div class="wk-bar ${all ? 'all' : ''}" data-testid="wk-bar" role="img" aria-label="${n} of ${total} done"><i style="width:${Math.round(100 * n / total)}%"></i></div></div></div>
+      ${AREAS.map((a, ai) => { const k = a.lines.filter(l => d[l.id]).length; return `<div class="wk-area" data-testid="wk-area-${ai}"><b>${esc(a.name)}</b><span class="${k === a.lines.length ? 'all' : ''}">${k} of ${a.lines.length}</span></div>${a.lines.map(l => `<div class="wk-line ${d[l.id] ? 'done' : ''}" data-testid="wk-line-${l.id}"><span class="wk-o" aria-hidden="true">${d[l.id] ? '✓' : ''}</span><span class="wk-name">${esc(l.name)}</span>${d[l.id] ? `<span class="wk-who" data-testid="wk-who-${l.id}">${esc(d[l.id][0])} · ${esc(d[l.id][1])}</span>` : ''}</div>`).join('')}`; }).join('')}
+      <div class="wk-note" data-testid="wk-note">${n ? 'Ticks come from the crew on this job.' : 'Nothing ticked yet. The crew tick each line on the job in the crew app.'} Added work is not ticked.</div></section>`; }
+  return head + card + `<div class="card ghost">Linked records · Job money · Variations · Expenses · Labour · Paint for this job… — unchanged, below.</div>`;
+}
+function listPage(){
+  const tk = (n, t) => `<div class="tk ${n === t ? 'all' : ''}" data-testid="tile-ticks"><div class="wk-bar ${n === t ? 'all' : ''}"><i style="width:${Math.round(100 * n / t)}%"></i></div>${n} of ${t} done</div>`;
+  return `<div class="crumb"><b>Live Projects</b></div><h1>Live Projects</h1><div class="meta">Each job that is under way shows how much of its quote the crew have ticked.</div>
+  <div class="board" data-testid="board">
+    <div><div class="colh">Scheduled</div><div class="tile" data-testid="tile-scheduled"><b>Rae St exterior</b><small>Priya Shah · starts Mon 1 Dec</small></div></div>
+    <div><div class="colh">In progress</div><div class="tile" data-testid="tile-some"><b>Wattle St repaint</b><small>Linh Nguyen · Tom, Mia</small>${tk(3, 8)}</div><div class="tile" data-testid="tile-none"><b>Kent Rd units 1–4</b><small>Harbour Strata · Sam</small>${tk(0, 14)}</div><div class="tile" data-testid="tile-old"><b>Moor St shopfront</b><small>Dee Carter · Ana</small></div></div>
+    <div><div class="colh">Done</div><div class="tile" data-testid="tile-all"><b>Albert St hallway</b><small>Jo Marsh · finished Fri 28 Nov</small>${tk(6, 6)}</div></div>
+  </div>
+  <div class="wk-note" style="max-width:720px">Shown on jobs that are in progress or done. A scheduled job, a job with no quote and a job whose quote is in the older format show nothing.</div>`;
+}
+function alertsPage(){
+  return `<div class="crumb">Settings › <b>Alerts</b></div><h1>Alerts</h1><div class="meta">One new switch in the Crew group. The rest of the page is unchanged.</div>
+  <div class="kick">Crew</div>
+  <div class="sw"><div class="t">Daily report filed</div><button class="tog on" aria-label="Daily report filed"></button></div>
+  <div class="sw" data-testid="alert-row"><div class="t">All work ticked off<small>When the crew tick the last line of a job's quote.</small></div><button class="tog on" id="alTog" data-testid="alert-toggle" aria-label="All work ticked off" aria-pressed="true"></button></div>
+  <div class="sw"><div class="t">Equipment request</div><button class="tog on" aria-label="Equipment request"></button></div>
+  <div class="kick">What arrives</div>
+  <div class="buzz" data-testid="alert-buzz"><small>Paint Trade HQ · now</small><b>All work ticked off</b><span>Wattle St repaint · 8 of 8 done · last tick by Tom</span></div>`;
+}
+function render(){ $('#main').innerHTML = view === 'job' ? jobPage() : view === 'list' ? listPage() : alertsPage(); $$('.proto button').forEach(b => b.classList.toggle('on', b.dataset.v === view && (view !== 'job' || b.dataset.s === state))); window.scrollTo(0, 0); }
+function openHistory(){ const L = LOG[state]; $('#hsub').textContent = `Newest first · ${L.length} change${L.length === 1 ? '' : 's'}`; $('#hbody').innerHTML = L.map(([who, on, line, area, when]) => `<div class="hrow ${on ? '' : 'off'}" data-testid="wk-history-row"><b>${esc(who)}</b> ${on ? 'ticked' : '<b class="w">took the tick off</b>'} ${esc(line)}<small>${esc(area)} · ${esc(when)}</small></div>`).join(''); $('#scrim').hidden = false; }
+document.addEventListener('click', (e) => {
+  const p = e.target.closest('.proto button'); if (p){ view = p.dataset.v; if (p.dataset.s) state = p.dataset.s; $('#scrim').hidden = true; render(); return; }
+  if (e.target.closest('#hopen')){ openHistory(); return; }
+  if (e.target.id === 'scrim' || e.target.closest('#hclose')){ $('#scrim').hidden = true; return; }
+  const t = e.target.closest('#alTog'); if (t){ const on = !t.classList.contains('on'); t.classList.toggle('on', on); t.setAttribute('aria-pressed', String(on)); }
+});
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') $('#scrim').hidden = true; });
+render();
+</script>
+</body>
+</html>

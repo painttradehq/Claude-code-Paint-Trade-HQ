@@ -141,6 +141,11 @@ Everything the admin chat has specced so far is built, except the items below. O
 - **Emergent's notes:** `POST /materials/ai-refresh` answers 405, the three GETs 404; it also removed the product form's sentence "Refresh products updates retail only."; **the Help guide's short description still says "quote polishing"** (it asks whether to remove it); old "Products refreshed" rows no longer show in Recent activity; **the printed quote was not opened for the other-side lines** (the check was that they add and price in the builder); the What's new lines go in with Part 4; the same seven older backend tests fail before and after.
 - Nothing was changed for the security audit or the code review.
 
+### From the crew chat — the second note, 29 Nov
+
+- **The work, ticked off — the owner's side** (Josh: "also the other note", with `admin-note-tickoff-owner-side.md`). The crew side is Round C13, on GitHub and accepted (`361ed03`): one tick per quoted line for the whole crew, with who and when. This chat's half: a card "The work" on the job page (count, bar, areas, who and when, History on the right), the count on each job in the job list, and an owner alert "All work ticked off". **Prototype `job-work-progress.html` (51 of 51, both widths and the locked-down viewer); message `tickoff-owner-side-message.md` — not sent, waits for "send".** His call, written as watch-only: whether the owner can tick or untick from the admin app.
+- Also on GitHub since the last entry: Parts 1–3 of the four-part round (`main` `0cac9cb`). Part 4 (Terms) still waits for the prototype upload at Emergent.
+
 ## On hold by your call (specs exist)
 
 - **Round 77 — Dashboard home diet** (`dashboard-diet-notes.md`): superseded — Rounds 85 and 86 took the dashboard's server time on production from 10,094 ms to 270 ms (25 Oct).
