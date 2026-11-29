@@ -1,6 +1,6 @@
-# C10 — The crew demo (spec v1.3, 28 Nov 2026)
+# C10 — The crew demo (spec v1.4, 29 Nov 2026) — Part 1 of Round C12
 
-Prototype `c1-crew-shell.html` (260,072 bytes, md5 247fcbbb5d582b3f485379e2e6b1894c) at 390 × 844, then 360 × 800: `?screen=app&tab=today&demo=1` (the demo over the Dashboard), `?screen=app&tab=me` → **What's new in the app** (the replay). Live facts read from `main` at f237013; every file cited is unchanged at e009140 (Round C9 and the admin round after it touched none of them). Re-read the cited lines before building. Frontend only; no backend change.
+Prototype `c1-crew-shell.html` ({{SIZE}} bytes, md5 {{MD5}}; the demo in it is unchanged since v1.3, the must-reads screens in it are Part 3's) at 390 × 844, then 360 × 800: `?screen=app&tab=today&demo=1` (the demo over the Dashboard), `?screen=app&tab=me` → **What's new in the app** (the replay). Live facts read from `main` at f237013; every file cited is unchanged at e009140 (Round C9 and the admin round after it touched none of them). Re-read the cited lines before building. Frontend only; no backend change. This part's own touch list: new `components/crew/AppDemo.tsx`; `app/employee/(tabs)/dashboard.tsx` (the state, the focus flag, the effect and the mount in §4.2); `app/employee/(tabs)/me.tsx` (the state, the one row and the mount in §4.3); `components/crew/PhotoSheet.tsx` and `components/crew/EdgeClock.tsx` untouched. It opens by itself once per crew member on a phone and never again by itself; never over the accomplishment popup, during onboarding, on the PIN screen or on any screen but the Dashboard; closing it any way marks it seen.
 
 ## 1. What this round builds
 
