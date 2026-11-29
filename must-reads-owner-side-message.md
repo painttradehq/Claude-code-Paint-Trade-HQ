@@ -1,4 +1,4 @@
-# Must reads — the owner's page (Settings › Crew app) — NOT SENT. Waits for two things: the crew chat's Round C12 on GitHub and accepted, and Josh's "send"
+# Must reads — the owner's page (Settings › Crew app) — SENT to Emergent 29 Nov 05:20 UTC on Josh's word ("send it"), after the crew chat's Round C12 was on GitHub (`0443cab`) and accepted
 
 Josh, 29 Nov, with the crew chat's note `admin-note-must-reads-owner-side.md`: "We are building the crew side in the other chat and it needs your help — look at the files."
 
@@ -22,7 +22,7 @@ Josh, 29 Nov, with the crew chat's note `admin-note-must-reads-owner-side.md`: "
 
 ---
 
-## The message to send
+## The message as sent (two lines added on sending: wait for the prototype file before starting; C12's commit `8aece60` named)
 
 # Must reads — the owner's page (Settings › Crew app)
 
