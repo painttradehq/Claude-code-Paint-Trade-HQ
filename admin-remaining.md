@@ -160,6 +160,13 @@ Everything the admin chat has specced so far is built, except the items below. O
 - Nothing new on GitHub (`main` still `7548efa`). Emergent is stopped, waiting for input. It still asks Josh about the audit and review fixes.
 - The Terms prototype was given to Josh again as a download card.
 
+### 29 Nov — Delete forever for paid records (Josh: "we need a way to delete records such as the estimates and invoices that have a paid mark … test records … affecting the revenue calculation")
+
+- **Why it is impossible today** (app repo `7548efa`): a paid invoice can't be archived and only an archived one can be deleted; no route takes a payment back off; an accepted quote can't be archived, and a quote with a job or a raised invoice can't change status; a client with any of them can't be deleted. Only Start fresh clears them.
+- **Proposed, not sent:** one owner-only door, **Delete forever**, in the invoice's drawer (when money is recorded) and the quote's drawer (accepted, or with a job or invoice). A panel on the right lists what goes and what stays and asks for the number to be typed. An invoice goes with its payments and credit notes; a quote goes with its job and every invoice. Refused for card payments. Every existing rule, Lucy and the Archive page stay as they are.
+- **Prototype `delete-forever.html`** (120 of 120 — 1440, 1024 and the locked-down viewer); **message `delete-forever-message.md` — DRAFT, waits for Josh's "send"** and for Part 4 (Terms) to clear at Emergent.
+- **For Josh to know:** the next invoice number is counted from the newest invoice, so deleting the newest one frees its number — true of today's Delete forever too; not changed.
+
 ## On hold by your call (specs exist)
 
 - **Round 77 — Dashboard home diet** (`dashboard-diet-notes.md`): superseded — Rounds 85 and 86 took the dashboard's server time on production from 10,094 ms to 270 ms (25 Oct).
