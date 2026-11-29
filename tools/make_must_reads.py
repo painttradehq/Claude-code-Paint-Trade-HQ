@@ -164,5 +164,9 @@ window.__mrReset = () => { mrCancelAll(); window.__refresh && window.__refresh()
 """
 rep("  // ---- dirty tracking + save bar ----", JS + "  renderMR();\n  // ---- dirty tracking + save bar ----")
 rep("<title>", "<title>Must reads · ")
+# works inside a locked-down viewer (no address bar to write to), and opens straight on the Crew app page
+rep("history.replaceState(null, '', '?page=' + a.dataset.page); show(a.dataset.page);", "try { history.replaceState(null, '', '?page=' + a.dataset.page); } catch (_) { /* a sandboxed viewer has no address to change */ } show(a.dataset.page);")
+rep("const pageName = params.get('page') || 'business';", "const pageName = params.get('page') || 'crew';")
+rep("  window.addEventListener('beforeunload', e => { if (dirty()) { e.preventDefault(); e.returnValue = ''; } });\n", "")
 open('settings-crew-must-reads.html', 'w', encoding='utf-8').write(s)
 print('wrote settings-crew-must-reads.html', len(s))

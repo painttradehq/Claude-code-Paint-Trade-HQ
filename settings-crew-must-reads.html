@@ -888,10 +888,10 @@ const params = new URLSearchParams(location.search);
 
 (() => {
   // ---- rail ----
-  const pageName = params.get('page') || 'business';
+  const pageName = params.get('page') || 'crew';
   const show = (n) => { $$('.content').forEach(c => c.hidden = c.id !== 'pg' + n.charAt(0).toUpperCase() + n.slice(1)); $$('.rail a').forEach(a => a.classList.toggle('on', a.dataset.page === n)); };
   show(['business','crew','account','platform'].includes(pageName) ? pageName : 'business');
-  $$('.rail a').forEach(a => a.addEventListener('click', e => { e.preventDefault(); history.replaceState(null, '', '?page=' + a.dataset.page); show(a.dataset.page); }));
+  $$('.rail a').forEach(a => a.addEventListener('click', e => { e.preventDefault(); try { history.replaceState(null, '', '?page=' + a.dataset.page); } catch (_) { /* a sandboxed viewer has no address to change */ } show(a.dataset.page); }));
 
   $('#pgCrew').innerHTML = $('#pgCrew').innerHTML.replace(/\$\{svg\(['"](\w+)['"]\)\}/g, (_, a) => svg(a));
 
@@ -977,7 +977,6 @@ window.__mrReset = () => { mrCancelAll(); window.__refresh && window.__refresh()
     if (changed.includes('address')) { const u = $('#biz-address').nextElementSibling; u.innerHTML = `${svg('pin')} Pinned on the map as ${esc($('#biz-address').value.split(',').pop().trim() || '—')}`; }
     refresh(); say(changed.some(k => k.startsWith('crew_')) ? 'Crew app saved · PUT /admin/crew-app-settings' : 'Business saved · PUT /admin/profile');
   });
-  window.addEventListener('beforeunload', e => { if (dirty()) { e.preventDefault(); e.returnValue = ''; } });
 
   // ---- uploads act at once ----
   document.addEventListener('click', e => {
