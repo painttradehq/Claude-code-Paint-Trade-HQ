@@ -614,6 +614,20 @@ table.pitems tr.area td{font-weight:700;padding-top:10px}
 @keyframes dmOpen{0%,28%{max-height:0}40%,90%{max-height:44px}99%,100%{max-height:0}}
 @keyframes dmTap{0%,12%{opacity:0}18%,28%{opacity:.42}34%,100%{opacity:0}}
 @media (prefers-reduced-motion: reduce){.dm-phone *{animation:none !important}.dm-finger{display:none}.dm-panel{transform:translate(0,-50%)}.dm-scrim{opacity:1}.dm-detail{max-height:44px}.dm-dot,.dm-edge{background:var(--success)}.dm-status .on{opacity:1}.dm-status .off{opacity:0}}
+/* ---- C13 — tick-off on the job page */
+.scope-row{padding:0;gap:0;align-items:stretch}
+.scope-row .scope-line{flex:1;min-width:0;display:flex;align-items:center;gap:14px;padding:14px 16px;text-align:left;min-height:64px}
+.scope-row.tickable .scope-line{padding-left:0}
+.tick{flex:none;width:54px;min-height:64px;display:flex;align-items:center;justify-content:center}
+.tick-o{width:26px;height:26px;border-radius:50%;border:2px solid var(--border-strong);background:var(--surface);display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700;line-height:1;color:transparent}
+.tick.on .tick-o{background:var(--success);border-color:var(--success);color:#fff}
+.scope-row.done .row-title{color:var(--text-secondary)}
+.row-done{display:block;font-size:12.5px;font-weight:600;color:var(--success);margin-top:3px}
+.scope-prog{padding:0 4px 6px}
+.scope-prog.all .bar i{background:var(--success)}
+.scope-prog.all span{color:var(--success)}
+.area-done{float:right;text-transform:none;letter-spacing:0;font-weight:600;color:var(--text-muted)}
+.area-done.all{color:var(--success)}
 /* ---- C12 — must reads */
 .must-t{font-family:var(--font-display);font-size:18px;font-weight:600;line-height:1.25;flex:1;min-width:0}
 .must-x{font-size:15.5px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
@@ -1386,7 +1400,7 @@ table.pitems tr.area td{font-weight:700;padding-top:10px}
   function startSignIn(jobId){
     const forReport = pickFor === 'report';
     closePicker();
-    if (forReport) { pickFor = 'clock'; form.job = jobId; const j = jobs.find(x => x.id === jobId); form.team = j ? j.crew.slice() : []; renderReportForm(); return; } state.busy = true; renderClock();
+    if (forReport) { pickFor = 'clock'; form.job = jobId; const j = jobs.find(x => x.id === jobId); form.team = j ? j.crew.slice() : []; if (!form.editing && (form.doneFrom || form.done.every(x => !String(x).trim()))) { const m = myTicksToday(jobId); form.done = m.length ? m : ['']; form.doneFrom = m.length > 0; } renderReportForm(); return; } state.busy = true; renderClock();
     setTimeout(() => { state.busy = false; renderClock(); gate('in', jobId); }, 500);
   }
   function startSignOut(){
@@ -1487,8 +1501,8 @@ table.pitems tr.area td{font-weight:700;padding-top:10px}
   function openReportNew(projectId, editOf){
     const r = editOf ? reports.find(x => x.id === editOf) : null;
     const jid = defaultJob(projectId);
-    Object.assign(form, r ? { job: r.job, site: r.job === 'general' ? r.title : '', hours: String(r.hours ?? ''), done: r.done.length ? r.done.slice() : [''], photos: r.photos, problem: !!r.problems, problemText: r.problems, weather: r.weather.slice(), team: r.team.slice(), extra: '', tomorrow: r.tomorrow.length ? r.tomorrow.slice() : [''], checklist: Object.assign({}, r.checklist), notes: r.notes, editing: r.id, tried: false }
-      : { job: jid, site: '', hours: state.signedIn ? '2.6' : '7.5', done: [''], photos: 0, problem: false, problemText: '', weather: wxChips(jobs.find(x => x.id === jid)), team: null, extra: '', tomorrow: [''], checklist: {}, notes: '', editing: null, tried: false });
+    Object.assign(form, r ? { job: r.job, site: r.job === 'general' ? r.title : '', hours: String(r.hours ?? ''), done: r.done.length ? r.done.slice() : [''], photos: r.photos, problem: !!r.problems, problemText: r.problems, weather: r.weather.slice(), team: r.team.slice(), extra: '', tomorrow: r.tomorrow.length ? r.tomorrow.slice() : [''], checklist: Object.assign({}, r.checklist), notes: r.notes, editing: r.id, tried: false, doneFrom: false }
+      : { job: jid, site: '', hours: state.signedIn ? '2.6' : '7.5', done: (myTicksToday(jid).length ? myTicksToday(jid) : ['']), doneFrom: myTicksToday(jid).length > 0, photos: 0, problem: false, problemText: '', weather: wxChips(jobs.find(x => x.id === jid)), team: null, extra: '', tomorrow: [''], checklist: {}, notes: '', editing: null, tried: false });
     if (form.team === null) { const j = jobs.find(x => x.id === form.job); form.team = j ? j.crew.slice() : []; }
     $('#rfTitle').textContent = r ? 'Edit report' : "Today's report";
     $('#rfDate').textContent = r ? r.day + ' · sent ' + r.sent : 'Saturday 11 October';
@@ -1509,7 +1523,7 @@ table.pitems tr.area td{font-weight:700;padding-top:10px}
       <div class="sect">Hours today</div>
       <div class="fld"><div class="hrs"><input id="rfHours" data-testid="crew-report-hours" class="tin" inputmode="decimal" value="${esc(form.hours)}"><span class="meta">hours</span></div><div class="hint">From your sign-ins today. Change it if it's wrong.</div></div>
       <div class="sect">What was done</div>
-      <div class="fld" data-testid="crew-report-done">${linesHtml(form.done, 'done', 'e.g. Living room walls second coat')}${doneBad ? '<div class="err">Add at least one line.</div>' : ''}</div>
+      <div class="fld" data-testid="crew-report-done">${linesHtml(form.done, 'done', 'e.g. Living room walls second coat')}${doneBad ? '<div class="err">Add at least one line.</div>' : ''}${form.doneFrom ? '<div class="hint" data-testid="crew-report-done-from">From the lines you ticked today. Change them if you need to.</div>' : ''}</div>
       <div class="sect">Photos</div>
       <div class="fld"><div class="pgrid" data-testid="crew-report-photos">${Array.from({ length: form.photos }, (_, i) => `<div class="ph ${i % 2 ? 'after' : ''}"><button class="rm" data-rm="${i}" aria-label="Remove photo">×</button></div>`).join('')}<button class="ph add" id="rfAddPhoto" data-testid="crew-report-photo-add">+ Add</button></div>${form.photos < MIN_PHOTOS ? `<div class="hint">Add at least ${MIN_PHOTOS} photos of today's work. They go on the job's photo page too.</div>` : '<div class="hint">They go on the job\'s photo page too.</div>'}</div>
       <div class="sect">Any problems on site?</div>
@@ -2355,6 +2369,24 @@ table.pitems tr.area td{font-weight:700;padding-top:10px}
   // ---- Follow-up E: the Scope screen (the quote as built, no money; planned hours behind the owner's switch) ----
   // GET /projects/mine/{id}/scope → {summary, planned_hours: bool, hours, areas[{id, name, dims, note, hours, lines[{id, name, qty, unit, sub, note, size, condition, product, hours, photos[{url, note, marks, image_size}]}]}], added_work[...]}
   const sc = { job: null, open: new Set(), hours: q.get('hours') === '1', summary: q.get('summary') !== '0' };
+  // ---- C13: tick-off — the crew tick each quoted line as done; one tick per line for the whole crew on the job, with who and when ----
+  // live: GET /projects/mine/{id}/scope carries each line's `done`; POST /projects/mine/{id}/scope/lines/{line_id}/done {done}
+  // &ticks=0 → a quote whose lines cannot be keyed (old format): the page as before · &ticks=mine → two of mine today · &ticks=all → every line done
+  const TICKS_ON = q.get('ticks') !== '0';
+  const tickStore = {};
+  function tickState(j){
+    if (!tickStore[j.id]) { const T = {}, S = scopeOf(j);
+      if (q.get('ticks') === 'all') S.areas.forEach((a, ai) => a.lines.forEach((_, li) => { T[ai + '-' + li] = { by: 'Tom', me: false, when: 'Fri 10 Oct' }; }));
+      else if (j.id === 'j1') { T['0-0'] = { by: 'Tom', me: false, when: 'Fri 10 Oct' }; if (q.get('ticks') === 'mine') { T['0-1'] = { by: 'you', me: true, when: 'today' }; T['1-0'] = { by: 'you', me: true, when: 'today' }; } }
+      tickStore[j.id] = T; }
+    return tickStore[j.id];
+  }
+  function myTicksToday(jid){
+    const j = jobs.find(x => x.id === jid); if (!j || !TICKS_ON) return [];
+    const T = tickState(j), out = [];
+    scopeOf(j).areas.forEach((a, ai) => a.lines.forEach((l, li) => { const d = T[ai + '-' + li]; if (d && d.me && d.when === 'today') out.push(`${a.name}: ${l.name}`); }));
+    return out;
+  }
   const hrs = (h) => `${Number.isInteger(h) ? h : h.toFixed(1)} h`;   // the route sends hours to one decimal; whole numbers print bare
   const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
   const scopeOf = (j) => j.scope || { summary: '', hours: 0, bare: true, areas: j.work.filter(a => !a.added).map(a => ({ name: a.area, dims: a.meta, note: '', hours: 0, lines: a.lines.map(l => ({ name: l[0], qty: '', sub: l[1], hours: 0, photos: [] })) })), added: j.work.filter(a => a.added).map(a => ({ title: a.lines[0][0], approved: a.added.replace('Added work · ', ''), sub: a.lines[0][1] })) };   // a quote with no detail still renders its skeleton (never a blank screen)
@@ -2364,11 +2396,12 @@ table.pitems tr.area td{font-weight:700;padding-top:10px}
     const S = scopeOf(j); const showPhotos = q.get('photos') !== '0';   // features.photos off hides the quote's photos here too
     const nLines = S.areas.reduce((n, a) => n + a.lines.length, 0);
     const hasDetail = (l) => !!(l.note || l.product || (showPhotos && l.photos && l.photos.length));
-    const areas = S.areas.map((a, ai) => `<div class="sect" data-testid="crew-scope-area">${esc(a.name)}<span class="sect-sub">${a.dims ? ' · ' + esc(a.dims) : ''}${sc.hours && a.hours ? ' · ' + hrs(a.hours) : ''}</span></div>
+    const tk = TICKS_ON, T = tk ? tickState(j) : {}; const nDone = Object.keys(T).length;
+    const areas = S.areas.map((a, ai) => `<div class="sect" data-testid="crew-scope-area">${esc(a.name)}<span class="sect-sub">${a.dims ? ' · ' + esc(a.dims) : ''}${sc.hours && a.hours ? ' · ' + hrs(a.hours) : ''}</span>${tk ? (() => { const ad = a.lines.filter((_, li) => T[ai + '-' + li]).length; return `<span class="area-done ${ad === a.lines.length ? 'all' : ''}" data-testid="crew-scope-area-done">${ad} of ${a.lines.length}</span>`; })() : ''}</div>
       ${a.note ? `<div class="card note" data-testid="crew-scope-area-note">${esc(a.note)}</div>` : ''}
-      <div class="list" style="${a.note ? 'margin-top:8px' : ''}">${a.lines.map((l, li) => { const k = ai + '-' + li, open = sc.open.has(k), det = hasDetail(l); return `<button class="row scope-line" data-testid="crew-scope-line" data-line="${k}" aria-expanded="${open}" ${det ? '' : 'data-plain="1"'}><span class="row-t"><span class="row-title">${esc(l.name)}${l.qty ? ' · ' + esc(l.qty) + (l.unit ? ' ' + esc(l.unit) : '') : ''}</span><span class="row-sub">${esc(l.sub)}${sc.hours && l.hours ? ' · ' + hrs(l.hours) : ''}</span></span>${det ? '<svg class="chev"><use href="#i-chev"/></svg>' : ''}</button>${open && det ? `<div class="scope-detail" data-testid="crew-scope-detail">${l.note ? `<div data-testid="crew-scope-note">${esc(l.note)}</div>` : ''}${l.product ? `<div class="fact" data-testid="crew-scope-product"><b>Paint</b> ${esc(l.product)}</div>` : ''}${showPhotos && l.photos && l.photos.length ? `<div class="grid" data-testid="crew-scope-photos">${l.photos.map((ph, pi) => `<button class="ph" data-testid="crew-scope-photo" data-photo="${k}-${pi}" aria-label="${esc(ph.label)}"><span>${esc(ph.label)}</span>${marksSvg(ph.marks)}</button>`).join('')}</div>` : ''}</div>` : ''}`; }).join('')}</div>`).join('');
+      <div class="list" style="${a.note ? 'margin-top:8px' : ''}">${a.lines.map((l, li) => { const k = ai + '-' + li, open = sc.open.has(k), det = hasDetail(l); const d = T[k]; return `<div class="row scope-row ${tk ? 'tickable' : ''} ${d ? 'done' : ''}">${tk ? `<button class="tick ${d ? 'on' : ''}" data-testid="crew-scope-tick" data-tick="${k}" role="checkbox" aria-checked="${!!d}" aria-label="${esc(l.name)}, ${d ? 'done' : 'not done'}"><span class="tick-o">✓</span></button>` : ''}<button class="scope-line" data-testid="crew-scope-line" data-line="${k}" aria-expanded="${open}" ${det ? '' : 'data-plain="1"'}><span class="row-t"><span class="row-title">${esc(l.name)}${l.qty ? ' · ' + esc(l.qty) + (l.unit ? ' ' + esc(l.unit) : '') : ''}</span><span class="row-sub">${esc(l.sub)}${sc.hours && l.hours ? ' · ' + hrs(l.hours) : ''}</span>${d ? `<span class="row-done" data-testid="crew-scope-done">Done by ${esc(d.by)} · ${esc(d.when)}</span>` : ''}</span>${det ? '<svg class="chev"><use href="#i-chev"/></svg>' : ''}</button></div>${open && det ? `<div class="scope-detail" data-testid="crew-scope-detail">${l.note ? `<div data-testid="crew-scope-note">${esc(l.note)}</div>` : ''}${l.product ? `<div class="fact" data-testid="crew-scope-product"><b>Paint</b> ${esc(l.product)}</div>` : ''}${showPhotos && l.photos && l.photos.length ? `<div class="grid" data-testid="crew-scope-photos">${l.photos.map((ph, pi) => `<button class="ph" data-testid="crew-scope-photo" data-photo="${k}-${pi}" aria-label="${esc(ph.label)}"><span>${esc(ph.label)}</span>${marksSvg(ph.marks)}</button>`).join('')}</div>` : ''}</div>` : ''}`; }).join('')}</div>`).join('');
     const added = S.added && S.added.length ? `<div class="sect">Added work</div><div class="list" data-testid="crew-scope-added">${S.added.map(w => `<div class="row" style="min-height:60px"><span class="row-t"><span class="row-title">${esc(w.title)}</span><span class="row-sub">${esc(w.sub)}${w.timeframe ? ' · ' + esc(w.timeframe) : ''}</span></span><span class="pill added">${esc(w.approved)}</span></div>`).join('')}</div>` : '';
-    return `<div class="sect" data-testid="crew-job-work">The work<span class="sect-sub"> · ${plural(S.areas.length, 'area')} · ${plural(nLines, 'line')}${sc.hours && S.hours ? ` · about ${hrs(S.hours)} planned` : ''}</span></div>${sc.summary && S.summary ? `<div class="card note" data-testid="crew-scope-summary">${esc(S.summary)}</div>` : ''}${areas}${added}`;
+    return `<div class="sect" data-testid="crew-job-work">The work<span class="sect-sub"> · ${plural(S.areas.length, 'area')} · ${plural(nLines, 'line')}${sc.hours && S.hours ? ` · about ${hrs(S.hours)} planned` : ''}</span></div>${tk && nLines ? `<div class="prog scope-prog ${nDone === nLines ? 'all' : ''}" data-testid="crew-scope-progress"><div class="bar"><i style="width:${Math.round(nDone / nLines * 100)}%"></i></div><span>${nDone} of ${nLines} done</span></div>` : ''}${sc.summary && S.summary ? `<div class="card note" data-testid="crew-scope-summary">${esc(S.summary)}</div>` : ''}${areas}${added}`;
   }
   const lbShow = (l, p) => { $('#scopeLbPh').innerHTML = `<span>${esc(p.label)}</span>${marksSvg(p.marks)}`; $('#scopeLbCap').textContent = `${l.name} · ${p.label}` + (p.note ? ` — ${p.note}` : ''); $('#scopeLb').classList.remove('hide'); };
   $('#scopeLbX').addEventListener('click', () => $('#scopeLb').classList.add('hide'));
@@ -2376,6 +2409,7 @@ table.pitems tr.area td{font-weight:700;padding-top:10px}
   $('#jobBody').addEventListener('click', (e) => {
     const qb = e.target.closest('[data-quote]'); if (qb) { openQuote(qb.dataset.quote); return; }
     const ph = e.target.closest('[data-photo]'); if (ph) { const [ai, li, pi] = ph.dataset.photo.split('-').map(Number); const l = scopeOf(jobs.find(x => x.id === sc.job)).areas[ai].lines[li]; lbShow(l, l.photos[pi]); return; }
+    const tb = e.target.closest('[data-tick]'); if (tb) { const T = tickState(jobs.find(x => x.id === sc.job)), k = tb.dataset.tick; const on = !T[k]; if (on) T[k] = { by: 'you', me: true, when: 'today' }; else delete T[k]; keepScroll = $('#jobBody').scrollTop; openJob(sc.job); document.body.dataset.lastGo = `POST /projects/mine/${sc.job}/scope/lines/${k}/done ${on}`; return; }
     const row = e.target.closest('[data-line]'); if (!row || row.dataset.plain) return; const k = row.dataset.line; if (sc.open.has(k)) sc.open.delete(k); else sc.open.add(k); keepScroll = $('#jobBody').scrollTop; openJob(sc.job);
   });
 
