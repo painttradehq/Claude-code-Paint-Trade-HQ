@@ -718,11 +718,17 @@ async function run(b, W, H, tag) {
   ok('onboarding: an invalid link shows the one screen and no form' + full, await p.locator(T('crew-onb-invalid')).isVisible() && (await p.locator(T('crew-onb-name')).count()) === 0);
   await p.goto(U + '?screen=onboarding&biz=0'); await p.waitForTimeout(300);
   ok('onboarding: no business profile → "Join the team"' + full, (await txt(T('crew-onb-title'))) === 'Join the team' && (await p.locator(T('crew-onb-video')).count()) === 0);
-  await p.goto(U + '?screen=onboarding&culture=1&step=4'); await p.waitForTimeout(300);
-  ok('onboarding option &culture=1: the team page as Step 4 of 5 (kept as an option; not in Round 79)' + full, (await txt(T('crew-onb-step'))) === 'Step 4 of 5' && (await txt(T('crew-onb-culture-title'))) === 'The Painting Family Mentality' && (await p.locator('#onbBody .cul').count()) === 3 && (await p.locator('#onbBody .cul-lines').count()) === 0);
-  await p.click(T('crew-onb-culture-0')); await p.waitForTimeout(100);
-  ok('…a section opens its lines' + full, (await p.locator('#onbBody .cul-lines li').count()) === 4);
-  await p.screenshot({ path: OUT + `c5-onb-culture-${tag}.png` });
+  await p.goto(U + '?screen=onboarding&must=2&step=4'); await p.waitForTimeout(300);
+  ok('C12 onboarding: must reads are Step 4 of 5 — three cards, each with Got it, no tag' + full, (await txt(T('crew-onb-step'))) === 'Step 4 of 5' && (await p.locator(T('crew-onb-must-item')).count()) === 3 && (await p.locator('button' + T('crew-onb-must-gotit')).count()) === 3 && (await p.locator(T('crew-onb-must-tag')).count()) === 0 && (await txt(T('crew-onb-must-intro'))) === 'Sano Painting asks every crew member to read these. Tap Got it on each one.');
+  await p.click(T('crew-onb-next')); await p.waitForTimeout(200);
+  ok('…Continue before every Got it: the one line under the first one left, that card outlined, still on the step' + full, (await txt(T('crew-onb-must-err'))) === 'Tap Got it on each one to continue.' && (await txt(T('crew-onb-step'))) === 'Step 4 of 5' && (await p.locator(T('crew-onb-must-item') + '.bad').count()) === 1);
+  for (let i = 0; i < 3; i++) { await p.locator('button' + T('crew-onb-must-gotit')).first().click(); await p.waitForTimeout(100); }
+  ok('…each Got it turns to "✓ Got it" and the line goes' + full, (await p.locator('span' + T('crew-onb-must-gotit')).count()) === 3 && (await p.locator(T('crew-onb-must-err')).count()) === 0 && await noHScroll());
+  await p.screenshot({ path: OUT + `c12-onb-must-${tag}.png` });
+  await p.click(T('crew-onb-next')); await p.waitForTimeout(200);
+  ok('…then Continue goes to Step 5 of 5, the agreement' + full, (await txt(T('crew-onb-step'))) === 'Step 5 of 5' && await p.locator(T('crew-onb-agree')).isVisible());
+  await p.goto(U + '?screen=onboarding&step=4'); await p.waitForTimeout(300);
+  ok('C12 onboarding: a business with no must reads has no such step (the agreement is Step 4 of 4)' + full, (await p.locator(T('crew-onb-must-item')).count()) === 0 && (await txt(T('crew-onb-step'))) === 'Step 4 of 4');
   await p.goto(U + '?screen=onboarding&step=5&agree=1&dup=1'); await p.waitForTimeout(300);
   await p.click(T('crew-onb-join')); await p.waitForTimeout(150);
   ok('onboarding: an email already on the team → the one card with Sign in' + full, /already on Sano Painting/.test(await txt(T('crew-onb-dup'))) && await p.locator(T('crew-onb-dup-signin')).isVisible() && (await p.locator(T('crew-onb-done')).count()) === 0);
@@ -829,6 +835,42 @@ async function run(b, W, H, tag) {
   await p.goto(U + '?screen=app&tab=me'); await p.waitForTimeout(300);
   await closeEdge(); await p.click(T('crew-me-contracts')); await p.waitForTimeout(150);
   ok('Me › My documents opens the list' + full, await p.locator(T('crew-docs')).isVisible() && (await go()) === '/employee/contracts');
+
+  // ---- C12: must reads ----
+  await p.goto(U + '?screen=app&tab=today'); await p.waitForTimeout(300);
+  ok('C12: a business with no must reads — no row on the Dashboard, none on Me' + full, !(await p.locator(T('crew-must-card')).isVisible()) && (await p.locator(T('crew-me-must')).count()) === 0);
+  await p.goto(U + '?screen=app&tab=today&must=2'); await p.waitForTimeout(300);
+  const mcB = await box(T('crew-must-card')), alB = await box(T('crew-alerts-card'));
+  ok('C12 Dashboard: one row above the alerts card — "2 things to read", "From Sano Painting", a row not a card, no sideways scroll' + full, (await txt(T('crew-must-card-title'))) === '2 things to read' && (await txt(T('crew-must-card-sub'))) === 'From Sano Painting' && mcB.height >= 44 && mcB.height <= 84 && mcB.y < alB.y && await noHScroll());
+  await p.screenshot({ path: OUT + `c12-dash-${tag}.png` });
+  await p.click(T('crew-must-card')); await p.waitForTimeout(250);
+  ok('C12: the row opens Must reads (back says Dashboard) — three in the owner\'s order; the read one dated; the others tagged Updated and New' + full, await p.locator(T('crew-must')).isVisible() && (await go()) === '/employee/must-reads' && (await txt(T('crew-must-back'))) === 'Dashboard' && (await p.locator(T('crew-must-item')).count()) === 3 && (await txt(T('crew-must-when'))) === 'Read 12 Nov' && JSON.stringify(await p.locator(T('crew-must-tag')).allTextContents()) === JSON.stringify(['Updated', 'New']) && (await txt(T('crew-must-intro'))) === 'Sano Painting asks every crew member to read these.');
+  const gB = await box('button' + T('crew-must-gotit'));
+  ok('C12: Got it is at least 40 px tall; nothing scrolls sideways' + full, gB.height >= 40 && await noHScroll());
+  await p.screenshot({ path: OUT + `c12-must-${tag}.png` });
+  await p.locator('button' + T('crew-must-gotit')).first().click(); await p.waitForTimeout(150);
+  ok('C12: Got it on the updated one — POST …/m2/got-it, its tag goes, it reads "Read {day month}", one Got it left' + full, (await go()) === 'POST /employee/must-reads/m2/got-it' && JSON.stringify(await p.locator(T('crew-must-tag')).allTextContents()) === JSON.stringify(['New']) && /^Read \d{1,2} [A-Z][a-z]{2}$/.test(await p.locator(T('crew-must-when')).nth(1).textContent()) && (await p.locator('button' + T('crew-must-gotit')).count()) === 1);
+  await p.click(T('crew-must-back')); await p.waitForTimeout(250);
+  ok('C12: back on the Dashboard the row reads "1 thing to read"' + full, await p.locator(T('crew-pane-dashboard')).isVisible() && (await txt(T('crew-must-card-title'))) === '1 thing to read');
+  await p.click(T('crew-must-card')); await p.waitForTimeout(250);
+  await p.locator('button' + T('crew-must-gotit')).first().click(); await p.waitForTimeout(150);
+  await p.click(T('crew-must-back')); await p.waitForTimeout(250);
+  ok('C12: after the last Got it the Dashboard row is gone' + full, !(await p.locator(T('crew-must-card')).isVisible()) && await p.locator(T('crew-pane-dashboard')).isVisible());
+  await p.goto(U + '?screen=app&tab=me&must=2'); await p.waitForTimeout(300);
+  ok('C12 Me: "Must reads" under My documents — "From Sano Painting" and the count 2' + full, (await txt(T('crew-me-must') + ' .row-title')) === 'Must reads' && (await txt(T('crew-me-must') + ' .row-sub')) === 'From Sano Painting' && (await txt(T('crew-me-must') + ' .count')) === '2' && (await box(T('crew-me-must'))).y > (await box(T('crew-me-contracts'))).y);
+  await p.screenshot({ path: OUT + `c12-me-${tag}.png` });
+  await p.click(T('crew-me-must')); await p.waitForTimeout(250);
+  ok('C12 Me: the row opens Must reads (back says Me)' + full, await p.locator(T('crew-must')).isVisible() && (await txt(T('crew-must-back'))) === 'Me');
+  await p.click(T('crew-must-back')); await p.waitForTimeout(250);
+  ok('C12 Me: back lands on Me' + full, await p.locator(T('crew-pane-me')).isVisible());
+  await p.goto(U + '?screen=app&tab=me&must=all'); await p.waitForTimeout(300);
+  ok('C12 Me: all read — the row stays without a count' + full, await p.locator(T('crew-me-must')).isVisible() && !(await p.locator(T('crew-me-must') + ' .count').isVisible()));
+  await p.goto(U + '?screen=app&tab=today&must=all'); await p.waitForTimeout(300);
+  ok('C12 Dashboard: all read — no row' + full, !(await p.locator(T('crew-must-card')).isVisible()));
+  await p.goto(U + '?screen=must&must=all'); await p.waitForTimeout(300);
+  ok('C12: all read — three "✓ Got it", each dated, no tag, no button' + full, (await p.locator('span' + T('crew-must-gotit')).count()) === 3 && (await p.locator(T('crew-must-tag')).count()) === 0 && (await p.locator('button' + T('crew-must-gotit')).count()) === 0 && (await p.locator(T('crew-must-when')).allTextContents()).every(x => /^Read /.test(x)));
+  await p.goto(U + '?screen=app&tab=inbox&must=2'); await p.waitForTimeout(300);
+  ok('C12: no Inbox row for a must read (the phone is buzzed once; the Dashboard row is what stays)' + full, (await p.locator(T('crew-notif-row')).count()) >= 3 && (await p.locator(T('crew-notif-row')).allTextContents()).every(x => !/must read|to read/i.test(x)));
 
   ok('no page errors' + full, errs.length === 0); if (errs.length) console.log(errs);
   await p.close();

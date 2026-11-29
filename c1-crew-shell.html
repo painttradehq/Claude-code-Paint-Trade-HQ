@@ -438,10 +438,6 @@ textarea.tin{min-height:84px;resize:none;line-height:1.4}
 .vid-thumb .play{width:56px;height:56px;border-radius:28px;background:rgba(255,255,255,.92);color:var(--accent);display:flex;align-items:center;justify-content:center}
 .vid-thumb .play svg{width:26px;height:26px;margin-left:3px}
 .vid-cap{padding:10px 14px;font-size:14px;color:var(--text-secondary);display:flex;align-items:center;gap:8px}
-.cul{border-top:1px solid var(--border)}.cul:first-child{border-top:0}
-.cul-h{display:flex;align-items:center;justify-content:space-between;width:100%;text-align:left;padding:14px 16px;font-size:15.5px;font-weight:600;min-height:52px}
-.cul-lines{margin:0;padding:0 16px 14px 34px;color:var(--text-secondary);font-size:14.5px;line-height:1.5}
-.cul-lines li{margin:4px 0}
 
 /* ---- C7: Dashboard header (date + weather), the edge time clock, Operations, the quote view ---- */
 .hdr-kicker-row{display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0}
@@ -618,6 +614,11 @@ table.pitems tr.area td{font-weight:700;padding-top:10px}
 @keyframes dmOpen{0%,28%{max-height:0}40%,90%{max-height:44px}99%,100%{max-height:0}}
 @keyframes dmTap{0%,12%{opacity:0}18%,28%{opacity:.42}34%,100%{opacity:0}}
 @media (prefers-reduced-motion: reduce){.dm-phone *{animation:none !important}.dm-finger{display:none}.dm-panel{transform:translate(0,-50%)}.dm-scrim{opacity:1}.dm-detail{max-height:44px}.dm-dot,.dm-edge{background:var(--success)}.dm-status .on{opacity:1}.dm-status .off{opacity:0}}
+/* ---- C12 — must reads */
+.must-t{font-family:var(--font-display);font-size:18px;font-weight:600;line-height:1.25;flex:1;min-width:0}
+.must-x{font-size:15.5px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
+.ncard.bad{border-color:var(--danger)}
+.must-lead{font-size:14.5px;line-height:1.45;color:var(--text-secondary);margin:0 4px 12px}
 </style>
 </head>
 <body>
@@ -763,6 +764,13 @@ table.pitems tr.area td{font-weight:700;padding-top:10px}
         <button class="onclock hide" id="onClock" data-testid="crew-dash-onclock"></button>
       </div>
       <div class="body">
+        <div class="list hide" id="mustCard" style="margin-bottom:12px">
+          <button class="row" id="mustCardGo" data-testid="crew-must-card">
+            <span class="ico"><svg><use href="#i-file"/></svg></span>
+            <span class="row-t"><span class="row-title" id="mustCardT" data-testid="crew-must-card-title"></span><span class="row-sub" id="mustCardS" data-testid="crew-must-card-sub"></span></span>
+            <svg class="chev"><use href="#i-chev"/></svg>
+          </button>
+        </div>
         <div class="card alerts" id="alertsCard" data-testid="crew-alerts-card">
           <div class="alerts-h"><span class="ico"><svg><use href="#i-inbox"/></svg></span><div class="alerts-t" data-testid="crew-alerts-title">Get buzzed for new jobs</div><button class="edge-x" id="alertsX" data-testid="crew-alerts-dismiss" aria-label="Not now">×</button></div>
           <div class="alerts-s">Jobs, start-time changes, messages and reminders reach your phone even when the app is closed.</div>
@@ -1056,6 +1064,16 @@ table.pitems tr.area td{font-weight:700;padding-top:10px}
     <div class="form-body" id="coachBody" style="padding-top:12px"></div>
   </section>
 
+  <!-- ================= C12: MUST READS (stack) ================= -->
+  <section id="s-must" class="hide" data-testid="crew-must" style="flex:1;display:flex;flex-direction:column;min-height:0">
+    <div class="jobhdr">
+      <div class="row2"><button class="back" id="mustBack" data-testid="crew-must-back"><svg><use href="#i-back"/></svg><span id="mustBackT">Me</span></button></div>
+      <div class="job-title">Must reads</div>
+      <div class="meta" id="mustIntro" data-testid="crew-must-intro"></div>
+    </div>
+    <div class="form-body" id="mustBody" style="padding-top:12px"></div>
+  </section>
+
   <!-- ================= C6: HOW I'M GOING (stack) ================= -->
   <section id="s-going" class="hide" data-testid="crew-going" style="flex:1;display:flex;flex-direction:column;min-height:0">
     <div class="jobhdr">
@@ -1306,6 +1324,7 @@ table.pitems tr.area td{font-weight:700;padding-top:10px}
     ],
     meList: [
       { tid: 'crew-me-contracts', go: '/employee/contracts',         icon: 'i-sign',  title: 'My documents', sub: 'Contracts and policies to read and sign', count: 1 },
+      ...(q.get('must') && q.get('must') !== '0' ? [{ tid: 'crew-me-must', go: '/employee/must-reads', icon: 'i-file', title: 'Must reads', sub: '', count: 1 }] : []),   // C12 — only when the business has some
     ],
     teamList: [
       { tid: 'crew-me-events', go: '/employee/team-events', icon: 'i-cal', title: 'Team events', sub: 'Upcoming events and your RSVPs' },
@@ -1634,6 +1653,7 @@ table.pitems tr.area td{font-weight:700;padding-top:10px}
     renderClock(); renderTodayJob(); renderNotifs(); renderJobs(); showTab(tab || 'today');
     $('#edgeHandle').classList.remove('hide');
     $('#alertsCard').classList.toggle('hide', state.alertsOn);
+    renderMustCard();
     if (q.get('demo') === '1' && !demo.seen && (tab || 'today') === 'today') openDemo();   // C10 — live: the first Dashboard after the update, once
   }
   function showLogin(){ hideC5();
@@ -1691,6 +1711,7 @@ table.pitems tr.area td{font-weight:700;padding-top:10px}
     if (row.dataset.testid === 'crew-learn-validations') { openGoing(); return; }
     if (row.dataset.testid === 'crew-ops-equipment') { openEquip(); return; }
     if (row.dataset.testid === 'crew-me-events') { openEvents(); return; }
+    if (row.dataset.testid === 'crew-me-must') { openMust('me'); return; }
     if (row.dataset.testid === 'crew-inbox-message') { openFeedback(); return; }
     if (row.dataset.id && /^\/employee\/daily-report\?report=/.test(row.dataset.go)) { const n = state.notifs.find(x => x.id === row.dataset.id); if (n) { n.read = true; renderNotifs(); } openReport(row.dataset.go.split('=')[1]); return; }
     if (row.dataset.id) { const n = state.notifs.find(x => x.id === row.dataset.id); if (n) { n.read = true; renderNotifs(); } }
@@ -1763,7 +1784,7 @@ table.pitems tr.area td{font-weight:700;padding-top:10px}
     { id: 'd3', name: 'Safety agreement', status: 'ended', sent: '2026-05-01', signed: '2026-05-02', countersigned: '2026-05-02', ended: '2026-09-30', content: 'SAFETY AGREEMENT\n\nReplaced by the site safety plan of 30 Sep 2026.' },
   ];
   const cStatus = (c) => c.status === 'sent' ? { cls: 'wait', txt: 'Awaiting signature' } : c.status === 'signed' ? { cls: 'live', txt: 'Signed' } : { cls: 'ended', txt: 'Ended' };
-  function hideC5(){ ['#s-onb', '#s-profile', '#s-docs', '#s-doc', '#s-reset', '#s-notice', '#s-terms', '#s-quote', '#s-pin', '#s-mail', '#s-pdfprev', '#s-feedback', '#s-events', '#s-training', '#s-video', '#s-coaching', '#s-going', '#s-rating', '#s-equip', '#s-item'].forEach(x => $(x).classList.add('hide')); }
+  function hideC5(){ ['#s-onb', '#s-profile', '#s-docs', '#s-doc', '#s-reset', '#s-notice', '#s-terms', '#s-quote', '#s-pin', '#s-mail', '#s-pdfprev', '#s-feedback', '#s-events', '#s-training', '#s-video', '#s-coaching', '#s-must', '#s-going', '#s-rating', '#s-equip', '#s-item'].forEach(x => $(x).classList.add('hide')); }
   function stackOpen(id){ $('#s-app').classList.add('hide'); $('#s-login').classList.add('hide'); hideC5(); $(id).classList.remove('hide'); const b = $(id + ' .form-body'); if (b) b.scrollTop = 0; }
   const MARK = $('#s-login .mark').innerHTML;
   $('#pinLogin .mark').innerHTML = MARK; $('#pinMark').innerHTML = MARK;
@@ -1822,20 +1843,57 @@ table.pitems tr.area td{font-weight:700;padding-top:10px}
   $('#alertsX').addEventListener('click', () => { state.alertsOn = true; $('#alertsCard').classList.add('hide'); document.body.dataset.lastGo = 'alerts:dismissed'; });   // live: the × remembers the dismissal on the phone
   $('#alertsOn').addEventListener('click', () => { const b = $('#alertsOn'); b.textContent = 'Turning on…'; b.disabled = true; document.body.dataset.lastGo = 'POST /employee/push/subscribe'; setTimeout(() => { state.alertsOn = true; $('#alertsCard').classList.add('hide'); }, 500); });
 
+  // ---- C12: must reads — the owner's short rules; every crew member taps Got it on each one ----
+  // live: GET /employee/must-reads → [{id, title, text, read_at, updated}], POST /employee/must-reads/{id}/got-it; a new or changed one buzzes the phone once (no Inbox row); &must=2 → two of three unread, &must=all → all read, no flag → the business has none
+  const MUST_ON = !!q.get('must') && q.get('must') !== '0', MUST_ALL = q.get('must') === 'all';
+  const must = !MUST_ON ? [] : [
+    { id: 'm1', title: 'Start and finish', text: 'Be on site by 7:00 am, ready to work. Sign in on the app when you arrive and sign out when you leave.\nRunning late? Call Josh before 6:45.', read: '12 Nov', was: false },
+    { id: 'm2', title: 'In a client\'s home', text: 'Boot covers on or shoes off. No smoking or vaping on the property. Ask before you use a bathroom or a power point. Leave every room as you found it.', read: MUST_ALL ? '20 Nov' : '', was: true },
+    { id: 'm3', title: 'Safety on site', text: 'White card with you every day. Ladders footed or tied off. If you think you have found lead paint or asbestos, stop and call Josh.', read: MUST_ALL ? '20 Nov' : '', was: false },
+  ];
+  const mustUnread = () => must.filter(m => !m.read).length;
+  const mustCard = (m, read, tag, when, pre, bad) => `
+      <div class="card ncard ${bad ? 'bad' : ''}" data-testid="${pre}-item" data-must="${m.id}">
+        <div class="ncard-top"><span class="must-t" data-testid="${pre}-title">${esc(m.title)}</span>${tag ? `<span class="pill soon" data-testid="${pre}-tag">${tag}</span>` : ''}</div>
+        <div class="must-x" data-testid="${pre}-text">${esc(m.text)}</div>
+        <div class="ncard-foot"><span class="when" data-testid="${pre}-when">${when}</span>${read ? `<span class="gotit done" data-testid="${pre}-gotit">✓ Got it</span>` : `<button class="gotit" data-testid="${pre}-gotit" data-mustgot="${m.id}">Got it</button>`}</div>
+      </div>`;
+  function renderMust(){
+    $('#mustIntro').textContent = `${BIZ} asks every crew member to read these.`;
+    $('#mustBody').innerHTML = must.length ? must.map(m => mustCard(m, !!m.read, m.read ? '' : (m.was ? 'Updated' : 'New'), m.read ? 'Read ' + m.read : '', 'crew-must')).join('')
+      : '<div class="card"><div class="empty" data-testid="crew-must-empty">Nothing to read yet.</div></div>';
+  }
+  function renderMustCard(){
+    const k = mustUnread();
+    $('#mustCard').classList.toggle('hide', k === 0);
+    $('#mustCardT').textContent = k === 1 ? '1 thing to read' : `${k} things to read`;
+    $('#mustCardS').textContent = `From ${BIZ}`;
+    const row = $('[data-testid="crew-me-must"]');
+    if (row) { row.querySelector('.row-sub').textContent = `From ${BIZ}`; const c = row.querySelector('.count'); c.textContent = k; c.style.display = k ? '' : 'none'; }
+  }
+  let mustFrom = 'me';
+  function openMust(from){ mustFrom = from || 'me'; $('#mustBackT').textContent = mustFrom === 'today' ? 'Dashboard' : 'Me'; stackOpen('#s-must'); renderMust(); document.body.dataset.lastGo = '/employee/must-reads'; }
+  $('#mustBack').addEventListener('click', () => { closeTo(mustFrom); renderMustCard(); });
+  $('#mustCardGo').addEventListener('click', () => openMust('today'));
+  $('#mustBody').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-mustgot]'); if (!b) return;
+    const m = must.find(x => x.id === b.dataset.mustgot); if (!m) return;
+    m.read = new Date().toLocaleDateString('en-AU', { day: 'numeric', month: 'short' });   // live: the server's stamp
+    document.body.dataset.lastGo = `POST /employee/must-reads/${m.id}/got-it`;
+    const top = $('#mustBody').scrollTop; renderMust(); $('#mustBody').scrollTop = top; renderMustCard();
+  });
+
   // ---- onboarding (register mode: QR invite; finish mode: crew added by the owner with a temporary password) ----
-  const WELCOME = { headline: q.get('headline') === '0' ? '' : 'Welcome to the crew', culture: q.get('culture') === '1', note: q.get('note') === '0' ? '' : 'Welcome aboard. We paint for people who trust us with their homes, so we do it properly and we look after each other. Any question, ask me or Dan.', title: 'The Painting Family Mentality', intro: 'At Sano Painting, we believe that great work comes from great relationships. We\'re not just a crew - we\'re a family that supports each other on and off the job.',
-    sections: [ { title: 'Team building events', lines: ['Monthly team dinners', 'Quarterly BBQs', 'Social gatherings at local pubs', 'Team celebrations for milestones'] },
-      { title: 'Communication', lines: ['If there\'s ever a personality clash or issue, we encourage open communication. Talk it through respectfully, and if needed, bring it to Josh. We handle conflicts professionally and fairly.'] },
-      { title: 'Client interactions', lines: ['Always be polite and professional with clients. If there\'s a concern, let them know you\'ll pass it on to Josh.', '"Thanks for the feedback, I\'ll make sure Josh knows."', '"Let\'s take a moment and I\'ll call Josh to discuss this."'] } ] };
-  const onb = { step: 0, name: '', dob: '', phone: '', email: '', address: '', suburb: '', password: '', tempPw: '', gate: q.get('gate') === '1', auto: q.get('autosignin') === '1', photo: false, docs: {}, agree: false, tried: false, watched: false, open: {},
+  const WELCOME = { headline: q.get('headline') === '0' ? '' : 'Welcome to the crew', note: q.get('note') === '0' ? '' : 'Welcome aboard. We paint for people who trust us with their homes, so we do it properly and we look after each other. Any question, ask me or Dan.' };
+  const onb = { step: 0, name: '', dob: '', phone: '', email: '', address: '', suburb: '', password: '', tempPw: '', gate: q.get('gate') === '1', auto: q.get('autosignin') === '1', photo: false, docs: {}, agree: false, tried: false, watched: false, must: {},
     finish: q.get('finish') === '1',
     biz: q.get('biz') === '0' ? null : { business_name: BIZ, owner_name: 'Josh Sano', video: q.get('video') === '0' ? null : 'dQw4w9WgXcQ', welcome: WELCOME }, invalid: q.get('invalid') === '1' };
-  const hasCulture = () => !!(onb.biz && onb.biz.welcome && onb.biz.welcome.culture);   // the team page: not in Round 79; kept as an option (&culture=1)
-  const STEP_TOTAL = () => hasCulture() ? 5 : 4;
-  // step ids: 0 welcome · 1 about you · 2 photo · 3 documents · 4 our team (only with content) · 5 agree · 6 done
-  const nextStep = (n) => (n === 3 && !hasCulture()) ? 5 : n + 1;
-  const prevStep = (n) => (n === 5 && !hasCulture()) ? 3 : n - 1;
-  const stepNo = (n) => n <= 3 ? n : (hasCulture() ? n - 0 : n - 1); // 4 → 4, 5 → 5 (or 4 without culture)
+  const hasMust = () => !!onb.biz && must.length > 0;   // C12 — the step exists only when the business has must reads
+  const STEP_TOTAL = () => hasMust() ? 5 : 4;
+  // step ids: 0 welcome · 1 about you · 2 photo · 3 documents · 4 must reads (only when the business has some) · 5 agree · 6 done
+  const nextStep = (n) => (n === 3 && !hasMust()) ? 5 : n + 1;
+  const prevStep = (n) => (n === 5 && !hasMust()) ? 3 : n - 1;
+  const stepNo = (n) => n <= 3 ? n : (hasMust() ? n - 0 : n - 1); // 4 → 4, 5 → 5 (or 4 without must reads)
   function onbErrors(){
     const e = {};
     if (onb.step === 1) {
@@ -1850,6 +1908,7 @@ table.pitems tr.area td{font-weight:700;padding-top:10px}
       if (onb.password.length < 8) e.password = 'At least 8 characters.';
     }
     if (onb.step === 3) DOC_CAT.filter(d => d[2]).forEach(([k]) => { const d = onb.docs[k]; if (!d) e[k] = 'Add this one to continue.'; else if (!d.exp) e[k] = 'Add the expiry date.'; });
+    if (onb.step === 4 && must.some(m => !onb.must[m.id])) e.must = 'Tap Got it on each one to continue.';
     if (onb.step === 5 && !onb.agree) e.agree = 'Tick the agreement to continue.';
     return e;
   }
@@ -1894,9 +1953,8 @@ table.pitems tr.area td{font-weight:700;padding-top:10px}
       body = `<div class="sect">Your documents</div><div class="hint" style="margin:-6px 4px 10px">A photo or a PDF, up to 5 MB each. Only your employer and you can see them.</div><div class="card" style="padding:0">${DOC_CAT.map(([k, label, req]) => { const d = onb.docs[k]; const st = d ? { cls: 'ok', txt: d.exp ? 'Added · expires ' + d.exp : 'Added' } : { cls: '', txt: req ? 'Required' : 'Optional' }; return `<button class="drow" data-testid="crew-onb-doc-${k}" data-doc="${k}"><span class="st ${e[k] ? 'bad' : st.cls}"></span><span class="dt"><span class="dn">${label}</span><span class="ds ${e[k] ? 'bad' : ''}">${e[k] ? esc(e[k]) : st.txt}</span></span><svg class="chev"><use href="#i-chev"/></svg></button>`; }).join('')}</div>`;
       bar = `<button class="btn btn-primary" data-testid="crew-onb-next" data-onb="next">Continue</button>`;
     } else if (n === 4) {
-      const w = biz.welcome;
-      body = `<div class="sect">Our team</div><div class="card" style="padding:16px"><div class="onb-title" style="font-size:22px;margin:0 0 6px" data-testid="crew-onb-culture-title">${esc(w.title)}</div><div class="onb-sub" style="text-align:left">${esc(w.intro)}</div></div>
-        <div class="card" style="padding:0" data-testid="crew-onb-culture">${w.sections.map((sec, i) => `<div class="cul"><button class="cul-h" data-onb="toggle" data-i="${i}" data-testid="crew-onb-culture-${i}"><span>${esc(sec.title)}</span><svg class="chev" style="transform:rotate(${onb.open[i] ? 90 : 0}deg)"><use href="#i-chev"/></svg></button>${onb.open[i] ? `<ul class="cul-lines">${sec.lines.map(l => `<li>${esc(l)}</li>`).join('')}</ul>` : ''}</div>`).join('')}</div>`;
+      body = `<div class="sect">Must reads</div><div class="must-lead" data-testid="crew-onb-must-intro">${esc(biz.business_name)} asks every crew member to read these. Tap Got it on each one.</div>
+        ${(() => { const firstBad = e.must ? (must.find(m => !onb.must[m.id]) || {}).id : null; return must.map(m => mustCard(m, !!onb.must[m.id], '', '', 'crew-onb-must', m.id === firstBad) + (m.id === firstBad ? `<div class="err" style="margin:-4px 4px 12px;font-size:13px;font-weight:500;color:var(--danger)" data-testid="crew-onb-must-err">${esc(e.must)}</div>` : '')).join(''); })()}`;
       bar = `<button class="btn btn-primary" data-testid="crew-onb-next" data-onb="next">Continue</button>`;
     } else if (n === 5) {
       const bn = biz ? esc(biz.business_name) : 'your employer';
@@ -1919,7 +1977,7 @@ table.pitems tr.area td{font-weight:700;padding-top:10px}
     if (step > 1 && onb.finish) Object.assign(onb, { tempPw: 'temp-1234', password: 'painter2026', address: onb.address || '14 Wattle St', suburb: onb.suburb || 'Brunswick VIC 3056' });
     if (step >= 4) onb.docs = { driving_licence: { on: true, exp: '01/03/2027' }, white_card: { on: true, exp: '28/10/2026' } };
     if (q.get('agree') === '1') onb.agree = true;
-    onb.step = Math.min(Math.max(step, 0), 6); if (onb.step === 4 && !hasCulture()) onb.step = 5; onb.tried = false;
+    onb.step = Math.min(Math.max(step, 0), 6); if (onb.step === 4 && !hasMust()) onb.step = 5; onb.tried = false;
     stackOpen('#s-onb'); renderOnb();
   }
   function onbNext(){
@@ -2466,13 +2524,14 @@ table.pitems tr.area td{font-weight:700;padding-top:10px}
   document.body.addEventListener('click', (e) => {
     const t = e.target;
     const lg0 = t.closest('[data-legal]'); if (lg0) { e.preventDefault(); e.stopPropagation(); document.body.dataset.lastGo = lg0.dataset.legal; if (lg0.dataset.legal === '/crew-notice') { const inOnb = !!lg0.closest('#s-onb'); openNotice(inOnb ? (onb.biz ? onb.biz.business_name : 'your employer') : 'Sano Painting', inOnb ? '#s-onb' : '#s-app'); } return; }
+    const mg = t.closest('#onbBody [data-mustgot]');
+    if (mg) { onb.must[mg.dataset.mustgot] = true; const b = $('#onbBody'), top = b.scrollTop; renderOnb(); b.scrollTop = top; return; }   // C12 — sent with the join (or the finish) request
     const o = t.closest('[data-onb]');
     if (o) { e.preventDefault(); const a = o.dataset.onb;
       if (a === 'next') onbNext(); else if (a === 'back') { onb.tried = false; onb.step = Math.max(prevStep(onb.step), 0); renderOnb(); }
       else if (a === 'signin') { showLogin(); $('#email').value = onb.email || ''; } else if (a === 'photo') openPhotoSheet('onb');
       else if (a === 'agree') { onb.agree = !onb.agree; renderOnb(); } else if (a === 'showpw') { onb.showPw = !onb.showPw; renderOnb(); }
       else if (a === 'video') { onb.watched = true; renderOnb(); document.body.dataset.lastGo = 'play:welcome'; }
-      else if (a === 'toggle') { onb.open[o.dataset.i] = !onb.open[o.dataset.i]; renderOnb(); }
       else if (a === 'today') { if (state.pinDevice) showApp('today'); else openPin('set', 'app'); }   // C8 — a phone without a PIN sets one first
       else if (a === 'setpin') { openPin('set', 'app'); }
       return; }
@@ -2536,6 +2595,7 @@ table.pitems tr.area td{font-weight:700;padding-top:10px}
   else if (q.get('screen') === 'training') { showApp('ops'); openTraining(); }
   else if (q.get('screen') === 'video') { showApp('learn'); openVideo(q.get('id') || 'v3', q.get('from') || 'training'); }
   else if (q.get('screen') === 'coaching') { showApp('learn'); openCoaching(); }
+  else if (q.get('screen') === 'must') { showApp(q.get('from') === 'today' ? 'today' : 'me'); openMust(q.get('from') === 'today' ? 'today' : 'me'); }
   else if (q.get('screen') === 'going') { showApp('learn'); openGoing(); }
   else if (q.get('screen') === 'rating') { showApp('learn'); openRating(q.get('id') || 'g1'); }
   else if (q.get('screen') === 'equip') { showApp('ops'); openEquip(); if (q.get('request') === '1') openReq(); }
