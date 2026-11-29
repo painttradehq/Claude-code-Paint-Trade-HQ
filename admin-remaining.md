@@ -154,6 +154,12 @@ Everything the admin chat has specced so far is built, except the items below. O
 - The Draft card "Tick off the work" gained the line "On the job page you see what is done, who ticked it and when." — unpublished. TS_ rows removed; nothing sent; nothing changed for the audit or the review.
 - **Part 4 (Terms on the quote) still NOT STARTED** — `estimate-builder-terms.html` has not reached Emergent's chat. Josh uploads it there; no new "send" is needed, Emergent holds the brief.
 
+### 29 Nov, 10:25 UTC — checked on Josh's "check" after he was given the Terms prototype
+
+- Josh wrote "here" to Emergent at 10:10 UTC with a file. **The file Emergent read was `admin-note-must-reads-owner-side.md`** (the crew chat's older note), not `estimate-builder-terms.html`. Emergent found that page already built (`226b37d`), changed nothing, and says again that the Terms prototype has not arrived.
+- Nothing new on GitHub (`main` still `7548efa`). Emergent is stopped, waiting for input. It still asks Josh about the audit and review fixes.
+- The Terms prototype was given to Josh again as a download card.
+
 ## On hold by your call (specs exist)
 
 - **Round 77 — Dashboard home diet** (`dashboard-diet-notes.md`): superseded — Rounds 85 and 86 took the dashboard's server time on production from 10,094 ms to 270 ms (25 Oct).
