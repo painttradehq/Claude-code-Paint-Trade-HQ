@@ -146,6 +146,14 @@ Everything the admin chat has specced so far is built, except the items below. O
 - **The work, ticked off — the owner's side** (Josh: "also the other note", with `admin-note-tickoff-owner-side.md`). The crew side is Round C13, on GitHub and accepted (`361ed03`): one tick per quoted line for the whole crew, with who and when. This chat's half: a card "The work" on the job page (count, bar, areas, who and when, History on the right), the count on each job in the job list, and an owner alert "All work ticked off". **Prototype `job-work-progress.html` (51 of 51, both widths and the locked-down viewer); message `tickoff-owner-side-message.md` — SENT 29 Nov on Josh's "send it"**, watch-only as the prototype he saw. Emergent now waits for two uploads from Josh: `estimate-builder-terms.html` (Part 4, Terms) and `job-work-progress.html` (this round).
 - Also on GitHub since the last entry: Parts 1–3 of the four-part round (`main` `0cac9cb`). Part 4 (Terms) still waits for the prototype upload at Emergent.
 
+### 29 Nov, 09:40 UTC — the tick-off owner's side, checked on Josh's "check"
+
+- **BUILT and on GitHub** (`main` `7548efa`): `fd43dbc` the job page's card "The work" with History (`GET /projects/{id}/scope-progress`, `components/project/detail/JobWorkCard.tsx`); `b9d2310` the count on the job list, board and list; `a67ed5d` the alert "All work ticked off" and the tests (`tests/test_tickoff_owner_side.py`); `b4db175` the report (`memory/reports/tickoff-owner-side-report.md`). Every check passes at 1440 and 1024 on the TS_ business; the testing agent found no page errors or layout problems.
+- **Emergent's notes:** the board route now reads as the list does (one batched read; it read one job at a time before); that read is heavier because it carries each quote's lines; "The work" is a full-width card under the row that holds Crew, Equipment and Linked records; in the crew's tick route only the alert call was added and the crew tests stay green; the alert was read from the dry-run log — no real phone buzzed.
+- **Two older backend tests fail before and after** (`test_r85_speed_fixes`: the dashboard's read count is 17 against a budget of 12, and its old-vs-new payload check). Not from this round; not fixed — nothing asked for it.
+- The Draft card "Tick off the work" gained the line "On the job page you see what is done, who ticked it and when." — unpublished. TS_ rows removed; nothing sent; nothing changed for the audit or the review.
+- **Part 4 (Terms on the quote) still NOT STARTED** — `estimate-builder-terms.html` has not reached Emergent's chat. Josh uploads it there; no new "send" is needed, Emergent holds the brief.
+
 ## On hold by your call (specs exist)
 
 - **Round 77 — Dashboard home diet** (`dashboard-diet-notes.md`): superseded — Rounds 85 and 86 took the dashboard's server time on production from 10,094 ms to 270 ms (25 Oct).
