@@ -1,4 +1,4 @@
-# The work, ticked off — the owner's side — NOT SENT, waits for Josh's "send"
+# The work, ticked off — the owner's side — SENT to Emergent 29 Nov 09:10 UTC on Josh's word ("send it"), watch-only as the prototype he saw
 
 Josh, 29 Nov, with the crew chat's second note `admin-note-tickoff-owner-side.md`: "also the other note."
 
@@ -18,7 +18,7 @@ The crew chat left open whether the owner can tick or untick from the admin app.
 
 ---
 
-## The message to send
+## The message as sent (a paragraph added on top: two files are expected — `estimate-builder-terms.html` for Part 4 of the round before, `job-work-progress.html` for this one; build whichever has its file, one at a time; not an answer to the audit and review questions)
 
 # The work, ticked off — the owner's side
 
