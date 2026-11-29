@@ -1,4 +1,4 @@
-# Four parts: price refresh removed · Text polish removed · any Library item on any quote · Terms on the quote — NOT SENT, waits for Josh's "send"
+# Four parts: price refresh removed · Text polish removed · any Library item on any quote · Terms on the quote — SENT to Emergent 29 Nov 07:50 UTC on Josh's word ("first check and send the four part round too")
 
 Josh, 29 Nov, answering the parking lot:
 - Price refresh — "since Lucy is now native, not sure how this works as searching external websites requires a browser; remove this feature."
@@ -17,7 +17,7 @@ Josh, 29 Nov, answering the parking lot:
 
 ---
 
-## The message to send
+## The message as sent (three lines added on sending: it is not an answer to Emergent's audit and review questions; do Parts 1–3 and wait for the prototype before Part 4; nothing from the audit or the review)
 
 # Four parts: price refresh removed · Text polish removed · any Library item on any quote · Terms on the quote
 
