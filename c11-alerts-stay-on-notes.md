@@ -1,6 +1,6 @@
-# C11 — Alerts stay on after Sign out; the contract wording copy-protected; the drawn signature printed at full size (spec v2, 29 Nov 2026)
+# C11 — Alerts stay on after Sign out; the contract wording copy-protected; the drawn signature printed at full size (spec v2.1, 29 Nov 2026) — Part 2 of Round C12
 
-No screen changes, so no prototype change. Live facts read from `main` at e009140. Round C10 edits `app/employee/(tabs)/me.tsx` (a row, a state, a mount): re-read that file before building and find the lines by their content.
+No screen changes in this part. Live facts read from `main` at e009140; parts B and C checked by a second reader. Part 1 of this round edits `app/employee/(tabs)/me.tsx` (a row, a state, a mount): find the lines by their content.
 
 ## 1. What this round builds (Josh, 29 Nov)
 
@@ -25,7 +25,7 @@ No screen changes, so no prototype change. Live facts read from `main` at e00914
 
 **C**
 - `backend/routes/contracts.py:367–374` `_crew_sig(doc)` returns `data:image/png;base64,{row['data']}` — the stored drawing as it was sent; `_pdf_bytes` :354 prints it at `max-width:180px;max-height:60px`. The web pad sends a 2× canvas (716 × 300 at 390 wide) with a clear background; the native pad (unverified) may send a white one.
-- `sign_document` :591–599 checks the prefix, strict base64, the PNG magic bytes and 400,000 bytes — not the picture's dimensions. A 400 KB PNG can declare a very large picture, which the PDF renderer would then decode at countersign.
+- `sign_document` :591–600 checks the prefix, strict base64, the PNG magic bytes and 400,000 bytes — not the picture's dimensions. A 400 KB PNG can declare a very large picture, which the PDF renderer would then decode at countersign.
 - Pillow is in `requirements.txt` (12.1.0) and already imported in `routes/estimates_v2.py:120` and `routes/library_variants.py:14`.
 
 ## 3. A — `app/employee/(tabs)/me.tsx`
@@ -35,7 +35,7 @@ No screen changes, so no prototype change. Live facts read from `main` at e00914
 ## 4. B — the wording protected (web only; never pass `selectable`)
 
 - New `components/crew/useCopyGuard.ts`: `export function useCopyGuard(testId: string, alsoHideInPrint: string[] = [])` — Round C9's two blocks moved here unchanged in behaviour, with the test id as a parameter: the style element's id is `crew-guard-{testId}`; its CSS is the same rule for `[data-testid="{testId}"]` and everything in it, and under print hides it and each `alsoHideInPrint` id; the listeners are added in a `useFocusEffect` and removed in its cleanup. Nothing on native.
-- `quote.tsx`: the inline blocks :63–82 become `useCopyGuard('crew-quote-paper', ['crew-quote-note'])`; imports no longer needed go. Behaviour on the quote is unchanged.
+- `quote.tsx`: the inline blocks :63–82 become `useCopyGuard('crew-quote-paper', ['crew-quote-note'])`; of the imports only `useEffect` and `Platform` are no longer needed (`useCallback` and `useFocusEffect` still serve the load). Behaviour on the quote is unchanged. In the hook, build the CSS from the string at :67 as it is (it also carries `-webkit-user-select`, `-webkit-touch-callout` and `!important` on the print rule) and do not make `alsoHideInPrint` an effect dependency (a fresh array every render would re-subscribe the listeners).
 - `contracts.tsx`: `useCopyGuard('crew-contract-text')` with the other hooks (before the early returns). The list, the header, the question box, the sign sheet and the buttons stay as they are; typing in the question box, and selecting and copying inside it, still work.
 - No visual change, no new words, no new test id.
 
@@ -72,13 +72,13 @@ No screen changes, so no prototype change. Live facts read from `main` at e00914
           return b64
   ```
   Measured: a 716 × 300 pad with a small signature → 238 × 100; a wide one → 607 × 148; a white 1080 × 450 pad → 360 × 150; a dot or ink in a corner → 238 × 100; a blank pad, a picture over 4,000,000 pixels, bad base64 or a non-picture → returned unchanged.
-- `sign_document`, inside the existing PNG check: the decoded bytes must also be at least 24 long with `raw[12:16] == b"IHDR"`, and the declared width and height (`int.from_bytes(raw[16:20], "big")`, `raw[20:24]`) each between 1 and 4,000; otherwise the same 400 `Signature must be a drawn PNG image.` and nothing is written. (The pads send about 716 × 300 and 1080 × 450.)
-- Only documents countersigned from now on print the cut drawing; stored PDFs are not made again. `_pdf_bytes`, the box size, the admin routes and `services/pdf.py` are untouched.
+- `sign_document`, inside the existing PNG check: the decoded bytes must also be at least 24 long with `raw[12:16] == b"IHDR"`, and the declared width and height (`int.from_bytes(raw[16:20], "big")`, `raw[20:24]`) each between 1 and 4,000 and together at most 4,000,000 pixels (the size `_trim_sig` will open); otherwise the same 400 `Signature must be a drawn PNG image.` and nothing is written. (The pads send about 716 × 300 and 1080 × 450.)
+- Only documents countersigned from now on print the cut drawing; stored PDFs are not made again (the one exception is as today: a stored copy that cannot be read is rendered again on request, :530–533). `_pdf_bytes`, the box size, the admin routes and `services/pdf.py` are untouched.
 
 ## 6. Tests — `tests/test_c9_crew_contract_sign.py` (add; keep its fixture and teardown)
 
-1. `_trim_sig` in process, pictures made with Pillow in the test: the five measured cases above come out at the measured sizes (±2 px), the cut still contains ink, and the four "unchanged" cases return the input.
-2. Sign refused, 400 with the exact line, the document still `sent`, no `private_files` row: a PNG header declaring 5000 × 5000; PNG magic bytes with no `IHDR`. Add them to the existing refusals' parameter list.
+1. `_trim_sig` in process, pictures made with Pillow in the test: a small signature on a clear 716 × 300 pad, the same on a white 1080 × 450 pad, a dot and ink in a corner come out at the measured sizes (±2 px); for a wide stroke the cut is the ink's own box plus the margin each side (the size depends on the stroke); every cut still contains ink; the four "unchanged" cases return the input.
+2. Sign refused, 400 with the exact line, the document still `sent`, no `private_files` row: a PNG header declaring 5000 × 5000; PNG magic bytes with no `IHDR`; a header declaring 3000 × 3000. Add them to the existing refusals' parameter list (:89–94) with an id each.
 3. The existing drawn sign (the 2 × 2 PNG) still returns 200.
 
 Run only through `backend/scripts/run_tests.sh` with the five contract files (`test_c9_crew_contract_sign.py`, `test_r22_contracts.py`, `test_r78_contracts.py`, `test_r87_fix_h.py`, `test_contract_crew_copy_inproc.py`), before and after; counts from the runner's own summary line. Never a bare `pytest`. No full-suite run this round.
@@ -91,9 +91,9 @@ A test browser cannot always make a real push subscription. Where it cannot, sta
 2. **A — Back in, nothing to do**: A signs in again → no `crew-alerts-card`; the Me switch on; one `POST /api/employee/push/subscriptions` went out.
 3. **A — The next person takes over**: A signs out, TS_ crew B (same business, made for the check) signs in on the same browser → a `POST /api/employee/push/subscriptions` with B's token; the endpoint has exactly one row, B's.
 4. **A — The switch still turns them off**: B turns the Me switch off → the `DELETE`, `unsubscribe` once, no row left; the card is back on the Dashboard (unless dismissed on this phone). After Sign out the PIN device is forgotten and the old token refused, as today.
-5. **B — The wording**: on a `sent` TS_ document and on a `signed` one: `getComputedStyle` of `crew-contract-text` and of a nested piece of it reads `user-select: none`; `getSelection().selectAllChildren(el)` then `toString()` yields none of its words; `copy`, `cut` and `contextmenu` dispatched on it come back `defaultPrevented`; a select-all of the page then `copy` on `document.body` comes back `defaultPrevented`; under print media it is not visible. The question box takes typing, and a `copy` with the selection inside it is not prevented. On the list, on Me and on the job page a `copy` is not prevented.
+5. **B — The wording**: on a `sent` TS_ document and on a `signed` one: `getComputedStyle` of `crew-contract-text` and of a nested piece of it reads `user-select: none`; `getSelection().selectAllChildren(el)` then `toString()` yields none of its words; `copy`, `cut` and `contextmenu` dispatched on it come back `defaultPrevented`; a select-all of the page then `copy` on `document.body` comes back `defaultPrevented`; under print media it is not visible. On the `sent` one (the only one with a question box) the box takes typing, and a `copy` with the selection inside it is not prevented. On the list, on Me and on the job page a `copy` is not prevented.
 6. **B — The quote as before**: Round C9's §6.4 checks again (style, select-all, copy / cut / contextmenu, print, the job page still copies).
-7. **C — The print**: a TS_ document signed on the pad with a **small** drawing (a stroke across about a quarter of the pad), countersigned through the API; page 1 of the owner's `GET …/pdf` rendered to a picture: the drawing's ink is at least 80 px wide at 96 px to the inch (it is under 45 today). Save that picture and the crew copy's page 1 as `memory/reports/roundC11/signed-small-owner.png` and `signed-small-crew.png` (committed — `test_reports/` is not on GitHub). The stored `private_files` row still holds the drawing at its full pad size.
+7. **C — The print**: a TS_ document signed on the pad with a **small** drawing (a stroke across about a quarter of the pad), countersigned through the API; page 1 of the owner's `GET …/pdf` rendered to a picture: the drawing's ink is at least 80 px wide at 96 px to the inch (it is under 45 today). Save that picture and the crew copy's page 1 as `memory/reports/roundC12/signed-small-owner.png` and `signed-small-crew.png` (committed — `test_reports/` is not on GitHub). The stored `private_files` row still holds the drawing at its full pad size.
 8. **Housekeeping**: the diff is `app/employee/(tabs)/me.tsx`, `app/employee/contracts.tsx`, `app/employee/project/[id]/quote.tsx`, new `components/crew/useCopyGuard.ts`, `backend/routes/contracts.py`, `backend/tests/test_c9_crew_contract_sign.py` and nothing else in code; `app/admin/*` untouched; TS_ rows deleted, 0 left; no `rm -rf` outside `memory/tmp` and `/tmp`; nothing published.
 
 ## 8. What's new — Draft (never published)
@@ -107,7 +107,7 @@ Card title **Alerts stay on, contracts stay put**. Text: "Phone alerts now stay 
 3. **A phone belongs to whoever signed in last** (already the server's rule).
 4. **The wording is protected; the job page stays copyable** (Josh, 29 Nov: "let them") so a crew member can copy an address or a paint name. No watermark, no screenshot blocking (Josh: "no need").
 5. **The cut is made at print time on the server**, so the record keeps the full drawing and both pads (web, phone) are covered by one function.
-6. **A drawing may be at most 4,000 px a side.**
+6. **A drawing may be at most 4,000 px a side and 4,000,000 pixels.**
 
 ## 10. Test ids
 

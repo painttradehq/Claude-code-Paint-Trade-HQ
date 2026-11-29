@@ -6,7 +6,7 @@ From the crew chat, 29 Nov 2026. Josh approved this feature ("this is good … l
 
 A business owner writes a short list of **must reads** — a title and a few lines each (start and finish times, the rules in a client's home, safety). Every crew member reads each one in the crew app and taps **Got it**; the app records who and when. Joining the crew requires a Got it on each; people already on the crew get a row on their Dashboard until they have read them, and one buzz on their phone.
 
-The crew side is built by the crew chat's round (C12, on the shared Emergent job). **This note is the other half: the page where the owner writes them and sees who has read what.** Until that page exists, no business has any must reads and the crew see nothing.
+The crew side is built by the crew chat's Round C12 (Part 3), sent to the shared Emergent job on 29 Nov. **This note is the other half: the page where the owner writes them and sees who has read what.** Until that page exists, no business has any must reads and the crew see nothing.
 
 ## Order
 
@@ -14,13 +14,13 @@ Build this **after the crew round is on GitHub and accepted** — it adds the st
 
 ## What the crew round gives you (backend)
 
-- `GET /admin/crew-app-settings` → `onboarding.must_reads: [{id, title, text, updated_at}]` (in the owner's order; empty by default).
+- `GET /admin/crew-app-settings` → `onboarding.must_reads: [{id, title, text, rev, updated_at}]` (in the owner's order; empty by default; `rev` goes up each time the words change).
 - `PUT /admin/crew-app-settings` with `{onboarding: {must_reads: [{id?, title, text}]}}` — the whole list every time, in the order to show.
   - An item sent with its `id` is the same must read; sent without one it is new; one left out is removed.
   - Changing an item's title or words makes it **unread again for every crew member** and buzzes their phones once. Saving without changing the words does neither.
   - Limits: 12 items; title 1–80 characters; words 1–1,500 characters; plain text, line breaks kept.
   - A refused save is the existing 400 `{field: "must_reads", message}` with one of: "Add up to 12 must reads." · "Each must read needs a title and some words." · "A title is at most 80 characters." · "The words are at most 1,500 characters."
-- `GET /admin/crew-app-settings/must-reads/status` → `{crew_total, items: [{id, title, read: n, unread: [{id, name}]}]}` — current crew only (not removed, not waiting for approval).
+- `GET /admin/crew-app-settings/must-reads/status` → `{crew_total, items: [{id, title, read: n, unread: [{id, name}]}]}` — everyone on the crew except removed people, people waiting for approval, red-flagged accounts and the owner's own row. Someone the owner added who has not signed in yet is counted, as not read.
 
 ## What to build (admin app only)
 

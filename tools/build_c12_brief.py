@@ -8,7 +8,7 @@ def spec(name):
     return s.replace('{{SIZE}}', SIZE).replace('{{MD5}}', MD5)
 c10, c11, c12 = spec('c10-crew-demo-notes.md'), spec('c11-alerts-stay-on-notes.md'), spec('c12-must-reads-notes.md')
 for s in (c10, c11, c12):
-    assert '{{' not in s
+    assert '{{SIZE}}' not in s and '{{MD5}}' not in s
 header = f'''Round C12 — one round for the crew app, in three parts. **It replaces the Round C10 message of 28 Nov** (saved under `memory/specs/crew/`, nothing built): stop waiting for the 260,072-byte prototype; the demo is Part 1 here, with this round's prototype.
 
 - **Part 1 (spec C10): the crew demo** — once after the update, two small moving pictures show where the time clock went and how to see the whole job line by line; replayable from Me.
@@ -18,7 +18,7 @@ header = f'''Round C12 — one round for the crew app, in three parts. **It repl
 Save this file as `memory/specs/crew/c12-round-message.md` and the three specs below as `memory/specs/crew/c10-crew-demo-notes.md` (over the saved one), `c11-alerts-stay-on-notes.md` and `c12-must-reads-notes.md` (each runs from its "# C1x —" line to the next spec's title or the end). The prototype is the `C12-prototype-UPLOAD-THIS.html` uploaded with this brief ({SIZE} bytes, md5 {MD5}): save it over `memory/specs/crew/c1-crew-shell.html`. If it has not arrived when you read this, or its size or md5 differ, save this brief and the specs and wait for it; do not build from an older shell.
 
 Rules for this round:
-1. **Order and commits**: Part 1, then Part 2, then Part 3; at least one commit per part (its code and its tests together), the part named in the commit message. Each part touches only the files its own spec lists (C10 §4, C11 §3–§6, C12 §4–§5). Later parts edit files an earlier part edited (`app/employee/(tabs)/me.tsx`, `(tabs)/dashboard.tsx`): find the lines by their content, not by the line numbers in the specs. If something you need is not on a part's list, stop and say so in the report rather than widening.
+1. **Order and commits**: Part 1, then Part 2, then Part 3; at least one commit per part (its code and its tests together), the part named in the commit message. Each part touches only the files its own spec lists (C10: its opening paragraph and §4; C11: §3–§6; C12: §10). Later parts edit files an earlier part edited (`app/employee/(tabs)/me.tsx`, `(tabs)/dashboard.tsx`): find the lines by their content, not by the line numbers in the specs. If something you need is not on a part's list, stop and say so in the report rather than widening.
 2. **Never**: anything under `app/admin/*`; a new package; an env change; an image or video file; a notice, banner or pop-up the specs do not name. The crew app has no AI of any kind. Every string is in the specs, exact.
 3. **If the round cannot be finished in one go**, finish the part in hand and stop there: never leave a part half-built. The report says which parts are done.
 4. **Screen checks**: testing agent at **390 × 844 first, then 360 × 800**, with a **phone user agent and touch**, on the `TS_` tenant, seeded and reached only through the dry-run test server (`PTHQ_TEST_BASE_URL` set), never the preview backend. The lists: C10 §6 (1–10), C11 §7 (1–8), C12 §6 (1–7). Once Part 1 is built, every other screen check sets the demo's key before signing in (C10 §6.10), or the demo sits over the Dashboard.
