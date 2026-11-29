@@ -10,7 +10,7 @@ The crew side is built by the crew chat's Round C12 (Part 3), sent to the shared
 
 ## Order
 
-Build this **after the crew round is on GitHub and accepted** — it adds the storage, the checks and the two routes this page calls. Building both at once would have two rounds editing `services/crew_app_settings.py` and `routes/crew_app_settings.py`. The crew chat will tell Josh when it is accepted.
+**The crew round is on GitHub and accepted (29 Nov, `main` at 0443cab; Part 3 is commit 8aece60) — this page can be built now.** The storage, the checks and the two routes it calls exist and are tested (`backend/tests/test_c12_must_reads.py`); `services/crew_app_settings.py` and `routes/crew_app_settings.py` should not need changing.
 
 ## What the crew round gives you (backend)
 

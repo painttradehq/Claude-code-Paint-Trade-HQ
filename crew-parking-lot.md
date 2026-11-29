@@ -213,3 +213,9 @@ Everything above this line is history; most of it is built (push, invites, flagg
 - 6 (scope tick-off, owner sees progress, daily report starts from the ticks): **yes** → its own round, prototype first.
 - 7 ("must read" welcome sections with a Got it each): **yes** → its own round, prototype first.
 - Order from here: C10 (running) → C11 (held for "send") → must-read (smaller) → tick-off (larger; both have an admin half for the admin chat).
+
+### After Round C12 (29 Nov, main 0443cab)
+- Built and accepted: the crew demo; alerts stay on after Sign out; contract wording copy-protected; drawn signature at full size; must reads (crew side).
+- Must reads waits on the owner's page (admin chat, `admin-note-must-reads-owner-side.md`).
+- Small leftovers: Got it filled vs outlined (Josh to say); the tag after a "changed" refusal; "the team" in the push words; a real-phone pass for the demo, the pad and a push.
+- Next: scope tick-off (prototype first).
