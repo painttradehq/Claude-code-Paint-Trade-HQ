@@ -134,6 +134,13 @@ Everything the admin chat has specced so far is built, except the items below. O
 - **The four-part round SENT** (`cleanup-and-terms-message.md`) on Josh's word. He uploads `estimate-builder-terms.html` to Emergent for Part 4.
 - **Read at Emergent, not this chat's rounds:** the crew chat's Round C13 (scope tick-off) is done; Josh ran a Security Audit and a Code Review there himself. Emergent is asking him whether to fix them. **The audit's medium finding is `routes/blobs.py`**: files are served by an unguessable link with no sign-in and a one-year public cache, including crew document PDFs (`employee_file`). That route is open on purpose for the client's quote page, the completion report, emails and the PDF renderer, so a blanket "sign in to read" would break those — the fix has to close the private kinds only. The low finding (the attempt limit keyed on a header the caller can fake) depends on what the hosting sends; a wrong fix can count every user as one address. Both need a written fix, not a yes at Emergent. The review's findings are all crew-app files — the crew chat's.
 
+### 29 Nov, 08:50 UTC — the four-part round, checked on Josh's "check"
+
+- **Parts 1–3 BUILT in the preview** (commits `cc19498` price refresh removed, `d64f18a` Text polish removed, `d260e8e` any Library item on any quote, `f7a00cb` a follow-up; not on GitHub yet — `main` is `96da567`). The testing agent passed every check at 1440 and 1024.
+- **Part 4 (Terms on the quote) NOT STARTED** — Emergent has not received `estimate-builder-terms.html` and is waiting for it, as told. Josh uploads it there.
+- **Emergent's notes:** `POST /materials/ai-refresh` answers 405, the three GETs 404; it also removed the product form's sentence "Refresh products updates retail only."; **the Help guide's short description still says "quote polishing"** (it asks whether to remove it); old "Products refreshed" rows no longer show in Recent activity; **the printed quote was not opened for the other-side lines** (the check was that they add and price in the builder); the What's new lines go in with Part 4; the same seven older backend tests fail before and after.
+- Nothing was changed for the security audit or the code review.
+
 ## On hold by your call (specs exist)
 
 - **Round 77 — Dashboard home diet** (`dashboard-diet-notes.md`): superseded — Rounds 85 and 86 took the dashboard's server time on production from 10,094 ms to 270 ms (25 Oct).
