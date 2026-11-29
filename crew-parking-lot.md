@@ -219,3 +219,8 @@ Everything above this line is history; most of it is built (push, invites, flagg
 - Must reads waits on the owner's page (admin chat, `admin-note-must-reads-owner-side.md`).
 - Small leftovers: Got it filled vs outlined (Josh to say); the tag after a "changed" refusal; "the team" in the push words; a real-phone pass for the demo, the pad and a push.
 - Next: scope tick-off (prototype first).
+
+### After Round C13 (29 Nov, main 96da567)
+- Built and accepted: scope tick-off (crew side) — ticks, counts, the bar, the daily report from today's ticks.
+- Waits on the admin chat: the owner's view of progress and the "all ticked" alert (handover 28); ids on added-work lines.
+- Still open from the list of 29 Nov: a real-phone pass (now also the demo, must reads and ticks); the Terms gate before launch; a set-your-password link in the invite email; the crew notice's "emergency contact" line; the order-dependent test failures; Got it filled vs outlined.
