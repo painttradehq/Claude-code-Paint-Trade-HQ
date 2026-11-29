@@ -872,6 +872,32 @@ async function run(b, W, H, tag) {
   await p.goto(U + '?screen=app&tab=inbox&must=2'); await p.waitForTimeout(300);
   ok('C12: no Inbox row for a must read (the phone is buzzed once; the Dashboard row is what stays)' + full, (await p.locator(T('crew-notif-row')).count()) >= 3 && (await p.locator(T('crew-notif-row')).allTextContents()).every(x => !/must read|to read/i.test(x)));
 
+  // ---- C13: tick-off on the job page ----
+  await p.goto(U + '?screen=job&id=j1'); await p.waitForTimeout(300);
+  ok('C13 job: a tick on each of the 8 quoted lines, none on added work; the bar reads "1 of 8 done"; each area carries its count' + full, (await p.locator(T('crew-scope-tick')).count()) === 8 && (await p.locator(T('crew-scope-added') + ' ' + T('crew-scope-tick')).count()) === 0 && (await txt(T('crew-scope-progress'))) === '1 of 8 done' && JSON.stringify(await p.locator(T('crew-scope-area-done')).allTextContents()) === JSON.stringify(['1 of 3', '0 of 2', '0 of 2', '0 of 1']));
+  ok('C13 job: the first line is ticked — "Done by Tom · Fri 10 Oct"; the others are not' + full, (await p.locator(T('crew-scope-tick')).first().getAttribute('aria-checked')) === 'true' && (await txt(T('crew-scope-done'))) === 'Done by Tom · Fri 10 Oct' && (await p.locator(T('crew-scope-tick') + '[aria-checked="true"]').count()) === 1);
+  const tkB = await box(T('crew-scope-tick'));
+  ok('C13 job: the tick is at least 44 × 44 to tap; nothing scrolls sideways' + full, tkB.width >= 44 && tkB.height >= 44 && await noHScroll());
+  await p.locator(T('crew-scope-tick')).nth(1).scrollIntoViewIfNeeded(); const topBefore = await p.evaluate(() => document.getElementById('jobBody').scrollTop);
+  await p.locator(T('crew-scope-tick')).nth(1).click(); await p.waitForTimeout(200);
+  ok('C13 job: a tap on the second tick marks it — the POST, "Done by you · today", 2 of 8, the area 2 of 3; the line did not open and the page did not jump' + full, (await go()) === 'POST /projects/mine/j1/scope/lines/0-1/done true' && (await p.locator(T('crew-scope-tick')).nth(1).getAttribute('aria-checked')) === 'true' && (await p.locator(T('crew-scope-done')).nth(1).textContent()) === 'Done by you · today' && (await txt(T('crew-scope-progress'))) === '2 of 8 done' && (await txt(T('crew-scope-area-done'))) === '2 of 3' && (await p.locator(T('crew-scope-line')).nth(1).getAttribute('aria-expanded')) === 'false' && Math.abs((await p.evaluate(() => document.getElementById('jobBody').scrollTop)) - topBefore) <= 2);
+  await p.screenshot({ path: OUT + `c13-job-${tag}.png` });
+  await p.locator(T('crew-scope-line')).nth(1).click(); await p.waitForTimeout(200);
+  ok('C13 job: a tap on the line itself still opens its detail and leaves the tick alone' + full, (await p.locator(T('crew-scope-line')).nth(1).getAttribute('aria-expanded')) === 'true' && (await p.locator(T('crew-scope-tick')).nth(1).getAttribute('aria-checked')) === 'true');
+  await p.locator(T('crew-scope-tick')).nth(1).click(); await p.waitForTimeout(200);
+  ok('C13 job: a second tap takes the tick off — back to 1 of 8' + full, (await go()) === 'POST /projects/mine/j1/scope/lines/0-1/done false' && (await p.locator(T('crew-scope-tick')).nth(1).getAttribute('aria-checked')) === 'false' && (await txt(T('crew-scope-progress'))) === '1 of 8 done');
+  await p.goto(U + '?screen=job&id=j1&ticks=all'); await p.waitForTimeout(300);
+  ok('C13 job: every line done — "8 of 8 done" in green, each area "n of n"' + full, (await txt(T('crew-scope-progress'))) === '8 of 8 done' && (await p.locator(T('crew-scope-progress') + '.all').count()) === 1 && (await p.locator(T('crew-scope-area-done') + '.all').count()) === 4);
+  await p.goto(U + '?screen=job&id=j1&ticks=0'); await p.waitForTimeout(300);
+  ok('C13 job: a quote whose lines cannot be keyed — no ticks, no bar, no counts; the lines still open' + full, (await p.locator(T('crew-scope-tick')).count()) === 0 && (await p.locator(T('crew-scope-progress')).count()) === 0 && (await p.locator(T('crew-scope-area-done')).count()) === 0 && (await p.locator(T('crew-scope-line')).count()) === 8);
+  await p.locator(T('crew-scope-line')).first().click(); await p.waitForTimeout(150);
+  ok('…and a line opens as before' + full, (await p.locator(T('crew-scope-line')).first().getAttribute('aria-expanded')) === 'true');
+  await p.goto(U + '?screen=report-new&project=j1&ticks=mine'); await p.waitForTimeout(300);
+  ok('C13 report: "What was done" starts from the lines I ticked today on that job, with the one line under them' + full, JSON.stringify(await p.locator('#rfBody input[data-key="done"]').evaluateAll(els => els.map(e => e.value))) === JSON.stringify(['Living room: Ceiling', 'Hallway: Walls']) && (await txt(T('crew-report-done-from'))) === 'From the lines you ticked today. Change them if you need to.');
+  await p.screenshot({ path: OUT + `c13-report-${tag}.png` });
+  await p.goto(U + '?screen=report-new&project=j1'); await p.waitForTimeout(300);
+  ok('C13 report: nothing ticked by me today — one empty line, no extra words (another person\'s tick does not count)' + full, JSON.stringify(await p.locator('#rfBody input[data-key="done"]').evaluateAll(els => els.map(e => e.value))) === JSON.stringify(['']) && (await p.locator(T('crew-report-done-from')).count()) === 0);
+
   ok('no page errors' + full, errs.length === 0); if (errs.length) console.log(errs);
   await p.close();
 }
