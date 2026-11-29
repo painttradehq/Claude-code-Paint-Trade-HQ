@@ -107,6 +107,22 @@ Everything the admin chat has specced so far is built, except the items below. O
 - **AI credits: see what you have used and buy more** (Josh, 28 Nov: "we need to add an area that users can track their credit use and buy more credit if they want to"). **Today:** each business has a daily allowance counted in tokens (300,000 unless changed), and the business can raise it itself in Lucy's setup — so it does not limit what the app pays. When it runs out Lucy says "Today's AI allowance is used up — it resets at midnight". The last 30 days of use show in her setup, in tokens. Nothing is sold. **What it needs:** a unit a painter understands (credits, not tokens); how many each plan includes (Lucy is in Small business 179 and Enterprise 249, `pricing.md`); a "used this month · left" view; a top-up paid through Stripe (Billing is built and Stripe-tested); what Lucy says at zero, with a way to buy more from that spot; owner-only buying, as Billing is. The allowance field a business edits itself goes — the plan and the top-ups set it. **Waits on:** the cost round (`lucy-cost-emergent-message.md`) and the pricing item below. Prototype first.
 - **AI pricing — investigate and set** (Josh, 28 Nov: "we need to investigate and establish pricing"). **Inputs:** the cost round's table (real US$ per task on each model), the model Josh picks from it, and the plan prices (59 / 179 / 249 AUD). **To settle:** credits included in each plan a month; the price and size of a top-up pack; the margin over the real AI cost; whether unused credits carry over; the cost is in US$ and the price in AUD. **Order:** cost round → pick the model → pricing → the credits screen.
 
+### Josh's answers on the parking lot — 29 Nov
+
+**Dropped (his "no"):** Connect your own AI account ("no to this, as now Lucy is native"); Duplicate a quote for a repeat client; a reference / work order number on a quote ("we already have this as the estimate number"); Know when an invoice is paid — pay by card and "I've paid" ("no to this; in future we will add Stripe payments and will remove the bank transfer").
+
+**Later (his word):** AI credits — see use and buy more ("will do this later"), and with it what the packages include and what a top-up costs.
+
+**Do (written, waits for "send" — `cleanup-and-terms-message.md`):** price refresh removed; Text polish removed; any Library item on any quote; Terms on the quote, editable per quote (prototype `estimate-builder-terms.html`).
+
+**Do, design next (prototype first):**
+- **The presentation as its own file** — "we need to still see it in the estimate builder the way it is if it's turned on, but the client will receive it as a separate file attached to the estimate email." With the company line and artwork at the bottom of the quote, from his 25 Nov ask.
+- **A supplier's price list read by Lucy** — "users ask the supplier to provide the price list of retail and the trade price; it can be uploaded into Lucy and Lucy will read and add/update the prices." New: Lucy takes a file, not only a photo. Takes the place of *Import supplier price lists* (B-057).
+
+**Explained to him, waiting for a yes or no:** after sending a quote, Done goes to the Quotes list; Mark as paid / Record payment inside the invoice editor, including on a draft.
+
+**Noted for the future (his words):** Stripe payments on invoices; bank transfer removed then.
+
 ## On hold by your call (specs exist)
 
 - **Round 77 — Dashboard home diet** (`dashboard-diet-notes.md`): superseded — Rounds 85 and 86 took the dashboard's server time on production from 10,094 ms to 270 ms (25 Oct).

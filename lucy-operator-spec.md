@@ -484,3 +484,10 @@ Josh: "One more small thing goes with the next round: tell Lucy not to draft any
 On Josh's "send": `lucy-effort-and-no-contracts-message.md` — effort back to normal, Lucy drafting contracts and consents only on Enterprise (Lucy only, connector untouched), and the crew's PDF copy of a contract as pictures. Emergent accepted it (queued).
 
 **Read at Emergent before sending:** the crew chat's Round C9 had just reported done — crew sign by drawing (the drawn signature now prints on the signed contract PDF, `routes/contracts.py`), and **the crew Quote screen copy-protected** (nothing on the paper can be selected, copied, cut or printed; web only). Two lines were added to Part 3 for it: the drawn signature prints as part of the locked page; the C9 contract tests stay green. C9 protected the crew's Quote screen, not the contract screen — the note `crew-chat-note-contract-copy-protect.md` for the crew chat still stands.
+
+## 34. Josh's answers on the parking lot (29 Nov) — what touches Lucy
+
+- **Price refresh: remove** (he read "AI pricing" on the list as this feature; the pricing of Lucy's use stays for later with AI credits). In its place, later: a supplier's price list uploaded to Lucy, who reads it and adds or updates Library prices — a design job, Lucy taking a file and not only a photo.
+- **Text polish: remove** — "now Lucy is operable in all pages".
+- **Connect your own AI account: no** — "now Lucy is native".
+- Both removals are Parts 1 and 2 of `cleanup-and-terms-message.md` (not sent). The rest of his answers are in `admin-remaining.md`.
