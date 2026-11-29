@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Archive anything — delete forever only in the Archive — Paint Trade HQ</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500..700&family=Inter:wght@400..700&family=IBM+Plex+Mono:wght@400..700&display=swap');
+:root{ --accent:#4B3E86; --accent-bg:#F1EEFA; --accent-ink:#34295E; --success:#1C8A4B; --success-bg:#E7F6ED; --warning:#B45309; --warning-bg:#FCF0E1; --danger:#C6382E; --danger-bg:#FBEAEA; --bg:#FAF9F6; --surface:#FFFFFF; --surface-sunken:#F4F2EE; --border:#E7E3DA; --border-strong:#D8D3C7; --text-primary:#1E1C1A; --text-secondary:#6B675F; --text-muted:#9B968A; --font-display:'Fraunces',Georgia,serif; --font-body:'Inter',-apple-system,sans-serif; --font-mono:'IBM Plex Mono',Consolas,monospace; }
+*{ box-sizing:border-box; } html,body{ margin:0; background:var(--bg); color:var(--text-primary); font-family:var(--font-body); font-size:14px; }
+button{ font:inherit; cursor:pointer; }
+/* prototype bar — not part of the app */
+.pbar{ position:sticky; top:0; z-index:100; background:#1E1C1A; color:#fff; padding:8px 16px; font-size:12.5px; }
+.pbar .r{ display:flex; gap:8px; align-items:center; flex-wrap:wrap; } .pbar .r + .r{ margin-top:7px; }
+.pbar b{ font-weight:600; margin-right:4px; }
+.pbar button{ border:1px solid #55514a; background:none; color:#d9d5cc; border-radius:999px; padding:4px 11px; font-size:12px; } .pbar button.on{ background:#fff; color:#1E1C1A; border-color:#fff; font-weight:600; }
+.pbar .fig{ color:#a8a399; } .pbar .fig span{ color:#fff; font-family:var(--font-mono); font-weight:600; margin:0 12px 0 4px; transition:color .2s; } .pbar .fig span.chg{ color:#F5C26B; }
+/* shell */
+.app{ display:grid; grid-template-columns:230px minmax(0,1fr); min-height:calc(100vh - 70px); }
+.side{ background:var(--surface); border-right:1px solid var(--border); padding:18px 14px; }
+.brand{ display:flex; align-items:center; gap:10px; padding:4px 4px 16px; } .brand .tile{ width:34px; height:34px; border-radius:9px; background:var(--accent); color:#fff; display:flex; align-items:center; justify-content:center; font-family:var(--font-display); font-weight:700; } .brand b{ font-family:var(--font-display); font-size:16px; display:block; } .brand span{ font-size:11.5px; color:var(--text-muted); }
+.nav{ display:flex; align-items:center; gap:10px; padding:9px 10px; border-radius:9px; font-size:14px; color:var(--text-secondary); border:none; background:none; width:100%; text-align:left; } .nav.go{ color:var(--text-primary); } .nav.on{ background:var(--accent-bg); color:var(--accent-ink); font-weight:600; } .nav i{ width:16px; height:16px; border:1.5px solid currentColor; border-radius:4px; opacity:.55; flex:0 0 16px; } .nav:disabled{ cursor:default; }
+.main{ padding:26px 40px 90px; min-width:0; }
+h1{ font-family:var(--font-display); font-weight:600; font-size:32px; margin:0 0 4px; letter-spacing:-.01em; } .sub{ color:var(--text-secondary); font-size:13.5px; margin-bottom:18px; max-width:760px; }
+.tbl{ background:var(--surface); border:1px solid var(--border); border-radius:14px; overflow:hidden; max-width:1140px; }
+.th,.tr{ display:grid; grid-template-columns:120px minmax(0,1.4fr) minmax(0,1fr) 120px 130px; gap:12px; padding:11px 16px; align-items:center; }
+.th{ background:var(--surface-sunken); font-size:11px; letter-spacing:.08em; text-transform:uppercase; font-weight:600; color:var(--text-muted); }
+.tr{ border-top:1px solid var(--border); cursor:pointer; font-size:13.5px; } .tr:hover{ background:#FCFBF8; } .tr.sel{ background:var(--accent-bg); } .tr.none{ cursor:default; color:var(--text-muted); display:block; }
+.num{ font-family:var(--font-mono); font-weight:600; } .mut{ color:var(--text-muted); font-size:12.5px; } .amt{ font-family:var(--font-mono); text-align:right; }
+.st{ display:inline-block; font-size:11.5px; font-weight:600; border-radius:999px; padding:3px 10px; background:var(--surface-sunken); color:var(--text-secondary); white-space:nowrap; } .st.ok{ background:var(--success-bg); color:var(--success); } .st.warn{ background:var(--warning-bg); color:var(--warning); } .st.info{ background:var(--accent-bg); color:var(--accent-ink); }
+.ell{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; min-width:0; }
+/* the record's own drawer (the app's — drawn simply) */
+.scrim{ position:fixed; inset:var(--pbar-h,0px) 0 0 0; background:rgba(20,16,10,.28); z-index:60; display:none; } .scrim.on{ display:block; }
+.drawer{ position:fixed; top:var(--pbar-h,0px); right:0; bottom:0; width:440px; max-width:94vw; background:var(--surface); border-left:1px solid var(--border); z-index:61; padding:20px 22px; overflow:auto; transform:translateX(102%); transition:transform .18s ease; } .drawer.on{ transform:none; }
+.dh{ display:flex; align-items:flex-start; gap:10px; } .dh .x{ margin-left:auto; border:1px solid var(--border-strong); background:var(--surface); border-radius:8px; width:32px; height:32px; }
+.dh h2{ font-family:var(--font-mono); font-size:19px; margin:0; } .dh .mut{ margin-top:2px; }
+.big{ font-family:var(--font-display); font-size:30px; font-weight:600; margin:16px 0 2px; }
+.agrid{ display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:16px; }
+.atile{ border:1px dashed var(--border-strong); background:var(--surface); border-radius:10px; padding:12px; text-align:left; font-size:13px; font-weight:600; color:var(--text-muted); display:flex; align-items:center; gap:9px; cursor:default; } .atile i{ width:16px; height:16px; border:1.5px solid currentColor; border-radius:4px; opacity:.5; flex:0 0 16px; }
+.dfoot{ margin-top:18px; padding-top:14px; border-top:1px solid var(--border); }
+.fbtn{ height:38px; padding:0 14px; border-radius:9px; border:1px solid var(--border-strong); background:var(--surface); font-weight:600; font-size:13.5px; }
+.marklist{ margin-top:8px; border:1px solid var(--border); border-radius:10px; overflow:hidden; } .marklist button{ display:block; width:100%; text-align:left; border:none; border-top:1px solid var(--border); background:var(--surface); padding:10px 12px; font-size:13.5px; } .marklist button:first-child{ border-top:none; } .marklist button.cur{ color:var(--text-muted); cursor:default; } .marklist button:not(.cur):hover{ background:#FCFBF8; }
+.alink{ border:none; background:none; color:var(--text-secondary); font-size:13px; font-weight:600; padding:0; margin-top:16px; text-decoration:underline; text-underline-offset:2px; }
+/* job page */
+.crumb{ font-size:13px; color:var(--text-muted); margin-bottom:10px; } .crumb button{ border:none; background:none; color:var(--accent); font-weight:600; padding:0; }
+.card{ background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:18px 22px; max-width:900px; margin-bottom:14px; } .card.ghost{ border-style:dashed; color:var(--text-muted); font-size:13px; }
+.plink{ display:block; margin:18px auto 0; border:none; background:none; font-size:13px; font-weight:600; color:var(--text-secondary); text-decoration:underline; text-underline-offset:2px; max-width:900px; }
+/* the Archive page */
+.tabs{ display:flex; gap:4px; flex-wrap:wrap; margin-bottom:12px; } .tabs button{ display:inline-flex; align-items:center; gap:8px; height:34px; padding:0 14px; border-radius:999px; border:none; background:none; color:var(--text-secondary); font-weight:600; font-size:13.5px; } .tabs button.on{ background:var(--accent-bg); color:var(--accent-ink); } .tabs button span{ font-family:var(--font-mono); font-size:11px; padding:1px 7px; border-radius:999px; background:var(--surface-sunken); color:var(--text-secondary); }
+.ath,.atr{ display:grid; grid-template-columns:112px minmax(0,1fr) 150px 150px 110px 256px; gap:12px; padding:11px 16px; align-items:center; }
+.ath{ background:var(--surface-sunken); font-size:11px; letter-spacing:.08em; text-transform:uppercase; font-weight:600; color:var(--text-muted); }
+.atr{ border-top:1px solid var(--border); font-size:13.5px; }
+.kp{ display:inline-flex; align-items:center; gap:6px; font-size:12px; font-weight:600; padding:3px 9px; border-radius:999px; } .kp::before{ content:''; width:6px; height:6px; border-radius:3px; background:currentColor; }
+.kp.estimate{ background:var(--accent-bg); color:var(--accent-ink); } .kp.invoice{ background:#FBF1DC; color:#8A5A00; } .kp.project{ background:#E4EDFA; color:#1F4E9C; } .kp.client{ background:#E4F3E8; color:#1F6B33; }
+.linked{ font-size:12px; color:#8A5A00; font-weight:600; margin-top:3px; }
+.abtns{ display:flex; gap:6px; justify-content:flex-end; } .abtn{ height:30px; padding:0 10px; border-radius:8px; border:1px solid var(--border-strong); background:var(--surface); font-size:12.5px; font-weight:600; white-space:nowrap; } .abtn.del{ color:var(--danger); } .abtn:disabled{ opacity:.45; cursor:not-allowed; color:var(--text-muted); }
+/* the app's confirm */
+.cscrim{ position:fixed; inset:0; background:rgba(20,16,10,.45); z-index:200; display:none; align-items:center; justify-content:center; } .cscrim.on{ display:flex; }
+.confirm{ background:var(--surface); border-radius:14px; padding:22px; width:460px; max-width:92vw; } .confirm h3{ font-family:var(--font-display); font-weight:700; font-size:19px; margin:0 0 8px; overflow-wrap:anywhere; } .confirm p{ font-size:13.5px; color:var(--text-secondary); line-height:1.5; margin:0; } .confirm p b{ color:var(--warning); }
+.cbtns{ display:flex; justify-content:flex-end; gap:8px; margin-top:18px; } .cbtn{ height:38px; padding:0 14px; border-radius:9px; border:1px solid var(--border-strong); background:var(--surface); font-weight:600; font-size:13.5px; } .cbtn.go{ background:var(--accent); border-color:var(--accent); color:#fff; } .cbtn.danger{ background:var(--danger); border-color:var(--danger); color:#fff; }
+.toast{ position:fixed; left:50%; bottom:28px; transform:translateX(-50%); background:#1E1C1A; color:#fff; padding:11px 18px; border-radius:10px; font-size:13.5px; z-index:210; display:none; max-width:92vw; } .toast.on{ display:block; }
+@media (max-width:1100px){ .app{ grid-template-columns:76px minmax(0,1fr); } .side .brand div, .nav span{ display:none; } .main{ padding:22px 20px 90px; } .th,.tr{ grid-template-columns:104px minmax(0,1.3fr) 110px 110px; } .th .c3,.tr .c3{ display:none; } .ath,.atr{ grid-template-columns:100px minmax(0,1fr) 130px 88px; } .ath .c3,.atr .c3,.ath .c5,.atr .c5{ display:none; } .abtn .w{ display:none; } }
+</style>
+</head>
+<body>
+<div class="pbar" data-testid="pbar">
+  <div class="r"><b>Prototype</b>
+    <button data-scene="invoice">1 · Archive a paid invoice</button>
+    <button data-scene="quote">2 · Archive an accepted quote</button>
+    <button data-scene="project">3 · Archive a project</button>
+    <button data-scene="archive">4 · The Archive</button>
+    <button data-scene="reset" style="margin-left:auto">Start again</button>
+  </div>
+  <div class="r fig" data-testid="figures">What your Dashboard counts — collected this month <span data-testid="fig-collected"></span> accepted quotes <span data-testid="fig-accepted"></span> live projects <span data-testid="fig-live"></span></div>
+</div>
+<div class="app">
+  <aside class="side">
+    <div class="brand"><div class="tile">P</div><div><b>Paint Trade HQ</b><span>Sample Painting Co</span></div></div>
+    <button class="nav" disabled><i></i><span>Dashboard</span></button>
+    <button class="nav go" data-nav="quotes" data-testid="nav-quotes"><i></i><span>Estimates</span></button>
+    <button class="nav go" data-nav="invoices" data-testid="nav-invoices"><i></i><span>Invoices</span></button>
+    <button class="nav go" data-nav="projects" data-testid="nav-projects"><i></i><span>Live projects</span></button>
+    <button class="nav" disabled><i></i><span>Clients</span></button>
+    <button class="nav go" data-nav="archive" data-testid="nav-archive"><i></i><span>Archive</span></button>
+  </aside>
+  <main class="main" id="main" data-testid="main"></main>
+</div>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" data-testid="drawer" aria-label="Record"></aside>
+<div class="cscrim" id="cscrim" data-testid="confirm-scrim"><div class="confirm" data-testid="confirm" role="dialog"></div></div>
+<div class="toast" id="toast" data-testid="toast"></div>
+
+<script>
+const $ = (s, r=document) => r.querySelector(s); const $$ = (s, r=document) => [...r.querySelectorAll(s)];
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const money = (n) => '$' + Number(n).toLocaleString('en-AU', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const ST = { draft: ['Draft', ''], sent: ['Sent', 'info'], accepted: ['Accepted', 'ok'], declined: ['Declined', ''], on_hold: ['On hold', 'warn'], paid: ['Paid', 'ok'], partial: ['Part paid', 'warn'], in_progress: ['In progress', 'info'], quoted: ['Not started', ''], done: ['Done', 'ok'] };
+
+/* sample records — one test job that went all the way through, among real ones */
+const seed = () => ({
+  quotes: [
+    { id: 'EST-0038', client: 'Nguyen', what: '4 Wattle Ct — exterior', total: 6200, status: 'accepted' },
+    { id: 'EST-0033', client: 'Baker', what: '9 Mill St — fence', total: 980, status: 'sent' },
+    { id: 'EST-0031', client: 'Test client', what: '12 Sample St — interior repaint', total: 8450, status: 'accepted' },
+    { id: 'EST-0029', client: 'Lee', what: '3 Bay Rd — deck', total: 1450, status: 'draft' },
+  ],
+  invoices: [
+    { id: 'INV-0053', client: 'Nguyen', what: 'Deposit — EST-0038', total: 1860, status: 'sent', paid: 0, quote: 'EST-0038' },
+    { id: 'INV-0047', client: 'Test client', what: 'Progress — EST-0031', total: 3380, status: 'partial', paid: 1000, quote: 'EST-0031' },
+    { id: 'INV-0042', client: 'Test client', what: 'Deposit — EST-0031', total: 2535, status: 'paid', paid: 2535, quote: 'EST-0031' },
+    { id: 'INV-0040', client: 'Harper family', what: 'Final — EST-0027', total: 4210, status: 'paid', paid: 4210 },
+  ],
+  projects: [
+    { id: 'P-NGUYEN', name: 'Nguyen — exterior', client: 'Nguyen', where: '4 Wattle Ct', total: 6200, status: 'quoted', quote: 'EST-0038' },
+    { id: 'P-TEST', name: 'Test client — interior repaint', client: 'Test client', where: '12 Sample St', total: 8450, status: 'in_progress', quote: 'EST-0031' },
+    { id: 'P-HARPER', name: 'Harper family — whole house', client: 'Harper family', where: '8 Rose Ave', total: 14200, status: 'in_progress' },
+  ],
+});
+let DB = seed(), page = 'invoices', openId = null, jobId = null, tab = 'all', markOpen = false, toastT = null, when = 0;
+const KIND = { quotes: 'estimate', invoices: 'invoice', projects: 'project' };
+const live = (k) => DB[k].filter(r => r.status !== 'archived');
+const archived = () => ['quotes', 'invoices', 'projects'].flatMap(k => DB[k].filter(r => r.status === 'archived').map(r => ({ ...r, k }))).sort((a, b) => b.archivedAt - a.archivedAt);
+const find = (id) => { for (const k of ['quotes', 'invoices', 'projects']) { const r = DB[k].find(x => x.id === id); if (r) return [r, k]; } return [null, null]; };
+
+/* the figures: an archived record counts nowhere */
+function figures(){
+  const f = { collected: money(live('invoices').reduce((n, i) => n + i.paid, 0)), accepted: String(live('quotes').filter(q => q.status === 'accepted').length), live: String(live('projects').filter(p => p.status === 'in_progress').length) };
+  for (const k in f){ const el = $(`[data-testid="fig-${k}"]`); const was = el.textContent; el.textContent = f[k]; if (was && was !== f[k]){ el.classList.add('chg'); setTimeout(() => el.classList.remove('chg'), 1600); } }
+}
+
+function render(){
+  $$('[data-nav]').forEach(b => b.classList.toggle('on', b.dataset.nav === page));
+  const m = $('#main');
+  if (page === 'archive') m.innerHTML = archivePage();
+  else if (page === 'projects' && jobId) m.innerHTML = jobPage();
+  else m.innerHTML = listPage();
+  wire(); figures();
+}
+function listPage(){
+  const T = { quotes: ['Estimates', 'Click an estimate to open it.'], invoices: ['Invoices', 'Click an invoice to open it.'], projects: ['Live projects', 'Click a project to open it.'] }[page];
+  const rows = live(page);
+  return `<h1>${T[0]}</h1><div class="sub">${T[1]}</div><div class="tbl" data-testid="list">
+    <div class="th"><span>${page === 'projects' ? 'Project' : 'Number'}</span><span>Client</span><span class="c3">For</span><span>Status</span><span style="text-align:right">${page === 'projects' ? 'Quoted' : 'Total'}</span></div>` +
+    (rows.length ? rows.map(r => `<div class="tr${openId === r.id ? ' sel' : ''}" data-row="${r.id}" data-testid="row-${r.id}"><span class="${page === 'projects' ? 'ell' : 'num'}">${page === 'projects' ? esc(r.name.split(' — ')[1] || r.name) : r.id}</span><span class="ell">${esc(r.client)}</span><span class="c3 ell mut">${esc(r.what || r.where)}</span><span><span class="st ${ST[r.status][1]}">${ST[r.status][0]}</span></span><span class="amt">${money(r.total)}</span></div>`).join('') : '<div class="tr none">Nothing here.</div>') + `</div>`;
+}
+function jobPage(){
+  const p = DB.projects.find(x => x.id === jobId);
+  return `<div class="crumb"><button data-testid="job-back">Live projects</button> › ${esc(p.name)}</div><h1>${esc(p.name)}</h1><div class="sub">${esc(p.client)} · ${esc(p.where)} · <span class="st ${ST[p.status][1]}">${ST[p.status][0]}</span></div>
+    <div class="card ghost">The project page as it is today — site, crew, money, variations, expenses, paint, the work.</div>
+    <button class="plink" data-testid="project-archive">Archive project</button>`;
+}
+
+/* ---- the drawers ---- */
+function openDrawer(id){
+  openId = id; markOpen = false; const [r, k] = find(id); if (!r) return;
+  drawDrawer(); $('#drawer').classList.add('on'); $('#scrim').classList.add('on'); render();
+}
+function drawDrawer(){
+  const [r, k] = find(openId); const inv = k === 'invoices';
+  const tiles = inv ? (r.paid < r.total ? ['Record payment', 'Send reminder'] : []).concat(['Copy invoice link', 'Download PDF']) : (r.status === 'accepted' ? ['Copy public link', 'Resend email', 'Download PDF', 'Create another invoice', 'Open live project'] : ['Copy public link', 'Resend email', 'Download PDF', 'Create live project']);
+  const marks = [['draft', 'Draft'], ['sent', 'Sent'], ['accepted', 'Accepted'], ['declined', 'Declined'], ['on_hold', 'On hold'], ['archived', 'Archived']];
+  $('#drawer').innerHTML = `<div class="dh"><div><h2>${r.id}</h2><div class="mut">${esc(r.client)} · ${esc(r.what)}</div></div><button class="x" data-testid="drawer-close" aria-label="Close">✕</button></div>
+    <div class="big">${money(r.total)}</div><span class="st ${ST[r.status][1]}">${ST[r.status][0]}</span>${inv && r.paid ? `<span class="mut" style="margin-left:8px">${money(r.paid)} recorded as paid</span>` : ''}
+    <div class="agrid">${tiles.map(tl => `<button class="atile" tabindex="-1"><i></i>${tl}</button>`).join('')}</div>
+    <div class="dfoot">${inv
+      ? `<button class="fbtn" tabindex="-1" style="color:var(--text-muted);border-style:dashed;cursor:default">Open invoice</button><br><button class="alink" data-testid="invoice-archive">Archive invoice</button>`
+      : `<button class="fbtn" data-testid="mark-as">Mark as ${markOpen ? '▴' : '▾'}</button>${markOpen ? `<div class="marklist" data-testid="mark-list">${marks.map(([s, l]) => `<button data-mark="${s}" class="${s === r.status ? 'cur' : ''}" data-testid="mark-${s}">${l}${s === r.status ? ' · now' : ''}</button>`).join('')}</div>` : ''}`}</div>`;
+  $('[data-testid="drawer-close"]').onclick = closeDrawer;
+  const a = $('[data-testid="invoice-archive"]'); if (a) a.onclick = () => askArchive(openId);
+  const mk = $('[data-testid="mark-as"]'); if (mk) mk.onclick = () => { markOpen = !markOpen; drawDrawer(); };
+  const ar = $('[data-testid="mark-archived"]'); if (ar) ar.onclick = () => askArchive(openId);
+}
+function closeDrawer(){ openId = null; $('#drawer').classList.remove('on'); $('#scrim').classList.remove('on'); render(); }
+
+/* ---- archive: anything, whatever is on it ---- */
+const madeFrom = (qid) => ({ jobs: DB.projects.filter(p => p.quote === qid), invs: DB.invoices.filter(i => i.quote === qid) });
+const words = (jobs, invs) => [jobs ? (jobs === 1 ? 'project' : `${jobs} projects`) : '', invs ? (invs === 1 ? (jobs ? 'an invoice' : 'invoice') : `${invs} invoices`) : ''].filter(Boolean).join(' and ');
+function askArchive(id){
+  const [r, k] = find(id);
+  if (k === 'invoices') return confirmBox(`Archive ${r.id}?`, r.paid ? `It moves to the Archive. <b>${money(r.paid)} recorded as paid</b> leaves your figures until you restore it.` : 'It moves to the Archive and leaves your lists and figures. Restore brings it back as it was.', 'Archive', 'go', () => doArchive(id, 'Invoice archived.'));
+  if (k === 'quotes'){
+    const mf = madeFrom(id); const jobs = mf.jobs.filter(p => p.status !== 'archived').length, invs = mf.invs.filter(i => i.status !== 'archived').length;
+    if (r.status !== 'accepted' && !jobs && !invs) return doArchive(id, 'Marked Archived');   // as today: no question on a plain quote
+    return confirmBox(`Archive ${r.id}?`, 'It moves to the Archive and leaves your figures. Restore brings it back as it was.' + (jobs || invs ? ` Its ${words(jobs, invs)} ${jobs + invs === 1 ? 'stays where it is' : 'stay where they are'} — archive ${jobs + invs === 1 ? 'it' : 'them'} too if ${jobs + invs === 1 ? 'it' : 'they'} should leave your figures as well.` : ''), 'Archive', 'go', () => doArchive(id, 'Marked Archived'));
+  }
+  return confirmBox('Archive this project?', `“${esc(r.name)}” moves to the Archive. It leaves Live projects, the calendar, the crew app and your figures. Its quote and invoices stay where they are, and hours already clocked stay on the timesheets. Restore brings it back as it was.`, 'Archive project', 'go', () => { jobId = null; doArchive(id, 'Project archived.'); }, 'Keep it');
+}
+function doArchive(id, msg){
+  const [r] = find(id); r.archivedFrom = r.status; r.status = 'archived'; r.archivedAt = ++when;
+  $('#drawer').classList.remove('on'); $('#scrim').classList.remove('on'); openId = null; render(); say(msg);
+}
+
+/* ---- the Archive: the only place with Delete forever ---- */
+function held(r){   // a quote is held while anything made from it still exists, archived or not
+  if (r.k !== 'quotes') return null; const mf = madeFrom(r.id); const j = mf.jobs.length, i = mf.invs.length; if (!j && !i) return null;
+  const w = [j ? (j === 1 ? 'a project' : `${j} projects`) : '', i ? (i === 1 ? 'an invoice' : `${i} invoices`) : ''].filter(Boolean).join(' and ');
+  return `Has ${w} — delete ${j + i === 1 ? 'it' : 'them'} first`;
+}
+function rowText(r){
+  if (r.k === 'quotes') return { num: r.id, title: r.id, mono: true, sub: `${esc(r.what)} · was ${ST[r.archivedFrom][0]}`, amt: r.total };
+  if (r.k === 'invoices') return { num: r.id, title: r.id, mono: true, sub: (r.paid ? `Paid ${money(r.paid)}` + (r.paid < r.total ? ` · ${money(r.total - r.paid)} never collected` : '') : 'Was sent') + (r.quote ? ` · from ${r.quote}` : ''), amt: r.total };
+  return { num: r.id, title: esc(r.name), mono: false, sub: `${esc(r.where)} · was ${ST[r.archivedFrom][0]}`, amt: r.total };
+}
+function archivePage(){
+  const all = archived(); const n = (k) => all.filter(r => r.k === k).length;
+  const TABS = [['all', 'All', all.length], ['quotes', 'Estimates', n('quotes')], ['invoices', 'Invoices', n('invoices')], ['projects', 'Projects', n('projects')], ['clients', 'Clients', 0], ['equipment', 'Equipment', 0], ['reports', 'Daily reports', 0], ['ratings', 'Ratings', 0]];
+  const rows = all.filter(r => tab === 'all' || r.k === tab);
+  return `<h1>Archive</h1><div class="sub" data-testid="ar-sub">${n('quotes')} estimate${n('quotes') === 1 ? '' : 's'} · ${n('invoices')} invoice${n('invoices') === 1 ? '' : 's'} · ${n('projects')} project${n('projects') === 1 ? '' : 's'} · 0 clients · 0 items of equipment · 0 deleted items. Restore to bring one back, or delete it forever.</div>
+    <div class="tabs" data-testid="ar-tabs">${TABS.map(([k, l, c]) => `<button data-tab="${k}" data-testid="ar-tab-${k}" class="${tab === k ? 'on' : ''}">${l}<span>${c}</span></button>`).join('')}</div>
+    <div class="tbl" data-testid="ar-table"><div class="ath"><span>Type</span><span>Item</span><span class="c3">Client / who</span><span>Archived</span><span class="c5" style="text-align:right">Amount</span><span></span></div>` +
+    (rows.length ? rows.map(r => { const x = rowText(r), h = held(r); return `<div class="atr" data-testid="ar-row-${x.num}">
+      <span><span class="kp ${KIND[r.k]}">${{ quotes: 'Estimate', invoices: 'Invoice', projects: 'Project' }[r.k]}</span></span>
+      <span style="min-width:0"><div class="${x.mono ? 'num' : ''}" style="${x.mono ? '' : 'font-weight:600'}">${x.title}</div><div class="mut ell">${x.sub}</div>${h ? `<div class="linked" data-testid="ar-linked-${x.num}">🔗 ${h}</div>` : ''}</span>
+      <span class="c3 ell">${esc(r.client)}</span><span>Archived today<div class="mut">by Josh</div></span><span class="c5 amt">${money(x.amt)}</span>
+      <span class="abtns"><button class="abtn" data-restore="${r.id}" data-testid="ar-restore-${x.num}">↺<span class="w"> Restore</span></button><button class="abtn del" data-del="${r.id}" data-testid="ar-delete-${x.num}" ${h ? `disabled title="${h}"` : 'title="Delete forever"'}>🗑<span class="w"> Delete forever</span></button></span></div>`; }).join('')
+      : `<div class="tr none" data-testid="ar-empty" style="text-align:center;padding:30px 16px"><b style="color:var(--text-primary)">${tab === 'all' ? 'The archive is empty' : 'Nothing archived here'}</b><br><span class="mut">Archive something and it shows up here.</span></div>`) + `</div>`;
+}
+function restore(id){
+  const [r, k] = find(id); r.status = r.archivedFrom; delete r.archivedFrom; delete r.archivedAt; render();
+  say(k === 'invoices' ? `Invoice ${r.id} restored as ${ST[r.status][0]}.` : k === 'quotes' ? `Estimate ${r.id} restored as ${ST[r.status][0]}.` : `${r.name} restored to Live projects.`);
+}
+function askDelete(id){
+  const [r, k] = find(id);
+  if (k === 'invoices') return confirmBox(`Delete invoice ${r.id} forever?`, `This permanently removes ${esc(r.client)}'s invoice and can't be undone.` + (r.paid ? ` <b>${money(r.paid)} recorded as paid</b> goes with it.` : ''), 'Delete forever', 'danger', () => del(id, `Invoice ${r.id} deleted forever.`), 'Cancel');
+  if (k === 'quotes') return confirmBox(`Delete estimate ${r.id} forever?`, `This permanently removes ${esc(r.client)}'s estimate and can't be undone.`, 'Delete forever', 'danger', () => del(id, `Estimate ${r.id} deleted forever.`), 'Cancel');
+  return confirmBox(`Delete ${esc(r.name)} forever?`, `The project goes for good, with its variations, expenses, equipment and paint list. Hours already clocked stay on the timesheets. This can't be undone.`, 'Delete forever', 'danger', () => del(id, `${r.name} deleted forever.`), 'Cancel');
+}
+function del(id, msg){ const [, k] = find(id); DB[k] = DB[k].filter(x => x.id !== id); render(); say(msg); }
+
+/* ---- the app's own confirm ---- */
+let onYes = null;
+function confirmBox(title, body, yes, kind, fn, no = 'Keep it'){
+  onYes = fn; $('[data-testid="confirm"]').innerHTML = `<h3 data-testid="confirm-title">${title}</h3><p data-testid="confirm-body">${body}</p><div class="cbtns"><button class="cbtn" data-testid="confirm-no">${no}</button><button class="cbtn ${kind}" data-testid="confirm-yes">${yes}</button></div>`;
+  $('#cscrim').classList.add('on'); $('[data-testid="confirm-no"]').onclick = closeConfirm; $('[data-testid="confirm-yes"]').onclick = () => { const f = onYes; closeConfirm(); f && f(); };
+  $('[data-testid="confirm-no"]').focus();
+}
+function closeConfirm(){ $('#cscrim').classList.remove('on'); onYes = null; }
+function say(m){ const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 3600); }
+
+function wire(){
+  $$('[data-row]').forEach(el => el.onclick = () => { if (page === 'projects'){ jobId = el.dataset.row; render(); } else openDrawer(el.dataset.row); });
+  const b = $('[data-testid="job-back"]'); if (b) b.onclick = () => { jobId = null; render(); };
+  const pa = $('[data-testid="project-archive"]'); if (pa) pa.onclick = () => askArchive(jobId);
+  $$('[data-tab]').forEach(el => el.onclick = () => { tab = el.dataset.tab; render(); });
+  $$('[data-restore]').forEach(el => el.onclick = () => restore(el.dataset.restore));
+  $$('[data-del]').forEach(el => el.onclick = () => askDelete(el.dataset.del));
+}
+function goPage(p){ closeConfirm(); $('#drawer').classList.remove('on'); $('#scrim').classList.remove('on'); openId = null; jobId = null; page = p; render(); }
+$$('[data-nav]').forEach(b => b.onclick = () => goPage(b.dataset.nav));
+$('#scrim').onclick = closeDrawer;
+$('#cscrim').onclick = (e) => { if (e.target.id === 'cscrim') closeConfirm(); };
+document.addEventListener('keydown', (e) => { if (e.key !== 'Escape') return; if ($('#cscrim').classList.contains('on')) closeConfirm(); else if ($('#drawer').classList.contains('on')) closeDrawer(); });
+$$('[data-scene]').forEach(b => b.onclick = () => {
+  const s = b.dataset.scene;
+  if (s === 'reset'){ DB = seed(); tab = 'all'; when = 0; goPage('invoices'); openDrawer('INV-0042'); return; }
+  if (s === 'invoice'){ goPage('invoices'); if (find('INV-0042')[0] && find('INV-0042')[0].status !== 'archived') openDrawer('INV-0042'); }
+  if (s === 'quote'){ goPage('quotes'); if (find('EST-0031')[0] && find('EST-0031')[0].status !== 'archived'){ openDrawer('EST-0031'); markOpen = true; drawDrawer(); } }
+  if (s === 'project'){ goPage('projects'); const p = find('P-TEST')[0]; if (p && p.status !== 'archived'){ jobId = 'P-TEST'; render(); } }
+  if (s === 'archive'){ tab = 'all'; goPage('archive'); }
+});
+const barH = () => document.documentElement.style.setProperty('--pbar-h', $('.pbar').offsetHeight + 'px'); barH(); window.addEventListener('resize', barH);
+window.__aa = { status: (id) => (find(id)[0] || {}).status || null, has: (id) => !!find(id)[0] };
+render(); openDrawer('INV-0042');
+</script>
+</body>
+</html>

@@ -160,12 +160,14 @@ Everything the admin chat has specced so far is built, except the items below. O
 - Nothing new on GitHub (`main` still `7548efa`). Emergent is stopped, waiting for input. It still asks Josh about the audit and review fixes.
 - The Terms prototype was given to Josh again as a download card.
 
-### 29 Nov — Delete forever for paid records (Josh: "we need a way to delete records such as the estimates and invoices that have a paid mark … test records … affecting the revenue calculation")
+### 29 Nov — Archive anything; Delete forever only in the Archive (Josh: "we need a way to delete records such as the estimates and invoices that have a paid mark … test records … affecting the revenue calculation")
 
 - **Why it is impossible today** (app repo `7548efa`): a paid invoice can't be archived and only an archived one can be deleted; no route takes a payment back off; an accepted quote can't be archived, and a quote with a job or a raised invoice can't change status; a client with any of them can't be deleted. Only Start fresh clears them.
-- **Proposed, not sent:** one owner-only door, **Delete forever**, in the invoice's drawer (when money is recorded) and the quote's drawer (accepted, or with a job or invoice). A panel on the right lists what goes and what stays and asks for the number to be typed. An invoice goes with its payments and credit notes; a quote goes with its job and every invoice. Refused for card payments. Every existing rule, Lucy and the Archive page stay as they are.
-- **Prototype `delete-forever.html`** (120 of 120 — 1440, 1024 and the locked-down viewer); **message `delete-forever-message.md` — DRAFT, waits for Josh's "send"** and for Part 4 (Terms) to clear at Emergent.
-- **For Josh to know:** the next invoice number is counted from the newest invoice, so deleting the newest one frees its number — true of today's Delete forever too; not changed.
+- **First proposal, not taken:** an owner-only Delete forever tile on the record with a panel listing what goes (`delete-forever.html`, removed).
+- **Josh's decision, 29 Nov:** "All documents such as estimates, invoices, projects — regardless of whether they have payment records — are archivable, and if so the numbers like paid invoices and all are taken off the dashboard revenue and all, and only come back if the action is undone. And the Archive is the only place that has the Delete forever option."
+- **Written to that:** Archive works on every quote, invoice and project, each on its own; an archived record counts nowhere and Restore puts it back exactly (the status it had is remembered); projects get an archive (today they can only be deleted) and a Projects tab in the Archive; Delete forever leaves the drawers, the project page and Lucy; in the Archive an invoice and a project can always be deleted forever, a quote is held while anything made from it still exists.
+- **Prototype `archive-anything.html`** (183 of 183 — 1440, 1024 and the locked-down viewer); **message `archive-anything-message.md` — DRAFT, waits for Josh's "send"** and for Part 4 (Terms) to clear at Emergent. Note for the crew chat: `crew-chat-note-archived-projects.md` (an archived project leaves the crew app; server only).
+- **Left as today, told to Josh:** who can do it (the owner and office admins who can archive and delete now); clients keep their own Delete on an archived client; the next invoice number is counted from the newest invoice, so deleting the newest one frees its number.
 
 ## On hold by your call (specs exist)
 
