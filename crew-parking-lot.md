@@ -224,3 +224,8 @@ Everything above this line is history; most of it is built (push, invites, flagg
 - Built and accepted: scope tick-off (crew side) — ticks, counts, the bar, the daily report from today's ticks.
 - Waits on the admin chat: the owner's view of progress and the "all ticked" alert (handover 28); ids on added-work lines.
 - Still open from the list of 29 Nov: a real-phone pass (now also the demo, must reads and ticks); the Terms gate before launch; a set-your-password link in the invite email; the crew notice's "emergency contact" line; the order-dependent test failures; Got it filled vs outlined.
+
+### After Round C14 was sent (30 Nov, main 59944df)
+- Sent, not yet built or read: the job page's spacing (three files, no backend).
+- Open for Josh: when a job is named after its address, the line under the name repeats that address after the client's name — show the client's name alone there? Not built.
+- **New, from the admin chat's plan (waiting for Josh's Option A or B there):** closing `GET /api/blobs/{id}` for crew documents and signatures means the crew app's browser "View" on a crew document has to fetch the file with the sign-in token instead of opening the bare link; under Option B (profile photos closed too) every crew photo on screen needs the same. That part is the crew chat's. Not specced: it depends on which option he picks and on the admin round's route shape being on GitHub first.
