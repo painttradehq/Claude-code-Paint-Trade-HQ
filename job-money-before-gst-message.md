@@ -1,4 +1,4 @@
-# Job money: profit before GST · an honest budget line — DRAFT, NOT SENT (waits for Josh's "send")
+# Job money: profit before GST · an honest budget line — SENT to Emergent 30 Nov 01:01 UTC on Josh's word ("send job money too and I will upload the file"), queued behind the photos-and-documents answer
 
 Josh, 30 Nov, with a screenshot of a job's Job money card and another Claude account's check of it (that account can read the job's records; it logged B-092 and B-093): "Before you do anything I want you to check this yourself first, and if you found it too, fix it."
 
@@ -23,13 +23,13 @@ From the code only (app repo `59944df`). Josh's own records were not read — hi
 
 ---
 
-## The message for Emergent
+## The message as sent
 
 # Job money: profit before GST · an honest budget line
 
 **Josh's rules, first:** no test runs on his account — not signed in to, not read, not written; every database read carries the TS_ business's own filter; seed only through the dry-run server; TS_ rows only, removed after; nothing leaves.
 
-From the admin chat. A round of its own, one at a time. It is not an answer to your audit and review questions; change nothing for them. Josh uploads `job-money-before-gst.html` with this message — save it as `memory/specs/projects/job-money-before-gst.html`. Build the card as the prototype's "Fixed" view shows: same words, same order. The yellow marks, the note above the card and the black bar are the prototype's own. **If the file is not with you yet, wait for it.**
+From the admin chat. A round of its own, queued behind Josh's answer on photos and documents: give your plan for that first and stop there, as told — then build this round once its file is with you. One at a time; the two do not mix. Build on the tree as it stands after the archive round: an archived invoice or quote still counts nowhere here. Josh uploads `job-money-before-gst.html` with this message — save it as `memory/specs/projects/job-money-before-gst.html`. Build the card as the prototype's "Fixed" view shows: same words, same order. The yellow marks, the note above the card and the black bar are the prototype's own. **If the file is not with you yet, wait for it.**
 
 **The fault:** on a job whose quote charges GST, Job money takes revenue with the GST in it (`invoiced_total` adds each invoice's `total`) and costs as typed, and takes overhead on the GST-inclusive figure. The GST a business collects is not its income, so profit and margin show too high. On Josh's example: $39,413.81 and 47% shown; $33,302.88 and 43.6% before GST.
 
