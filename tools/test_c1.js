@@ -898,6 +898,20 @@ async function run(b, W, H, tag) {
   await p.goto(U + '?screen=report-new&project=j1'); await p.waitForTimeout(300);
   ok('C13 report: nothing ticked by me today — one empty line, no extra words (another person\'s tick does not count)' + full, JSON.stringify(await p.locator('#rfBody input[data-key="done"]').evaluateAll(els => els.map(e => e.value))) === JSON.stringify(['']) && (await p.locator(T('crew-report-done-from')).count()) === 0);
 
+  // ---- C14: the job page breathes ----
+  await p.goto(U + '?screen=job&id=j1&long=1'); await p.waitForTimeout(300);
+  const gapOf = (a, b) => p.evaluate(([x, y]) => { const A = document.querySelector(x).getBoundingClientRect(), B = document.querySelector(y).getBoundingClientRect(); return Math.round(B.top - A.bottom); }, [a, b]);
+  ok('C14 job header: the address sits 6 px under the name, the buttons at least 20 px under the address, on a job whose words wrap' + full, (await gapOf('#jobTitle', '#jobAddr')) >= 5 && (await gapOf('#jobAddr', '.job-acts')) >= 20 && (await p.evaluate(() => document.getElementById('jobAddr').getBoundingClientRect().height)) > 40);
+  const tops = await p.evaluate(() => [...document.querySelectorAll('#jobBody > .sect')].map(e => parseFloat(getComputedStyle(e).marginTop)));
+  const areaTops = await p.evaluate(() => [...document.querySelectorAll('#jobBody > .sect[data-testid="crew-scope-area"]')].map(e => parseFloat(getComputedStyle(e).marginTop)));
+  ok('C14 job body: the first label 14 px down, each section 28 px from the block above, each area of the work 24 px' + full, tops[0] === 14 && tops.slice(1).every(v => v === 28 || v === 24) && tops.filter(v => v === 28).length >= 3 && areaTops.length === 4 && areaTops.every(v => v === 24));
+  ok('C14 job body: a label sits 10 px above its card; the note cards have 16 × 18 px inside; nothing scrolls sideways' + full, (await p.evaluate(() => parseFloat(getComputedStyle(document.querySelector('#jobBody > .sect')).marginBottom))) === 10 && (await p.evaluate(() => { const c = getComputedStyle(document.querySelector('#jobBody .card.note')); return c.paddingTop + ' ' + c.paddingLeft; })) === '16px 18px' && await noHScroll());
+  await p.locator(T('crew-scope-line')).first().click(); await p.waitForTimeout(200);
+  ok('C14 job body: a line has 16 px above and below its words; its open detail ends 18 px before the next line' + full, (await p.evaluate(() => { const c = getComputedStyle(document.querySelector('.scope-row .scope-line')); return c.paddingTop + ' ' + c.paddingBottom; })) === '16px 16px' && (await p.evaluate(() => getComputedStyle(document.querySelector('.scope-detail')).paddingBottom)) === '18px');
+  await p.screenshot({ path: OUT + `c14-job-${tag}.png` });
+  await p.goto(U + '?screen=app&tab=today'); await p.waitForTimeout(300);
+  ok('C14: the other screens keep their spacing (a Dashboard label is still 18 px down, 8 px above its card)' + full, (await p.evaluate(() => { const c = getComputedStyle(document.querySelector('#t-today .sect')); return c.marginTop + ' ' + c.marginBottom; })) === '18px 8px');
+
   ok('no page errors' + full, errs.length === 0); if (errs.length) console.log(errs);
   await p.close();
 }

@@ -614,6 +614,18 @@ table.pitems tr.area td{font-weight:700;padding-top:10px}
 @keyframes dmOpen{0%,28%{max-height:0}40%,90%{max-height:44px}99%,100%{max-height:0}}
 @keyframes dmTap{0%,12%{opacity:0}18%,28%{opacity:.42}34%,100%{opacity:0}}
 @media (prefers-reduced-motion: reduce){.dm-phone *{animation:none !important}.dm-finger{display:none}.dm-panel{transform:translate(0,-50%)}.dm-scrim{opacity:1}.dm-detail{max-height:44px}.dm-dot,.dm-edge{background:var(--success)}.dm-status .on{opacity:1}.dm-status .off{opacity:0}}
+/* ---- C14 — the job page breathes: more room between the blocks, top to bottom (this page only) */
+#s-job .jobhdr{gap:10px;padding-bottom:16px}
+#s-job .job-addr{margin-top:6px;line-height:1.4}
+#s-job .job-acts{margin-top:12px}
+#jobBody > .sect{margin-top:28px;margin-bottom:10px}
+#jobBody > .sect:first-child{margin-top:14px}
+#jobBody > .sect[data-testid="crew-scope-area"]{margin-top:24px}
+#jobBody .card.note{padding:16px 18px}
+#jobBody .card.note + .list{margin-top:10px !important}
+#jobBody .scope-prog{padding-bottom:0}
+#jobBody .scope-row .scope-line{padding-top:16px;padding-bottom:16px}
+#jobBody .scope-detail{padding-bottom:18px;line-height:1.5}
 /* ---- C13 — tick-off on the job page */
 .scope-row{padding:0;gap:0;align-items:stretch}
 .scope-row .scope-line{flex:1;min-width:0;display:flex;align-items:center;gap:14px;padding:14px 16px;text-align:left;min-height:64px}
@@ -1262,6 +1274,11 @@ table.pitems tr.area td{font-weight:700;padding-top:10px}
       access: '', work: [{ area: 'Exterior', meta: '', lines: [['Weatherboards · 140 m²', 'prep · 2 coats'], ['Eaves & fascia · 46 lm', 'primer · 2 coats']] }],
       paints: [['#DCD6CB', 'Dulux Weathershield Low Sheen', 'Tranquil Retreat · boards']], files: [['Site plan.pdf', 'PDF · 90 KB']], photos: 12, reports: [['Fri 3 Oct', '6 h · Final coat eaves, clean-up', true]] },
   ];
+  // &long=1 — a job with long words everywhere (made-up names), to judge the job page's spacing on a real-sized job
+  if (q.get('long') === '1') { const j = jobs.find(x => x.id === 'j1');
+    Object.assign(j, { name: '12 Harbourside Promenade, Docklands', client: 'Owners Corporation 4 – PS000000X (12 Harbourside Promenade)', addr: '12 Harbourside Promenade, Docklands VIC 3008', dates: 'Mon 9 Nov → Mon 4 Jan', crew: ['Sam Example', 'Mohammad Sample Sample', 'Alex Placeholderson', 'Ali Agha Testname', 'Abbas Demoperson'] });
+    const a = j.scope.areas[0]; Object.assign(a, { name: 'Front of building (29 town homes)', dims: '', note: 'Work order #0000 (approved quote QT00000). One full external side of each town home, including garden walls, the parking-entrance gate and the Level 3 foyer ceilings.' });
+    Object.assign(a.lines[0], { name: 'Front of building incl. garden walls – full repaint', qty: '1 item', sub: '', note: 'Clean, sand and 2-coat system on all external walls and downpipes. Clean and 1 coat on all timber screens and the entrance gate.' }); j.scope.summary = ''; }
   if (q.get('jobs') === '0') jobs.length = 0;
   if (q.get('weather') === '0') jobs.forEach(j => { delete j.weather; });   // Open-Meteo gave nothing (no pin, or the call failed)
   const state = {
