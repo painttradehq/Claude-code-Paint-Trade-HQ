@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Job money — profit before GST — Paint Trade HQ</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500..700&family=Inter:wght@400..700&family=IBM+Plex+Mono:wght@400..700&display=swap');
+:root{ --accent:#4B3E86; --accent-bg:#F1EEFA; --accent-ink:#34295E; --success:#1C8A4B; --success-bg:#E7F6ED; --warning:#B45309; --warning-bg:#FCF0E1; --danger:#C6382E; --danger-bg:#FBEAEA; --bg:#FAF9F6; --surface:#FFFFFF; --surface-sunken:#F4F2EE; --border:#E7E3DA; --border-strong:#D8D3C7; --text-primary:#1E1C1A; --text-secondary:#6B675F; --text-muted:#9B968A; --font-display:'Fraunces',Georgia,serif; --font-body:'Inter',-apple-system,sans-serif; --font-mono:'IBM Plex Mono',Consolas,monospace; }
+*{ box-sizing:border-box; } html,body{ margin:0; background:var(--bg); color:var(--text-primary); font-family:var(--font-body); font-size:14px; }
+button{ font:inherit; cursor:pointer; }
+.pbar{ position:sticky; top:0; z-index:50; background:#1E1C1A; color:#fff; padding:9px 16px; display:flex; gap:8px; align-items:center; flex-wrap:wrap; font-size:12.5px; }
+.pbar b{ font-weight:600; margin-right:4px; } .pbar .sep{ width:1px; height:18px; background:#55514a; margin:0 6px; }
+.pbar button{ border:1px solid #55514a; background:none; color:#d9d5cc; border-radius:999px; padding:4px 11px; font-size:12px; } .pbar button.on{ background:#fff; color:#1E1C1A; border-color:#fff; font-weight:600; }
+.wrap{ padding:24px 32px 80px; max-width:1500px; }
+.note{ font-size:13px; color:var(--text-secondary); margin:0 0 14px; max-width:980px; line-height:1.5; } .note b{ color:var(--text-primary); }
+.card{ background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:24px 26px; }
+.head{ display:flex; align-items:flex-start; gap:14px; } .head h3{ margin:0; font-family:var(--font-display); font-weight:600; font-size:21px; } .head .sub{ color:var(--text-secondary); font-size:13.5px; margin-top:3px; line-height:1.45; }
+.chip{ margin-left:auto; flex:0 0 auto; font-size:12.5px; font-weight:600; border-radius:999px; padding:3px 11px; background:var(--success-bg); color:var(--success); white-space:nowrap; } .chip.warn{ background:var(--warning-bg); color:var(--warning); } .chip.bad{ background:var(--danger-bg); color:var(--danger); }
+.top{ display:flex; gap:28px; align-items:center; margin-top:16px; flex-wrap:wrap; }
+.donut{ flex:0 0 190px; width:190px; height:190px; border-radius:50%; position:relative; } .donut::after{ content:''; position:absolute; inset:22px; border-radius:50%; background:var(--surface); }
+.donut .mid{ position:absolute; inset:0; z-index:1; display:flex; flex-direction:column; align-items:center; justify-content:center; } .donut .mid b{ font-family:var(--font-mono); font-size:30px; font-weight:700; color:var(--success); line-height:1; } .donut .mid span{ font-size:11.5px; letter-spacing:.08em; color:var(--text-muted); font-weight:600; margin-top:6px; }
+.leg{ flex:1 1 420px; min-width:0; } .lrow{ display:flex; align-items:center; gap:10px; padding:5px 0; font-size:15px; } .lrow i{ width:11px; height:11px; border-radius:3px; flex:0 0 11px; } .lrow .p{ margin-left:auto; font-family:var(--font-mono); font-size:13px; color:var(--text-muted); } .lrow .v{ font-family:var(--font-mono); font-weight:700; min-width:118px; text-align:right; }
+.lrow.tot{ border-top:1px solid var(--border); margin-top:8px; padding-top:13px; font-weight:600; } .lrow.tot .v{ margin-left:auto; }
+.cols{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:26px; margin-top:20px; padding-top:20px; border-top:1px solid var(--border); }
+.k{ font-size:12px; letter-spacing:.08em; text-transform:uppercase; font-weight:700; color:var(--text-secondary); } .k em{ font-style:normal; color:var(--accent); }
+.big{ font-family:var(--font-mono); font-size:27px; font-weight:700; margin:6px 0 10px; } .big.bad{ color:var(--danger); } .big.warn{ color:var(--warning); }
+.ml{ display:flex; gap:10px; justify-content:space-between; align-items:baseline; padding:7px 0; font-size:14.5px; color:var(--text-secondary); } .ml .v{ font-family:var(--font-mono); font-weight:700; color:var(--text-primary); white-space:nowrap; } .ml .v.ok{ color:var(--success); } .ml .v.bad{ color:var(--danger); } .ml .v.mut{ color:var(--text-muted); font-family:var(--font-body); font-weight:600; font-size:13.5px; white-space:normal; text-align:right; }
+.ml.tot{ border-top:1px solid var(--border); margin-top:6px; padding-top:12px; color:var(--text-primary); font-weight:600; }
+.btns{ display:flex; gap:10px; margin-top:12px; flex-wrap:wrap; } .btns button{ height:40px; padding:0 16px; border-radius:9px; border:1px dashed var(--border-strong); background:var(--surface); color:var(--text-muted); font-weight:600; cursor:default; }
+.cab{ margin-top:20px; padding-top:16px; border-top:1px solid var(--border); } .cab .r{ display:flex; justify-content:space-between; gap:12px; font-size:13.5px; color:var(--text-secondary); } .cab .r b{ font-weight:600; } .cab .r b.bad{ color:var(--danger); } .cab .r b.ok{ color:var(--text-primary); }
+.bar{ height:7px; border-radius:99px; background:var(--surface-sunken); margin-top:9px; overflow:hidden; } .bar i{ display:block; height:100%; border-radius:99px; background:var(--accent); } .bar.bad i{ background:var(--danger); }
+.nobudget{ font-size:13.5px; color:var(--text-secondary); line-height:1.5; }
+.chg{ background:#FFF6DD; border-radius:3px; padding:1px 3px; margin:0 -3px 0 1px; }
+@media (max-width:1100px){ .wrap{ padding:18px 16px 70px; } .cols{ grid-template-columns:1fr; gap:22px; } .donut{ flex-basis:160px; width:160px; height:160px; } }
+</style>
+</head>
+<body>
+<div class="pbar" data-testid="pbar">
+  <b>Prototype</b>
+  <button data-view="today">As it is today</button>
+  <button data-view="fixed" class="on">Fixed — before GST</button>
+  <span class="sep"></span>
+  <button data-job="this" class="on">Your screenshot's job</button>
+  <button data-job="budget">A job with a cost budget</button>
+  <button data-job="nogst">A quote with no GST</button>
+</div>
+<div class="wrap">
+  <p class="note" data-testid="note"></p>
+  <div class="card" data-testid="job-money"></div>
+</div>
+<script>
+const $ = (s, r=document) => r.querySelector(s); const $$ = (s, r=document) => [...r.querySelectorAll(s)];
+const r2 = (n) => Math.round((n + Number.EPSILON) * 100) / 100;
+const money = (n) => (n < 0 ? '-' : '') + '$' + Math.abs(r2(n)).toLocaleString('en-AU', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+/* the figures on the screenshot — as the app holds them: what the client pays, GST included */
+const JOBS = {
+  this:   { est: 'EST-0043', quote: 103271.58, vars: 1600, invoiced: 84025.26, paid: 72290.11, invoices: 3, gst: 10, estHours: 0, estMat: 0, rate: 50, pct: 20, labour: 11384.15, hrs: 261.3, mat: 1367.25, hire: 15055, exp: 0 },
+  budget: { est: 'EST-0043', quote: 103271.58, vars: 1600, invoiced: 84025.26, paid: 72290.11, invoices: 3, gst: 10, estHours: 420, estMat: 2600, rate: 50, pct: 20, labour: 11384.15, hrs: 261.3, mat: 1367.25, hire: 15055, exp: 0 },
+  nogst:  { est: 'EST-0043', quote: 103271.58, vars: 1600, invoiced: 84025.26, paid: 72290.11, invoices: 3, gst: 0,  estHours: 0, estMat: 0, rate: 50, pct: 20, labour: 11384.15, hrs: 261.3, mat: 1367.25, hire: 15055, exp: 0 },
+};
+let view = 'fixed', job = 'this';
+
+function sums(j, fixed){
+  const ex = (a) => fixed && j.gst ? r2(a * 100 / (100 + j.gst)) : a;          // profit side: before GST when the quote charges it
+  const quote = ex(j.quote), vars = ex(j.vars), revenue = r2(quote + vars);
+  const estLab = r2(j.estHours * j.rate), estOver = r2(revenue * j.pct / 100), estCost = r2(j.estMat + estLab + estOver);
+  const toDate = ex(j.invoiced), over = r2(toDate * j.pct / 100), direct = r2(j.labour + j.mat + j.hire + j.exp), cost = r2(direct + over), profit = r2(toDate - cost);
+  return { quote, vars, revenue, estLab, estOver, estCost, expProfit: r2(revenue - estCost), expPct: revenue ? (revenue - estCost) / revenue * 100 : 0,
+    toDate, over, cost, profit, pct: toDate ? profit / toDate * 100 : 0, gstIn: r2(j.invoiced - ex(j.invoiced)),
+    billable: r2(j.quote + j.vars), still: r2(Math.max(0, j.quote + j.vars - j.invoiced)), noBudget: !j.estHours && !j.estMat };
+}
+
+function render(){
+  const j = JOBS[job], fixed = view === 'fixed', s = sums(j, fixed), g = fixed && j.gst > 0;   // g: say "before GST" / "incl. GST"
+  const hl = (html) => fixed && j.gst ? `<span class="chg">${html}</span>` : html;            // prototype only: what the fix changes
+  const share = (v) => s.toDate ? (v / s.toDate * 100).toFixed(1) + '%' : '';
+  const segs = [['Materials', j.mat, '#5C4C9E'], ['Labour', j.labour, '#C1652E'], ['Equipment & expenses', j.hire + j.exp, '#1E9E82'], ['Overhead so far', s.over, '#9B968A'], [s.profit >= 0 ? 'Profit so far' : 'Loss so far', Math.abs(s.profit), '#D8D3C7']];
+  let acc = 0; const tot = segs.reduce((n, x) => n + x[1], 0) || 1; const grad = segs.map(([, v, c]) => { const a = acc / tot * 360; acc += v; return `${c} ${a}deg ${acc / tot * 360}deg`; }).join(', ');
+  const tone = s.pct >= 30 ? '' : s.pct >= 15 ? ' warn' : ' bad';
+  const hide = fixed && s.noBudget;   // no cost budget: nothing to compare the cost with
+  const used = s.estCost ? s.cost / s.estCost * 100 : 0, overBy = r2(s.cost - s.estCost);
+  $('[data-testid="note"]').innerHTML = fixed
+    ? (j.gst ? '<b>Fixed.</b> Profit, margin, overhead and the quoted figures are worked out before GST. What the client is billed — Invoiced, Paid, Outstanding, Still to invoice — stays as it is, GST included. The yellow marks show what changes; they are the prototype’s, not the app’s.' : '<b>Fixed.</b> This quote charges no GST, so every figure is the same as today and the card says nothing about GST.')
+    : '<b>As it is today.</b> Revenue is taken with GST in it and costs without, so the profit shows too high.';
+  $('[data-testid="job-money"]').innerHTML = `
+    <div class="head"><div><h3>Job money</h3><div class="sub" data-testid="jm-sub">Budget breakdown, then quoted vs actual to date vs invoiced. ${g ? hl('Profit is worked out before GST, so enter costs before GST too.') + ' ' : ''}Overhead ${j.pct}% and the crew cost rate come from Settings › Quote setup › Pricing.</div></div><span class="chip${tone}" data-testid="jm-chip">${hl(s.pct.toFixed(0) + '% margin so far')}</span></div>
+    <div class="top"><div class="donut" style="background:conic-gradient(${grad})"><div class="mid"><b data-testid="jm-donut">${s.pct.toFixed(0)}%</b><span>MARGIN</span></div></div>
+      <div class="leg">${segs.map(([l, v, c], i) => `<div class="lrow"><i style="background:${c}"></i>${l}<span class="p">${share(v)}</span><span class="v" data-testid="jm-seg-${i}">${i >= 3 ? hl(money(v)) : money(v)}</span></div>`).join('')}
+        <div class="lrow tot"><span data-testid="jm-rev-label">Revenue invoiced so far${g ? hl(' · before GST') : ''}</span><span class="v" data-testid="jm-rev">${hl(money(s.toDate))}</span></div></div></div>
+    <div class="cols">
+      <div data-testid="jm-quoted"><div class="k">Quoted${g ? hl(' · <em>before GST</em>') : ''}</div><div class="big" data-testid="jm-quoted-big">${hl(money(s.revenue))}</div>
+        <div class="ml"><span>Estimate ${j.est}</span><span class="v">${hl(money(s.quote))}</span></div>
+        <div class="ml"><span>Approved variations</span><span class="v ok">+${hl(money(s.vars))}</span></div>
+        <div class="ml"><span>Materials (est.)</span><span class="v">${money(j.estMat)}</span></div>
+        <div class="ml"><span>Labour ${j.estHours}h × $${j.rate}</span><span class="v">${money(s.estLab)}</span></div>
+        <div class="ml"><span>Overhead ${j.pct}%</span><span class="v">${hl(money(s.estOver))}</span></div>
+        <div class="ml tot"><span>Budgeted cost</span><span class="v">${hl(money(s.estCost))}</span></div>
+        <div class="ml"><span>Expected profit</span>${hide ? `<span class="v mut" data-testid="jm-expected">${hl('Not known · no cost budget')}</span>` : `<span class="v ok" data-testid="jm-expected">${hl(money(s.expProfit) + ' · ' + s.expPct.toFixed(0) + '%')}</span>`}</div></div>
+      <div data-testid="jm-actual"><div class="k">Actual to date</div><div class="big${!hide && s.cost > s.estCost ? ' bad' : ''}" data-testid="jm-actual-big">${hl(money(s.cost))}</div>
+        <div class="ml"><span>Labour ${j.hrs}h</span><span class="v">${money(j.labour)}</span></div>
+        <div class="ml"><span>Materials</span><span class="v">${money(j.mat)}</span></div>
+        <div class="ml"><span>Equipment hire</span><span class="v">${money(j.hire)}</span></div>
+        <div class="ml"><span>Expenses</span><span class="v">${money(j.exp)}</span></div>
+        <div class="ml"><span>Overhead ${j.pct}% on what's invoiced</span><span class="v">${hl(money(s.over))}</span></div>
+        <div class="ml tot"><span>Cost to date</span><span class="v${!hide && s.cost > s.estCost ? ' bad' : ''}">${hl(money(s.cost))}</span></div>
+        <div class="ml"><span data-testid="jm-inv-label">Invoiced so far${g ? hl(' · before GST') : ''}</span><span class="v">${hl(money(s.toDate))}</span></div>
+        <div class="ml"><span>Profit so far</span><span class="v ${s.profit < 0 ? 'bad' : 'ok'}" data-testid="jm-profit">${hl(money(s.profit) + ' · ' + s.pct.toFixed(0) + '%')}</span></div></div>
+      <div data-testid="jm-invoiced"><div class="k">Invoiced${g ? hl(' · <em>incl. GST</em>') : ''}</div><div class="big warn" data-testid="jm-invoiced-big">${money(j.invoiced)}</div>
+        <div class="ml"><span>${j.invoices} invoices · see Linked records</span><span class="v">${money(j.invoiced)}</span></div>
+        ${g ? `<div class="ml" data-testid="jm-gst"><span>${hl('GST in these invoices')}</span><span class="v">${hl(money(s.gstIn))}</span></div>` : ''}
+        <div class="ml tot"><span>Paid</span><span class="v ok">${money(j.paid)}</span></div>
+        <div class="ml"><span>Outstanding</span><span class="v bad">${money(j.invoiced - j.paid)}</span></div>
+        <div class="ml"><span>Still to invoice</span><span class="v" data-testid="jm-still">${money(s.still)}</span></div>
+        <div class="btns"><button tabindex="-1">+ Create another invoice</button><button tabindex="-1">Chase payment</button></div></div>
+    </div>
+    <div class="cab" data-testid="jm-budget">${hide
+      ? `<div class="nobudget" data-testid="jm-nobudget">${hl('No cost budget — this job’s quote carries no labour hours or material costs, so there is nothing to compare the cost with.')}</div>`
+      : `<div class="r"><span>Cost against budget</span><b class="${overBy > 0 ? 'bad' : 'ok'}" data-testid="jm-used">${hl(used.toFixed(0) + '% used · ' + (overBy > 0 ? money(overBy) + ' over' : money(-overBy) + ' left'))}</b></div><div class="bar${overBy > 0 ? ' bad' : ''}"><i style="width:${Math.min(100, used)}%"></i></div>`}</div>`;
+  $$('[data-view]').forEach(b => b.classList.toggle('on', b.dataset.view === view)); $$('[data-job]').forEach(b => b.classList.toggle('on', b.dataset.job === job));
+}
+$$('[data-view]').forEach(b => b.onclick = () => { view = b.dataset.view; render(); });
+$$('[data-job]').forEach(b => b.onclick = () => { job = b.dataset.job; render(); });
+render();
+</script>
+</body>
+</html>

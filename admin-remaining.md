@@ -183,6 +183,16 @@ Everything the admin chat has specced so far is built, except the items below. O
 - **Prototype `lucy-window-close.html`** (75 of 75 — 1440, 1024 and the locked-down viewer); **message `lucy-window-close-message.md` — DRAFT, waits for Josh's "send"**, and goes after the archive round.
 - **Told to Josh:** the + sits where the ✕ was, so a habit click there starts a new chat; the old one stays under Past chats.
 
+### 30 Nov — Job money: profit before GST (Josh, with a screenshot and another Claude account's check, B-092 and B-093: "check this yourself first, and if you found it too, fix it")
+
+- **Checked from the code only** (`59944df`) — Josh's records were not read. The screenshot's figures run through the code's formulas reproduce it to the cent.
+- **Confirmed:** revenue to date is the invoices' totals with GST in them, costs are as typed, and overhead is taken on the GST-inclusive figure (`services/crm_stats.invoiced_total`, `services/job_money.py`). On his example profit shows $39,413.81 (47%); before GST it is $33,302.88 (43.6%) — $6,110.93 too high.
+- **Confirmed:** the budget has no costs — its materials read a field new-style quotes do not have, and this quote's lines carry no hours — so "Expected profit 80%" and "213% used · $23,637 over" mean nothing.
+- **Not a sum error:** Quoted $104,871.58 and Still to invoice $20,846.32. They follow from five approved variations stored as a bare $320 (made before Fix Round K B-087), which the app bills as $320 including GST. They are $160 short only if Josh meant $320 plus GST — **his call, open.**
+- **Also found, not in the round:** the yearly Performance profit mixes GST the same way (payments received less costs) — **his call, open.**
+- **Prototype `job-money-before-gst.html`** (72 of 72 — 1440, 1024 and the locked-down viewer); **message `job-money-before-gst-message.md` — DRAFT, waits for Josh's "send"**; one round at a time behind the archive round and the Lucy window round.
+- **For a real budget** his Library items need labour times; the round only stops the card presenting an empty budget as a real one.
+
 ## On hold by your call (specs exist)
 
 - **Round 77 — Dashboard home diet** (`dashboard-diet-notes.md`): superseded — Rounds 85 and 86 took the dashboard's server time on production from 10,094 ms to 270 ms (25 Oct).
