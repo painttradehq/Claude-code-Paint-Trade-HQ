@@ -1,4 +1,4 @@
-# Answer to Emergent's question on photos and documents — DRAFT, NOT SENT (waits for Josh's "send")
+# Answer to Emergent's question on photos and documents — SENT 30 Nov 01:00 UTC on Josh's word ("do b")
 
 **What happened (read at Emergent, 30 Nov 00:42 UTC):** after the archive round, Emergent's chat received the text of two of its own suggestion buttons — "Security Fixes: Fix the two security-audit findings so job photos and documents need a signed-in user to open" and "Review Fixes: Fix the code-review findings, starting with the daily report prefilling crew from a previously selected job". It began, then stopped to ask Josh who should be able to open photos and documents: (a) sign-in for everything, clients through their own page's link — its recommendation; (b) sign-in for crew documents only; (c) sign-in for everything, no client photos. It is waiting.
 
@@ -15,7 +15,7 @@
 
 ---
 
-## The message for Emergent
+## The message as sent
 
 **Josh's rules, first:** no test runs on his account — not signed in to, not read, not written; every database read carries the TS_ business's own filter; seed only through the dry-run server; TS_ rows only, removed after; nothing leaves.
 
