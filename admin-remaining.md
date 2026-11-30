@@ -215,7 +215,20 @@ Everything the admin chat has specced so far is built, except the items below. O
 - **Photos and documents — Emergent's plan, nothing built, waiting for Josh:** crew profile photos are stored as the same kind as crew documents, so closing the kind would close the avatars. **Option A (its pick, and this chat's): close only the documents — licences, ID, certificates — and leave profile photos open by link. Option B: close the photos too; every avatar in both apps then has to be fetched with the sign-in.** Under A the admin's document "View" fetches the file with the sign-in and opens that copy; the crew app needs one change — in a browser its document "View" opens the bare link (`utils/crewFiles.ts`, `openStored`) — which Emergent has left for the crew chat. **The gate must not be published before that crew change, or the crew cannot open their own documents in a browser.** Open for Josh: A or B; and whether this round includes that one crew function or the crew chat does it first.
 - **The second audit finding is real but low:** on the preview hosting the caller's address arrives in a list whose first entry the caller can type himself, and the attempt limit reads the first entry. Not measured on the live app; a wrong fix would count everyone as one address. Left unchanged; needs one measurement on the live app before any fix.
 - The review fixes were not started.
-- Still waiting, each on Josh's "send": `lucy-window-close-message.md`, `crm-mail-account-chooser-message.md`, `jobs-list-no-budget-message.md`. Still Josh's click: Save to GitHub (the archive round and Job money are on the preview only).
+- (All three were sent later the same day — see the next entry. Save to GitHub was done: `main` `d8ff0f1`.)
+
+### 30 Nov 04:06 UTC — four jobs sent to Emergent in one ordered message (`four-jobs-30-nov-message.md`)
+
+Josh: "Option A … include it. And send Lucy window thing, and Google account chooser, and the other one."
+
+1. **Crew documents open only for a signed-in person** — Option A: documents (licences, ID, certificates) and signature files close; profile photos stay open by link. The crew app's one function (`utils/crewFiles.ts`, `openStored`) is included on Josh's word; note for the crew chat: `crew-chat-note-crew-documents-gate.md`. The attempt limit is not changed; the review fixes are not started.
+2. **The jobs list** — no "over budget" flag or bar on a job with no cost budget.
+3. **Connect email** — Google always shows its account chooser.
+4. **Lucy's window** — a click outside closes it, the chat stays, New chat on the header and Close in the menu. **Waits for Josh to upload `lucy-window-close.html`.**
+
+- **Read before sending:** GitHub `main` is now `d8ff0f1` — the archive round and Job money are on GitHub, and the crew chat's Round C14 (the crew job page's spacing) is built and saved. Emergent was stopped.
+- **Still to read from GitHub, now that the code is there:** the three tenant-isolation tests Emergent says fail with or without the archive round; the Job money code against this chat's brief.
+- **Still Josh's, in Google Cloud:** the two return addresses for the CRM's Gmail connect (`platform-steps.md` §4).
 
 ## On hold by your call (specs exist)
 

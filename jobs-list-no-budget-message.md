@@ -1,4 +1,4 @@
-# The jobs list: no "over budget" on a job with no cost budget — DRAFT, NOT SENT (waits for Josh's "send")
+# The jobs list: no "over budget" on a job with no cost budget — SENT 30 Nov 04:06 UTC as Job 2 of `four-jobs-30-nov-message.md`, on Josh's word
 
 **Why:** the Job money round (`job-money-before-gst-message.md`, built 30 Nov, `c83c8aa` and `7fa36f5`) made the job page's card say "No cost budget" when a job's quote carries no labour hours and no material costs. This chat's brief named the card only, and Emergent reported the gap: the jobs list still draws its cost-against-budget bar and raises "Cost … over budget" for such a job.
 

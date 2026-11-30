@@ -1,4 +1,4 @@
-# Lucy's window: a click outside closes it · the chat stays · New chat on the header, Close in the menu — DRAFT, NOT SENT (waits for Josh's "send")
+# Lucy's window: a click outside closes it · the chat stays · New chat on the header, Close in the menu — SENT 30 Nov 04:06 UTC as Job 4 of `four-jobs-30-nov-message.md`, on Josh's word
 
 Josh, 30 Nov: "When opening Lucy's window it's covering the screen; if I want to close it I have to click X. Lucy's window should close if clicking outside it on the screen, and of course the inside stays on — meaning by opening again it doesn't start a new chat unless users click on the new chat. The new chat (+) is located inside the three-dot option drop-down; please take it out and replace it with (x)."
 

@@ -1,4 +1,4 @@
-# Connect email: Google always asks which account — DRAFT, NOT SENT (waits for Josh's "send")
+# Connect email: Google always asks which account — SENT 30 Nov 04:06 UTC as Job 3 of `four-jobs-30-nov-message.md`, on Josh's word
 
 Josh, 30 Nov, with a screenshot of Google's "Access blocked: This app's request is invalid · Error 400: redirect_uri_mismatch", the account shown `software@…`: "In the CRM, trying to connect my work email that is for my painting, and this comes. Note that the CRM (Google Workspace) needs to be connected to painting@… and not PTHQ."
 
