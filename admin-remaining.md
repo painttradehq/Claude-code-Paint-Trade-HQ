@@ -227,7 +227,7 @@ Josh: "Option A … include it. And send Lucy window thing, and Google account c
 4. **Lucy's window** — a click outside closes it, the chat stays, New chat on the header and Close in the menu. **Waits for Josh to upload `lucy-window-close.html`.**
 
 - **Read before sending:** GitHub `main` is now `d8ff0f1` — the archive round and Job money are on GitHub, and the crew chat's Round C14 (the crew job page's spacing) is built and saved. Emergent was stopped.
-- **Still to read from GitHub, now that the code is there:** the three tenant-isolation tests Emergent says fail with or without the archive round; the Job money code against this chat's brief.
+- **Read from GitHub after sending:** Job money's seven pure tests were run here on the code at `d8ff0f1` (with a stand-in for the database) — 7 passed, Josh's example to the cent. **The three tenant-isolation tests:** `tests/test_tenant_isolation.py` has had three red tests since at least Fix Round K (its report, C8's, the cleanup round's and the archive round's all say so) and no report names them or says why; they cannot be run from here. A read-only question for Emergent is drafted: `isolation-tests-question-message.md` — NOT SENT.
 - **Still Josh's, in Google Cloud:** the two return addresses for the CRM's Gmail connect (`platform-steps.md` §4).
 
 ## On hold by your call (specs exist)
