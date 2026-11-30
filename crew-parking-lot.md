@@ -229,3 +229,8 @@ Everything above this line is history; most of it is built (push, invites, flagg
 - Sent, not yet built or read: the job page's spacing (three files, no backend).
 - Open for Josh: when a job is named after its address, the line under the name repeats that address after the client's name — show the client's name alone there? Not built.
 - **New, from the admin chat's plan (waiting for Josh's Option A or B there):** closing `GET /api/blobs/{id}` for crew documents and signatures means the crew app's browser "View" on a crew document has to fetch the file with the sign-in token instead of opening the bare link; under Option B (profile photos closed too) every crew photo on screen needs the same. That part is the crew chat's. Not specced: it depends on which option he picks and on the admin round's route shape being on GitHub first.
+
+### After Round C14 (30 Nov, main d8ff0f1)
+- Built and accepted: the job page's spacing (three files, spacing only).
+- If Josh still finds it tight on his phone, one number each: the gap from the buttons to "Dates & crew"; the gap from the progress bar to the first area; one-line rows of the work (raise the 56 px minimum); Added work rows.
+- Still open for Josh: drop the repeated address under a job named after its address; Option A or B on the admin chat's file-closing plan (then the crew's "View" change).
