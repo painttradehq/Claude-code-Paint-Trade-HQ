@@ -176,6 +176,13 @@ Everything the admin chat has specced so far is built, except the items below. O
 - **Emergent's notes on Part 4:** the Review & send line keeps today's words ("… · terms from Settings") and swaps in the two new sentences when terms are changed or absent; revising an accepted quote was not put on screen (only the refusal while accepted was tested); the emailed PDF uses the same code as the download and no email was sent to check it; older quotes with plain-text terms print as before and show in the card as "Changed for this quote"; removing every term sends the quote out with no Terms section until Reset; What's new draft #47 now has 23 cards (two added), unpublished.
 - Emergent still asks Josh whether to fix the security audit and code review findings. Not answered by this chat.
 
+### 30 Nov — Lucy's window: click outside to close, New chat on the header (Josh: "Lucy's window should close if clicking outside it … the inside stays on … the new chat (+) is inside the three-dot drop-down; take it out and replace it with (x)")
+
+- **Read from the code** (`59944df`): the window is `components/tester/HelperPanel.tsx`, a panel down the right with no layer over the page; it closes only by the ✕ and Escape; the chat is already kept while it is closed (the panel stays mounted); New chat is the first item of the ⋯ menu.
+- **Written:** a press that starts outside closes her, the page still takes the click; nothing inside changes; New chat (+) takes the ✕'s place on the header and Close takes New chat's place in the menu. Web only, no server change.
+- **Prototype `lucy-window-close.html`** (75 of 75 — 1440, 1024 and the locked-down viewer); **message `lucy-window-close-message.md` — DRAFT, waits for Josh's "send"**, and goes after the archive round.
+- **Told to Josh:** the + sits where the ✕ was, so a habit click there starts a new chat; the old one stays under Past chats.
+
 ## On hold by your call (specs exist)
 
 - **Round 77 — Dashboard home diet** (`dashboard-diet-notes.md`): superseded — Rounds 85 and 86 took the dashboard's server time on production from 10,094 ms to 270 ms (25 Oct).
