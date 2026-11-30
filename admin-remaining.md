@@ -230,6 +230,18 @@ Josh: "Option A … include it. And send Lucy window thing, and Google account c
 - **Read from GitHub after sending:** Job money's seven pure tests were run here on the code at `d8ff0f1` (with a stand-in for the database) — 7 passed, Josh's example to the cent. **The three tenant-isolation tests:** `tests/test_tenant_isolation.py` has had three red tests since at least Fix Round K (its report, C8's, the cleanup round's and the archive round's all say so) and no report names them or says why; they cannot be run from here. A read-only question for Emergent is drafted: `isolation-tests-question-message.md` — NOT SENT.
 - **Still Josh's, in Google Cloud:** the two return addresses for the CRM's Gmail connect (`platform-steps.md` §4).
 
+### 30 Nov — Josh's list of seventeen notes, checked against the code (`josh-list-30-nov-triage.md`)
+
+Josh: "check these out and note that we might have already done some of these." Checked read-only at `a2e99d2`; nothing sent. A photo he mentions did not arrive.
+
+- **All four jobs of the earlier message are built and on GitHub:** crew documents `9f8c8ca`, the jobs list `049e26e`, the Google account chooser `6b67fd4`, Lucy's window `5833a70`.
+- **Already built:** document expiry editable by the admin (behind a click on the row, uploaded files only); shifts editable and deletable with a reason; "Remind me" on calendar events.
+- **Small faults confirmed (admin side):** the sidebar arrow over the business name; Save always live on the employee page; every Save logs every field as changed, which floods Profile changes; an email edited on the employee page is saved as typed, so a capital or a space locks that person out of the crew app; no alert or brief line for a job starting; a job moved in the calendar does not move the quote's start date.
+- **New work, each needs a prototype:** messages to the whole crew with schedule and repeat (taking in the sign-in and sign-out reminders); weather on the calendar with a rain and storm alert; Google calendar two-way (parked 26 Nov); leads from the website's contact form by email.
+- **Answered in the triage:** how the screens refresh; whether Lucy can replace the outside Claude for running the business; a phone app for the crew.
+- **For the crew chat** (`crew-chat-note-josh-list-30-nov.md`): the welcome video, the "join" wording on sign-in, the sign-in fault's screen side, the theme, the crew's side of messaging, the phone app.
+- **Open with Josh:** which theme he means; the photo; which of these to do first.
+
 ## On hold by your call (specs exist)
 
 - **Round 77 — Dashboard home diet** (`dashboard-diet-notes.md`): superseded — Rounds 85 and 86 took the dashboard's server time on production from 10,094 ms to 270 ms (25 Oct).
