@@ -201,6 +201,13 @@ Everything the admin chat has specced so far is built, except the items below. O
 - **Open for Josh:** the same "no chooser" is true of the Drive and Calendar connects — include them or not.
 - **For the launch list:** Gmail reading and sending are permissions Google treats as restricted; with the Google app's audience on "Testing" only listed test users can connect and Google ends the connection after 7 days; opening it to customers needs Google's verification. Not checked from here — the console is Josh's.
 
+### 30 Nov 00:50 UTC — checked on Josh's "check"
+
+- **The archive round is BUILT on the preview** (Emergent: Part 1 `13dfc03`, Part 2 `eca4a4c`, Part 3 `5a4f165`, a follow-up `220fda9`, report `2462f31`). **Not on GitHub** — `main` is still `59944df` — so the code and the report could not be read from here; Save to GitHub is Josh's click.
+- **Emergent's own account of it:** the new 22-test file passes; across 25 named files 365 pass and 2 fail (the dashboard speed tests, failing before). **"Three tenant-isolation tests also fail with or without this round's changes"** — which three is not said; to be read once the code is on GitHub. Found on screen and fixed: the archive confirm opened behind the drawers; the quote's confirm left out "Its project and N invoices…"; the Archive table's header did not line up. Left different from the prototype: the Archive's empty-tab words; at 1024 the Archive folds client and amount into the item cell, as before. The crew clock-in route was not changed — the crew can no longer see or pick an archived project. What's new draft #47: 24 cards, unpublished.
+- **At 00:42 UTC Emergent's chat received "Security Fixes … / Review Fixes …"** — the text of two of its own suggestion buttons. It started, then asked Josh who may open photos and documents (a: sign-in for everything; b: crew documents only; c: no client photos) and is **waiting for his answer**. Recommended to Josh: **b**, the security fix alone, the review fixes left to the crew chat. Draft answer: `security-files-answer-message.md` — NOT SENT.
+- Waiting behind it, each on Josh's "send": `lucy-window-close-message.md`, `job-money-before-gst-message.md`, `crm-mail-account-chooser-message.md`.
+
 ## On hold by your call (specs exist)
 
 - **Round 77 — Dashboard home diet** (`dashboard-diet-notes.md`): superseded — Rounds 85 and 86 took the dashboard's server time on production from 10,094 ms to 270 ms (25 Oct).
