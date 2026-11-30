@@ -66,6 +66,12 @@ Every outside connection the app depends on, what I could verify from here, and 
    https://painttradehq.co/api/integrations/google-calendar/callback
    ```
    **Authorised JavaScript origins** — add `https://painttradehq.co` and `https://pthq-replica.preview.emergentagent.com`. Save.
+   **Added 30 Nov — the CRM's "Connect email" (Gmail) uses the same client and a third return address that was not on this list. Without it Google answers "Error 400: redirect_uri_mismatch" (Josh, 30 Nov).** Add both, exactly, no trailing slash:
+   ```
+   https://painttradehq.co/api/comms/inbox/callback/gmail
+   https://pthq-replica.preview.emergentagent.com/api/comms/inbox/callback/gmail
+   ```
+   To be sure of the address the app sent, click **error details** on Google's error page: it shows `redirect_uri=…`; that exact text must be on this list. And under **Enabled APIs** the **Gmail API** must be enabled as well.
 3. **APIs & Services › Enabled APIs**: **Google Drive API** and **Google Calendar API** must both be enabled (Enable APIs & services → search → Enable).
 4. **Google Auth Platform › Audience** (the consent screen): if it says **Testing**, add `software@joshsano.com.au`, `painting@joshsano.com.au` and any account that will connect as test users. The Calendar permission is a "sensitive" one, so in Testing only listed users can connect; publishing the consent screen lifts that but Google may ask for a verification later. Drive's permission (`drive.file`, only files the app creates) needs no verification.
 5. Variables: `GOOGLE_DRIVE_CLIENT_ID` (unchanged) and `GOOGLE_DRIVE_CLIENT_SECRET` (the new secret) on both the preview and the published app (done 22 Oct); `APP_PUBLIC_URL` = `https://painttradehq.co` on the published app — Emergent cannot see the published variables, so check it yourself. Publish.

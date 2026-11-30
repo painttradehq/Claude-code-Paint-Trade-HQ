@@ -193,6 +193,13 @@ Everything the admin chat has specced so far is built, except the items below. O
 - **Prototype `job-money-before-gst.html`** (72 of 72 — 1440, 1024 and the locked-down viewer); **message `job-money-before-gst-message.md` — DRAFT, waits for Josh's "send"**; one round at a time behind the archive round and the Lucy window round.
 - **For a real budget** his Library items need labour times; the round only stops the card presenting an empty budget as a real one.
 
+### 30 Nov — CRM "Connect email": Google's redirect_uri_mismatch, and the wrong account (Josh, with a screenshot)
+
+- **The error is Josh's step in Google Cloud, not a code fault:** the CRM's Gmail connect sends the return address `…/api/comms/inbox/callback/gmail` on the same Google client as Drive and Calendar; only the Drive and Calendar addresses were registered on 22 Oct. The two missing addresses (live and preview) and "enable the Gmail API" are now in `platform-steps.md` §4.
+- **The wrong account is the app's:** the link asks Google for `prompt=consent` only, so Google uses whatever account the browser is signed in to (it showed `software@…`; he wants `painting@…`). **Message `crm-mail-account-chooser-message.md` — DRAFT, waits for Josh's "send"**: the Gmail link asks for the account chooser every time. Until then: choose "Use another account" at Google, or sign that browser in to the painting account first.
+- **Open for Josh:** the same "no chooser" is true of the Drive and Calendar connects — include them or not.
+- **For the launch list:** Gmail reading and sending are permissions Google treats as restricted; with the Google app's audience on "Testing" only listed test users can connect and Google ends the connection after 7 days; opening it to customers needs Google's verification. Not checked from here — the console is Josh's.
+
 ## On hold by your call (specs exist)
 
 - **Round 77 — Dashboard home diet** (`dashboard-diet-notes.md`): superseded — Rounds 85 and 86 took the dashboard's server time on production from 10,094 ms to 270 ms (25 Oct).
