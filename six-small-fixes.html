@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Six small fixes — Paint Trade HQ</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500..700&family=Inter:wght@400..700&family=IBM+Plex+Mono:wght@400..700&display=swap');
+:root{ --accent:#4B3E86; --accent-bg:#F1EEFA; --accent-ink:#34295E; --success:#1C8A4B; --success-bg:#E7F6ED; --warning:#B45309; --warning-bg:#FCF0E1; --danger:#C6382E; --danger-bg:#FBEAEA; --bg:#FAF9F6; --surface:#FFFFFF; --surface-sunken:#F4F2EE; --border:#E7E3DA; --border-strong:#D8D3C7; --text-primary:#1E1C1A; --text-secondary:#6B675F; --text-muted:#9B968A; --font-display:'Fraunces',Georgia,serif; --font-body:'Inter',-apple-system,sans-serif; --font-mono:'IBM Plex Mono',Consolas,monospace; }
+*{ box-sizing:border-box; } html,body{ margin:0; background:var(--bg); color:var(--text-primary); font-family:var(--font-body); font-size:14px; }
+button,input{ font:inherit; } button{ cursor:pointer; }
+.pbar{ position:sticky; top:0; z-index:300; background:#1E1C1A; color:#fff; padding:9px 16px; display:flex; gap:8px; align-items:center; flex-wrap:wrap; font-size:12.5px; }
+.pbar b{ font-weight:600; margin-right:4px; } .pbar button{ border:1px solid #55514a; background:none; color:#d9d5cc; border-radius:999px; padding:4px 11px; font-size:12px; } .pbar button.on{ background:#fff; color:#1E1C1A; border-color:#fff; font-weight:600; }
+.wrap{ padding:22px 32px 90px; max-width:1180px; }
+h1{ font-family:var(--font-display); font-weight:600; font-size:26px; margin:0 0 4px; } .lead{ color:var(--text-secondary); font-size:13.5px; margin:0 0 18px; max-width:860px; line-height:1.5; } .lead b{ color:var(--text-primary); }
+.tag{ display:inline-block; font-size:11px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; border-radius:999px; padding:2px 9px; margin-bottom:8px; } .tag.was{ background:var(--danger-bg); color:var(--danger); } .tag.now{ background:var(--success-bg); color:var(--success); }
+.two{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:22px; align-items:start; }
+.card{ background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:18px 20px; }
+.sec{ font-family:var(--font-display); font-weight:600; font-size:17px; margin:0 0 10px; }
+.mut{ color:var(--text-muted); font-size:12.5px; }
+/* 1 · sidebar */
+.sb{ width:248px; background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:16px 14px; }
+.brand{ display:flex; align-items:center; gap:10px; position:relative; padding:0 6px; } .brand .logo{ flex:0 0 34px; width:34px; height:34px; border-radius:9px; background:var(--accent); color:#fff; display:flex; align-items:center; justify-content:center; font-family:var(--font-display); font-weight:700; }
+.brand .txt{ flex:1 1 0; min-width:0; } .brand .txt b{ display:block; font-family:var(--font-display); font-size:16px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } .brand .txt span{ display:block; font-size:11.5px; color:var(--text-muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.brand .tog{ position:absolute; right:-6px; top:2px; width:26px; height:26px; border-radius:7px; border:1px solid var(--border); background:var(--surface); color:var(--text-muted); display:flex; align-items:center; justify-content:center; font-size:13px; }
+.brand.was .txt{ overflow:visible; } .brand.was .txt b, .brand.was .txt span{ overflow:visible; text-overflow:clip; }
+.brand.now .txt{ padding-right:26px; }
+.navl{ margin-top:16px; display:flex; flex-direction:column; gap:2px; } .navl div{ padding:8px 10px; border-radius:8px; color:var(--text-secondary); } .navl div.on{ background:var(--accent-bg); color:var(--accent-ink); font-weight:600; }
+/* 2 · employee page */
+.grid2{ display:grid; grid-template-columns:1fr 1fr; gap:10px; } .f label{ display:block; font-size:11px; font-weight:600; color:var(--text-muted); margin-bottom:3px; } .f input{ width:100%; height:36px; border:1px solid var(--border-strong); border-radius:8px; padding:0 10px; background:var(--surface); } .f input:focus{ outline:2px solid var(--accent); outline-offset:1px; }
+.err{ color:var(--danger); font-size:12.5px; margin-top:8px; min-height:17px; }
+.btns{ display:flex; justify-content:flex-end; gap:8px; margin-top:10px; } .btn{ height:36px; padding:0 14px; border-radius:8px; border:1px solid var(--accent); background:var(--accent); color:#fff; font-weight:600; font-size:13.5px; } .btn.ghost{ background:var(--surface); color:var(--text-primary); border-color:var(--border-strong); } .btn:disabled{ background:var(--surface-sunken); border-color:var(--border); color:var(--text-muted); cursor:default; }
+.chg{ padding:7px 0; border-top:1px solid var(--border); font-size:12.5px; line-height:1.5; } .chg:first-of-type{ border-top:none; } .chg b{ font-weight:600; } .chg .o{ color:var(--text-muted); } .chg .w{ color:var(--text-muted); font-size:11.5px; }
+.sechead{ display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:8px; }
+.lnk{ border:none; background:none; color:var(--accent); font-weight:600; font-size:12.5px; padding:6px 0 0; text-decoration:underline; text-underline-offset:2px; }
+.saved{ font-size:12.5px; color:var(--text-secondary); margin-top:10px; padding-top:10px; border-top:1px dashed var(--border-strong); } .saved code{ font-family:var(--font-mono); background:var(--surface-sunken); padding:1px 6px; border-radius:5px; }
+/* 3 · calendar */
+.drawer{ background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:18px 20px; max-width:440px; } .drawer h3{ margin:0; font-family:var(--font-display); font-size:19px; font-weight:600; } .row{ display:flex; gap:8px; margin-top:8px; } .row .f{ flex:1; }
+.cscrim{ position:fixed; inset:0; background:rgba(20,16,10,.45); z-index:200; display:none; align-items:center; justify-content:center; } .cscrim.on{ display:flex; }
+.confirm{ background:var(--surface); border-radius:14px; padding:22px; width:470px; max-width:92vw; } .confirm h3{ font-family:var(--font-display); font-weight:700; font-size:19px; margin:0 0 8px; overflow-wrap:anywhere; } .confirm p{ font-size:13.5px; color:var(--text-secondary); line-height:1.5; margin:0 0 8px; } .confirm ul{ margin:0; padding-left:20px; font-size:13.5px; line-height:1.7; color:var(--text-primary); }
+.toast{ position:fixed; left:50%; bottom:26px; transform:translateX(-50%); background:#1E1C1A; color:#fff; padding:11px 18px; border-radius:10px; font-size:13.5px; z-index:210; display:none; } .toast.on{ display:block; }
+/* 4 · brief and alert */
+.need{ display:flex; gap:12px; align-items:center; padding:11px 0; border-top:1px solid var(--border); } .need:first-of-type{ border-top:none; } .need .dot{ flex:0 0 8px; width:8px; height:8px; border-radius:50%; background:var(--accent); } .need .t{ flex:1 1 0; min-width:0; font-size:14px; line-height:1.45; } .need .t b{ font-weight:600; } .need.old .t{ color:var(--text-muted); } .need.old .dot{ background:var(--border-strong); }
+.need button{ flex:0 0 auto; height:32px; padding:0 12px; border-radius:8px; border:1px solid var(--border-strong); background:var(--surface); font-weight:600; font-size:12.5px; cursor:default; }
+.arow{ display:flex; gap:12px; align-items:center; padding:11px 0; border-top:1px solid var(--border); } .arow:first-of-type{ border-top:none; } .arow .t{ flex:1; } .arow .t b{ display:block; font-weight:600; } .arow.old{ opacity:.55; }
+.sw{ flex:0 0 38px; width:38px; height:22px; border-radius:99px; background:var(--accent); position:relative; } .sw::after{ content:''; position:absolute; right:3px; top:3px; width:16px; height:16px; border-radius:50%; background:#fff; }
+.push{ background:#2A2724; color:#fff; border-radius:14px; padding:12px 14px; max-width:360px; font-size:13px; line-height:1.45; } .push .h{ display:flex; gap:8px; align-items:center; font-size:11.5px; color:#b8b2a6; margin-bottom:4px; } .push .h i{ width:16px; height:16px; border-radius:4px; background:var(--accent); display:inline-block; } .push b{ display:block; font-weight:600; font-size:13.5px; }
+@media (max-width:1100px){ .wrap{ padding:18px 16px 80px; } .two{ grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+<div class="pbar" data-testid="pbar">
+  <b>Prototype</b>
+  <button data-scene="sidebar" class="on">1 · Sidebar arrow</button>
+  <button data-scene="employee">2 · Employee page: Save, changes, email</button>
+  <button data-scene="calendar">3 · Moving a job in the calendar</button>
+  <button data-scene="start">4 · A job starting</button>
+</div>
+<div class="wrap" id="wrap" data-testid="wrap"></div>
+<div class="cscrim" id="cscrim" data-testid="confirm-scrim"><div class="confirm" data-testid="confirm" role="dialog"></div></div>
+<div class="toast" id="toast" data-testid="toast"></div>
+<script>
+const $ = (s, r=document) => r.querySelector(s); const $$ = (s, r=document) => [...r.querySelectorAll(s)];
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let scene = 'sidebar', toastT = null;
+const say = (m) => { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 3200); };
+
+/* ---------- 1 · the sidebar's arrow ---------- */
+const BIZ = 'Sano Painting & Decorating Services';
+const sidebar = (cls) => `<div class="sb"><div class="brand ${cls}" data-testid="brand-${cls}"><div class="logo">P</div><div class="txt" data-testid="brand-text-${cls}"><b>Paint Trade HQ</b><span>${BIZ}</span></div><div class="tog" data-testid="tog-${cls}">‹</div></div><div class="navl"><div class="on">Dashboard</div><div>Estimates</div><div>Invoices</div><div>Live projects</div></div></div>`;
+function sceneSidebar(){ return `<h1>The sidebar's arrow</h1><p class="lead">The arrow that folds the sidebar sits over the business name. <b>Fixed:</b> the name stops short of it and ends with “…”.</p>
+  <div class="two"><div><span class="tag was">Today</span>${sidebar('was')}</div><div><span class="tag now">Fixed</span>${sidebar('now')}</div></div>`; }
+
+/* ---------- 2 · the employee page ---------- */
+const EMP0 = { name: 'Tom Reilly', email: 'tom@example.com', phone: '0400 111 222', emergency_contact: 'Anna Reilly 0400 555 000' };
+const FL = { name: 'name', email: 'email', phone: 'phone', emergency_contact: 'emergency contact' };
+const OTHERS = ['mia@example.com'];
+let emp = { ...EMP0 }, form = { ...EMP0 }, rate0 = { h: '42', d: '', o: '63' }, rate = { ...rate0 }, showAll = false, lastSent = null;
+// Tom's own changes, waiting for the admin's "Reviewed" — newest first
+let log = [
+  [1, [['phone', '0400 111 000', '0400 111 222']]],
+  [2, [['emergency contact', 'Anna Reilly 0400 555 111', 'Anna Reilly 0400 555 000']]],
+  [3, [['address', '4 Mill St', '19 Bay Rd'], ['suburb state postcode', 'Kew VIC 3101', 'Hawthorn VIC 3122']]],
+  [4, [['profile photo', null, 'photo updated']]],
+  [5, [['documents', null, 'white card updated']]],
+  [6, [['phone', '0400 000 999', '0400 111 000']]],
+  [7, [['name', 'Tom Reily', 'Tom Reilly']]],
+];
+const TODAY_ROW = [['name', 'Tom Reilly', 'Tom Reilly'], ['dob', '1994-03-12', '1994-03-12'], ['phone', '0400 111 000', '0400 111 222'], ['emergency contact', 'Anna Reilly 0400 555 000', 'Anna Reilly 0400 555 000'], ['address', '19 Bay Rd', '19 Bay Rd'], ['suburb state postcode', 'Hawthorn VIC 3122', 'Hawthorn VIC 3122']];
+const clean = (k, v) => k === 'email' ? v.trim().toLowerCase() : v.trim();
+const changed = () => Object.keys(EMP0).filter(k => clean(k, form[k]) !== emp[k]);
+const rateDirty = () => ['h', 'd', 'o'].some(k => rate[k].trim() !== rate0[k]);
+const line = ([f, o, n]) => `<div><b>${esc(f)}</b>: ${o === null ? esc(n) : `<span class="o">${esc(o)}</span> → ${esc(n)}`}</div>`;
+function sceneEmployee(){
+  const rows = showAll ? log : log.slice(0, 5);
+  return `<h1>The employee page</h1><p class="lead"><b>Save</b> stays grey until something is different, and only what changed is sent. <b>Profile changes</b> lists only what the crew member really changed — the newest five, and one press clears them all. An <b>email</b> is saved in lower case, and one email cannot sit on two crew members — so the person can always sign in.</p>
+  <div class="two">
+    <div class="card" data-testid="edit-modal"><div class="sec">Edit details</div>
+      <div class="grid2">
+        <div class="f" style="grid-column:1/-1"><label>Full name</label><input data-f="name" data-testid="edit-name" value="${esc(form.name)}"></div>
+        <div class="f"><label>Email</label><input data-f="email" data-testid="edit-email" value="${esc(form.email)}"></div>
+        <div class="f"><label>Phone</label><input data-f="phone" data-testid="edit-phone" value="${esc(form.phone)}"></div>
+        <div class="f" style="grid-column:1/-1"><label>Emergency contact</label><input data-f="emergency_contact" data-testid="edit-emergency" value="${esc(form.emergency_contact)}"></div>
+      </div>
+      <div class="err" data-testid="edit-err"></div>
+      <div class="btns"><button class="btn ghost" data-testid="edit-cancel">Cancel</button><button class="btn" data-testid="edit-save" ${changed().length ? '' : 'disabled'}>Save</button></div>
+      <div class="saved" data-testid="saved-as">${lastSent ? `Sent on that Save: <code data-testid="sent-fields">${esc(lastSent)}</code> · ` : ''}Saved email: <code data-testid="saved-email">${esc(emp.email)}</code> <span class="mut">— this line is the prototype's</span></div>
+      <div class="sec" style="margin-top:20px">Pay rates <span class="mut" style="font-family:var(--font-body);font-weight:400">· admins only</span></div>
+      <div class="grid2" style="grid-template-columns:1fr 1fr 1fr">
+        <div class="f"><label>Hourly $/h</label><input data-r="h" data-testid="rate-hourly" value="${esc(rate.h)}"></div>
+        <div class="f"><label>Daily $/day</label><input data-r="d" data-testid="rate-daily" value="${esc(rate.d)}"></div>
+        <div class="f"><label>Overtime $/h</label><input data-r="o" data-testid="rate-overtime" value="${esc(rate.o)}"></div>
+      </div>
+      <div class="btns"><button class="btn" data-testid="rate-save" ${rateDirty() ? '' : 'disabled'}>Save</button></div>
+    </div>
+    <div>
+      <div class="card" data-testid="sec-profile"><div class="sechead"><div class="sec" style="margin:0">Profile changes</div>${log.length ? `<button class="lnk" style="padding:0" data-testid="chg-all">Mark all reviewed</button>` : ''}</div>
+        ${log.length ? '' : `<div class="mut" data-testid="chg-none">Nothing waiting. In the app this section is not shown then, as today.</div>`}
+        ${rows.map(([id, ch]) => `<div class="chg" data-testid="chg">${ch.map(line).join('')}<button class="lnk" style="padding:2px 0 0" data-rev="${id}" data-testid="chg-reviewed">Reviewed</button></div>`).join('')}
+        ${log.length > 5 ? `<button class="lnk" data-testid="chg-more">${showAll ? 'Show fewer' : `Show all ${log.length}`}</button>` : ''}
+      </div>
+      <div class="card" style="margin-top:16px" data-testid="chg-today"><span class="tag was">Today</span><div class="mut" style="margin-bottom:6px">Tom changed only the phone number. That one save reads:</div>
+        <div class="chg">${TODAY_ROW.map(line).join('')}<span class="lnk" style="display:inline-block;padding:2px 0 0">Reviewed</span></div></div>
+    </div>
+  </div>`;
+}
+function wireEmployee(){
+  const save = $('[data-testid="edit-save"]'), rsave = $('[data-testid="rate-save"]'), err = $('[data-testid="edit-err"]');
+  $$('[data-f]').forEach(i => i.oninput = () => { form[i.dataset.f] = i.value; save.disabled = !changed().length; err.textContent = ''; });
+  $$('[data-r]').forEach(i => i.oninput = () => { rate[i.dataset.r] = i.value; rsave.disabled = !rateDirty(); });
+  $('[data-testid="edit-cancel"]').onclick = () => { form = { ...emp }; render(); };
+  save.onclick = () => {
+    const ks = changed();
+    if (ks.includes('email') && OTHERS.includes(clean('email', form.email))) { err.textContent = 'This email is already in use. Use a different one.'; return; }
+    ks.forEach(k => { emp[k] = clean(k, form[k]); }); lastSent = ks.map(k => FL[k]).join(', ');
+    form = { ...emp }; render(); say('Details saved');
+  };
+  rsave.onclick = () => { rate0 = { h: rate.h.trim(), d: rate.d.trim(), o: rate.o.trim() }; rate = { ...rate0 }; render(); say('Pay rates saved'); };
+  $$('[data-rev]').forEach(b => b.onclick = () => { log = log.filter(r => String(r[0]) !== b.dataset.rev); render(); });
+  const all = $('[data-testid="chg-all"]'); if (all) all.onclick = () => { log = []; render(); say('All marked as reviewed'); };
+  const more = $('[data-testid="chg-more"]'); if (more) more.onclick = () => { showAll = !showAll; render(); };
+}
+
+/* ---------- 3 · moving a job in the calendar ---------- */
+const WD = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'], MO = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const D = (iso) => { const [y, m, d] = iso.split('-').map(Number); return `${WD[new Date(Date.UTC(y, m - 1, d)).getUTCDay()]} ${d} ${MO[m - 1]}`; };
+let job = { name: 'Okafor — two rooms', start: '2026-12-07', end: '2026-12-11', quote: 'EST-0036', quoteStart: '2026-12-07', history: null }, quoteDated = true;
+function sceneCalendar(){
+  return `<h1>Moving a job in the calendar</h1><p class="lead">Changing a job's date in the calendar asks first and names every place the date changes. The quote's start date now follows the job — today it is left behind. The quote stays accepted, and the job's activity keeps the date it was. The same question is asked when the start date is changed on the project page.</p>
+  <div class="pbar" style="position:static;background:none;padding:0 0 14px;color:inherit"><button data-q="1" class="${quoteDated ? 'on' : ''}" style="color:${quoteDated ? '#fff' : 'var(--text-secondary)'};background:${quoteDated ? '#1E1C1A' : 'none'};border-color:var(--border-strong)">The quote carries a start date</button><button data-q="0" class="${quoteDated ? '' : 'on'}" style="color:${quoteDated ? 'var(--text-secondary)' : '#fff'};background:${quoteDated ? 'none' : '#1E1C1A'};border-color:var(--border-strong)">The quote says “On acceptance”</button></div>
+  <div class="two"><div class="drawer" data-testid="cal-drawer"><h3>${esc(job.name)}</h3><div class="mut" style="margin-top:2px">Job · Not started · ${job.quote}</div>
+      <div class="sec" style="font-size:14px;margin:16px 0 0;font-family:var(--font-body)">Reschedule</div>
+      <div class="row"><div class="f"><label>Start</label><input type="date" data-testid="job-start-date" value="${job.start}"></div><div class="f"><label>Target finish</label><input type="date" data-testid="job-end-date" value="${job.end}"></div></div>
+    </div>
+    <div class="card" data-testid="places"><div class="sec">Where the date is now</div>
+      <div class="chg"><b>Calendar</b>: ${D(job.start)} – ${D(job.end)}</div>
+      <div class="chg"><b>Project page</b>: Start ${D(job.start)} · Target finish ${D(job.end)}</div>
+      <div class="chg" data-testid="place-quote"><b>Quote ${job.quote}</b> · accepted: ${quoteDated ? 'Starts ' + D(job.quoteStart) : 'Starts on acceptance'}${quoteDated && job.history ? `<div class="w" data-testid="quote-history">Job activity: ${esc(job.history)}</div>` : ''}</div>
+      <div class="mut" style="margin-top:10px">This card is the prototype's.</div></div></div>`;
+}
+function askMove(patch){
+  const ns = patch.start || job.start, ne = patch.end || job.end;
+  if (ne < ns) { say('Target finish must be after the start'); render(); return; }
+  const startMoves = !!patch.start && patch.start !== job.start; const places = ['The calendar', 'The project’s dates']; if (startMoves && quoteDated) places.push(`Quote ${job.quote}’s start date`);
+  const what = startMoves ? `Starts <b>${D(ns)}</b> instead of ${D(job.start)}.` : `Target finish <b>${D(ne)}</b> instead of ${D(job.end)}.`;
+  $('[data-testid="confirm"]').innerHTML = `<h3 data-testid="confirm-title">Move ${esc(job.name)}?</h3><p data-testid="confirm-body">${what} This changes the date in ${places.length === 3 ? 'three' : 'two'} places:</p><ul data-testid="confirm-places">${places.map(p => `<li>${p}</li>`).join('')}</ul><div class="btns" style="margin-top:16px"><button class="btn ghost" data-testid="confirm-no">Keep it</button><button class="btn" data-testid="confirm-yes">Move job</button></div>`;
+  $('#cscrim').classList.add('on');
+  $('[data-testid="confirm-no"]').onclick = () => { closeConfirm(); render(); };
+  $('[data-testid="confirm-yes"]').onclick = () => { if (startMoves && quoteDated) { job.history = `Quote ${job.quote}’s start date moved with the job: ${D(job.quoteStart)} → ${D(ns)}`; job.quoteStart = ns; } job.start = ns; job.end = ne; closeConfirm(); render(); say('Dates updated'); };
+  $('[data-testid="confirm-no"]').focus();
+}
+const closeConfirm = () => $('#cscrim').classList.remove('on');
+function wireCalendar(){
+  $('[data-testid="job-start-date"]').onchange = (e) => e.target.value && askMove({ start: e.target.value });
+  $('[data-testid="job-end-date"]').onchange = (e) => e.target.value && askMove({ end: e.target.value });
+  $$('[data-q]').forEach(b => b.onclick = () => { quoteDated = b.dataset.q === '1'; render(); });
+}
+window.__move = (patch) => askMove(patch);
+
+/* ---------- 4 · a job starting ---------- */
+function sceneStart(){
+  return `<h1>A job starting</h1><p class="lead">Today the briefing only speaks up once a start date has passed, and there is no alert. <b>New:</b> the briefing says which jobs start today and tomorrow, and an alert reaches your phone at 5 pm the day before.</p>
+  <div class="two"><div class="card" data-testid="brief"><div class="sec">Today's briefing · Needs you</div>
+      <div class="need" data-testid="need-today"><span class="dot"></span><span class="t"><b>Okafor — two rooms</b> starts today</span><button tabindex="-1">Start job</button></div>
+      <div class="need" data-testid="need-tomorrow"><span class="dot"></span><span class="t"><b>Harper — whole house</b> starts tomorrow</span><button tabindex="-1">Open job</button></div>
+      <div class="need old" data-testid="need-late"><span class="dot"></span><span class="t"><b>Nguyen — exterior</b> was due to start 3 days ago — start this job? <span class="mut">(as today)</span></span><button tabindex="-1">Start job</button></div>
+    </div>
+    <div>
+      <div class="card" data-testid="alerts"><div class="sec">Settings › Alerts · You</div>
+        <div class="arow" data-testid="alert-job-starting"><span class="sw"></span><div class="t"><b>Job starting tomorrow</b><span class="mut">Harper — whole house starts tomorrow · 8 Rose Ave, Kew</span></div></div>
+        <div class="arow old"><span class="sw"></span><div class="t"><b>Reminder due</b><span class="mut">Call Mia about the colour sample</span></div></div>
+      </div>
+      <div style="margin-top:16px"><span class="mut">On your phone, at 5 pm the day before:</span>
+        <div class="push" data-testid="push" style="margin-top:8px"><div class="h"><i></i>Paint Trade HQ · now</div><b>Harper — whole house starts tomorrow</b>Harper family · 8 Rose Ave, Kew</div></div>
+    </div></div>`;
+}
+
+function render(){
+  $$('[data-scene]').forEach(b => b.classList.toggle('on', b.dataset.scene === scene));
+  $('#wrap').innerHTML = { sidebar: sceneSidebar, employee: sceneEmployee, calendar: sceneCalendar, start: sceneStart }[scene]();
+  if (scene === 'employee') wireEmployee(); if (scene === 'calendar') wireCalendar();
+}
+$$('[data-scene]').forEach(b => b.onclick = () => { scene = b.dataset.scene; closeConfirm(); render(); });
+$('#cscrim').onclick = (e) => { if (e.target.id === 'cscrim') { closeConfirm(); render(); } };
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && $('#cscrim').classList.contains('on')) { closeConfirm(); render(); } });
+window.__state = () => ({ emp, job, log: log.length, quoteDated });
+render();
+</script>
+</body>
+</html>

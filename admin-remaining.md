@@ -242,6 +242,21 @@ Josh: "check these out and note that we might have already done some of these." 
 - **For the crew chat** (`crew-chat-note-josh-list-30-nov.md`): the welcome video, the "join" wording on sign-in, the sign-in fault's screen side, the theme, the crew's side of messaging, the phone app.
 - **Open with Josh:** which theme he means; the photo; which of these to do first.
 
+### 1 Dec — the six faults written up as one round (`six-small-fixes-message.md` — DRAFT, NOT SENT)
+
+Josh: "yes write the six faults as one round." Prototype `six-small-fixes.html` (four screens; `tools/test_six_small_fixes.js` — 144 of 144 at 1440, 1024 and inside the locked-down viewer). App code read at `a2e99d2`; nothing sent to Emergent.
+
+1. **The sidebar's arrow** — the name beside the logo keeps room for it and ends with "…".
+2. **Save only when something changed** — the employee page's Edit details and pay rates; only the changed fields are sent.
+3. **Profile changes** — the server records only real differences; the section lists only what differs, the newest five, "Show all", and "Mark all reviewed".
+4. **Crew email** — an admin's edit saves it trimmed and lower-cased and refuses one already in use; sign-in also finds a record saved earlier with a capital. Server only; note for the crew chat: `crew-chat-note-six-small-fixes.md`.
+5. **A job starting** — the briefing says "starts today" and "starts tomorrow"; a new alert "Job starting tomorrow" at 5 pm the day before.
+6. **Moving a job** — the calendar (and the project page's Start date) asks first and names the places; the quote's start date follows the job.
+
+- **Found while writing it:** Profile changes lists only the crew member's own unreviewed changes — an admin's edits never show there. The flood comes from the crew's profile form sending six fields on each save and the server logging all of them. The triage's row was corrected.
+- **Found while writing it:** an accepted quote's start date is locked today (Round 101 §2 — the dates are among the words the client accepted). Josh's ask makes the quote's date follow the job, so the draft writes it as the one exception to that lock: the quote stays accepted, nothing else on it changes, and the job's activity keeps the old date.
+- **For Josh to confirm before "send":** (1) the exception to the lock, as above — or the quote keeps the date the client accepted and the question names two places; (2) the same question on the project page's Start date; (3) the alert at 5 pm the day before — or the morning of the day; (4) pay rates' Save treated the same; (5) "Mark all reviewed" added; (6) the sign-in's server check included in this round.
+
 ## On hold by your call (specs exist)
 
 - **Round 77 — Dashboard home diet** (`dashboard-diet-notes.md`): superseded — Rounds 85 and 86 took the dashboard's server time on production from 10,094 ms to 270 ms (25 Oct).
