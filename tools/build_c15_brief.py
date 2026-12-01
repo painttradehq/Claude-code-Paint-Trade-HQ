@@ -5,6 +5,8 @@ SIZE, MD5 = f'{len(shell):,}', hashlib.md5(shell).hexdigest()
 assert MD5 == '73536e3974ae714a585c56516309ab7a', MD5   # the file Josh was given on 1 Dec — it must not change
 spec = open(R + 'c15-reminder-tap-notes.md', encoding='utf-8').read().replace('{{SIZE}}', SIZE).replace('{{MD5}}', MD5)
 assert '{{SIZE}}' not in spec and '{{MD5}}' not in spec
+TOUCH = "`frontend/app/employee/(tabs)/_layout.tsx` (the one line in `notifRoute`), `frontend/components/crew/EdgeClock.tsx` (read the parameter, open, clear — §3), `backend/services/crew_push.py` (the one line in `_route`), `backend/tests/test_crew_push_alerts.py` (the address assertions); plus this round's own saved brief, spec and prototype under `memory/specs/crew/`, its report and its picture"
+UNTOUCHED = "`frontend/public/sw.js`, `(tabs)/dashboard.tsx`, `(tabs)/inbox.tsx`, `time-clock.tsx`, `store/clockStore.ts`, `components/crew/ClockCard.tsx`, `services/pay.py` and `employee/_layout.tsx`"
 header = f'''Round C15 — A sign-in or sign-out reminder opens the time clock: a tap on "Time to sign in" or "Don't forget to sign out" (the phone's alert, the Inbox row, the Dashboard's unread row) opens the Dashboard with the time clock already open, instead of My hours. Save this message as `memory/specs/crew/c15-round-message.md` and the spec below (from "# C15 —" to the end) as `memory/specs/crew/c15-reminder-tap-notes.md`. The prototype is the `C15-prototype-UPLOAD-THIS.html` Josh uploads ({SIZE} bytes, md5 {MD5}): save it over `memory/specs/crew/c1-crew-shell.html`. If it is not here, or its size or md5 differ, save this message and the spec and wait for it.
 
 This is a crew round on Josh's word, separate from the admin chat's "Six small fixes" round. It is not the word to start that round's Part 2: do not start, continue or change any part of that round here. After the C15 report, that round is exactly where it was, waiting for the admin chat.
@@ -22,9 +24,6 @@ Rules for this round:
 Spec (verbatim from `c15-reminder-tap-notes.md`):
 
 '''
-TOUCH = "`frontend/app/employee/(tabs)/_layout.tsx` (the one line in `notifRoute`), `frontend/components/crew/EdgeClock.tsx` (read the parameter, open, clear — §3), `backend/services/crew_push.py` (the one line in `_route`), `backend/tests/test_crew_push_alerts.py` (the address assertions)"
-UNTOUCHED = "`frontend/public/sw.js`, `(tabs)/dashboard.tsx`, `(tabs)/inbox.tsx`, `time-clock.tsx`, `store/clockStore.ts`, `components/crew/ClockCard.tsx`, `services/pay.py` and `employee/_layout.tsx`"
-header = header.replace('{TOUCH}', TOUCH).replace('{UNTOUCHED}', UNTOUCHED)
 out = header + spec
 open(R + 'roundC15-message.md', 'w', encoding='utf-8').write(out)
 b = out.encode('utf-8'); print('brief', len(b), 'bytes', hashlib.md5(b).hexdigest(), '| prototype', SIZE, MD5)
