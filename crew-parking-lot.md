@@ -234,3 +234,7 @@ Everything above this line is history; most of it is built (push, invites, flagg
 - Built and accepted: the job page's spacing (three files, spacing only).
 - If Josh still finds it tight on his phone, one number each: the gap from the buttons to "Dates & crew"; the gap from the progress bar to the first area; one-line rows of the work (raise the 56 px minimum); Added work rows.
 - Still open for Josh: drop the repeated address under a job named after its address; Option A or B on the admin chat's file-closing plan (then the crew's "View" change).
+
+### 1 Dec (main a2e99d2)
+- **Closed by the admin chat:** the crew's browser "View" on a crew document now fetches with the sign-in (`utils/crewFiles.ts`, their "Crew documents gate" round). Nothing left for the crew chat there unless Josh picks Option B (profile photos closed too).
+- **In hand:** Round C15 — a sign-in or sign-out reminder opens the Dashboard with the time clock open (was My hours). Prototyped, spec being second-read, held for "send".

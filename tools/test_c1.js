@@ -912,6 +912,28 @@ async function run(b, W, H, tag) {
   await p.goto(U + '?screen=app&tab=today'); await p.waitForTimeout(300);
   ok('C14: the other screens keep their spacing (a Dashboard label is still 18 px down, 8 px above its card)' + full, (await p.evaluate(() => { const c = getComputedStyle(document.querySelector('#t-today .sect')); return c.marginTop + ' ' + c.marginBottom; })) === '18px 8px');
 
+  // ---- C15: a sign-in or sign-out reminder opens the Dashboard with the time clock open (never My hours) ----
+  const paneOn = (id) => p.evaluate((x) => document.getElementById(x).classList.contains('on'), id);
+  await p.goto(U + '?screen=app&tab=today&remind=in'); await p.waitForTimeout(300);
+  ok('C15 Dashboard: the reminder is the first unread row, with the live words' + full, (await txt('#notifHead')) === 'Unread · 4' && (await txt('#notifList ' + T('crew-notif-row') + ' .row-title')) === 'Time to sign in' && (await txt('#notifList ' + T('crew-notif-row') + ' .row-sub')) === 'Sign in on the Wattle St repaint job when you reach the site.' && !(await edgeVisible()));
+  await p.locator('#notifList ' + T('crew-notif-row')).first().click(); await p.waitForTimeout(400);
+  ok('C15 Dashboard: a tap on it opens the time clock over the Dashboard, with Sign in ready; the row is read' + full, (await edgeVisible()) && (await paneOn('t-today')) && (await txt(T('crew-today-clock-btn'))) === 'Sign in' && (await go()) === '/employee/dashboard?clock=1' && (await txt('#notifHead')) === 'Unread · 3' && (await p.locator('#s-hours').evaluate(e => e.classList.contains('hide'))));
+  await p.screenshot({ path: OUT + `c15-signin-${tag}.png` });
+  await closeEdge();
+  ok('C15: closing the panel leaves the Dashboard as it was' + full, !(await edgeVisible()) && (await paneOn('t-today')) && await noHScroll());
+  await p.goto(U + '?screen=app&tab=inbox&remind=out&state=in'); await p.waitForTimeout(300);
+  ok('C15 Inbox: the sign-out reminder is listed first, with the live words' + full, (await paneOn('t-inbox')) && (await txt('#inboxList ' + T('crew-notif-row') + ' .row-title')) === 'Don\'t forget to sign out' && (await txt('#inboxList ' + T('crew-notif-row') + ' .row-sub')) === 'It\'s 4:00 pm — sign out when you leave Wattle St repaint.');
+  await p.locator('#inboxList ' + T('crew-notif-row')).first().click(); await p.waitForTimeout(400);
+  ok('C15 Inbox: a tap on it goes to the Dashboard with the time clock open and Sign out ready' + full, (await edgeVisible()) && (await paneOn('t-today')) && !(await paneOn('t-inbox')) && (await txt(T('crew-today-clock-btn'))) === 'Sign out' && (await go()) === '/employee/dashboard?clock=1');
+  await p.screenshot({ path: OUT + `c15-signout-${tag}.png` });
+  await p.goto(U + '?screen=app&tab=ops&clock=1'); await p.waitForTimeout(400);
+  ok('C15 the phone\'s alert (?clock=1): the Dashboard, the time clock open, not My hours' + full, (await edgeVisible()) && (await paneOn('t-today')) && (await p.locator('#s-hours').evaluate(e => e.classList.contains('hide'))));
+  await p.goto(U + '?screen=app&tab=ops'); await p.waitForTimeout(300);
+  await p.click(T('crew-ops-hours')); await p.waitForTimeout(300);
+  ok('C15: My hours still opens from Operations, as before' + full, !(await p.locator('#s-hours').evaluate(e => e.classList.contains('hide'))) && (await go()) === '/employee/time-clock');
+  await p.goto(U + '?screen=app&tab=today'); await p.waitForTimeout(300);
+  ok('C15: without a reminder nothing changes (three unread, the panel shut)' + full, (await txt('#notifHead')) === 'Unread · 3' && !(await edgeVisible()));
+
   ok('no page errors' + full, errs.length === 0); if (errs.length) console.log(errs);
   await p.close();
 }
