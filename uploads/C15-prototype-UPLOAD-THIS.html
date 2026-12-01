@@ -671,6 +671,7 @@ table.pitems tr.area td{font-weight:700;padding-top:10px}
     <symbol id="i-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></symbol>
     <symbol id="i-file" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/></symbol>
     <symbol id="i-people" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.5 3-5.5 6.5-5.5s6.5 2 6.5 5.5"/><circle cx="17" cy="9" r="3"/><path d="M16 14.5c3 0 5.5 2 5.5 5"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9Z"/><path d="M10 20a2 2 0 0 0 4 0"/></symbol>
     <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
     <symbol id="i-phone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></symbol>
     <symbol id="i-send" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 3L10 14"/><path d="M21 3l-7 18-4-7-7-4z"/></symbol>
@@ -1297,6 +1298,9 @@ table.pitems tr.area td{font-weight:700;padding-top:10px}
     busy: false,
     seg: 'now',
     notifs: q.get('notifs') === '0' ? [] : [
+      // C15 — the owner's two reminders (the live words). A tap opens the Dashboard with the time clock open, never My hours.
+      ...(q.get('remind') === 'in'  ? [{ id: 'nr', kind: 'bell', title: 'Time to sign in', sub: 'Sign in on the Wattle St repaint job when you reach the site.', when: '7:00 am', link: '/employee/dashboard?clock=1', read: false }] : []),
+      ...(q.get('remind') === 'out' ? [{ id: 'nr', kind: 'bell', title: 'Don\'t forget to sign out', sub: 'It\'s 4:00 pm — sign out when you leave Wattle St repaint.', when: '4:00 pm', link: '/employee/dashboard?clock=1', read: false }] : []),
       { id: 'n1', kind: 'contract',  title: 'Your contract is ready to sign',   sub: 'Employment agreement · from Josh',      when: '8:12 am',   link: '/employee/contracts', read: false },
       { id: 'n2', kind: 'equipment', title: 'Equipment request approved',       sub: 'Extension pole · pick up at the shed',  when: 'Yesterday', link: '/employee/request-equipment', read: false },
       { id: 'n3', kind: 'report',    title: 'Josh replied to your daily report', sub: '"Great finish on the hallway, thanks."', when: 'Yesterday', link: '/employee/daily-report?report=r1', read: false },
@@ -1304,7 +1308,7 @@ table.pitems tr.area td{font-weight:700;padding-top:10px}
       { id: 'n5', kind: 'contract',  title: 'Josh countersigned your contract', sub: 'Employment agreement · signed copy emailed', when: '30 Sep', link: '/employee/contracts', read: true },
     ],
   };
-  const icon = { contract: 'i-sign', equipment: 'i-gear', report: 'i-chat', star: 'i-coach' };
+  const icon = { contract: 'i-sign', equipment: 'i-gear', report: 'i-chat', star: 'i-coach', bell: 'i-bell' };
   // GET /timeclock/my-hours?week_start= — the viewer's own week, the owner's timesheet maths (rounded to 15 min here, overtime after 8 h/day · 38 h/week)
   const weeks = [
     { start: 'Mon 6 Oct', end: 'Sun 12 Oct', current: true, locked: false, approved: false, total: '43 h 00 m', regular: '34 h 15 m', overtime: '8 h 45 m',
@@ -1746,6 +1750,7 @@ table.pitems tr.area td{font-weight:700;padding-top:10px}
     if (row.dataset.testid === 'crew-inbox-message') { openFeedback(); return; }
     if (row.dataset.id && /^\/employee\/daily-report\?report=/.test(row.dataset.go)) { const n = state.notifs.find(x => x.id === row.dataset.id); if (n) { n.read = true; renderNotifs(); } openReport(row.dataset.go.split('=')[1]); return; }
     if (row.dataset.id) { const n = state.notifs.find(x => x.id === row.dataset.id); if (n) { n.read = true; renderNotifs(); } }
+    if (row.dataset.go === '/employee/dashboard?clock=1') { showTab('today'); openEdge(); }   // C15 — a sign-in or sign-out reminder: the Dashboard, the time clock already open
     document.body.dataset.lastGo = row.dataset.go; // prototype: records the route the real app would push
   });
   $('#notifAll').addEventListener('click', (e) => { e.preventDefault(); showTab('inbox'); });
@@ -2655,6 +2660,7 @@ table.pitems tr.area td{font-weight:700;padding-top:10px}
   else if (q.get('screen') === 'app') { showApp(q.get('tab') || 'today'); if (q.get('picker') === '1') openPicker(); }
   else showLogin();
   if (q.get('edge') === '1' && !$('#edgeHandle').classList.contains('hide')) openEdge();   // C7 — the panel open over whatever the link showed
+  if (q.get('clock') === '1' && !$('#edgeHandle').classList.contains('hide')) { showTab('today'); openEdge(); }   // C15 — the phone's alert was tapped: /employee/dashboard?clock=1
 })();
 </script>
 </body>
