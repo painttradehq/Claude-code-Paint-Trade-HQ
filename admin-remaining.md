@@ -258,6 +258,15 @@ Josh: "yes write the six faults as one round." Prototype `six-small-fixes.html` 
 - **Sent 1 Dec 10:24 UTC on Josh's "send it"** — Emergent was stopped, GitHub `main` still `a2e99d2`, the crew chat's last round (C14) accepted. The six choices below went as written. **Waits for Josh to upload `six-small-fixes.html` to Emergent's chat.** Emergent's last report (Lucy's window, 30 Nov) said the app was deployed while it was building Job 4, so that publish likely does not hold Lucy's window; its two open points (the 403 for a team admin without crew access; whether + clears the message box) are not answered.
 - **The choices put to Josh before "send":** (1) the exception to the lock, as above — or the quote keeps the date the client accepted and the question names two places; (2) the same question on the project page's Start date; (3) the alert at 5 pm the day before — or the morning of the day; (4) pay rates' Save treated the same; (5) "Mark all reviewed" added; (6) the sign-in's server check included in this round.
 
+### 1 Dec ~10:45 UTC — check: Part 1 of the six fixes is built; Emergent has stopped and waits for a word before Part 2
+
+Read-only check on Josh's "check". Nothing sent.
+
+- **Part 1 (the sidebar's arrow) — built, tested, committed in Emergent's project.** `components/design-system/Sidebar.tsx` only: the text beside the logo keeps 24 px clear while the arrow shows. Testing agent, TS_ admin, 1440 then 1024: the long name ("TS_ Sano Painting & Decorating Services") stays on one line, ends with "…" and stops 12 px before the arrow; a short name is as before; fold and unfold work; nothing runs off sideways. The TS_ name was put back and TS_ data removed. **Not on GitHub yet** (`main` is still `a2e99d2`), so the code could not be read from here — this is Emergent's own report.
+- **Parts 2 to 5 are not started.** The brief said "report each part before starting the next"; Emergent took that as waiting for a go-ahead: "Next is Part 2 … I will start it on your word."
+- **Ready to send on Josh's word (not sent):** "Part 1 accepted. Carry on with Parts 2, 3, 4 and 5 in order without waiting between them — one commit each, and one report at the end covering all four. Every rule of the round's message stands."
+- The prototype reached Emergent as `six-small-fixes.html` — the right file. It is saved there as `memory/specs/admin/six-small-fixes.html`, with the brief beside it.
+
 ## On hold by your call (specs exist)
 
 - **Round 77 — Dashboard home diet** (`dashboard-diet-notes.md`): superseded — Rounds 85 and 86 took the dashboard's server time on production from 10,094 ms to 270 ms (25 Oct).
