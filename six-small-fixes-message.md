@@ -1,4 +1,4 @@
-# Six small fixes: the sidebar's arrow · Save only when something changed · Profile changes · crew email · a job starting · moving a job — DRAFT, NOT SENT (waits for Josh's "send")
+# Six small fixes: the sidebar's arrow · Save only when something changed · Profile changes · crew email · a job starting · moving a job — SENT to Emergent 1 Dec 10:24 UTC on Josh's "send it"
 
 Josh, 30 Nov, from his list: "The side bar slide arrow is overlapping the name of the business." · "In the employee page, their detail, the save button should only appear or be coloured if there is any changes happens." · "Employee page, the profile change section can be overwhelming if edit a lot." · "With a right id and pass it says credential isn't valid." · "The app had no alert for job starting. Today briefing should show it." · "Changing the date of the job in the calendar should change the date in the project details page and the estimate starting date (should do a pop up that says these three places will be changed)."
 
@@ -17,7 +17,7 @@ Josh, 1 Dec: "yes write the six faults as one round."
 
 `six-small-fixes.html` — four screens: the sidebar's arrow; the employee page (Save, Profile changes, email); moving a job in the calendar; a job starting. Checks: `tools/test_six_small_fixes.js` — 144 of 144 at 1440, 1024 and inside the locked-down viewer.
 
-## Choices made in this draft — for Josh to confirm or change before "send"
+## Choices made in this draft — put to Josh on 1 Dec; he answered "send it", so they went as written
 
 1. **The quote's start date follows the job — an exception to the lock on an accepted quote.** Josh asked for it. What it means: the client's copy of the accepted quote shows the new start date without the client accepting again. The quote stays accepted, nothing else on it changes, and the date it had is kept on the job's activity. The other way: the quote keeps the date the client accepted, and the question names two places.
 2. **The same question on the project page.** The quote follows the job from wherever the job's start date is changed, so the question is asked on the project page's Start date too, not only in the calendar.
@@ -34,7 +34,7 @@ Josh, 1 Dec: "yes write the six faults as one round."
 
 **Josh's rules, first:** no test runs on his account — not signed in to, not read, not written; every database read carries the TS_ business's own filter; seed only through the dry-run server; TS_ rows only, removed after; nothing leaves.
 
-From the admin chat, on Josh's word. One round, five commits in this order; report each part before starting the next. Josh uploads `six-small-fixes.html` with this message — save it as `memory/specs/admin/six-small-fixes.html` and build each screen as it shows. **If the file is not with you yet, wait for it.** This is not an answer to any open question of yours; change nothing for those.
+From the admin chat, on Josh's word. One round, five commits in this order; report each part before starting the next. Josh uploads `six-small-fixes.html` with this message — save it as `memory/specs/admin/six-small-fixes.html` and build each screen as it shows. **If the file is not with you yet, wait for it.** This is not an answer to the open points in your last report (the 403 for a team admin without crew access; whether + clears the message box); change nothing for those.
 
 **Nothing under `app/employee/*` or `components/crew/*`.** No stored row is rewritten anywhere in this round.
 

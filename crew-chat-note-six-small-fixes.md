@@ -1,6 +1,6 @@
-# Note for the crew chat — six small fixes (admin round, DRAFT — not sent to Emergent yet)
+# Note for the crew chat — six small fixes (admin round, SENT to Emergent 1 Dec 10:24 UTC)
 
-From the admin chat, 1 Dec. A small admin round is drafted (`six-small-fixes-message.md`); it goes to Emergent only on Josh's "send". Nothing under `app/employee/*` or `components/crew/*` is touched. Three things in it reach the crew side through the server:
+From the admin chat, 1 Dec. A small admin round went to Emergent on Josh's "send it" (`six-small-fixes-message.md`). **One round at a time: hold crew rounds until this one reports.** Nothing under `app/employee/*` or `components/crew/*` is touched. Three things in it reach the crew side through the server:
 
 ## 1. Crew sign-in finds an email saved with a capital letter
 

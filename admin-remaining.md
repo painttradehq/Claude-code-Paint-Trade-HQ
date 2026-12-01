@@ -242,7 +242,7 @@ Josh: "check these out and note that we might have already done some of these." 
 - **For the crew chat** (`crew-chat-note-josh-list-30-nov.md`): the welcome video, the "join" wording on sign-in, the sign-in fault's screen side, the theme, the crew's side of messaging, the phone app.
 - **Open with Josh:** which theme he means; the photo; which of these to do first.
 
-### 1 Dec — the six faults written up as one round (`six-small-fixes-message.md` — DRAFT, NOT SENT)
+### 1 Dec — the six faults written up as one round (`six-small-fixes-message.md` — SENT 1 Dec 10:24 UTC)
 
 Josh: "yes write the six faults as one round." Prototype `six-small-fixes.html` (four screens; `tools/test_six_small_fixes.js` — 144 of 144 at 1440, 1024 and inside the locked-down viewer). App code read at `a2e99d2`; nothing sent to Emergent.
 
@@ -255,7 +255,8 @@ Josh: "yes write the six faults as one round." Prototype `six-small-fixes.html` 
 
 - **Found while writing it:** Profile changes lists only the crew member's own unreviewed changes — an admin's edits never show there. The flood comes from the crew's profile form sending six fields on each save and the server logging all of them. The triage's row was corrected.
 - **Found while writing it:** an accepted quote's start date is locked today (Round 101 §2 — the dates are among the words the client accepted). Josh's ask makes the quote's date follow the job, so the draft writes it as the one exception to that lock: the quote stays accepted, nothing else on it changes, and the job's activity keeps the old date.
-- **For Josh to confirm before "send":** (1) the exception to the lock, as above — or the quote keeps the date the client accepted and the question names two places; (2) the same question on the project page's Start date; (3) the alert at 5 pm the day before — or the morning of the day; (4) pay rates' Save treated the same; (5) "Mark all reviewed" added; (6) the sign-in's server check included in this round.
+- **Sent 1 Dec 10:24 UTC on Josh's "send it"** — Emergent was stopped, GitHub `main` still `a2e99d2`, the crew chat's last round (C14) accepted. The six choices below went as written. **Waits for Josh to upload `six-small-fixes.html` to Emergent's chat.** Emergent's last report (Lucy's window, 30 Nov) said the app was deployed while it was building Job 4, so that publish likely does not hold Lucy's window; its two open points (the 403 for a team admin without crew access; whether + clears the message box) are not answered.
+- **The choices put to Josh before "send":** (1) the exception to the lock, as above — or the quote keeps the date the client accepted and the question names two places; (2) the same question on the project page's Start date; (3) the alert at 5 pm the day before — or the morning of the day; (4) pay rates' Save treated the same; (5) "Mark all reviewed" added; (6) the sign-in's server check included in this round.
 
 ## On hold by your call (specs exist)
 
