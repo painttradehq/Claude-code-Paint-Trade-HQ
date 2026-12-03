@@ -307,6 +307,26 @@ Josh: "also investigate why the chosen product won't appear in the product secti
 
 **"Things aren't in the right places"** — answered with the two-rules finding; asked whether that is what he meant or there is more.
 
+### 3 Dec — check: the Six small fixes are built, on GitHub, and read against the brief
+
+Josh: "check". Emergent stopped; app `main` is `092a700` (Josh saved to GitHub), holding Parts 1–5 and the crew's Round C15. Nothing published.
+
+- **Read from the code, part by part — each matches the brief:** the sidebar keeps 24 px for the arrow; Edit details and pay rates send only what changed and Save is off until something differs; the server records only real differences (per key for documents) and writes no row when none; Profile changes lists real differences, newest five, "Show all", "Mark all reviewed", "Saved with no changes" for an old empty row; an admin's email save is trimmed, lower-cased and refused when another crew record has it; sign-in falls back to a capitals-and-spaces-blind match only when exactly one record has it; the briefing has "starts today" and "starts tomorrow"; the "Job starting tomorrow" alert goes in the business's 5 pm hour, once per job per start date; the calendar and the project page's Start ask first; the quote's start date follows the job and nothing else on the quote is written.
+- **Emergent's tests:** 13 in-process checks pass; the testing agent passed every on-screen item at 1440 and 1024 over two passes (the first pass had seeded twice). **Not tested:** a real phone alert; Lucy's and the connector's job update.
+- **One thing to know:** a crew member whose saved email has a capital letter shows Save already lit when Edit details opens; pressing it saves the email clean.
+- **Emergent's own choices where the brief was silent — none needs changing in this chat's view:** clearing Start on the project page saves with no question; the quote follows the job whatever its status unless archived; a job moved onto the day the quote already has writes nothing; the alert is not sent later if the worker was down for the whole 5 pm hour; the employee page's activity feed still lists everything an old stored row lists; a first value for a field the crew record never had is still not recorded.
+- What's new draft #47 now holds 28 cards, unpublished.
+
+### 3 Dec 10:38 UTC — "A paint picked on a line shows everywhere" written up and sent (`paint-everywhere-message.md`)
+
+Josh, to the proposal: "yes thank you", then "check" and "and send" — read as the word to send this round. Prototype `paint-everywhere.html` (three screens, Today and Fixed; `tools/test_paint_everywhere.js` — 102 of 102 at 1440, 1024 and the locked-down viewer). Emergent was stopped; the crew chat had no round out. **Waits for Josh to upload `paint-everywhere.html` to Emergent's chat.**
+
+- **Part 1 — the quote's Paint section** lists every product picked on a line; one without litres says "No litres yet", why, and "set litres" opens that line's panel. The two coverage sentences go (no duplication). Money and the client's Paint line are worked out as today.
+- **Part 2 — the job's Paint for this job** gets every product with its colour; a row without litres waits for them; **"Bring from the quote"** adds what a job is missing and never changes a row already there; a second acceptance of a revised quote adds new products by itself; Job money does not move; no backfill.
+- **Part 3 — the client's "Products and colours"**: already lists every product picked on a line; check only.
+- **Not in the round:** teaching Lucy and the outside Claude to pick a real product on a line (the connector is "leave alone"); a paint named only in a line's wording stays words.
+- Note for the crew chat: `crew-chat-note-paint-everywhere.md`.
+
 ## On hold by your call (specs exist)
 
 - **Round 77 — Dashboard home diet** (`dashboard-diet-notes.md`): superseded — Rounds 85 and 86 took the dashboard's server time on production from 10,094 ms to 270 ms (25 Oct).

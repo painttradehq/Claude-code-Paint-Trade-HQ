@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A paint picked on a line shows everywhere — Paint Trade HQ</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500..700&family=Inter:wght@400..700&family=IBM+Plex+Mono:wght@400..700&display=swap');
+:root{ --accent:#4B3E86; --accent-bg:#F1EEFA; --accent-ink:#34295E; --success:#1C8A4B; --success-bg:#E7F6ED; --warning:#B45309; --warning-bg:#FCF0E1; --danger:#C6382E; --danger-bg:#FBEAEA; --bg:#FAF9F6; --surface:#FFFFFF; --surface-sunken:#F4F2EE; --border:#E7E3DA; --border-strong:#D8D3C7; --text-primary:#1E1C1A; --text-secondary:#6B675F; --text-muted:#9B968A; --font-display:'Fraunces',Georgia,serif; --font-body:'Inter',-apple-system,sans-serif; --font-mono:'IBM Plex Mono',Consolas,monospace; --pbar-h:44px; }
+*{ box-sizing:border-box; } html,body{ margin:0; background:var(--bg); color:var(--text-primary); font-family:var(--font-body); font-size:14px; }
+button,input{ font:inherit; } button{ cursor:pointer; }
+.pbar{ position:sticky; top:0; z-index:300; min-height:var(--pbar-h); background:#1E1C1A; color:#fff; padding:9px 16px; display:flex; gap:8px; align-items:center; flex-wrap:wrap; font-size:12.5px; }
+.pbar b{ font-weight:600; margin-right:4px; } .pbar button{ border:1px solid #55514a; background:none; color:#d9d5cc; border-radius:999px; padding:4px 11px; font-size:12px; } .pbar button.on{ background:#fff; color:#1E1C1A; border-color:#fff; font-weight:600; } .pbar .sep{ width:1px; height:18px; background:#55514a; margin:0 4px; }
+.wrap{ padding:22px 32px 90px; max-width:1180px; }
+h1{ font-family:var(--font-display); font-weight:600; font-size:26px; margin:0 0 4px; } .lead{ color:var(--text-secondary); font-size:13.5px; margin:0 0 18px; max-width:880px; line-height:1.5; } .lead b{ color:var(--text-primary); }
+.tag{ display:inline-block; font-size:11px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; border-radius:999px; padding:2px 9px; margin-bottom:10px; } .tag.was{ background:var(--danger-bg); color:var(--danger); } .tag.now{ background:var(--success-bg); color:var(--success); }
+.card{ background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:16px 18px; margin-bottom:16px; }
+.mut{ color:var(--text-muted); font-size:12.5px; } .mono{ font-family:var(--font-mono); }
+.sec{ font-family:var(--font-display); font-weight:600; font-size:17px; margin:0 0 8px; }
+/* the quote's lines */
+.ln{ display:grid; grid-template-columns:minmax(0,1.3fr) minmax(0,1.5fr) 110px; gap:12px; padding:10px 0; border-top:1px solid var(--border); align-items:start; font-size:13px; } .ln:first-of-type{ border-top:none; } .ln b{ font-weight:600; } .ln .s{ display:block; font-size:11.5px; color:var(--text-muted); margin-top:2px; }
+.chip{ display:inline-flex; align-items:center; gap:6px; border:1px solid var(--border-strong); border-radius:999px; padding:2px 9px; font-size:12px; background:var(--surface); } .chip i{ width:9px; height:9px; border-radius:50%; background:var(--accent); display:inline-block; }
+/* the paint cards — the quote's and the job's are one family */
+.phead{ display:flex; align-items:flex-end; gap:12px; border-bottom:2px solid var(--text-primary); padding-bottom:8px; flex-wrap:wrap; } .phead .t{ flex:1; min-width:220px; } .ptitle{ font-family:var(--font-display); font-size:22px; } .psub{ font-size:12.5px; color:var(--text-secondary); margin-top:2px; }
+table.pt{ width:100%; border-collapse:collapse; margin-top:6px; table-layout:fixed; } .pt th{ text-align:left; font-size:10.5px; letter-spacing:1px; text-transform:uppercase; color:var(--text-muted); font-weight:600; padding:8px 6px 4px; border-bottom:1px solid var(--border); } .pt td{ padding:8px 6px; border-bottom:1px solid var(--border); font-size:13px; vertical-align:top; overflow-wrap:anywhere; } .pt .r{ text-align:right; } .pt .sub{ display:block; font-size:11.5px; color:var(--text-muted); margin-top:2px; }
+.lnk{ border:none; background:none; color:var(--accent); font-size:12.5px; padding:0; text-decoration:underline; text-underline-offset:2px; } .lnk.dash{ text-decoration:none; border-bottom:1px dashed var(--accent); font-family:var(--font-mono); font-size:13px; }
+.nol{ color:var(--warning); font-weight:600; font-size:12.5px; }
+.note{ font-size:12.5px; color:var(--danger); margin-top:8px; } .hint{ font-size:12px; color:var(--text-muted); margin-top:8px; }
+.pill{ border:1px solid var(--border); border-radius:999px; padding:6px 14px; font-size:12.5px; background:var(--surface); font-weight:600; color:var(--accent); } .pill:disabled{ color:var(--text-muted); cursor:default; }
+.cin{ width:100%; height:30px; border:1px solid var(--border-strong); border-radius:8px; padding:0 8px; font-size:13px; background:var(--surface); } .lin{ width:76px; height:28px; border:1px solid var(--border-strong); border-radius:8px; padding:0 6px; font-family:var(--font-mono); font-size:13px; text-align:right; } .cin:focus,.lin:focus,.f input:focus{ outline:2px solid var(--accent); outline-offset:1px; }
+/* the client's document */
+.doc{ background:#fff; border:1px solid var(--border); border-radius:6px; padding:26px 30px; max-width:760px; box-shadow:0 2px 14px rgba(30,28,26,.06); } .doc h3{ font-family:var(--font-display); font-size:16px; margin:0 0 8px; } .doc table{ width:100%; border-collapse:collapse; } .doc th{ text-align:left; font-size:10.5px; letter-spacing:1px; text-transform:uppercase; color:var(--text-muted); padding:6px 6px; border-bottom:1px solid var(--border-strong); } .doc td{ padding:8px 6px; border-bottom:1px solid var(--border); font-size:13px; }
+/* the line's panel — opens on the right */
+.scrim{ position:fixed; inset:var(--pbar-h) 0 0 0; background:rgba(20,16,10,.38); z-index:200; display:none; } .scrim.on{ display:block; }
+.panel{ position:fixed; top:var(--pbar-h); right:0; bottom:0; width:440px; max-width:100vw; background:var(--surface); border-left:1px solid var(--border); box-shadow:-12px 0 40px rgba(0,0,0,.16); z-index:210; display:none; flex-direction:column; } .panel.on{ display:flex; }
+.panel .ph{ display:flex; align-items:center; padding:16px 20px; border-bottom:1px solid var(--border); } .panel .ph div{ flex:1; font-family:var(--font-display); font-size:20px; } .panel .ph button{ border:none; background:none; font-size:18px; color:var(--text-secondary); }
+.panel .pb{ flex:1; overflow-y:auto; padding:20px; } .panel .pf{ display:flex; gap:8px; justify-content:flex-end; padding:14px 20px; border-top:1px solid var(--border); }
+.f label{ display:block; font-size:11px; font-weight:600; color:var(--text-muted); margin-bottom:3px; } .f input{ width:100%; height:36px; border:1px solid var(--border-strong); border-radius:8px; padding:0 10px; background:var(--surface); }
+.pbox{ margin-top:14px; padding:12px; border:1px solid var(--border); border-radius:10px; background:var(--surface-sunken); } .seg{ display:inline-flex; border:1px solid var(--border); border-radius:8px; overflow:hidden; background:#fff; } .seg span{ padding:5px 10px; font-size:12.5px; } .seg span.on{ background:var(--accent-bg); } .seg span.off{ color:var(--text-muted); }
+.btn{ height:36px; padding:0 14px; border-radius:8px; border:1px solid var(--accent); background:var(--accent); color:#fff; font-weight:600; font-size:13.5px; } .btn.ghost{ background:var(--surface); color:var(--text-primary); border-color:var(--border-strong); } .btn:disabled{ background:var(--surface-sunken); border-color:var(--border); color:var(--text-muted); cursor:default; }
+.toast{ position:fixed; left:50%; bottom:26px; transform:translateX(-50%); background:#1E1C1A; color:#fff; padding:11px 18px; border-radius:10px; font-size:13.5px; z-index:320; display:none; max-width:90vw; } .toast.on{ display:block; }
+@media (max-width:1100px){ .wrap{ padding:18px 16px 80px; } .ln{ grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) 90px; } }
+</style>
+</head>
+<body>
+<div class="pbar" data-testid="pbar">
+  <b>Prototype</b>
+  <button data-scene="quote" class="on">1 · The quote's Paint section</button>
+  <button data-scene="client">2 · The client's preview</button>
+  <button data-scene="job">3 · The job page</button>
+  <span class="sep"></span>
+  <button data-mode="today">Today</button>
+  <button data-mode="fixed" class="on">Fixed</button>
+</div>
+<div class="wrap" id="wrap" data-testid="wrap"></div>
+<div class="scrim" id="scrim" data-testid="scrim"></div>
+<aside class="panel" id="panel" data-testid="line-panel" role="dialog" aria-label="Line"></aside>
+<div class="toast" id="toast" data-testid="toast"></div>
+<script>
+const $ = (s, r=document) => r.querySelector(s); const $$ = (s, r=document) => [...r.querySelectorAll(s)];
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const money = (n) => '$' + Number(n).toLocaleString('en-AU', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const r1 = (v) => Math.round(v * 10) / 10;
+let scene = 'quote', mode = 'fixed', toastT = null;
+const say = (m) => { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 3400); };
+
+/* ---------- the business's Products, and one quote ---------- */
+const QUOTE = 'EST-0036';
+const PRODUCTS = {
+  ww: { brand: 'Dulux', name: 'Wash&Wear Low Sheen', coverage: 16, sizes: [{ label: '4 L', litres: 4, price: 89 }, { label: '10 L', litres: 10, price: 189 }] },
+  aq: { brand: 'Dulux', name: 'Aquanamel Semi Gloss', coverage: 16, sizes: [{ label: '1 L', litres: 1, price: 36 }, { label: '4 L', litres: 4, price: 112 }] },
+  cf: { brand: 'Porter’s', name: 'Ceiling Flat', coverage: null, sizes: [{ label: '4 L', litres: 4, price: 62 }, { label: '15 L', litres: 15, price: 165 }] },
+};
+// the quote's lines: each is a Library line with a product and a colour picked on it
+const LINES = [
+  { id: 'l1', name: 'Walls · two coats', area: 'Living room', unit: 'm2', unitWord: 'm²', qty: 67.2, coats: 2, product: 'ww', colour: 'Natural White', hand: null },
+  { id: 'l2', name: 'Skirting boards', area: 'Living room', unit: 'lineal', unitWord: 'lineal metre', qty: 22, coats: 2, product: 'aq', colour: 'Vivid White', hand: null },
+  { id: 'l3', name: 'Ceiling · two coats', area: 'Living room', unit: 'm2', unitWord: 'm²', qty: 20, coats: 2, product: 'cf', colour: 'Ceiling White', hand: null },
+];
+// the app's own tin fitting: the largest that fill whole, the rest from the sizes below; against all of one size; cheapest, then fewest
+const fitTins = (need, sizes) => { if (!(need > 0)) return []; const S = [...sizes].sort((a, b) => a.litres - b.litres); const cost = (c) => c.reduce((s, x) => s + x.count * x.price, 0), cnt = (c) => c.reduce((s, x) => s + x.count, 0);
+  let rem = need; const A = []; for (let k = S.length - 1; k >= 0; k--) { const s = S[k]; const c = Math.floor(rem / s.litres + 1e-9); if (c > 0) { A.push({ ...s, count: c }); rem = Math.round((rem - c * s.litres) * 1000) / 1000; } }
+  if (rem > 0.001) { const s = S.find((x) => x.litres >= rem) || S[S.length - 1]; const e = A.find((x) => x.label === s.label); if (e) e.count++; else A.push({ ...s, count: 1 }); }
+  const opts = [A, ...S.map((s) => [{ ...s, count: Math.ceil(need / s.litres - 1e-9) }])]; opts.sort((x, y) => cost(x) - cost(y) || cnt(x) - cnt(y)); return opts[0].sort((x, y) => y.litres - x.litres); };
+const tinsText = (t) => t.map((x) => `${x.count} × ${x.label}`).join(' + ') || '—';
+const litresOf = (l) => { const p = PRODUCTS[l.product]; if (l.hand !== null) return { litres: r1(l.hand), mode: 'hand' }; if (l.unit === 'm2' && l.qty && p.coverage) return { litres: r1(l.qty * l.coats / p.coverage), mode: 'auto' }; return null; };
+const whyNone = (l) => { const p = PRODUCTS[l.product]; return l.unit !== 'm2' ? `priced per ${l.unitWord} — set the litres on the line` : !p.coverage ? 'no coverage figure — set the litres on the line, or add the m²/L in the Library' : 'area not measured yet'; };
+// one row per product picked on a line: litres summed from the lines that have them; "none" when no line gives any
+const summary = () => { const by = {}; LINES.forEach((l) => { const r = by[l.product] || (by[l.product] = { pid: l.product, p: PRODUCTS[l.product], litres: 0, lines: 0, without: [], colours: [], hand: 0 }); r.lines++; const lf = litresOf(l); if (lf) { r.litres = r1(r.litres + lf.litres); if (lf.mode === 'hand') r.hand++; } else r.without.push(l); if (l.colour && !r.colours.includes(l.colour)) r.colours.push(l.colour); });
+  return Object.values(by).map((r) => { const tins = fitTins(r.litres, r.p.sizes); return { ...r, tins, bought: r1(tins.reduce((s, t) => s + t.count * t.litres, 0)), cost: tins.reduce((s, t) => s + t.count * t.price, 0) }; }); };
+
+/* ---------- 1 · the quote's Paint section ---------- */
+function sceneQuote(){
+  const all = summary(); const rows = mode === 'today' ? all.filter((r) => r.litres > 0) : all;
+  const litres = r1(rows.reduce((s, r) => s + r.litres, 0)), cost = rows.reduce((s, r) => s + r.cost, 0);
+  const noCov = all.filter((r) => !r.p.coverage && r.litres === 0);
+  return `<h1>The quote's Paint section</h1><p class="lead">${mode === 'today' ? '<b>Today:</b> a product only reaches the Paint section when its line gives litres. A paint picked on a line priced by the metre, or one with no coverage figure, is left out.' : '<b>Fixed:</b> every product picked on a line is listed. Where the litres cannot be worked out, the row says why and “set litres” opens that line.'}</p>
+  <span class="tag ${mode === 'today' ? 'was' : 'now'}">${mode === 'today' ? 'Today' : 'Fixed'}</span>
+  <div class="card" data-testid="quote-lines"><div class="sec">Living room · the lines <span class="mut" style="font-family:var(--font-body);font-weight:400">· ${QUOTE}, as today</span></div>
+    ${LINES.map((l) => { const p = PRODUCTS[l.product], lf = litresOf(l); return `<div class="ln" data-testid="line-${l.id}"><div><b>${esc(l.name)}</b><span class="s">${l.qty} ${l.unit === 'm2' ? 'm²' : 'lm'} · priced per ${esc(l.unitWord)}</span></div><div><span class="chip"><i></i>${esc(p.brand)} ${esc(p.name)}</span><span class="s">Colour: ${esc(l.colour)}</span></div><div class="mono" style="text-align:right" data-testid="line-litres-${l.id}">${lf ? lf.litres + ' L' : '— L'}<span class="s" style="font-family:var(--font-body)">${lf ? (lf.mode === 'hand' ? 'by hand' : 'auto') : 'no litres'}</span></div></div>`; }).join('')}
+  </div>
+  <div class="card" data-testid="eb-paint"><div class="phead"><div class="t"><div class="ptitle">Paint for this quote</div><div class="psub" data-testid="paint-subtitle">${rows.length} product${rows.length === 1 ? '' : 's'} · ${litres} L needed · ${money(cost)} at your prices</div></div></div>
+    <table class="pt" data-testid="paint-table"><thead><tr><th style="width:34%">Product</th><th style="width:9%">Lines</th><th class="r" style="width:17%">Litres</th><th style="width:26%">Tins</th><th class="r">Cost</th></tr></thead><tbody>
+    ${rows.map((r) => `<tr data-testid="paint-row-${r.pid}"><td><b>${esc(r.p.brand)} ${esc(r.p.name)}</b><span class="sub">${r.p.coverage ? r.p.coverage + ' m²/L' : 'no coverage'} · ${esc(r.colours.join(', '))}${r.hand ? ` · ${r.hand} line${r.hand === 1 ? '' : 's'} by hand` : ''}</span></td><td>${r.lines}</td>
+      ${r.litres > 0 ? `<td class="r mono" data-testid="paint-litres-${r.pid}">${r.litres} L</td><td><span data-testid="paint-tins-${r.pid}">${tinsText(r.tins)}</span><span class="sub">${r.bought} L bought</span></td><td class="r mono" data-testid="paint-cost-${r.pid}">${money(r.cost)}</td>`
+        : `<td class="r" data-testid="paint-litres-${r.pid}"><span class="nol">No litres yet</span><span class="sub"><button class="lnk" data-set="${r.without[0].id}" data-testid="paint-set-${r.pid}">set litres</button></span></td><td colspan="2"><span class="sub" style="margin-top:0" data-testid="paint-why-${r.pid}">${esc(whyNone(r.without[0]))}</span></td>`}</tr>`).join('')}
+    </tbody></table>
+    ${mode === 'today' && noCov.length ? `<div class="note" data-testid="paint-nocov-note">No coverage figure on ${noCov.map((r) => esc(r.p.brand + ' ' + r.p.name)).join(', ')} — add the m²/L in the Library to see its litres.</div>` : ''}
+    <div class="hint"><b>In my rates:</b> nothing is added to the quote; this is your ordering list. <span class="mut">(as today)</span></div>
+  </div>`;
+}
+/* the line's panel, on the right — "Paint for this line", by hand */
+let panelLine = null;
+function openPanel(id){ const l = LINES.find((x) => x.id === id), p = PRODUCTS[l.product]; panelLine = l; const autoOk = l.unit === 'm2' && !!p.coverage;
+  $('#panel').innerHTML = `<div class="ph"><div data-testid="panel-title">${esc(l.name)}</div><button data-testid="panel-close" aria-label="Close">✕</button></div>
+    <div class="pb"><div class="mut">${esc(l.area)} · ${l.qty} ${l.unit === 'm2' ? 'm²' : 'lm'} · ${esc(p.brand)} ${esc(p.name)} · ${esc(l.colour)}</div>
+      <div class="pbox"><div class="f"><label>Paint for this line</label></div><div style="display:flex;align-items:center;gap:12px"><div style="flex:1;font-size:12px;color:var(--text-secondary)" data-testid="panel-why">${l.unit !== 'm2' ? `Priced per ${esc(l.unitWord)}, so there is no area to work from — set the litres by hand.` : 'This product has no coverage in the Library — set the litres by hand.'}</div><div class="seg"><span class="${autoOk ? '' : 'off'}">Auto</span><span class="on">By hand</span></div></div>
+        <div class="f" style="margin-top:10px;width:130px"><label>Litres</label><input type="number" min="0" step="0.1" data-testid="pl_paintl" value="${l.hand ?? ''}"></div></div>
+      <div class="mut" style="margin-top:12px">This is the line's own panel, as it is today — only the way in is new.</div></div>
+    <div class="pf"><button class="btn ghost" data-testid="panel-cancel">Cancel</button><button class="btn" data-testid="panel-done" disabled>Done</button></div>`;
+  $('#panel').classList.add('on'); $('#scrim').classList.add('on');
+  const inp = $('[data-testid="pl_paintl"]'), done = $('[data-testid="panel-done"]'); inp.oninput = () => { done.disabled = !(Number(inp.value) > 0); }; inp.focus();
+  done.onclick = () => { l.hand = r1(Number(inp.value)); closePanel(); render(); say(`${l.name}: ${l.hand} L set by hand`); };
+  $('[data-testid="panel-cancel"]').onclick = $('[data-testid="panel-close"]').onclick = closePanel;
+}
+const closePanel = () => { $('#panel').classList.remove('on'); $('#scrim').classList.remove('on'); panelLine = null; };
+
+/* ---------- 2 · the client's preview ---------- */
+function sceneClient(){
+  return `<h1>The client's preview</h1><p class="lead"><b>No change here.</b> The client's quote already lists every product picked on a line, with its colour — on the preview, the online quote and the PDF. It never shows litres or tins.</p>
+  <span class="tag now">As today</span>
+  <div class="doc" data-testid="client-doc"><h3>Products and colours</h3><table><thead><tr><th>Product</th><th>Colour</th><th>Where</th></tr></thead><tbody>
+    ${LINES.map((l) => `<tr data-testid="client-row-${l.product}"><td><b>${esc(PRODUCTS[l.product].brand)} ${esc(PRODUCTS[l.product].name)}</b></td><td>${esc(l.colour)}</td><td>${esc(l.area)}</td></tr>`).join('')}
+  </tbody></table></div>`;
+}
+
+/* ---------- 3 · the job page ---------- */
+// the job's own rows. A job made from the quote today gets only the products that had litres.
+let jobRows = null, jobOld = false, editRow = null;
+const rowFrom = (r) => ({ pid: r.pid, litres: r.litres, colour: r.colours.join(', '), fromQuote: true });
+const seedJob = () => { const all = summary(); jobRows = (mode === 'today' || jobOld ? all.filter((r) => r.litres > 0) : all).map(rowFrom); editRow = null; };
+function sceneJob(){
+  if (!jobRows) seedJob();
+  const rows = jobRows.map((r) => { const p = PRODUCTS[r.pid], tins = fitTins(r.litres, p.sizes); return { ...r, p, tins, bought: r1(tins.reduce((s, t) => s + t.count * t.litres, 0)), cost: tins.reduce((s, t) => s + t.count * t.price, 0) }; });
+  const litres = r1(rows.reduce((s, r) => s + r.litres, 0)), cost = rows.reduce((s, r) => s + r.cost, 0);
+  return `<h1>The job page · Paint for this job</h1><p class="lead">${mode === 'today' ? '<b>Today:</b> when the job is made, only the products that had litres on the quote come across — and nothing chosen on the quote later ever reaches the job.' : '<b>Fixed:</b> every product picked on the quote’s lines comes across with its colour. Where the quote had no litres, the row waits for them. <b>Bring from the quote</b> adds anything the job is missing — for jobs made before this change, and for products chosen later.'}</p>
+  ${mode === 'fixed' ? `<div style="display:flex;gap:8px;margin-bottom:12px"><button class="pill" data-old="0" style="${jobOld ? '' : 'background:#1E1C1A;color:#fff;border-color:#1E1C1A'}">A job made from now on</button><button class="pill" data-old="1" data-testid="old-job" style="${jobOld ? 'background:#1E1C1A;color:#fff;border-color:#1E1C1A' : ''}">A job made before this change</button></div>` : ''}
+  <span class="tag ${mode === 'today' ? 'was' : 'now'}">${mode === 'today' ? 'Today' : 'Fixed'}</span>
+  <div class="card" data-testid="project-products-card"><div class="phead"><div class="t"><div class="ptitle">Paint for this job</div><div class="psub" data-testid="project-products-subtitle">${rows.length} product${rows.length === 1 ? '' : 's'}${litres > 0 ? ` · ${litres} L` : ''} · ${money(cost)} at your cost prices</div></div>
+      ${mode === 'fixed' ? `<button class="pill" data-testid="project-products-from-quote">Bring from the quote</button>` : ''}<button class="pill" tabindex="-1" style="cursor:default">+ Add paint</button></div>
+    <table class="pt" data-testid="project-products-table"><thead><tr><th style="width:27%">Product</th><th class="r" style="width:13%">Litres</th><th style="width:20%">Tins</th><th style="width:26%">Colour</th><th class="r" style="width:14%">Cost</th></tr></thead><tbody>
+    ${rows.map((r) => `<tr data-testid="product-row-${r.pid}"><td><b>${esc(r.p.brand)} ${esc(r.p.name)}</b><span class="sub">${r.p.coverage ? r.p.coverage + ' m²/L' : 'no coverage'}</span></td>
+      <td class="r">${editRow === r.pid ? `<input class="lin" type="number" min="0.1" step="0.1" data-testid="row-litres-input-${r.pid}" value="${r.litres || ''}">` : r.litres > 0 ? `<button class="lnk dash" style="color:var(--text-primary);border-color:var(--text-muted)" data-edit="${r.pid}" data-testid="row-litres-${r.pid}">${r.litres} L</button>` : `<button class="lnk dash" data-edit="${r.pid}" data-testid="row-litres-${r.pid}">set litres</button>`}</td>
+      <td><span data-testid="row-tins-${r.pid}">${r.litres > 0 ? tinsText(r.tins) : '—'}</span>${r.litres > 0 ? `<span class="sub">${r.bought} L bought</span>` : ''}</td>
+      <td><input class="cin" data-colour="${r.pid}" data-testid="pm-colour-${r.pid}" value="${esc(r.colour)}"></td>
+      <td class="r mono" data-testid="row-cost-${r.pid}">${r.litres > 0 ? money(r.cost) : '—'}</td></tr>`).join('')}
+    </tbody></table>
+    <div class="hint">Colour comes across from the estimate when it was chosen there; otherwise type it here so the crew know what to open. Click the litres to change them. <span class="mut">(as today)</span></div>
+  </div>`;
+}
+function wireJob(){
+  $$('[data-old]').forEach((b) => b.onclick = () => { jobOld = b.dataset.old === '1'; seedJob(); render(); });
+  $$('[data-edit]').forEach((b) => b.onclick = () => { editRow = b.dataset.edit; render(); const i = $(`[data-testid="row-litres-input-${editRow}"]`); i.focus(); const save = () => { const v = Number(i.value); const r = jobRows.find((x) => x.pid === editRow); if (v > 0) r.litres = r1(v); editRow = null; render(); }; i.onblur = save; i.onkeydown = (e) => { if (e.key === 'Enter') i.blur(); if (e.key === 'Escape') { i.value = ''; i.blur(); } }; });
+  $$('[data-colour]').forEach((i) => i.onchange = () => { const r = jobRows.find((x) => x.pid === i.dataset.colour); r.colour = i.value.trim(); say('Colour saved'); });
+  const bring = $('[data-testid="project-products-from-quote"]'); if (bring) bring.onclick = () => { const missing = summary().filter((r) => !jobRows.some((x) => x.pid === r.pid)); missing.forEach((r) => jobRows.push(rowFrom(r))); render(); say(missing.length ? `${missing.length} product${missing.length === 1 ? '' : 's'} added from ${QUOTE}` : `Nothing to add — every product on ${QUOTE} is already here`); };
+}
+
+function render(){
+  $$('[data-scene]').forEach((b) => b.classList.toggle('on', b.dataset.scene === scene)); $$('[data-mode]').forEach((b) => b.classList.toggle('on', b.dataset.mode === mode));
+  $('#wrap').innerHTML = { quote: sceneQuote, client: sceneClient, job: sceneJob }[scene]();
+  if (scene === 'quote') $$('[data-set]').forEach((b) => b.onclick = () => openPanel(b.dataset.set));
+  if (scene === 'job') wireJob();
+}
+$$('[data-scene]').forEach((b) => b.onclick = () => { scene = b.dataset.scene; closePanel(); if (scene === 'job') seedJob(); render(); });
+$$('[data-mode]').forEach((b) => b.onclick = () => { mode = b.dataset.mode; closePanel(); jobOld = false; seedJob(); render(); });
+$('#scrim').onclick = closePanel;
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && $('#panel').classList.contains('on')) closePanel(); });
+render();
+</script>
+</body>
+</html>
