@@ -277,6 +277,27 @@ Josh: "send". Read first: Emergent's chat and both GitHub branches.
 - **Found on the way — the crew chat ran Round C15 on 1 Dec while this round waited:** a tap on a sign-in or sign-out reminder now opens the crew Dashboard with the time clock open (four crew files; Emergent reports it done and tested, "Round C15 done"; a tap on a real phone alert is unverified). The crew chat has not given its verdict yet (`claude/zealous-gauss-wx3xn1`, `f868b9d`). It did not touch the six-fixes round.
 - **Not on GitHub:** `main` is still `a2e99d2`. Part 1 of the six fixes and Round C15 are only in Emergent's project until Josh clicks Save to GitHub. What's new draft #47 now holds 27 cards, unpublished.
 
+### 3 Dec — investigated: why a product chosen on the quote does not show in the job page's Products section
+
+Josh: "also investigate why the chosen product won't appear in the product section in the project details page." Then: "it feels like things aren't in the right places." Read from the code at `a2e99d2`, read-only; his account was not read, so which cause applies to his job is not known. Nothing sent.
+
+**How it works today**
+- The job page's Products section (`JobPaintCard`) lists the job's own product rows (`project_materials`, `GET /projects/{id}/materials`). Rows can be added by hand there.
+- The rows are copied from the quote **once, at the moment the job is made** (on acceptance, or "start a job from an accepted estimate") — `routes/projects.py`, `write_quote_paint`, from the quote's paint card (`services/paint.py`, `paint_summary`).
+- A product on the quote becomes a row only when **all** of these hold: the line is a **Library line** (not a line typed by hand); it has a product picked from Products; it gives litres — an m² line with a quantity and a product that has a coverage figure, or litres typed on the line; an optional line was chosen by the client; the product is still in the business's Products.
+
+**Causes, most likely first**
+1. **The paint is on the quote as words, not as a product.** A line typed by hand — or written by Lucy or the outside Claude — that names a paint ("… Country House 10 L") is text. The quote's paint card is empty, so nothing is copied. Lucy's and the connector's quote tool describes hand-typed lines and Library items only; it accepts a product on a line but says nothing about how to give one (`services/connector_tools.py`, `update_quote`; `connector_quote_keys.py`).
+2. **The product was chosen or changed on the quote after the job existed.** Nothing copies it across: an edit, or a revise and second acceptance (`on_reaccept` brings the figures only), leaves the job's products as they were. "Re-sync from the estimate" on the job page re-syncs the address and contact only (`POST /projects/{id}/resync-site`).
+3. **The line gives no litres**, so it is skipped without a word: an m² line whose product has no coverage figure, or a line priced by the hour or each with no litres typed.
+4. The product was removed from Products before the job was made.
+
+**To tell which, in the quote's editor:** does the paint line show a product picked from Products with litres, and does the quote's paint card list it? If the paint is only in a line's wording, it is cause 1.
+
+**What could be fixed (not started, Josh's word):** a "bring products from the quote" action on the job (or Re-sync doing it); the same on a second acceptance; telling Lucy and the connector how to put a real product on a line (the connector is "leave alone" since 28 Nov — his call); saying so when a chosen product gives no litres.
+
+**"Things aren't in the right places"** — asked Josh which things and where he expected them.
+
 ## On hold by your call (specs exist)
 
 - **Round 77 — Dashboard home diet** (`dashboard-diet-notes.md`): superseded — Rounds 85 and 86 took the dashboard's server time on production from 10,094 ms to 270 ms (25 Oct).
