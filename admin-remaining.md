@@ -296,7 +296,16 @@ Josh: "also investigate why the chosen product won't appear in the product secti
 
 **What could be fixed (not started, Josh's word):** a "bring products from the quote" action on the job (or Re-sync doing it); the same on a second acceptance; telling Lucy and the connector how to put a real product on a line (the connector is "leave alone" since 28 Nov — his call); saying so when a chosen product gives no litres.
 
-**"Things aren't in the right places"** — asked Josh which things and where he expected them.
+**Josh, same turn:** "creating estimate: if choosing a paint and colours in the lines, that paint should also appear in the paint section of the quote, of client preview and the project page."
+
+**Second read, for that sentence — the app has two rules for the same thing:**
+- **The client's "Products and colours"** (the preview, the online quote, the PDF — `services/estimate_lines.py`, `products_rows`; `ClientDoc.tsx`; `services/pdf.py`): every labour line with a product picked shows, Library line or typed, with its colour ("To be confirmed" when blank). **No litres needed.** A hand-typed *material* line is left out.
+- **The editor's Paint section and the job's Products** (`estModel.ts` `paintSummary`, `services/paint.py` `paint_summary`, `write_quote_paint`): a product shows **only when the line gives litres** — a Library line measured in m² whose product has a coverage figure, or litres typed on the line. A product picked on a line priced by the hour, each or lineal metre, on a hand-typed line, or with no coverage figure is on the client's table but **not** in the Paint section and **not** on the job.
+- The job's Products row carries its own colour, editable on the job page (`ColourIn`) — the place for a colour change after acceptance.
+
+**What Josh is asking for, as one rule:** a product picked on a line shows in all three places. Where litres cannot be worked out, the Paint section and the job row show the product and colour with the litres left to fill in. **For jobs already made:** no backfill; a "bring products from the quote" action on the job. Proposed to Josh as a round after the six fixes; not written up yet.
+
+**"Things aren't in the right places"** — answered with the two-rules finding; asked whether that is what he meant or there is more.
 
 ## On hold by your call (specs exist)
 
