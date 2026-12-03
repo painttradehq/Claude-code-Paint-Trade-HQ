@@ -337,6 +337,15 @@ Josh: "also go check one project and see if the timesheet labour time are wired 
 - **Tests exist** that sign a test crew member in and out on a test job and read `/labor` (`tests/test_r81_pay_hours.py`, `tests/test_iteration_projects_phase2.py`); not run from here.
 - **Put to Josh:** name a job where the hours look wrong and what Timesheets shows for it, and the cause can be told from the list above; or a TS_ check by Emergent after the paint round, on his word.
 
+### 3 Dec — fault found: the job page's Labour card is always empty (`labour-card-wiring-message.md` — DRAFT, NOT SENT)
+
+Josh, with two screenshots of one job: "I have a job that is reading the labour hours in the calculation but I don't see it in the labours from timeclock." Job money shows "Labour 48.3h · $2,182.75"; the Labour card shows $0.00 and "No hours logged yet."
+
+- **Cause, from the code (`092a700`):** the page reads `labor?.crew` (`app/admin/project/[id].tsx`); `GET /projects/{id}/labor` returns the rows as `per_employee`. There is no `crew` in the reply, so the card and the Linked records tile ("0 daily reports · 0h logged by the crew") are empty on every job. Job money reads the same timesheet sessions by its own path and is right.
+- **Correction:** the entry above ("Yes, it is wired") was wrong for the card. The server route is wired to the Timesheets; the page reads the wrong field. This chat read the route and did not check what the page reads.
+- **Draft fix, the page only:** rows from `per_employee`; a daily-rate person reads "/day"; the sub-line and the tile take the report count the route gives. No prototype — the card's rows already exist in the code. One-line wording change to the sub-line ("{hours}h · {n} daily reports · rate from each employee's profile") because "48.3h across 0 reports" would misread.
+- **Goes after the paint round** (one at a time), on Josh's "send".
+
 ## On hold by your call (specs exist)
 
 - **Round 77 — Dashboard home diet** (`dashboard-diet-notes.md`): superseded — Rounds 85 and 86 took the dashboard's server time on production from 10,094 ms to 270 ms (25 Oct).
