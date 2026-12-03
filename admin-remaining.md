@@ -327,6 +327,16 @@ Josh, to the proposal: "yes thank you", then "check" and "and send" — read as 
 - **Not in the round:** teaching Lucy and the outside Claude to pick a real product on a line (the connector is "leave alone"); a paint named only in a line's wording stays words.
 - Note for the crew chat: `crew-chat-note-paint-everywhere.md`.
 
+### 3 Dec — checked from the code: is Timesheets' labour time wired into the job page's Labour section
+
+Josh: "also go check one project and see if the timesheet labour time are wired into the project details page labour from timesheet." Read from the code at `092a700`, read-only. **No real project was opened:** the live app cannot be reached from here and his account is not read. Nothing sent.
+
+- **Yes, it is wired.** The job page's "Labour from time clock & daily reports" card (`app/admin/project/[id].tsx`, `GET /projects/{id}/labor`) and Job money's labour cost (`compute_labour_cost`) both read the Timesheets' sessions (`timeclock`) for that job, by the same rule.
+- **A session counts on a job when:** it is tied to that job (the crew member chose the job at sign-in, or an admin set it in Timesheets); it is signed out; it is not deleted; it has hours. Hours are grouped per person per day in the business's time zone, split into regular and overtime by the Timesheets thresholds, and costed at the person's pay rate — or at Quote setup's average crew cost, marked "est.", when the person has none. A daily report's hours are used only for a person and day with no session.
+- **Hours that will not show on a job:** a session with no job on it (sign-in allows that); a session still open; a deleted session; **and any session of the owner's own crew record** — the owner's and an admin's own hours are left out of a job's labour on purpose (`bridge_ids`: a crew record linked to an admin, or a role starting "owner").
+- **Tests exist** that sign a test crew member in and out on a test job and read `/labor` (`tests/test_r81_pay_hours.py`, `tests/test_iteration_projects_phase2.py`); not run from here.
+- **Put to Josh:** name a job where the hours look wrong and what Timesheets shows for it, and the cause can be told from the list above; or a TS_ check by Emergent after the paint round, on his word.
+
 ## On hold by your call (specs exist)
 
 - **Round 77 — Dashboard home diet** (`dashboard-diet-notes.md`): superseded — Rounds 85 and 86 took the dashboard's server time on production from 10,094 ms to 270 ms (25 Oct).
