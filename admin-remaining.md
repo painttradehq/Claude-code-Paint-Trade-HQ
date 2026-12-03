@@ -269,6 +269,14 @@ Read-only check on Josh's "check". Nothing sent.
 - **Ready to send on Josh's word (not sent):** "Part 1 accepted. Carry on with Parts 2, 3, 4 and 5 in order without waiting between them — one commit each, and one report at the end covering all four. Every rule of the round's message stands."
 - The prototype reached Emergent as `six-small-fixes.html` — the right file. It is saved there as `memory/specs/admin/six-small-fixes.html`, with the brief beside it.
 
+### 3 Dec 09:44 UTC — the word for Parts 2 to 5 of the six fixes sent to Emergent
+
+Josh: "send". Read first: Emergent's chat and both GitHub branches.
+
+- **Sent:** Part 1 accepted; carry on with Parts 2, 3, 4 and 5 in order without waiting between them, one commit each, one report at the end; stop at a part that cannot be finished as written. Everything in the round's message stands. Not an answer to Emergent's two open points.
+- **Found on the way — the crew chat ran Round C15 on 1 Dec while this round waited:** a tap on a sign-in or sign-out reminder now opens the crew Dashboard with the time clock open (four crew files; Emergent reports it done and tested, "Round C15 done"; a tap on a real phone alert is unverified). The crew chat has not given its verdict yet (`claude/zealous-gauss-wx3xn1`, `f868b9d`). It did not touch the six-fixes round.
+- **Not on GitHub:** `main` is still `a2e99d2`. Part 1 of the six fixes and Round C15 are only in Emergent's project until Josh clicks Save to GitHub. What's new draft #47 now holds 27 cards, unpublished.
+
 ## On hold by your call (specs exist)
 
 - **Round 77 — Dashboard home diet** (`dashboard-diet-notes.md`): superseded — Rounds 85 and 86 took the dashboard's server time on production from 10,094 ms to 270 ms (25 Oct).
