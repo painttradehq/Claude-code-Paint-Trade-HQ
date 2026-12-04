@@ -383,6 +383,22 @@ Josh: "send". Read first: Emergent's chat, both GitHub branches.
 - **Handed over by the crew chat — admin side of "Emergency contact goes"** (its `admin-note-emergency-contact.md`; Josh to the crew chat, 4 Dec: "yes remove the box and I will remove it from the admin side too"): the Crew notice names an emergency contact under "What is collected" (`backend/content/legal/crew-notice.md`, version line `1.0-draft · 25 October 2026` — a wording change needs a new version, which is what the crew chat's C17 gate shows crew); the owner's boxes (Edit details, Add employee) and the employee page's Contact line; the server field on the create, update and read models and the crew self-edit list; what is already stored. **Not started. To settle with Josh here:** remove the owner's boxes too; keep, hide or erase what is stored; the notice's new wording and version.
 - **Emergent's new "next action items"** (a drill-in on a Labour row; regular and overtime hours shown apart; and the two from before) — its suggestion list; nothing from it without Josh's word.
 
+### 4 Dec ~11:40 UTC — check: Reset to draft is built (Emergent's report; not on GitHub yet)
+
+Josh: "check". Emergent reported the round done at 11:28 UTC. App `main` is still `3ffc723`, so the round's code could not be read from here — this is Emergent's own report. Nothing published.
+
+- **Part 1 (`81f4630`):** the reset is never refused for invoices; a sent or paid invoice is untouched; the unsent deposit draft is archived as before; the quote keeps its accepted money measure and payment schedule.
+- **Part 2 (`ce7c860`):** money unchanged → "Mark as › Accepted" restores the earlier acceptance (date, signer, signature, schedule); price changed → refused with the sentence; total below what is invoiced → the send and "Accepted" both refused with theirs.
+- **Part 3 (`a7ee5ac`):** the list's side panel, the editor's "Reset to draft" and "Back to accepted", one shared pop-up; `RevisePanel.tsx` removed.
+- **A fourth commit (`b8d42c6`):** Escape was closing the side panel as well as the pop-up; it now closes the pop-up only.
+- **Tests:** 9 new in-process tests pass. On screen at 1440 and 1024, the client's link and the crew's phone check (job, scope and tick-off the same while the quote is in Draft; a tick still works). **The testing agent's own pass left most items unverified because of faults in its script; Emergent wrote a second script and ran every item itself.** The client's acceptance was posted to the public route, not drawn on the page.
+- **Differences from the brief:** the pop-up sits centred over the screen above the side panel (as the Archive confirm does), not inside the panel.
+- **One sentence only had the name swapped** — the editor's lock sentence now ends "…use Reset to draft — {first} will need to accept it again", which is true only when the price changes. A one-line wording fix, not sent.
+- **Lucy — built after the round, from Emergent's own suggestion list:** at 11:29 UTC its suggested follow-up "Lucy Reset Wording" was pressed in Emergent's chat; commit `4243a22` — her card reads "Reset quote {number} to draft" with the two price rules, and her tool's description says the reset is allowed after an invoice. 234 of her tests pass; the card was not looked at on screen.
+- **Tests to settle, none run from here:** (1) `test_r61_invoice_doc.py::test_invoice_pdf_band_and_bar_gone_rows_in` fails before this round too — from the code, the test looks out of date since Fix Round K (it expects the quote's scope text on the invoice PDF's job card; the scope now prints under each charge line); it could not be run here (no database driver). (2) Three `test_archive_anything.py` tests failed in Emergent's combined run and its report does not say why — one failure shows another test file's TS_ job in the list, which points to the files sharing one test business, not to the app. (3) The three `test_tenant_isolation.py` tests red since Fix Round K (`isolation-tests-question-message.md`, drafted 30 Nov, not sent).
+- What's new draft #47 now holds 31 cards, unpublished.
+- **Emergent showed as running at 11:37 UTC** — something sent after 11:31 that is not from this chat.
+
 ## On hold by your call (specs exist)
 
 - **Round 77 — Dashboard home diet** (`dashboard-diet-notes.md`): superseded — Rounds 85 and 86 took the dashboard's server time on production from 10,094 ms to 270 ms (25 Oct).
