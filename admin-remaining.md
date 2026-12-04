@@ -361,6 +361,10 @@ Josh: "check". Emergent finished the round on 3 Dec ~11:32 UTC and is stopped. A
 - **Emergent's own "next action items"** (leave out unchosen optional products for the client; a paint order list; a missing-litres count; and a stale line about Lucy's window, which is already built) — its suggestion list; nothing from it without Josh's word.
 - **Waiting:** `labour-card-wiring-message.md` — Emergent is free now; goes on Josh's "send".
 
+### 4 Dec 09:37 UTC — the Labour card fix sent to Emergent (`labour-card-wiring-message.md`)
+
+Josh: "send". Emergent was stopped after the paint round; the crew chat had no round out. No prototype and no file to upload. The page only: rows from `per_employee`; a daily-rate person reads "/day"; the sub-line and the Linked records tile take the report count the route gives. The message also says it is not a word for anything on Emergent's "next action items" list.
+
 ## On hold by your call (specs exist)
 
 - **Round 77 — Dashboard home diet** (`dashboard-diet-notes.md`): superseded — Rounds 85 and 86 took the dashboard's server time on production from 10,094 ms to 270 ms (25 Oct).

@@ -1,4 +1,4 @@
-# The job page's Labour card is always empty: it reads the wrong field — DRAFT, NOT SENT (waits for Josh's "send"; goes after the paint round)
+# The job page's Labour card is always empty: it reads the wrong field — SENT to Emergent 4 Dec 09:37 UTC on Josh's "send"
 
 Josh, 3 Dec, with two screenshots of one job: "I have a job that is reading the labour hours in the calculation but I don't see it in the labours from timeclock." Job money on that page shows "Labour 48.3h · $2,182.75"; the card "Labour from time clock & daily reports" shows $0.00 and "No hours logged yet."
 
@@ -30,13 +30,13 @@ From the admin chat, on Josh's word. A small fix of its own, one commit. It is n
 1. The rows come from `per_employee`. The card's total and its hours are summed from the rows as today.
 2. **A row** reads "{hours}h @ ${rate}/h", with " (est.)" as today. A person paid by the day (`daily`) reads "{days_worked} day @ ${rate}/day" / "{days_worked} days @ ${rate}/day". The per-person report count is dropped — the route gives none.
 3. **The card's sub-line**, when there are rows: "{hours}h · rate from each employee's profile", with "· {n} daily report" / "· {n} daily reports" after the hours when `reports_count` is above 0. With no rows it is as today.
-4. **The Linked records tile:** "{reports_count} daily reports" and "{hours}h logged by the crew".
+4. **The Linked records tile:** "{n} daily report" / "{n} daily reports" from `reports_count`, and "{hours}h logged by the crew".
 
 **Nothing under `app/employee/*` or `components/crew/*`.** No server change.
 
 **Checks,** testing agent, a TS_ admin, 1440 then 1024, on TS_ jobs seeded through the dry-run server:
 - a TS_ job with signed-out sessions of three TS_ crew members — one paid by the hour, one by the day, one with no pay rate: three rows; the hourly and "(est.)" rows read "/h", the daily one "/day"; **the card's hours and total equal Job money's "Labour {h}h" and its amount on the same page, to the cent**;
-- the same job with one daily report on a day with no session → the sub-line says "1 daily report" and the tile "1 daily reports" is not written — singular and plural are right;
+- the same job with one daily report on a day with no session → the sub-line and the tile both say "1 daily report"; with two, "2 daily reports";
 - a TS_ job with no sessions → $0.00 and "No hours logged yet.", as today;
 - a session of the TS_ owner's own crew record → not listed in the card, and not in Job money;
 - nothing runs off sideways.
