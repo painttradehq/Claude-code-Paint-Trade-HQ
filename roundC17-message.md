@@ -16,7 +16,7 @@ Spec (verbatim from `c17-notice-gate-notes.md`):
 
 # C17 — The crew-notice gate: crew see a changed notice once and tick again (spec v1.1, 4 Dec 2026)
 
-Josh, 4 Dec: "the term gate (yes please fix it)". Crew agree to the **Crew notice** when they join (not the Terms — changed 2 Nov), so the gate is for the Crew notice. Prototype `c1-crew-shell.html` (272,152 bytes, md5 1561b67770a87e7cfa9ab0292cdaf139 — the file Round C16 saved as `memory/specs/crew/c1-crew-shell.html`; no new upload) at 390 × 844, then 360 × 800: `?screen=notice-update`. Live facts read from `main` at 3ffc723 and checked by a second reader.
+Josh, 4 Dec: "the term gate (yes please fix it)". Crew agree to the **Crew notice** when they join (not the Terms — changed 2 Nov), so the gate is for the Crew notice. Prototype `c1-crew-shell.html` (272,152 bytes, md5 1561b67770a87e7cfa9ab0292cdaf139 — the file Round C16 saved as `memory/specs/crew/c1-crew-shell.html`; no new upload) at 390 × 844, then 360 × 800: `?screen=notice-update`. Live facts read from `main` at 3ffc723, checked by a second reader, unchanged at 3bb3f49.
 
 ## 1. What this round builds
 
@@ -50,7 +50,7 @@ When the Crew notice's version changes, a crew member who agreed to an older one
 
 **`backend/services/crew_public.py`** — add `notice_accepted_ip` to `PRIVATE`.
 
-**`backend/tests/seed.py`** — at `:95`, inside the `$set`: `**({"notice_version": requests.get(_api() + "/public/legal/crew-notice", timeout=30).json()["version"]} if onboarded else {})` (the pattern already at `:77` for the Terms), so the seeded crew who have finished joining do not land on the gate in a browser check. `crew_a_new` is left as it is. Tenants kept from an earlier run are not re-stamped by the seed, so the test file below stamps its own rows.
+**`backend/tests/seed.py`** — in `_employee`, the `update_one` that sets `onboarding_complete` (`:95` on `main`), inside its `$set`: `**({"notice_version": requests.get(_api() + "/public/legal/crew-notice", timeout=30).json()["version"]} if onboarded else {})` (the pattern already at `:77` for the Terms), so the seeded crew who have finished joining do not land on the gate in a browser check. `crew_a_new` is left as it is. Tenants kept from an earlier run are not re-stamped by the seed, so the test file below stamps its own rows.
 
 **New `backend/tests/test_c17_notice_gate.py`** (the shape of `test_c12_must_reads.py`: a module fixture that snapshots the TS_ rows it changes, sets `crew_a`'s and `crew_b`'s `notice_version` to the current version first, and restores everything in `finally`; an older version is simulated by writing the TS_ row directly with `from seed import _db`):
 1. `crew_a` on the current version → `needs_ack` false; the status keys are exactly the five; `business` is the TS_ business's name.

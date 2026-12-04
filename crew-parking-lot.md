@@ -256,3 +256,9 @@ Everything above this line is history; most of it is built (push, invites, flagg
 - **Round C16 (prepared, held for "send"):** Got it as an outline; the repeated address; the three job-page gaps; the Profile's Emergency contact box.
 - **Round C17 (being specified):** the crew-notice gate — crew who agreed to an older notice see it once and tick again.
 - **For the admin chat (note written):** the notice's words, the owner's Emergency contact boxes, the server field and stored values — `admin-note-emergency-contact.md`.
+
+### After Round C16 (4 Dec, main 3bb3f49)
+- Built and accepted: Got it as an outline; the repeated address gone (job page, Jobs list, Dashboard card, picker, daily report); the three job-page gaps; the Profile's Emergency contact box.
+- Next, ready and held for "send": Round C17 — the crew-notice gate (no upload).
+- With the admin chat: the notice's wording and version, the owner's Emergency contact boxes, stored values.
+- Still open: a real-phone pass; ticks on added work.
