@@ -9,7 +9,7 @@ TOUCH = "`frontend/components/crew/MustReads.tsx` (the Got it button's look), `f
 UNTOUCHED = "the backend, `strike-system.tsx`, `onboarding.tsx`, `must-reads.tsx`, `(tabs)/dashboard.tsx`, `(tabs)/jobs.tsx`, `components/crew/JobPicker.tsx`, `components/crew/ReportForm.tsx`, `components/crew/AppDemo.tsx` and `backend/content/legal/*`"
 header = f'''Round C16 — Four small fixes on the crew app: Got it on Must reads becomes an outline button; the line under a job's name stops repeating the address; the job page gets more room in three places; the crew's Profile loses its Emergency contact box. Save this message as `memory/specs/crew/c16-round-message.md` and the spec below (from "# C16 —" to the end) as `memory/specs/crew/c16-small-fixes-notes.md`. The prototype is the `C16-prototype-UPLOAD-THIS.html` Josh uploads ({SIZE} bytes, md5 {MD5}): save it over `memory/specs/crew/c1-crew-shell.html`. If it is not here, or its size or md5 differ, save this message and the spec and wait for it.
 
-This is a crew round on Josh's word. It does not start, continue or change any admin-chat round.
+This is a crew round on Josh's word. It does not start, continue or change any admin-chat round. If an admin-chat round is in progress, or you are waiting for its brief, finish that first; this round is separate and starts after it.
 
 Rules for this round:
 1. Touch only: {TOUCH}. Nothing under `app/admin/*` or `components/settings/*`; {UNTOUCHED} untouched. No new package, no env change. If something you need is not on this list, stop and say so in the report rather than widening.
