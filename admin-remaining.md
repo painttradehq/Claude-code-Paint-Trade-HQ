@@ -424,6 +424,16 @@ Josh: "check". Emergent answered at 12:22 UTC and changed nothing (`memory/repor
 
 Josh: "send". Emergent was stopped; the crew chat had no round out (its C17 is prepared, not sent); app `main` `3bb3f49`. No file to upload. Part 1: tests only — the invoice PDF test's row, R101's clean-up, the isolation file's two dashboard checks and its daily-report check (if that check fails once it runs, Emergent stops and reports it first). Part 2: the locked-quote sentence now says the client "accepts it again only if the price changes".
 
+### 4 Dec ~12:50 UTC — check: the test repairs and the sentence are built (Emergent's report; not on GitHub yet)
+
+Josh: "check". Emergent finished at 12:47 UTC and is stopped. App `main` is still `3bb3f49`, so these two commits could not be read from here. Nothing published. The crew chat has no round out.
+
+- **Daily-report isolation is now proven:** the seed gives business A a daily report, the check runs, and it passes — business B cannot list, read, flag, delete, restore, comment on or export business A's daily report.
+- **Part 1 (`f669d4b`, `backend/tests/` only):** the invoice PDF test's row has its scope; R101's clean-up archives before deleting; the two dashboard checks allow business B's own figure only when it equals the sum of B's own jobs (any other money still fails; the check for A's data is unchanged); the seed files one daily report through the app's own route. Runner's lines: invoice PDF 3 passed; R101 4; archive 19; R101 + archive together 23; **isolation 16 passed, none red.**
+- **Part 2 (`054ebdc`):** the locked-quote sentence reads "…To change it use Reset to draft — {first} accepts it again only if the price changes…"; seen on screen at 1440; 72 guard and reset tests pass. Lucy and the connector show the same sentence, through the same function.
+- **Found on the way — the whole suite in one run is not reliable.** Emergent ran every test file in one go, twice, beyond the brief: about 237 failed-or-errored lines in a run, a different set each time, **before and after** the repairs (so not caused by them). Files run by name pass. So "tests pass" in every round's report means the files named for that round, not the whole app in one run. Not looked into further; a "make the whole suite run clean" piece of work is Josh's call (it ties to his older open item on lighter test runs).
+- The whole-suite run also rewrote three files under Emergent's `memory/`; it restored them and committed none.
+
 ## On hold by your call (specs exist)
 
 - **Round 77 — Dashboard home diet** (`dashboard-diet-notes.md`): superseded — Rounds 85 and 86 took the dashboard's server time on production from 10,094 ms to 270 ms (25 Oct).
