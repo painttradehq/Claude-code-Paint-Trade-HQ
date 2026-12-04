@@ -420,6 +420,10 @@ Josh: "check". Emergent answered at 12:22 UTC and changed nothing (`memory/repor
 - **3. The isolation tests** — 13 pass, 3 fail, all from the test's own set-up: two expect business B's dashboard money to be $0, but the test's fixture gives B its own $100 job (the Dashboard has counted accepted jobs not yet started since Fix Round J B-038 — `services/dashboard_home.py`, `on_books`; read here); the third stops before calling any route because the seed gives business A no daily report. **So daily-report isolation is not proven by this file today — not shown broken, not shown sound.**
 - **Drafted, not sent:** `tests-tidy-and-lock-sentence-message.md` — the four test repairs (tests only; if the daily-reports check then fails, stop and report first) and the one sentence left from Reset to draft.
 
+### 4 Dec 12:32 UTC — four test repairs and one sentence sent to Emergent (`tests-tidy-and-lock-sentence-message.md`)
+
+Josh: "send". Emergent was stopped; the crew chat had no round out (its C17 is prepared, not sent); app `main` `3bb3f49`. No file to upload. Part 1: tests only — the invoice PDF test's row, R101's clean-up, the isolation file's two dashboard checks and its daily-report check (if that check fails once it runs, Emergent stops and reports it first). Part 2: the locked-quote sentence now says the client "accepts it again only if the price changes".
+
 ## On hold by your call (specs exist)
 
 - **Round 77 — Dashboard home diet** (`dashboard-diet-notes.md`): superseded — Rounds 85 and 86 took the dashboard's server time on production from 10,094 ms to 270 ms (25 Oct).

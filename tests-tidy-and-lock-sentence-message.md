@@ -1,4 +1,4 @@
-# Four test repairs and one sentence — DRAFT, NOT SENT (waits for Josh's "send")
+# Four test repairs and one sentence — SENT to Emergent 4 Dec 12:32 UTC on Josh's "send"
 
 From Emergent's answers of 4 Dec (`memory/reports/three-test-questions-4dec.md` in the app repo) and its Reset to draft report. No prototype: nothing here changes a screen's look. No What's new card: one sentence of an existing message changes, nothing else a customer sees.
 
