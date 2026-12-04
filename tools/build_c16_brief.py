@@ -2,11 +2,11 @@ import hashlib
 R = '/home/user/Claude-code-Paint-Trade-HQ/'
 shell = open(R + 'uploads/C16-prototype-UPLOAD-THIS.html', 'rb').read()
 SIZE, MD5 = f'{len(shell):,}', hashlib.md5(shell).hexdigest()
-assert MD5 == '82f4b8b0917febcc063566d5dd0a444c', MD5   # the prototype as shown to Josh on 4 Dec — it must not change
+assert MD5 == '1561b67770a87e7cfa9ab0292cdaf139', MD5   # the prototype as shown to Josh on 4 Dec — it must not change
 spec = open(R + 'c16-small-fixes-notes.md', encoding='utf-8').read().replace('{{SIZE}}', SIZE).replace('{{MD5}}', MD5)
 assert '{{SIZE}}' not in spec and '{{MD5}}' not in spec
-TOUCH = "`frontend/components/crew/MustReads.tsx` (the Got it button's look), `frontend/app/employee/(tabs)/_layout.tsx` (`jobSub` only), `frontend/app/employee/project/[id].tsx` (one number), `frontend/components/crew/ScopeBody.tsx` (three numbers), `frontend/app/employee/profile.tsx` (the Emergency contact box goes); plus this round's own saved brief, spec and prototype under `memory/specs/crew/`, its report, its pictures and its PRD note"
-UNTOUCHED = "the backend, `strike-system.tsx`, `onboarding.tsx`, `must-reads.tsx`, `(tabs)/dashboard.tsx`, `(tabs)/jobs.tsx`, `components/crew/JobPicker.tsx` and `backend/content/legal/*`"
+TOUCH = "`frontend/components/crew/MustReads.tsx` (the Got it button's look), `frontend/app/employee/(tabs)/_layout.tsx` (`jobSub` only), `frontend/app/employee/project/[id].tsx` (one number), `frontend/components/crew/ScopeBody.tsx` (three numbers), `frontend/app/employee/profile.tsx` (the Emergency contact box goes), `frontend/app/employee/daily-report/new.tsx` (one line: the job row uses `jobSub`); plus this round's own saved brief, spec and prototype under `memory/specs/crew/`, its report, its pictures and its PRD note"
+UNTOUCHED = "the backend, `strike-system.tsx`, `onboarding.tsx`, `must-reads.tsx`, `(tabs)/dashboard.tsx`, `(tabs)/jobs.tsx`, `components/crew/JobPicker.tsx`, `components/crew/ReportForm.tsx`, `components/crew/AppDemo.tsx` and `backend/content/legal/*`"
 header = f'''Round C16 — Four small fixes on the crew app: Got it on Must reads becomes an outline button; the line under a job's name stops repeating the address; the job page gets more room in three places; the crew's Profile loses its Emergency contact box. Save this message as `memory/specs/crew/c16-round-message.md` and the spec below (from "# C16 —" to the end) as `memory/specs/crew/c16-small-fixes-notes.md`. The prototype is the `C16-prototype-UPLOAD-THIS.html` Josh uploads ({SIZE} bytes, md5 {MD5}): save it over `memory/specs/crew/c1-crew-shell.html`. If it is not here, or its size or md5 differ, save this message and the spec and wait for it.
 
 This is a crew round on Josh's word. It does not start, continue or change any admin-chat round.

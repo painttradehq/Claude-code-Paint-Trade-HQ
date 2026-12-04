@@ -1337,9 +1337,9 @@ table.pitems tr.area td{font-weight:700;padding-top:10px}
   ];
   const MIN_PHOTOS = 2;
   const currentJob = () => jobs.find(x => x.status === 'now') || null;
-  // C16 — the address is left out when the job's name already holds its first three words (letters and numbers only, any capitals)
+  // C16 — the address is left out when it starts with a street number and the job's name already holds its first three words (letters and numbers only, any capitals)
   const words = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
-  const addrInName = (j) => { const head = words(j.addr).split(' ').slice(0, 3).join(' '); return !!head && (' ' + words(j.name) + ' ').includes(' ' + head + ' '); };
+  const addrInName = (j) => { const head = words(j.addr).split(' ').slice(0, 3).join(' '); return /\d/.test(head.split(' ')[0]) && (' ' + words(j.name) + ' ').includes(' ' + head + ' '); };
   const subOf = (j) => [j.client !== j.name ? j.client : null, j.addr !== j.name && !addrInName(j) ? j.addr : null].filter(Boolean).join(' · ');
 
   // ---- hub rows ----
