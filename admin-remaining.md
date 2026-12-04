@@ -374,6 +374,15 @@ Josh, 4 Dec: "Reset to draft is good, and put it in the estimate list page in th
 - **Choices for Josh to confirm:** "money" is the app's whole measure (prices, quantities, discount, GST, payment plan), not the total alone; the restored acceptance keeps its original date and signature; the refusal when the total falls below what is invoiced; "Back to accepted" in the editor's ⋯ menu; Lucy's words untouched.
 - **Also read, now that it is on GitHub (`153fc65`): the paint round's server code matches its brief** — a second list beside the paint summary (`without`, `lines_without`), `write_quote_paint` writing both kinds and skipping products the job has, `POST /projects/{id}/materials/from-quote`, the adding on a second acceptance, and rows without litres left out of Job money's "has its own rows" test.
 
+### 4 Dec 10:39 UTC — "Reset to draft" sent to Emergent; the Labour card fix is built
+
+Josh: "send". Read first: Emergent's chat, both GitHub branches.
+
+- **The Labour card fix is built and on GitHub** (`d6c7dcb`, report `3ffc723`); code read here — it matches the brief: rows from `per_employee`, a daily-rate person reads "{n} days @ ${rate}/day", the sub-line and the Linked records tile take `reports_count`. Emergent's test: the card's hours and total equal Job money's labour to the cent ($1,901.75, 37.8h) on a TS_ job; the daily-report and owner's-record steps were run at 1440 only. What's new draft #47 now holds 30 cards.
+- **Sent: the Reset to draft round** (`reset-to-draft-message.md`), the choices as written. **Waits for Josh to upload `reset-to-draft.html` to Emergent's chat.** Note for the crew chat: `crew-chat-note-reset-to-draft.md` — the crew chat has Round C16 prepared and not sent; it holds until this round reports.
+- **Handed over by the crew chat — admin side of "Emergency contact goes"** (its `admin-note-emergency-contact.md`; Josh to the crew chat, 4 Dec: "yes remove the box and I will remove it from the admin side too"): the Crew notice names an emergency contact under "What is collected" (`backend/content/legal/crew-notice.md`, version line `1.0-draft · 25 October 2026` — a wording change needs a new version, which is what the crew chat's C17 gate shows crew); the owner's boxes (Edit details, Add employee) and the employee page's Contact line; the server field on the create, update and read models and the crew self-edit list; what is already stored. **Not started. To settle with Josh here:** remove the owner's boxes too; keep, hide or erase what is stored; the notice's new wording and version.
+- **Emergent's new "next action items"** (a drill-in on a Labour row; regular and overtime hours shown apart; and the two from before) — its suggestion list; nothing from it without Josh's word.
+
 ## On hold by your call (specs exist)
 
 - **Round 77 — Dashboard home diet** (`dashboard-diet-notes.md`): superseded — Rounds 85 and 86 took the dashboard's server time on production from 10,094 ms to 270 ms (25 Oct).
