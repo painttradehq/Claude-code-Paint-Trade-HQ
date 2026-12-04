@@ -410,6 +410,16 @@ Josh: "send". Emergent was stopped; app `main` is `3bb3f49`, holding the Reset t
 - **The crew's Round C16** removed the Emergency contact box from the crew's Profile (stored values untouched). Its report leaves one item unverified: the joining wizard's must-read step.
 - What's new draft #47 now holds 32 cards, unpublished.
 
+### 4 Dec ~12:30 UTC — check: Emergent's answers to the three test questions — no business reaches another's data
+
+Josh: "check". Emergent answered at 12:22 UTC and changed nothing (`memory/reports/three-test-questions-4dec.md` in its project; app `main` still `3bb3f49`). The crew chat has no round out.
+
+- **Headline: no test shows one business reaching another's data.**
+- **1. The invoice PDF test** — fails at `assert "Interior repaint" in html`, since Fix Round K (`2b8b794`, B-067), which moved the quote's scope from the invoice's Job box to under each charge line. **The test is out of date; the PDF is as Fix Round K made it.**
+- **2. The archive tests** — 19 pass alone; 3 fail after `test_r101_quote_edit_rules.py`, because R101's clean-up deletes a job that is not archived (refused since the archive round) and leaves it behind. **Tests tripping over each other; the app is not at fault.** For the two Lucy and connector cases the extra job is the likely cause, not confirmed.
+- **3. The isolation tests** — 13 pass, 3 fail, all from the test's own set-up: two expect business B's dashboard money to be $0, but the test's fixture gives B its own $100 job (the Dashboard has counted accepted jobs not yet started since Fix Round J B-038 — `services/dashboard_home.py`, `on_books`; read here); the third stops before calling any route because the seed gives business A no daily report. **So daily-report isolation is not proven by this file today — not shown broken, not shown sound.**
+- **Drafted, not sent:** `tests-tidy-and-lock-sentence-message.md` — the four test repairs (tests only; if the daily-reports check then fails, stop and report first) and the one sentence left from Reset to draft.
+
 ## On hold by your call (specs exist)
 
 - **Round 77 — Dashboard home diet** (`dashboard-diet-notes.md`): superseded — Rounds 85 and 86 took the dashboard's server time on production from 10,094 ms to 270 ms (25 Oct).
