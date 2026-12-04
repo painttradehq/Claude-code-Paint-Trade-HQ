@@ -244,3 +244,9 @@ Everything above this line is history; most of it is built (push, invites, flagg
 - To do on a real phone once it is published: tap a real "Time to sign in" alert and see the time clock open.
 - Josh's to reverse if he wants: the panel opening by itself ("dashboard only"); the panel staying shut when the crew member had to sign in to the app first.
 - Still open from before: the repeated address under a job named after its address; the three gaps on the job page that C14 left as they were.
+
+### 4 Dec — Josh's answers on the open list
+- Drop the repeated address under the job name: **yes** → next small round (rule: leave the address out of the line under the name when the name already contains its street part).
+- Emergency contact: **"remove"** — waiting on one answer: the words in the crew notice only, or the Profile box too (the notice file is the admin side's; the Profile box is the crew's).
+- Set-your-password link: read as **wanted**; to confirm; its own round (it has an admin half: the owner's Add employee window asks for a temporary password).
+- Terms gate, Got it look, the three job-page gaps: explained to him 4 Dec; no decision yet.
