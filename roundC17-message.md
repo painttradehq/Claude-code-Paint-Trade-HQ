@@ -25,15 +25,15 @@ When the Crew notice's version changes, a crew member who agreed to an older one
 ## 2. Live facts (main at 3ffc723)
 
 - **What is stored today:** `_terms_record` (`backend/routes/employees.py:93–98`) writes `notice_version` (the server's current version), `notice_version_shown`, `terms_accepted_at`, `terms_accepted_ip`, `agreed_to_terms` when a crew member registers (`:244`) or finishes the wizard (`:182`). Nothing reads `notice_version` afterwards, on either side.
-- **The notice:** `backend/content/legal/crew-notice.md`, header line `**For crew members · Version 1.0-draft · 25 October 2026**`; `load_doc("crew-notice")` (`backend/routes/legal.py:20–28`) re-reads the file on every call and returns `version` (`"unknown"` when the header cannot be read), `updated` (free text, "25 October 2026"), `draft`, `markdown`. `GET /api/public/legal/crew-notice` returns it whole. The admin pair `/api/legal/status` and `/api/legal/accept` use the admins collection — not usable for crew.
-- **Crew routes:** `get_current_employee` (`backend/auth.py:133–140`) gives `{id, role, username, actor_name, jti, owner_admin_id}`. Crew-own routes live under `/api/employee/…`; the crew routers are registered at `backend/server.py:1357–1360` (an import line and an `include_router` line each, no router dependency). No test enumerates routes.
+- **The notice:** `backend/content/legal/crew-notice.md`, header line `**For crew members · Version 1.0-draft · 25 October 2026**`; `load_doc("crew-notice")` (`backend/routes/legal.py:20–28`) re-reads the file on every call and returns `version` (`"unknown"` when the header cannot be read) and `updated` (free text, "25 October 2026"). The admin pair `/api/legal/status` and `/api/legal/accept` use the admins collection — not usable for crew.
+- **Crew routes:** `get_current_employee` (`backend/auth.py:133–140`) gives `{id, role, username, actor_name, jti, owner_admin_id}`. The crew routers are registered at `backend/server.py:1357–1360` (an import line and an `include_router` line each). No test enumerates routes.
 - **The business's name** as the must-reads route gives it (`routes/crew_app_settings.py:143–146`): `(await names_for(owner))[0]` from `services/crew_invite_email.py`, with "the team" turned into "your employer".
 - **Records with no `notice_version`:** crew the owner added who have not finished (`onboarding_complete: False`); older rows; the owner's own bridge row (`admin_id` set); the seeded test crew (`backend/tests/seed.py:87–96` builds them through `POST /employees` and sets `onboarding_complete` with one `update_one` at `:95`).
 - **The login payload** is the whole record minus `PRIVATE` (`backend/services/crew_public.py:3–12`). `terms_accepted_ip` is **not** in `PRIVATE` today.
 - **The crew layout:** `frontend/app/employee/_layout.tsx` — `guarded`, `unfinished`, `hiddenHit` (`:22–26`), `edge` (`:29`), the redirect chain and its deps (`:32–36`). The stored `user` is a snapshot from the last sign-in, so it cannot decide the gate; only a call to the server can.
 - **The wizard's agreement row:** `frontend/app/employee/onboarding.tsx:245–249`, styles `agree` `:339`, `box` `:340`, `agreeTxt` `:341`, `link` `:314`, `err` `:324`, `btn` `:310`, `btnTxt` `:312` (all file-local; `Btn` is not exported); the notice opens at `:151–152` (web: a `Modal` with `LegalPage doc="crew-notice" businessName=…`, rendered at `:275`; phone build: `openWebPage('/crew-notice?bn=' + …)`).
-- **Importable as they are:** `ui` from `(tabs)/_layout.tsx` (`screen`, `h1`, `btn`, `btnPrimary`, `btnTxt`), `LegalPage` (`components/legal/LegalPage.tsx:42`), `openWebPage` (`utils/crewFiles.ts:84`), `forgetPinDevice` (`utils/crewPin.ts:14`), `logout` from the auth store.
-- **Sign out** as the Me tab does it (`(tabs)/me.tsx:40`): `forgetPinDevice()`, `logout()`, then `router.replace('/employee/login')`.
+- **Importable as they are:** `ui` from `(tabs)/_layout.tsx`, `LegalPage`, `openWebPage` (`utils/crewFiles.ts`), `forgetPinDevice` (`utils/crewPin.ts`), `logout` from the auth store.
+- **Sign out** as the Me tab does it (`(tabs)/me.tsx:40`): `forgetPinDevice()`, `logout()`, `router.replace('/employee/login')`.
 
 ## 3. Backend
 
@@ -89,8 +89,8 @@ Not touched: `routes/employees.py`, `routes/legal.py`, `backend/content/legal/*`
 6. **Sign out on the gate:** the crew sign-in; signing in again shows the gate again.
 7. **The server cannot be reached for the check:** the app opens as today; the gate shows at the next app open that reaches it.
 8. **An app left open across a notice change** is not interrupted; the gate shows the next time it is opened or signed in.
-9. **What already sits above every screen still does** (the What's new pop-up on web, if one is waiting). Nothing is changed for it.
-10. **The gate is a screen, not a lock on the server:** crew routes answer as before. It records an agreement; it does not guard data.
+9. **The What's new pop-up**, if one is waiting, still sits above every screen, this one included.
+10. **The gate is a screen, not a lock:** crew routes answer as before.
 
 ## 6. Tests and verify
 
@@ -117,12 +117,12 @@ One card added to the current draft, in the shape of the cards already in it. Ti
 
 1. **It is the Crew notice, not the Terms.** Crew have agreed to the notice alone since 2 Nov.
 2. **No version on record counts as needing the tick** — except crew who have not finished joining and the owner's own record.
-3. **The app does not wait for the check.** A crew member who needs the tick may see the screen they opened for a moment first. Alternative: hold the app blank until the answer arrives (slower every time it opens).
+3. **The app does not wait for the check**; the screen they opened may show for a moment first. Alternative: hold the app blank until the answer arrives.
 4. **If the check cannot reach the server, the app opens.** The gate is a record of agreement, not a lock.
 5. **The time and IP of the day they joined are kept**; the new agreement's time and IP are stored beside them. The version on the record moves to the new one.
 6. **Any change to the version line triggers it**, including a move from `1.0-draft` to `1.0`. A header the server cannot read triggers nothing.
 7. **Checked when the app opens or someone signs in**, not while it stays open.
-8. **A crew member's own record read still returns their own IP stamps to their own phone** (`GET /employees/{id}`), as it does today for the join-day one; only the sign-in payload leaves the new one out.
+8. **A crew member's own record read (`GET /employees/{id}`) still returns their own IP stamps to their own phone**, as today; only the sign-in payload leaves the new one out.
 
 ## 9. Test ids
 
