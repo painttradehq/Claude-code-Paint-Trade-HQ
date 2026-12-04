@@ -399,6 +399,17 @@ Josh: "check". Emergent reported the round done at 11:28 UTC. App `main` is stil
 - What's new draft #47 now holds 31 cards, unpublished.
 - **Emergent showed as running at 11:37 UTC** — something sent after 11:31 that is not from this chat.
 
+### 4 Dec 12:19 UTC — three test questions sent (read-only); Reset to draft read against its brief
+
+Josh: "send". Emergent was stopped; app `main` is `3bb3f49`, holding the Reset to draft round, Lucy's wording follow-up, and the crew's Round C16 (done 12:15 UTC).
+
+- **Sent:** `three-test-questions-message.md` — the already-failing invoice PDF test, the archive tests that failed in company, and the three business-isolation tests. Read and run only; fixes proposed, not made.
+- **Reset to draft's code read here (`81f4630`, `ce7c860`, `a7ee5ac`, `b8d42c6`) — it matches the brief:** `revise_check` no longer refuses and returns the sent-or-paid invoices' count and total; the reset keeps the money measure and the payment schedule; `back_to_accepted` refuses a total below the invoiced and a changed measure, else restores the earlier acceptance and takes the reset's entry back off `previous_acceptances`; the send has the same below-invoiced refusal; the list's "Mark as" starts with "Reset to draft" on an accepted quote; the editor has "Reset to draft" and "Back to accepted"; one shared pop-up; `RevisePanel.tsx` is gone.
+- **Still to fix, one line:** the editor's lock sentence ends "…use Reset to draft — {first} will need to accept it again", true only when the price changes.
+- **The emergency contact, now in two places:** Emergent was given the crew chat's admin note and has put four questions of its own to Josh (how far the admin side goes; what happens to stored values; the Crew notice's wording; its version line). It has built nothing. The admin side is this chat's to brief, so Josh's answers should come here; the test-questions message tells Emergent to build nothing for it from the note alone.
+- **The crew's Round C16** removed the Emergency contact box from the crew's Profile (stored values untouched). Its report leaves one item unverified: the joining wizard's must-read step.
+- What's new draft #47 now holds 32 cards, unpublished.
+
 ## On hold by your call (specs exist)
 
 - **Round 77 — Dashboard home diet** (`dashboard-diet-notes.md`): superseded — Rounds 85 and 86 took the dashboard's server time on production from 10,094 ms to 270 ms (25 Oct).

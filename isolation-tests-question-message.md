@@ -1,4 +1,4 @@
-# The three tenant-isolation tests that have been red since mid-November — a read-only question — DRAFT, NOT SENT (waits for Josh's "send")
+# The three tenant-isolation tests that have been red since mid-November — a read-only question — DRAFT, NOT SENT (waits for Josh's "send") — SUPERSEDED 4 Dec: asked as question 3 of `three-test-questions-message.md`
 
 ## Why
 
