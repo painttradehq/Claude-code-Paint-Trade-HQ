@@ -619,11 +619,11 @@ table.pitems tr.area td{font-weight:700;padding-top:10px}
 #s-job .job-addr{margin-top:6px;line-height:1.4}
 #s-job .job-acts{margin-top:12px}
 #jobBody > .sect{margin-top:28px;margin-bottom:10px}
-#jobBody > .sect:first-child{margin-top:14px}
+#jobBody > .sect:first-child{margin-top:24px}   /* C16 — was 14 */
 #jobBody > .sect[data-testid="crew-scope-area"]{margin-top:24px}
 #jobBody .card.note{padding:16px 18px}
 #jobBody .card.note + .list{margin-top:10px !important}
-#jobBody .scope-prog{padding-bottom:0}
+#jobBody .scope-prog{padding-bottom:8px}   /* C16 — was 0 */
 #jobBody .scope-row .scope-line{padding-top:16px;padding-bottom:16px}
 #jobBody .scope-detail{padding-bottom:18px;line-height:1.5}
 /* ---- C13 — tick-off on the job page */
@@ -773,9 +773,9 @@ table.pitems tr.area td{font-weight:700;padding-top:10px}
   </section>
 
   <!-- ================= Follow-up G: TERMS UPDATED (a one-time gate at app open when the Terms version moved) ================= -->
-  <section id="s-terms" class="hide" data-testid="crew-terms" style="flex:1;display:flex;flex-direction:column;min-height:0">
+  <section id="s-terms" class="hide" data-testid="crew-notice-gate" style="flex:1;display:flex;flex-direction:column;min-height:0">
     <div class="jobhdr">
-      <div class="job-title" data-testid="crew-terms-title">We've updated our Terms</div>
+      <div class="job-title" data-testid="crew-notice-gate-title">We've updated the crew notice</div>
     </div>
     <div class="form-body" id="termsBody" style="padding-top:8px"></div>
   </section>
@@ -1337,7 +1337,10 @@ table.pitems tr.area td{font-weight:700;padding-top:10px}
   ];
   const MIN_PHOTOS = 2;
   const currentJob = () => jobs.find(x => x.status === 'now') || null;
-  const subOf = (j) => [j.client !== j.name ? j.client : null, j.addr !== j.name ? j.addr : null].filter(Boolean).join(' · ');
+  // C16 — the address is left out when the job's name already holds its first three words (letters and numbers only, any capitals)
+  const words = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+  const addrInName = (j) => { const head = words(j.addr).split(' ').slice(0, 3).join(' '); return !!head && (' ' + words(j.name) + ' ').includes(' ' + head + ' '); };
+  const subOf = (j) => [j.client !== j.name ? j.client : null, j.addr !== j.name && !addrInName(j) ? j.addr : null].filter(Boolean).join(' · ');
 
   // ---- hub rows ----
   const rowHtml = (r) => `
@@ -1812,7 +1815,7 @@ table.pitems tr.area td{font-weight:700;padding-top:10px}
     return { cls: 'ok', txt: `On file · expires ${dMY(d.exp)}` };
   };
   const BIZ = 'Sano Painting';
-  const prof = { name: 'Mia Nguyen', dob: '12/04/1998', phone: '0412 345 678', email: 'mia@example.com', emergency: 'Tom Nguyen 0411 222 333', address: '14 Wattle St', suburb: 'Brunswick VIC 3056', photo: false, tried: false, saved: false,
+  const prof = { name: 'Mia Nguyen', dob: '12/04/1998', phone: '0412 345 678', email: 'mia@example.com', address: '14 Wattle St', suburb: 'Brunswick VIC 3056', photo: false, tried: false, saved: false,
     docs: q.get('docs') === '0' ? {} : { driving_licence: { on: true, exp: '2027-03-01' }, white_card: { on: true, exp: '2026-10-28' }, first_aid: { on: true, exp: '2026-09-30' }, working_height: { on: true, exp: '' } } };
   const contracts = q.get('contracts') === '0' ? [] : [
     { id: 'd1', name: 'Employment agreement', status: 'sent', sent: '2026-10-13', content: 'EMPLOYMENT AGREEMENT\n\nBetween Sano Painting Pty Ltd (the employer) and Mia Nguyen (the employee).\n\n1. Position: Painter, starting [START DATE].\n2. Hours: 38 a week, Monday to Friday, at the sites the employer allocates.\n3. Pay: as set out in the attached schedule, paid weekly.\n4. Safety: the employee follows the site safety plan and wears the PPE issued.\n5. Notice: two weeks by either side.\n\nSigned: [DATE SIGNED]' },
@@ -2057,7 +2060,6 @@ table.pitems tr.area td{font-weight:700;padding-top:10px}
       ${f('dob', 'Date of birth', 'placeholder="DD/MM/YYYY" inputmode="numeric" maxlength="10"')}
       ${f('phone', 'Mobile number', 'inputmode="tel"')}
       <div class="fld"><label for="pf-email">Email</label><input id="pf-email" data-testid="crew-profile-email" class="tin ro" value="${esc(prof.email)}" readonly><div class="hint">Ask your employer to change your email.</div></div>
-      ${f('emergency', 'Emergency contact', 'placeholder="Name and phone number"')}
       ${f('address', 'Street address', 'autocomplete="street-address"')}
       ${f('suburb', 'Suburb, state and postcode', 'placeholder="e.g. Brunswick VIC 3056"')}
       <div class="card" style="padding:0;margin-top:6px"><button class="row" data-testid="crew-profile-password" data-prof="password"><span class="ico"><svg><use href="#i-sign"/></svg></span><span class="row-t"><span class="row-title">Change password</span><span class="row-sub">${prof.pwChanged ? 'Changed just now' : 'Your current password, then a new one'}</span></span><svg class="chev"><use href="#i-chev"/></svg></button></div>
@@ -2500,23 +2502,23 @@ table.pitems tr.area td{font-weight:700;padding-top:10px}
   $('#quoteBack').addEventListener('click', () => { $('#s-quote').classList.add('hide'); openJob(qu.job); });
 
   // ---- Follow-up G: the Terms-updated gate ----
-  // GET /employee/legal/status → {current_version, accepted_version, needs_notice, updated}; POST /employee/legal/accept → {terms_version, terms_accepted_at}
-  const tu = { agree: false, tried: false, updated: '1 November 2026' };
+  // C17 — GET /employee/notice/status → {current_version, updated, accepted_version, needs_ack}; POST /employee/notice/accept {version_shown} → {notice_version, accepted_at}
+  const tu = { agree: false, tried: false, updated: '4 December 2026' };
   function renderTerms(){
     const bad = tu.tried && !tu.agree;
-    $('#termsBody').innerHTML = `<div class="reset-line" data-testid="crew-terms-line">Paint Trade HQ's Terms of Service changed on ${tu.updated}. Have a read, then tick to keep using the app.</div>
-      <button class="agree ${tu.agree ? 'on' : ''} ${bad ? 'bad' : ''}" data-testid="crew-terms-agree" data-terms="agree" role="checkbox" aria-checked="${tu.agree}"><span class="box">${tu.agree ? '✓' : ''}</span><span class="at">I've read and agree to the <a href="#" data-testid="crew-terms-tos" data-legal="/terms">Terms of Service</a> and the <a href="#" data-testid="crew-terms-privacy" data-legal="/privacy">Privacy Policy</a>.</span></button>
-      <div class="fld">${bad ? '<div class="err" data-testid="crew-terms-err">Tick the agreement to continue.</div>' : ''}</div>
-      <button class="btn btn-primary" style="margin-top:8px" data-testid="crew-terms-continue" data-terms="continue">Continue</button>
-      <div class="login-links" style="margin-top:16px"><a href="#" data-testid="crew-terms-signout" data-terms="signout">Sign out</a></div>`;
+    $('#termsBody').innerHTML = `<div class="reset-line" data-testid="crew-notice-gate-line">The crew notice changed on ${tu.updated}. Have a read, then tick to keep using the app.</div>
+      <button class="agree ${tu.agree ? 'on' : ''} ${bad ? 'bad' : ''}" data-testid="crew-notice-gate-agree" data-terms="agree" role="checkbox" aria-checked="${tu.agree}"><span class="box">${tu.agree ? '✓' : ''}</span><span class="at">I've read and agree to the <a href="#" data-testid="crew-notice-gate-link" data-legal="/crew-notice">Crew notice</a>.</span></button>
+      <div class="fld">${bad ? '<div class="err" data-testid="crew-notice-gate-err">Tick the agreement to continue.</div>' : ''}</div>
+      <button class="btn btn-primary" style="margin-top:8px" data-testid="crew-notice-gate-continue" data-terms="continue">Continue</button>
+      <div class="login-links" style="margin-top:16px"><a href="#" data-testid="crew-notice-gate-signout" data-terms="signout">Sign out</a></div>`;
   }
-  function openTermsUpdate(){ tu.agree = false; tu.tried = false; hideC5(); $('#s-login').classList.add('hide'); $('#s-app').classList.add('hide'); $('#s-terms').classList.remove('hide'); renderTerms(); document.body.dataset.lastGo = '/employee/terms-updated'; }
+  function openTermsUpdate(){ tu.agree = false; tu.tried = false; hideC5(); $('#s-login').classList.add('hide'); $('#s-app').classList.add('hide'); $('#s-terms').classList.remove('hide'); renderTerms(); document.body.dataset.lastGo = '/employee/notice-update'; }
   $('#termsBody').addEventListener('click', (e) => {
     if (e.target.closest('[data-legal]')) return;   // the links open the pages; the shared handler below records them
     const t = e.target.closest('[data-terms]'); if (!t) return; e.preventDefault();
     const a = t.dataset.terms;
     if (a === 'agree') { tu.agree = !tu.agree; renderTerms(); return; }
-    if (a === 'continue') { if (!tu.agree) { tu.tried = true; renderTerms(); return; } document.body.dataset.lastGo = 'POST /employee/legal/accept'; showApp('today'); return; }
+    if (a === 'continue') { if (!tu.agree) { tu.tried = true; renderTerms(); return; } document.body.dataset.lastGo = 'POST /employee/notice/accept'; showApp('today'); return; }
     if (a === 'signout') { showLogin(); return; }
   });
 
@@ -2525,7 +2527,7 @@ table.pitems tr.area td{font-weight:700;padding-top:10px}
   function renderNotice(bn){
     $('#noticeBody').innerHTML = `
       <p><b>Who holds your details</b>${bn} is your employer and decides what is collected and why. Paint Trade HQ is the app ${bn} uses. It stores your details for ${bn} and follows its own Privacy Policy.</p>
-      <p><b>What is collected</b>Your name, date of birth, phone, email and emergency contact. The licences, checks and documents you upload. When you sign in and out of a job, and where you are at those moments. Your daily reports and photos. Training you complete. Messages you send in the app.</p>
+      <p><b>What is collected</b>Your name, date of birth, phone and email. The licences, checks and documents you upload. When you sign in and out of a job, and where you are at those moments. Your daily reports and photos. Training you complete. Messages you send in the app.</p>
       <p><b>Why</b>To roster you, pay you, keep the records an employer must keep by law, keep the site safe, and check you are on site when you sign in.</p>
       <p><b>Location</b>Recorded only at the moment you sign in or out of a job, with the distance from the site, from your first sign-in for as long as you work for ${bn}. Never in between and never off shift. If your phone's location is off, the sign-in is recorded without it.</p>
       <p><b>Emails and texts</b>${bn} and Paint Trade HQ may email or text you about work: sign-in details, documents to sign, password codes, job and shift messages. No marketing.</p>
@@ -2579,7 +2581,7 @@ table.pitems tr.area td{font-weight:700;padding-top:10px}
   // ---- C5 handlers ----
   document.body.addEventListener('click', (e) => {
     const t = e.target;
-    const lg0 = t.closest('[data-legal]'); if (lg0) { e.preventDefault(); e.stopPropagation(); document.body.dataset.lastGo = lg0.dataset.legal; if (lg0.dataset.legal === '/crew-notice') { const inOnb = !!lg0.closest('#s-onb'); openNotice(inOnb ? (onb.biz ? onb.biz.business_name : 'your employer') : 'Sano Painting', inOnb ? '#s-onb' : '#s-app'); } return; }
+    const lg0 = t.closest('[data-legal]'); if (lg0) { e.preventDefault(); e.stopPropagation(); document.body.dataset.lastGo = lg0.dataset.legal; if (lg0.dataset.legal === '/crew-notice') { const inOnb = !!lg0.closest('#s-onb'); const inGate = !!lg0.closest('#s-terms'); openNotice(inOnb ? (onb.biz ? onb.biz.business_name : 'your employer') : 'Sano Painting', inOnb ? '#s-onb' : inGate ? '#s-terms' : '#s-app'); } return; }
     const mg = t.closest('#onbBody [data-mustgot]');
     if (mg) { onb.must[mg.dataset.mustgot] = true; const b = $('#onbBody'), top = b.scrollTop; renderOnb(); b.scrollTop = top; return; }   // C12 — sent with the join (or the finish) request
     const o = t.closest('[data-onb]');
@@ -2636,7 +2638,7 @@ table.pitems tr.area td{font-weight:700;padding-top:10px}
   else if (q.get('screen') === 'report') { showApp('today'); openReport(q.get('id') || 'r1'); }
   else if (q.get('screen') === 'onboarding') { openOnb(parseInt(q.get('step') || '0', 10)); }
   else if (q.get('screen') === 'notice') { openNotice(q.get('bn') || 'Sano Painting', null); }
-  else if (q.get('screen') === 'terms-update') { openTermsUpdate(); }
+  else if (q.get('screen') === 'notice-update') { openTermsUpdate(); }
   else if (q.get('screen') === 'scope') { showApp('jobs'); openJob(q.get('id') || 'j1'); }   // C7 — the scope is the job page now
   else if (q.get('screen') === 'quote') { showApp('jobs'); openQuote(q.get('id') || 'j1'); }
   else if (q.get('screen') === 'setpin') { openPin('set', 'app'); }

@@ -250,3 +250,9 @@ Everything above this line is history; most of it is built (push, invites, flagg
 - Emergency contact: **"remove"** — waiting on one answer: the words in the crew notice only, or the Profile box too (the notice file is the admin side's; the Profile box is the crew's).
 - Set-your-password link: read as **wanted**; to confirm; its own round (it has an admin half: the owner's Add employee window asks for a temporary password).
 - Terms gate, Got it look, the three job-page gaps: explained to him 4 Dec; no decision yet.
+
+### 4 Dec — decisions taken
+- **Closed:** the set-your-password link (Josh: "no need").
+- **Round C16 (prepared, held for "send"):** Got it as an outline; the repeated address; the three job-page gaps; the Profile's Emergency contact box.
+- **Round C17 (being specified):** the crew-notice gate — crew who agreed to an older notice see it once and tick again.
+- **For the admin chat (note written):** the notice's words, the owner's Emergency contact boxes, the server field and stored values — `admin-note-emergency-contact.md`.
