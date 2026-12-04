@@ -238,3 +238,9 @@ Everything above this line is history; most of it is built (push, invites, flagg
 ### 1 Dec (main a2e99d2)
 - **Closed by the admin chat:** the crew's browser "View" on a crew document now fetches with the sign-in (`utils/crewFiles.ts`, their "Crew documents gate" round). Nothing left for the crew chat there unless Josh picks Option B (profile photos closed too).
 - **In hand:** Round C15 — a sign-in or sign-out reminder opens the Dashboard with the time clock open (was My hours). Prototyped, spec being second-read, held for "send".
+
+### After Round C15 (4 Dec, main 092a700)
+- Built and accepted: a sign-in or sign-out reminder opens the Dashboard with the time clock open (was My hours).
+- To do on a real phone once it is published: tap a real "Time to sign in" alert and see the time clock open.
+- Josh's to reverse if he wants: the panel opening by itself ("dashboard only"); the panel staying shut when the crew member had to sign in to the app first.
+- Still open from before: the repeated address under a job named after its address; the three gaps on the job page that C14 left as they were.
