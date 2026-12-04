@@ -346,6 +346,21 @@ Josh, with two screenshots of one job: "I have a job that is reading the labour 
 - **Draft fix, the page only:** rows from `per_employee`; a daily-rate person reads "/day"; the sub-line and the tile take the report count the route gives. No prototype — the card's rows already exist in the code. One-line wording change to the sub-line ("{hours}h · {n} daily reports · rate from each employee's profile") because "48.3h across 0 reports" would misread.
 - **Goes after the paint round** (one at a time), on Josh's "send".
 
+### 4 Dec — check: the paint round is built (Emergent's report; not on GitHub yet)
+
+Josh: "check". Emergent finished the round on 3 Dec ~11:32 UTC and is stopped. App `main` is still `092a700`, so the paint round's code could not be read from here — this is Emergent's own report. Nothing published. The crew chat has no round out.
+
+- **Part 1 (`a828aed`) — the quote's Paint section:** every product on a live Library line has a row; one without litres reads "No litres yet", gives its reason, and "set litres" opens that line's panel. The no-litres rows are a second list beside the existing summary, so totals, the client's Paint line, the PDF and accepted quotes read what they read before.
+- **Part 2 (`b0bf8cc`) — the job's Paint card:** a job made from a quote gets every product with its colour; a no-litres row shows "set litres" and "—"; "Bring from the quote" adds only what is missing; a second acceptance of a revised quote does the same; no backfill; Job money unchanged.
+- **Part 3 (`6473257`) — the client's view and the PDF:** checked only; both list the products with colours and no litres.
+- **The crew's job screen,** checked only: a no-litres product shows its colour and name, no "0".
+- **Tests:** 4 new in-process tests pass (61 with the paint, revise and Job money tests); the testing agent passed every screen check at 1440, 1024 and the crew's phone width over two passes.
+- **Not seen on screen, checked in the data only:** the wordings "area not measured yet" and "· 1 line without litres".
+- **One thing Emergent raised, existing behaviour, not changed:** a product on an optional line the client has not chosen is left out of the Paint section and the job, but is still listed in the client's "Products and colours" and the PDF.
+- What's new draft #47 now holds 29 cards, unpublished.
+- **Emergent's own "next action items"** (leave out unchosen optional products for the client; a paint order list; a missing-litres count; and a stale line about Lucy's window, which is already built) — its suggestion list; nothing from it without Josh's word.
+- **Waiting:** `labour-card-wiring-message.md` — Emergent is free now; goes on Josh's "send".
+
 ## On hold by your call (specs exist)
 
 - **Round 77 — Dashboard home diet** (`dashboard-diet-notes.md`): superseded — Rounds 85 and 86 took the dashboard's server time on production from 10,094 ms to 270 ms (25 Oct).
