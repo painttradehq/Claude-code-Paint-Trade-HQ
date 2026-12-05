@@ -262,3 +262,9 @@ Everything above this line is history; most of it is built (push, invites, flagg
 - Next, ready and held for "send": Round C17 — the crew-notice gate (no upload).
 - With the admin chat: the notice's wording and version, the owner's Emergency contact boxes, stored values.
 - Still open: a real-phone pass; ticks on added work.
+
+### 5 Dec — idea from Josh: the daily report and the tick-off as one thing
+- Today they are two places: tick on the job page, then the report starts as text from that day's ticks.
+- A (recommended): tick the job's quoted lines inside the daily report (the same shared tick), plus a free line for extra work.
+- B: part-done per task across days. C: the owner's report shows the day's ticked tasks (admin chat). D: "Tomorrow" picked from the lines still open.
+- Waiting on Josh: which one to mock up. Order suggested: send C17 first, then prototype this.
