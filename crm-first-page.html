@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CRM — first page, as the app has it today — Paint Trade HQ</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500..700&family=Inter:wght@400..700&family=IBM+Plex+Mono:wght@500&display=swap');
+/* A copy of the app's CRM home (Clients view) — ported from components/crm/v2/CrmHome.tsx, ClientsView.tsx, kit.tsx, Contacts.tsx,
+   components/files/Attachments.tsx + AttachmentHomes.tsx, components/design-system/Sidebar.tsx and AdminShell.tsx (app repo 3bb3f49).
+   The page keeps the app's own inline styles; only the black bar on top belongs to the prototype. */
+:root{ --pbar-h:38px; --app-h:calc(100vh - var(--pbar-h)); }
+@supports (height:100dvh){ :root{ --app-h:calc(100dvh - var(--pbar-h)); } }
+html,body{ height:100%; margin:0; }
+body{ overflow:hidden; background:#FAF9F6; }
+/* the prototype's own bar */
+.pbar{ position:relative; z-index:5000; min-height:38px; box-sizing:border-box; background:#1E1C1A; color:#fff; padding:9px 16px; display:flex; gap:10px; align-items:center; flex-wrap:wrap; font:12.5px Inter,-apple-system,sans-serif; }
+.pbar b{ font-weight:600; } .pbar .pnote{ color:#b9b4aa; } .pbar .pmsg{ margin-left:auto; color:#F3D08A; font-weight:500; }
+/* React Native Web's base styles for the shell + sidebar (View and Text) */
+.rn{ display:flex; flex-direction:column; align-items:stretch; box-sizing:border-box; position:relative; min-width:0; min-height:0; flex-shrink:0; margin:0; padding:0; border:0 solid black; }
+.rt{ font:14px -apple-system,"system-ui","Segoe UI",Roboto,Helvetica,Arial,sans-serif; color:#000; box-sizing:border-box; position:relative; margin:0; padding:0; white-space:pre-wrap; word-wrap:break-word; }
+.rt1{ max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; word-wrap:normal; }
+.navrow{ transition:background-color 140ms,color 140ms; cursor:pointer; } .navrow:hover{ background-color:#F4F2EE; } .navrow.on,.navrow.on:hover{ background-color:#F1EEFA; }
+.sbtoggle{ transition:background-color 140ms,border-color 140ms,color 140ms; } .sbtoggle:hover{ border-color:#D8D3C7!important; background:#F4F2EE!important; color:#1E1C1A!important; }
+.ion{ display:block; flex-shrink:0; }
+/* Font Awesome 6.5.2 solid — the same shapes the app loads, drawn inline so the page needs no font file */
+.fa-solid{ display:inline-block; font-style:normal; font-variant:normal; line-height:1; text-rendering:auto; -webkit-font-smoothing:antialiased; }
+.fa-solid svg{ height:1em; fill:currentColor; vertical-align:-.125em; overflow:visible; }
+/* kit.tsx `css` */
+.crm-tile:hover{box-shadow:0 6px 20px rgba(30,28,26,.09);border-color:#4B3E86!important}
+.crm-row:hover{background:#F1EEFA}
+.crm-link:hover{text-decoration:underline}
+/* prototype-only: the stand-in for views that are not drawn yet, and for the browser's own confirm box */
+.notyet{ border:1.5px dashed #D8D3C7; border-radius:14px; padding:34px 24px; color:#6B675F; font-size:13.5px; line-height:1.55; text-align:center; }
+.notyet b{ display:block; font:600 11px 'IBM Plex Mono',monospace; letter-spacing:.8px; color:#9B968A; margin-bottom:6px; }
+.bconfirm{ position:fixed; inset:0; z-index:4000; display:flex; align-items:flex-start; justify-content:center; padding-top:70px; background:rgba(0,0,0,.18); }
+.bconfirm > div{ background:#fff; border-radius:10px; box-shadow:0 12px 40px rgba(0,0,0,.3); padding:18px 20px 14px; width:420px; max-width:calc(100% - 32px); font:14px -apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; color:#202124; }
+.bconfirm small{ display:block; color:#5f6368; font-size:12px; margin-bottom:8px; } .bconfirm .bb{ display:flex; justify-content:flex-end; gap:8px; margin-top:18px; }
+.bconfirm button{ font:500 13px -apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; border-radius:18px; padding:8px 18px; border:1px solid #dadce0; background:#fff; color:#1a73e8; cursor:pointer; } .bconfirm button.ok{ background:#1a73e8; color:#fff; border-color:#1a73e8; }
+</style>
+</head>
+<body>
+<div class="pbar" data-testid="pbar"><b>CRM — first page</b><span class="pnote">A copy of the page as the app has it today · the clients are made up</span><span class="pmsg" id="pmsg" data-testid="pmsg"></span></div>
+<div id="shell" class="rn" data-testid="admin-shell" style="flex-direction:row;height:var(--app-h);background-color:#FAF9F6">
+  <div id="sidebar" class="rn" data-testid="admin-sidebar"></div>
+  <div class="rn" style="flex:1 1 0%;background-color:#FAF9F6;min-height:100%;min-width:0">
+    <div class="rn" data-testid="admin-page-body" style="flex:1 1 0%;opacity:1;transform:translateY(0px)">
+      <main data-testid="crm-hub" id="main"></main>
+    </div>
+  </div>
+</div>
+<script>
+// icon shapes: Font Awesome Free 6.5.2 solid (the app loads this set) and Ionicons outline (the sidebar)
+const FA={"gear":[512,"M495.9 166.6c3.2 8.7 .5 18.4-6.4 24.6l-43.3 39.4c1.1 8.3 1.7 16.8 1.7 25.4s-.6 17.1-1.7 25.4l43.3 39.4c6.9 6.2 9.6 15.9 6.4 24.6c-4.4 11.9-9.7 23.3-15.8 34.3l-4.7 8.1c-6.6 11-14 21.4-22.1 31.2c-5.9 7.2-15.7 9.6-24.5 6.8l-55.7-17.7c-13.4 10.3-28.2 18.9-44 25.4l-12.5 57.1c-2 9.1-9 16.3-18.2 17.8c-13.8 2.3-28 3.5-42.5 3.5s-28.7-1.2-42.5-3.5c-9.2-1.5-16.2-8.7-18.2-17.8l-12.5-57.1c-15.8-6.5-30.6-15.1-44-25.4L83.1 425.9c-8.8 2.8-18.6 .3-24.5-6.8c-8.1-9.8-15.5-20.2-22.1-31.2l-4.7-8.1c-6.1-11-11.4-22.4-15.8-34.3c-3.2-8.7-.5-18.4 6.4-24.6l43.3-39.4C64.6 273.1 64 264.6 64 256s.6-17.1 1.7-25.4L22.4 191.2c-6.9-6.2-9.6-15.9-6.4-24.6c4.4-11.9 9.7-23.3 15.8-34.3l4.7-8.1c6.6-11 14-21.4 22.1-31.2c5.9-7.2 15.7-9.6 24.5-6.8l55.7 17.7c13.4-10.3 28.2-18.9 44-25.4l12.5-57.1c2-9.1 9-16.3 18.2-17.8C227.3 1.2 241.5 0 256 0s28.7 1.2 42.5 3.5c9.2 1.5 16.2 8.7 18.2 17.8l12.5 57.1c15.8 6.5 30.6 15.1 44 25.4l55.7-17.7c8.8-2.8 18.6-.3 24.5 6.8c8.1 9.8 15.5 20.2 22.1 31.2l4.7 8.1c6.1 11 11.4 22.4 15.8 34.3zM256 336a80 80 0 1 0 0-160 80 80 0 1 0 0 160z"],"download":[512,"M288 32c0-17.7-14.3-32-32-32s-32 14.3-32 32V274.7l-73.4-73.4c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3l128 128c12.5 12.5 32.8 12.5 45.3 0l128-128c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0L288 274.7V32zM64 352c-35.3 0-64 28.7-64 64v32c0 35.3 28.7 64 64 64H448c35.3 0 64-28.7 64-64V416c0-35.3-28.7-64-64-64H346.5l-45.3 45.3c-25 25-65.5 25-90.5 0L165.5 352H64zm368 56a24 24 0 1 1 0 48 24 24 0 1 1 0-48z"],"plus":[448,"M256 80c0-17.7-14.3-32-32-32s-32 14.3-32 32V224H48c-17.7 0-32 14.3-32 32s14.3 32 32 32H192V432c0 17.7 14.3 32 32 32s32-14.3 32-32V288H400c17.7 0 32-14.3 32-32s-14.3-32-32-32H256V80z"],"users":[640,"M144 0a80 80 0 1 1 0 160A80 80 0 1 1 144 0zM512 0a80 80 0 1 1 0 160A80 80 0 1 1 512 0zM0 298.7C0 239.8 47.8 192 106.7 192h42.7c15.9 0 31 3.5 44.6 9.7c-1.3 7.2-1.9 14.7-1.9 22.3c0 38.2 16.8 72.5 43.3 96c-.2 0-.4 0-.7 0H21.3C9.6 320 0 310.4 0 298.7zM405.3 320c-.2 0-.4 0-.7 0c26.6-23.5 43.3-57.8 43.3-96c0-7.6-.7-15-1.9-22.3c13.6-6.3 28.7-9.7 44.6-9.7h42.7C592.2 192 640 239.8 640 298.7c0 11.8-9.6 21.3-21.3 21.3H405.3zM224 224a96 96 0 1 1 192 0 96 96 0 1 1 -192 0zM128 485.3C128 411.7 187.7 352 261.3 352H378.7C452.3 352 512 411.7 512 485.3c0 14.7-11.9 26.7-26.7 26.7H154.7c-14.7 0-26.7-11.9-26.7-26.7z"],"inbox":[512,"M121 32C91.6 32 66 52 58.9 80.5L1.9 308.4C.6 313.5 0 318.7 0 323.9V416c0 35.3 28.7 64 64 64H448c35.3 0 64-28.7 64-64V323.9c0-5.2-.6-10.4-1.9-15.5l-57-227.9C446 52 420.4 32 391 32H121zm0 64H391l48 192H387.8c-12.1 0-23.2 6.8-28.6 17.7l-14.3 28.6c-5.4 10.8-16.5 17.7-28.6 17.7H195.8c-12.1 0-23.2-6.8-28.6-17.7l-14.3-28.6c-5.4-10.8-16.5-17.7-28.6-17.7H73L121 96z"],"envelope":[512,"M48 64C21.5 64 0 85.5 0 112c0 15.1 7.1 29.3 19.2 38.4L236.8 313.6c11.4 8.5 27 8.5 38.4 0L492.8 150.4c12.1-9.1 19.2-23.3 19.2-38.4c0-26.5-21.5-48-48-48H48zM0 176V384c0 35.3 28.7 64 64 64H448c35.3 0 64-28.7 64-64V176L294.4 339.2c-22.8 17.1-54 17.1-76.8 0L0 176z"],"bell":[448,"M224 0c-17.7 0-32 14.3-32 32V51.2C119 66 64 130.6 64 208v18.8c0 47-17.3 92.4-48.5 127.6l-7.4 8.3c-8.4 9.4-10.4 22.9-5.3 34.4S19.4 416 32 416H416c12.6 0 24-7.4 29.2-18.9s3.1-25-5.3-34.4l-7.4-8.3C401.3 319.2 384 273.9 384 226.8V208c0-77.4-55-142-128-156.8V32c0-17.7-14.3-32-32-32zm45.3 493.3c12-12 18.7-28.3 18.7-45.3H224 160c0 17 6.7 33.3 18.7 45.3s28.3 18.7 45.3 18.7s33.3-6.7 45.3-18.7z"],"magnifying-glass":[512,"M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352a144 144 0 1 0 0-288 144 144 0 1 0 0 288z"],"xmark":[384,"M342.6 150.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0L192 210.7 86.6 105.4c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3L146.7 256 41.4 361.4c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0L192 301.3 297.4 406.6c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L237.3 256 342.6 150.6z"],"phone":[512,"M164.9 24.6c-7.7-18.6-28-28.5-47.4-23.2l-88 24C12.1 30.2 0 46 0 64C0 311.4 200.6 512 448 512c18 0 33.8-12.1 38.6-29.5l24-88c5.3-19.4-4.6-39.7-23.2-47.4l-96-40c-16.3-6.8-35.2-2.1-46.3 11.6L304.7 368C234.3 334.7 177.3 277.7 144 207.3L193.3 167c13.7-11.2 18.4-30 11.6-46.3l-40-96z"],"comment-sms":[512,"M256 448c141.4 0 256-93.1 256-208S397.4 32 256 32S0 125.1 0 240c0 45.1 17.7 86.8 47.7 120.9c-1.9 24.5-11.4 46.3-21.4 62.9c-5.5 9.2-11.1 16.6-15.2 21.6c-2.1 2.5-3.7 4.4-4.9 5.7c-.6 .6-1 1.1-1.3 1.4l-.3 .3 0 0 0 0 0 0 0 0c-4.6 4.6-5.9 11.4-3.4 17.4c2.5 6 8.3 9.9 14.8 9.9c28.7 0 57.6-8.9 81.6-19.3c22.9-10 42.4-21.9 54.3-30.6c31.8 11.5 67 17.9 104.1 17.9zM96 212.8c0-20.3 16.5-36.8 36.8-36.8H152c8.8 0 16 7.2 16 16s-7.2 16-16 16H132.8c-2.7 0-4.8 2.2-4.8 4.8c0 1.6 .8 3.1 2.2 4l29.4 19.6c10.3 6.8 16.4 18.3 16.4 30.7c0 20.3-16.5 36.8-36.8 36.8H112c-8.8 0-16-7.2-16-16s7.2-16 16-16h27.2c2.7 0 4.8-2.2 4.8-4.8c0-1.6-.8-3.1-2.2-4l-29.4-19.6C102.2 236.7 96 225.2 96 212.8zM372.8 176H392c8.8 0 16 7.2 16 16s-7.2 16-16 16H372.8c-2.7 0-4.8 2.2-4.8 4.8c0 1.6 .8 3.1 2.2 4l29.4 19.6c10.2 6.8 16.4 18.3 16.4 30.7c0 20.3-16.5 36.8-36.8 36.8H352c-8.8 0-16-7.2-16-16s7.2-16 16-16h27.2c2.7 0 4.8-2.2 4.8-4.8c0-1.6-.8-3.1-2.2-4l-29.4-19.6c-10.2-6.8-16.4-18.3-16.4-30.7c0-20.3 16.5-36.8 36.8-36.8zm-152 6.4L256 229.3l35.2-46.9c4.1-5.5 11.3-7.8 17.9-5.6s10.9 8.3 10.9 15.2v96c0 8.8-7.2 16-16 16s-16-7.2-16-16V240l-19.2 25.6c-3 4-7.8 6.4-12.8 6.4s-9.8-2.4-12.8-6.4L224 240v48c0 8.8-7.2 16-16 16s-16-7.2-16-16V192c0-6.9 4.4-13 10.9-15.2s13.7 .1 17.9 5.6z"],"triangle-exclamation":[512,"M256 32c14.2 0 27.3 7.5 34.5 19.8l216 368c7.3 12.4 7.3 27.7 .2 40.1S486.3 480 472 480H40c-14.3 0-27.6-7.7-34.7-20.1s-7-27.8 .2-40.1l216-368C228.7 39.5 241.8 32 256 32zm0 128c-13.3 0-24 10.7-24 24V296c0 13.3 10.7 24 24 24s24-10.7 24-24V184c0-13.3-10.7-24-24-24zm32 224a32 32 0 1 0 -64 0 32 32 0 1 0 64 0z"],"clock":[512,"M256 0a256 256 0 1 1 0 512A256 256 0 1 1 256 0zM232 120V256c0 8 4 15.5 10.7 20l96 64c11 7.4 25.9 4.4 33.3-6.7s4.4-25.9-6.7-33.3L280 243.2V120c0-13.3-10.7-24-24-24s-24 10.7-24 24z"],"note-sticky":[448,"M64 32C28.7 32 0 60.7 0 96V416c0 35.3 28.7 64 64 64H288V368c0-26.5 21.5-48 48-48H448V96c0-35.3-28.7-64-64-64H64zM448 352H402.7 336c-8.8 0-16 7.2-16 16v66.7V480l32-32 64-64 32-32z"],"file-lines":[384,"M64 0C28.7 0 0 28.7 0 64V448c0 35.3 28.7 64 64 64H320c35.3 0 64-28.7 64-64V160H256c-17.7 0-32-14.3-32-32V0H64zM256 0V128H384L256 0zM112 256H272c8.8 0 16 7.2 16 16s-7.2 16-16 16H112c-8.8 0-16-7.2-16-16s7.2-16 16-16zm0 64H272c8.8 0 16 7.2 16 16s-7.2 16-16 16H112c-8.8 0-16-7.2-16-16s7.2-16 16-16zm0 64H272c8.8 0 16 7.2 16 16s-7.2 16-16 16H112c-8.8 0-16-7.2-16-16s7.2-16 16-16z"],"file-invoice-dollar":[384,"M64 0C28.7 0 0 28.7 0 64V448c0 35.3 28.7 64 64 64H320c35.3 0 64-28.7 64-64V160H256c-17.7 0-32-14.3-32-32V0H64zM256 0V128H384L256 0zM64 80c0-8.8 7.2-16 16-16h64c8.8 0 16 7.2 16 16s-7.2 16-16 16H80c-8.8 0-16-7.2-16-16zm0 64c0-8.8 7.2-16 16-16h64c8.8 0 16 7.2 16 16s-7.2 16-16 16H80c-8.8 0-16-7.2-16-16zm128 72c8.8 0 16 7.2 16 16v17.3c8.5 1.2 16.7 3.1 24.1 5.1c8.5 2.3 13.6 11 11.3 19.6s-11 13.6-19.6 11.3c-11.1-3-22-5.2-32.1-5.3c-8.4-.1-17.4 1.8-23.6 5.5c-5.7 3.4-8.1 7.3-8.1 12.8c0 3.7 1.3 6.5 7.3 10.1c6.9 4.1 16.6 7.1 29.2 10.9l.5 .1 0 0 0 0c11.3 3.4 25.3 7.6 36.3 14.6c12.1 7.6 22.4 19.7 22.7 38.2c.3 19.3-9.6 33.3-22.9 41.6c-7.7 4.8-16.4 7.6-25.1 9.1V440c0 8.8-7.2 16-16 16s-16-7.2-16-16V422.2c-11.2-2.1-21.7-5.7-30.9-8.9l0 0 0 0c-2.1-.7-4.2-1.4-6.2-2.1c-8.4-2.8-12.9-11.9-10.1-20.2s11.9-12.9 20.2-10.1c2.5 .8 4.8 1.6 7.1 2.4l0 0 0 0 0 0c13.6 4.6 24.6 8.4 36.3 8.7c9.1 .3 17.9-1.7 23.7-5.3c5.1-3.2 7.9-7.3 7.8-14c-.1-4.6-1.8-7.8-7.7-11.6c-6.8-4.3-16.5-7.4-29-11.2l-1.6-.5 0 0c-11-3.3-24.3-7.3-34.8-13.7c-12-7.2-22.6-18.9-22.7-37.3c-.1-19.4 10.8-32.8 23.8-40.5c7.5-4.4 15.8-7.2 24.1-8.7V232c0-8.8 7.2-16 16-16z"],"dollar-sign":[320,"M160 0c17.7 0 32 14.3 32 32V67.7c1.6 .2 3.1 .4 4.7 .7c.4 .1 .7 .1 1.1 .2l48 8.8c17.4 3.2 28.9 19.9 25.7 37.2s-19.9 28.9-37.2 25.7l-47.5-8.7c-31.3-4.6-58.9-1.5-78.3 6.2s-27.2 18.3-29 28.1c-2 10.7-.5 16.7 1.2 20.4c1.8 3.9 5.5 8.3 12.8 13.2c16.3 10.7 41.3 17.7 73.7 26.3l2.9 .8c28.6 7.6 63.6 16.8 89.6 33.8c14.2 9.3 27.6 21.9 35.9 39.5c8.5 17.9 10.3 37.9 6.4 59.2c-6.9 38-33.1 63.4-65.6 76.7c-13.7 5.6-28.6 9.2-44.4 11V480c0 17.7-14.3 32-32 32s-32-14.3-32-32V445.1c-.4-.1-.9-.1-1.3-.2l-.2 0 0 0c-24.4-3.8-64.5-14.3-91.5-26.3c-16.1-7.2-23.4-26.1-16.2-42.2s26.1-23.4 42.2-16.2c20.9 9.3 55.3 18.5 75.2 21.6c31.9 4.7 58.2 2 76-5.3c16.9-6.9 24.6-16.9 26.8-28.9c1.9-10.6 .4-16.7-1.3-20.4c-1.9-4-5.6-8.4-13-13.3c-16.4-10.7-41.5-17.7-74-26.3l-2.8-.7 0 0C119.4 279.3 84.4 270 58.4 253c-14.2-9.3-27.5-22-35.8-39.6c-8.4-17.9-10.1-37.9-6.1-59.2C23.7 116 52.3 91.2 84.8 78.3c13.3-5.3 27.9-8.9 43.2-11V32c0-17.7 14.3-32 32-32z"],"reply":[512,"M205 34.8c11.5 5.1 19 16.6 19 29.2v64H336c97.2 0 176 78.8 176 176c0 113.3-81.5 163.9-100.2 174.1c-2.5 1.4-5.3 1.9-8.1 1.9c-10.9 0-19.7-8.9-19.7-19.7c0-7.5 4.3-14.4 9.8-19.5c9.4-8.8 22.2-26.4 22.2-56.7c0-53-43-96-96-96H224v64c0 12.6-7.4 24.1-19 29.2s-25 3-34.4-5.4l-160-144C3.9 225.7 0 217.1 0 208s3.9-17.7 10.6-23.8l160-144c9.4-8.5 22.9-10.6 34.4-5.4z"],"bolt":[448,"M349.4 44.6c5.9-13.7 1.5-29.7-10.6-38.5s-28.6-8-39.9 1.8l-256 224c-10 8.8-13.6 22.9-8.9 35.3S50.7 288 64 288H175.5L98.6 467.4c-5.9 13.7-1.5 29.7 10.6 38.5s28.6 8 39.9-1.8l256-224c10-8.8 13.6-22.9 8.9-35.3s-16.6-20.7-30-20.7H272.5L349.4 44.6z"],"calendar":[448,"M96 32V64H48C21.5 64 0 85.5 0 112v48H448V112c0-26.5-21.5-48-48-48H352V32c0-17.7-14.3-32-32-32s-32 14.3-32 32V64H160V32c0-17.7-14.3-32-32-32S96 14.3 96 32zM448 192H0V464c0 26.5 21.5 48 48 48H400c26.5 0 48-21.5 48-48V192z"],"ellipsis":[448,"M8 256a56 56 0 1 1 112 0A56 56 0 1 1 8 256zm160 0a56 56 0 1 1 112 0 56 56 0 1 1 -112 0zm216-56a56 56 0 1 1 0 112 56 56 0 1 1 0-112z"],"circle-exclamation":[512,"M256 512A256 256 0 1 0 256 0a256 256 0 1 0 0 512zm0-384c13.3 0 24 10.7 24 24V264c0 13.3-10.7 24-24 24s-24-10.7-24-24V152c0-13.3 10.7-24 24-24zM224 352a32 32 0 1 1 64 0 32 32 0 1 1 -64 0z"],"location-dot":[384,"M215.7 499.2C267 435 384 279.4 384 192C384 86 298 0 192 0S0 86 0 192c0 87.4 117 243 168.3 307.2c12.3 15.3 35.1 15.3 47.4 0zM192 128a64 64 0 1 1 0 128 64 64 0 1 1 0-128z"],"building":[384,"M48 0C21.5 0 0 21.5 0 48V464c0 26.5 21.5 48 48 48h96V432c0-26.5 21.5-48 48-48s48 21.5 48 48v80h96c26.5 0 48-21.5 48-48V48c0-26.5-21.5-48-48-48H48zM64 240c0-8.8 7.2-16 16-16h32c8.8 0 16 7.2 16 16v32c0 8.8-7.2 16-16 16H80c-8.8 0-16-7.2-16-16V240zm112-16h32c8.8 0 16 7.2 16 16v32c0 8.8-7.2 16-16 16H176c-8.8 0-16-7.2-16-16V240c0-8.8 7.2-16 16-16zm80 16c0-8.8 7.2-16 16-16h32c8.8 0 16 7.2 16 16v32c0 8.8-7.2 16-16 16H272c-8.8 0-16-7.2-16-16V240zM80 96h32c8.8 0 16 7.2 16 16v32c0 8.8-7.2 16-16 16H80c-8.8 0-16-7.2-16-16V112c0-8.8 7.2-16 16-16zm80 16c0-8.8 7.2-16 16-16h32c8.8 0 16 7.2 16 16v32c0 8.8-7.2 16-16 16H176c-8.8 0-16-7.2-16-16V112zM272 96h32c8.8 0 16 7.2 16 16v32c0 8.8-7.2 16-16 16H272c-8.8 0-16-7.2-16-16V112c0-8.8 7.2-16 16-16z"],"briefcase":[512,"M184 48H328c4.4 0 8 3.6 8 8V96H176V56c0-4.4 3.6-8 8-8zm-56 8V96H64C28.7 96 0 124.7 0 160v96H192 320 512V160c0-35.3-28.7-64-64-64H384V56c0-30.9-25.1-56-56-56H184c-30.9 0-56 25.1-56 56zM512 288H320v32c0 17.7-14.3 32-32 32H224c-17.7 0-32-14.3-32-32V288H0V416c0 35.3 28.7 64 64 64H448c35.3 0 64-28.7 64-64V288z"],"arrow-up-right-from-square":[512,"M320 0c-17.7 0-32 14.3-32 32s14.3 32 32 32h82.7L201.4 265.4c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0L448 109.3V192c0 17.7 14.3 32 32 32s32-14.3 32-32V32c0-17.7-14.3-32-32-32H320zM80 32C35.8 32 0 67.8 0 112V432c0 44.2 35.8 80 80 80H400c44.2 0 80-35.8 80-80V320c0-17.7-14.3-32-32-32s-32 14.3-32 32V432c0 8.8-7.2 16-16 16H80c-8.8 0-16-7.2-16-16V112c0-8.8 7.2-16 16-16H192c17.7 0 32-14.3 32-32s-14.3-32-32-32H80z"],"rotate-left":[512,"M48.5 224H40c-13.3 0-24-10.7-24-24V72c0-9.7 5.8-18.5 14.8-22.2s19.3-1.7 26.2 5.2L98.6 96.6c87.6-86.5 228.7-86.2 315.8 1c87.5 87.5 87.5 229.3 0 316.8s-229.3 87.5-316.8 0c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0c62.5 62.5 163.8 62.5 226.3 0s62.5-163.8 0-226.3c-62.2-62.2-162.7-62.5-225.3-1L185 183c6.9 6.9 8.9 17.2 5.2 26.2s-12.5 14.8-22.2 14.8H48.5z"],"chevron-down":[512,"M233.4 406.6c12.5 12.5 32.8 12.5 45.3 0l192-192c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0L256 338.7 86.6 169.4c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3l192 192z"],"chevron-up":[512,"M233.4 105.4c12.5-12.5 32.8-12.5 45.3 0l192 192c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L256 173.3 86.6 342.6c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3l192-192z"],"lock":[448,"M144 144v48H304V144c0-44.2-35.8-80-80-80s-80 35.8-80 80zM80 192V144C80 64.5 144.5 0 224 0s144 64.5 144 144v48h16c35.3 0 64 28.7 64 64V448c0 35.3-28.7 64-64 64H64c-35.3 0-64-28.7-64-64V256c0-35.3 28.7-64 64-64H80z"]};
+const ION={"grid-outline":"<rect x=\"48\" y=\"48\" width=\"176\" height=\"176\" rx=\"20\" ry=\"20\" fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"32\"/><rect x=\"288\" y=\"48\" width=\"176\" height=\"176\" rx=\"20\" ry=\"20\" fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"32\"/><rect x=\"48\" y=\"288\" width=\"176\" height=\"176\" rx=\"20\" ry=\"20\" fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"32\"/><rect x=\"288\" y=\"288\" width=\"176\" height=\"176\" rx=\"20\" ry=\"20\" fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"32\"/>","document-text-outline":"<path d=\"M416 221.25V416a48 48 0 01-48 48H144a48 48 0 01-48-48V96a48 48 0 0148-48h98.75a32 32 0 0122.62 9.37l141.26 141.26a32 32 0 019.37 22.62z\" fill=\"none\" stroke=\"currentColor\" stroke-linejoin=\"round\" stroke-width=\"32\"/><path d=\"M256 56v120a32 32 0 0032 32h120M176 288h160M176 368h160\" fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"32\"/>","receipt-outline":"<path fill=\"none\" stroke=\"currentColor\" stroke-linejoin=\"round\" stroke-width=\"32\" d=\"M160 336V48l32 16 32-16 31.94 16 32.37-16L320 64l31.79-16 31.93 16L416 48l32.01 16L480 48v224\"/><path d=\"M480 272v112a80 80 0 01-80 80h0a80 80 0 01-80-80v-48H48a15.86 15.86 0 00-16 16c0 64 6.74 112 80 112h288\" fill=\"none\" stroke=\"currentColor\" stroke-linejoin=\"round\" stroke-width=\"32\"/><path fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"32\" d=\"M224 144h192M288 224h128\"/>","briefcase-outline":"<rect x=\"32\" y=\"128\" width=\"448\" height=\"320\" rx=\"48\" ry=\"48\" fill=\"none\" stroke=\"currentColor\" stroke-linejoin=\"round\" stroke-width=\"32\"/><path d=\"M144 128V96a32 32 0 0132-32h160a32 32 0 0132 32v32M480 240H32M320 240v24a8 8 0 01-8 8H200a8 8 0 01-8-8v-24\" fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"32\"/>","people-outline":"<path d=\"M402 168c-2.93 40.67-33.1 72-66 72s-63.12-31.32-66-72c-3-42.31 26.37-72 66-72s69 30.46 66 72z\" fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"32\"/><path d=\"M336 304c-65.17 0-127.84 32.37-143.54 95.41-2.08 8.34 3.15 16.59 11.72 16.59h263.65c8.57 0 13.77-8.25 11.72-16.59C463.85 335.36 401.18 304 336 304z\" fill=\"none\" stroke=\"currentColor\" stroke-miterlimit=\"10\" stroke-width=\"32\"/><path d=\"M200 185.94c-2.34 32.48-26.72 58.06-53 58.06s-50.7-25.57-53-58.06C91.61 152.15 115.34 128 147 128s55.39 24.77 53 57.94z\" fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"32\"/><path d=\"M206 306c-18.05-8.27-37.93-11.45-59-11.45-52 0-102.1 25.85-114.65 76.2-1.65 6.66 2.53 13.25 9.37 13.25H154\" fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-miterlimit=\"10\" stroke-width=\"32\"/>","calendar-outline":"<rect fill=\"none\" stroke=\"currentColor\" stroke-linejoin=\"round\" stroke-width=\"32\" x=\"48\" y=\"80\" width=\"416\" height=\"384\" rx=\"48\"/><circle cx=\"296\" cy=\"232\" r=\"24\"/><circle cx=\"376\" cy=\"232\" r=\"24\"/><circle cx=\"296\" cy=\"312\" r=\"24\"/><circle cx=\"376\" cy=\"312\" r=\"24\"/><circle cx=\"136\" cy=\"312\" r=\"24\"/><circle cx=\"216\" cy=\"312\" r=\"24\"/><circle cx=\"136\" cy=\"392\" r=\"24\"/><circle cx=\"216\" cy=\"392\" r=\"24\"/><circle cx=\"296\" cy=\"392\" r=\"24\"/><path fill=\"none\" stroke=\"currentColor\" stroke-linejoin=\"round\" stroke-width=\"32\" stroke-linecap=\"round\" d=\"M128 48v32M384 48v32\"/><path fill=\"none\" stroke=\"currentColor\" stroke-linejoin=\"round\" stroke-width=\"32\" d=\"M464 160H48\"/>","today-outline":"<rect fill=\"none\" stroke=\"currentColor\" stroke-linejoin=\"round\" stroke-width=\"32\" x=\"48\" y=\"80\" width=\"416\" height=\"384\" rx=\"48\"/><path fill=\"none\" stroke=\"currentColor\" stroke-linejoin=\"round\" stroke-width=\"32\" stroke-linecap=\"round\" d=\"M128 48v32M384 48v32\"/><rect fill=\"none\" stroke=\"currentColor\" stroke-linejoin=\"round\" stroke-width=\"32\" stroke-linecap=\"round\" x=\"112\" y=\"224\" width=\"96\" height=\"96\" rx=\"13\"/><path fill=\"none\" stroke=\"currentColor\" stroke-linejoin=\"round\" stroke-width=\"32\" stroke-linecap=\"round\" d=\"M464 160H48\"/>","time-outline":"<path d=\"M256 64C150 64 64 150 64 256s86 192 192 192 192-86 192-192S362 64 256 64z\" fill=\"none\" stroke=\"currentColor\" stroke-miterlimit=\"10\" stroke-width=\"32\"/><path fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"32\" d=\"M256 128v144h96\"/>","construct-outline":"<path d=\"M436.67 184.11a27.17 27.17 0 01-38.3 0l-22.48-22.49a27.15 27.15 0 010-38.29l50.89-50.89a.85.85 0 00-.26-1.38C393.68 57 351.09 64.15 324.05 91c-25.88 25.69-27.35 64.27-17.87 98a27 27 0 01-7.67 27.14l-173 160.76a40.76 40.76 0 1057.57 57.54l162.15-173.3a27 27 0 0126.77-7.7c33.46 8.94 71.49 7.26 97.07-17.94 27.49-27.08 33.42-74.94 20.1-102.33a.85.85 0 00-1.36-.22z\" fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-miterlimit=\"10\" stroke-width=\"32\"/><path d=\"M224 284c-17.48-17-25.49-24.91-31-30.29a18.24 18.24 0 01-3.33-21.35 20.76 20.76 0 013.5-4.62l15.68-15.29a18.66 18.66 0 015.63-3.87 18.11 18.11 0 0120 3.62c5.45 5.29 15.43 15 33.41 32.52M317.07 291.3c40.95 38.1 90.62 83.27 110 99.41a13.46 13.46 0 01.94 19.92L394.63 444a14 14 0 01-20.29-.76c-16.53-19.18-61.09-67.11-99.27-107\" fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"32\"/><path d=\"M17.34 193.5l29.41-28.74a4.71 4.71 0 013.41-1.35 4.85 4.85 0 013.41 1.35h0a9.86 9.86 0 008.19 2.77c3.83-.42 7.92-1.6 10.57-4.12 6-5.8-.94-17.23 4.34-24.54a207 207 0 0119.78-22.6c6-5.88 29.84-28.32 69.9-44.45A107.31 107.31 0 01206.67 64c22.59 0 40 10 46.26 15.67a89.54 89.54 0 0110.28 11.64 78.92 78.92 0 00-9.21-2.77 68.82 68.82 0 00-20-1.26c-13.33 1.09-29.41 7.26-38 14-13.9 11-19.87 25.72-20.81 44.71-.68 14.12 2.72 22.1 36.1 55.49a6.6 6.6 0 01-.34 9.16l-18.22 18a6.88 6.88 0 01-9.54.09c-21.94-21.94-36.65-33.09-45-38.16s-15.07-6.5-18.3-6.85a30.85 30.85 0 00-18.27 3.87 11.39 11.39 0 00-2.64 2 14.14 14.14 0 00.42 20.08l1.71 1.6a4.63 4.63 0 010 6.64L71.73 246.6a4.71 4.71 0 01-3.41 1.4 4.86 4.86 0 01-3.41-1.35l-47.57-46.43a4.88 4.88 0 010-6.72z\" fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"32\"/>","person-outline":"<path d=\"M344 144c-3.92 52.87-44 96-88 96s-84.15-43.12-88-96c-4-55 35-96 88-96s92 42 88 96z\" fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"32\"/><path d=\"M256 304c-87 0-175.3 48-191.64 138.6C62.39 453.52 68.57 464 80 464h352c11.44 0 17.62-10.48 15.65-21.4C431.3 352 343 304 256 304z\" fill=\"none\" stroke=\"currentColor\" stroke-miterlimit=\"10\" stroke-width=\"32\"/>","trending-up-outline":"<path fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"32\" d=\"M352 144h112v112\"/><path d=\"M48 368l121.37-121.37a32 32 0 0145.26 0l50.74 50.74a32 32 0 0045.26 0L448 160\" fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"32\"/>","reader-outline":"<rect x=\"96\" y=\"48\" width=\"320\" height=\"416\" rx=\"48\" ry=\"48\" fill=\"none\" stroke=\"currentColor\" stroke-linejoin=\"round\" stroke-width=\"32\"/><path fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"32\" d=\"M176 128h160M176 208h160M176 288h80\"/>","videocam-outline":"<path d=\"M374.79 308.78L457.5 367a16 16 0 0022.5-14.62V159.62A16 16 0 00457.5 145l-82.71 58.22A16 16 0 00368 216.3v79.4a16 16 0 006.79 13.08z\" fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"32\"/><path d=\"M268 384H84a52.15 52.15 0 01-52-52V180a52.15 52.15 0 0152-52h184.48A51.68 51.68 0 01320 179.52V332a52.15 52.15 0 01-52 52z\" fill=\"none\" stroke=\"currentColor\" stroke-miterlimit=\"10\" stroke-width=\"32\"/>","settings-outline":"<path d=\"M262.29 192.31a64 64 0 1057.4 57.4 64.13 64.13 0 00-57.4-57.4zM416.39 256a154.34 154.34 0 01-1.53 20.79l45.21 35.46a10.81 10.81 0 012.45 13.75l-42.77 74a10.81 10.81 0 01-13.14 4.59l-44.9-18.08a16.11 16.11 0 00-15.17 1.75A164.48 164.48 0 01325 400.8a15.94 15.94 0 00-8.82 12.14l-6.73 47.89a11.08 11.08 0 01-10.68 9.17h-85.54a11.11 11.11 0 01-10.69-8.87l-6.72-47.82a16.07 16.07 0 00-9-12.22 155.3 155.3 0 01-21.46-12.57 16 16 0 00-15.11-1.71l-44.89 18.07a10.81 10.81 0 01-13.14-4.58l-42.77-74a10.8 10.8 0 012.45-13.75l38.21-30a16.05 16.05 0 006-14.08c-.36-4.17-.58-8.33-.58-12.5s.21-8.27.58-12.35a16 16 0 00-6.07-13.94l-38.19-30A10.81 10.81 0 0149.48 186l42.77-74a10.81 10.81 0 0113.14-4.59l44.9 18.08a16.11 16.11 0 0015.17-1.75A164.48 164.48 0 01187 111.2a15.94 15.94 0 008.82-12.14l6.73-47.89A11.08 11.08 0 01213.23 42h85.54a11.11 11.11 0 0110.69 8.87l6.72 47.82a16.07 16.07 0 009 12.22 155.3 155.3 0 0121.46 12.57 16 16 0 0015.11 1.71l44.89-18.07a10.81 10.81 0 0113.14 4.58l42.77 74a10.8 10.8 0 01-2.45 13.75l-38.21 30a16.05 16.05 0 00-6.05 14.08c.33 4.14.55 8.3.55 12.47z\" fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"32\"/>","help-circle-outline":"<path d=\"M256 80a176 176 0 10176 176A176 176 0 00256 80z\" fill=\"none\" stroke=\"currentColor\" stroke-miterlimit=\"10\" stroke-width=\"32\"/><path d=\"M200 202.29s.84-17.5 19.57-32.57C230.68 160.77 244 158.18 256 158c10.93-.14 20.69 1.67 26.53 4.45 10 4.76 29.47 16.38 29.47 41.09 0 26-17 37.81-36.37 50.8S251 281.43 251 296\" fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-miterlimit=\"10\" stroke-width=\"28\"/><circle cx=\"250\" cy=\"348\" r=\"20\"/>","ellipsis-horizontal":"<circle cx=\"256\" cy=\"256\" r=\"48\"/><circle cx=\"416\" cy=\"256\" r=\"48\"/><circle cx=\"96\" cy=\"256\" r=\"48\"/>","chevron-back":"<path fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"48\" d=\"M328 112L184 256l144 144\"/>"};
+
+// ───────────────────────── tokens (components/calendar/categories + crm/v2/kit.tsx) ─────────────────────────
+const C = { bg: '#FAF9F6', surface: '#FFFFFF', sunken: '#F4F2EE', border: '#E7E3DA', borderStrong: '#D8D3C7', text: '#1E1C1A', textSecondary: '#6B675F', textMuted: '#9B968A', accent: '#4B3E86', accentHover: '#5C4C9E', accentBg: '#F1EEFA', accentInk: '#34295E', danger: '#C6382E', dangerBg: '#FBEAEA' };
+const FONT = { display: '@display', body: '@body', bodyMed: '@med', bodySemi: '@semi', mono: '@mono' };
+// the app loads one face per name (Inter_600SemiBold …); here the same face is picked by family + weight
+const FAM = { '@display': 'font-family:Fraunces,Georgia,serif;font-weight:600', '@body': 'font-family:Inter,-apple-system,sans-serif;font-weight:400', '@med': 'font-family:Inter,-apple-system,sans-serif;font-weight:500', '@semi': 'font-family:Inter,-apple-system,sans-serif;font-weight:600', '@mono': "font-family:'IBM Plex Mono',SFMono-Regular,Consolas,monospace;font-weight:500" };
+const AMBER = '#B7791F', AMBER_BG = '#FBF3E4', GREEN = '#2E7D4F', GREEN_BG = '#E7F5EC';
+const UNITLESS = new Set(['flex', 'flexGrow', 'flexShrink', 'fontWeight', 'lineHeight', 'opacity', 'zIndex']);
+const st = (o) => Object.entries(o).filter(([, v]) => v !== undefined && v !== null && v !== false).map(([k, v]) => k === 'fontFamily' && FAM[v] ? FAM[v] : k.replace(/[A-Z]/g, (m) => '-' + m.toLowerCase()) + ':' + (typeof v === 'number' && !UNITLESS.has(k) ? v + 'px' : v)).join(';');
+const t = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+const S = {
+  page: { fontFamily: FONT.body, color: C.text, padding: '28px 32px 40px', maxWidth: 1400, width: '100%', margin: '0 auto', boxSizing: 'border-box', minHeight: '100%', minWidth: 0, overflowX: 'clip' },
+  pageTop: { display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 16, marginBottom: 18, flexWrap: 'wrap' },
+  h1: { fontFamily: FONT.display, fontSize: 30, margin: 0, lineHeight: 1.15, letterSpacing: -0.3 },
+  sub: { color: C.textSecondary, fontSize: 13.5, marginTop: 4 },
+  card: { background: C.surface, border: `1px solid ${C.border}`, borderRadius: 14 },
+  label: { fontSize: 11, letterSpacing: 0.6, textTransform: 'uppercase', color: C.textMuted, fontFamily: FONT.bodySemi },
+  mono: { fontFamily: FONT.mono },
+  inp: { width: '100%', boxSizing: 'border-box', padding: '9px 11px', border: `1px solid ${C.border}`, borderRadius: 8, fontSize: 13.5, fontFamily: FONT.body, background: '#fff', color: C.text, outline: 'none' },
+  link: { color: C.accent, cursor: 'pointer', fontFamily: FONT.bodyMed, textDecoration: 'none' },
+};
+const btn = (kind = 'primary', small = false, disabled = false) => ({ padding: small ? '6px 11px' : '9px 14px', borderRadius: 9, fontSize: small ? 12.5 : 13.5, fontFamily: FONT.bodySemi, cursor: disabled ? 'not-allowed' : 'pointer', border: `1px solid ${kind === 'ghost' ? C.border : 'transparent'}`, background: kind === 'primary' ? C.accent : kind === 'danger' ? C.dangerBg : kind === 'subtle' ? C.sunken : '#fff', color: kind === 'primary' ? '#fff' : kind === 'danger' ? C.danger : C.text, display: 'inline-flex', alignItems: 'center', gap: 6, whiteSpace: 'nowrap', opacity: disabled ? 0.5 : 1, lineHeight: 1.2 });
+
+// ───────────────────────── kit primitives ─────────────────────────
+const I = (n, size = 14, color) => { const [w, d] = FA[n]; return `<i class="fa-solid fa-${n}" aria-hidden="true" style="font-size:${size}px;${color ? `color:${color};` : ''}width:${size + 2}px;text-align:center"><svg viewBox="0 0 ${w} 512" style="width:${w / 512}em"><path d="${d}"/></svg></i>`; };
+const Btn = ({ label, a, id, kind = 'primary', small, disabled, testID, icon, style }) => `<button${testID ? ` data-testid="${testID}"` : ''}${a ? ` data-a="${a}"` : ''}${id ? ` data-id="${id}"` : ''}${disabled ? ' disabled' : ''} style="${st({ ...btn(kind, small, disabled), ...(style || {}) })}">${icon ? I(icon) : ''}${label}</button>`;
+const Pill = (txt, tone = 'muted', style, testID) => `<span${testID ? ` data-testid="${testID}"` : ''} style="${st({ display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 10.5, fontFamily: FONT.bodySemi, letterSpacing: 0.4, textTransform: 'uppercase', padding: '2px 7px', borderRadius: 5, whiteSpace: 'nowrap',
+  background: tone === 'accent' ? C.accentBg : tone === 'red' ? C.dangerBg : tone === 'amber' ? AMBER_BG : tone === 'green' ? GREEN_BG : tone === 'dark' ? C.text : tone === 'outline' ? 'transparent' : C.sunken,
+  color: tone === 'accent' ? C.accent : tone === 'red' ? C.danger : tone === 'amber' ? AMBER : tone === 'green' ? GREEN : tone === 'dark' ? '#fff' : C.textSecondary, border: tone === 'outline' ? `1px solid ${C.borderStrong}` : 'none', ...(style || {}) })}">${t(txt)}</span>`;
+const initials = (n) => (n || '?').split(/\s+/).filter(Boolean).map((s) => s[0]).slice(0, 2).join('').toUpperCase();
+const first = (n) => (n || '').split(' ')[0];
+const Avatar = (name, size = 34, tone) => `<div style="${st({ width: size, height: size, borderRadius: '50%', background: tone === 'red' ? C.dangerBg : tone === 'amber' ? AMBER_BG : C.accentBg, color: tone === 'red' ? C.danger : tone === 'amber' ? AMBER : C.accent, display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: FONT.bodySemi, fontSize: size * 0.36, flexShrink: 0 })}">${t(initials(name))}</div>`;
+const Tile = ({ testID, label, value, sub, tone, active, a }) => {
+  const tc = tone === 'red' ? C.danger : tone === 'amber' ? AMBER : tone === 'green' ? GREEN : undefined;
+  return `<div data-testid="${testID}" data-a="${a}" class="crm-tile" style="${st({ ...S.card, flex: 1, minWidth: 0, padding: '14px 16px 13px', cursor: 'pointer', borderColor: active ? (tc || C.accent) : C.border, borderWidth: 1.5, background: active ? (tone === 'red' ? C.dangerBg : tone === 'amber' ? AMBER_BG : C.accentBg) : C.surface })}">
+    <div style="${st({ ...S.label, color: tc || C.textMuted })}">${t(label)}</div>
+    <div style="${st({ ...S.mono, fontSize: 24, fontWeight: 700, marginTop: 4, color: tc === C.danger ? C.danger : C.text, lineHeight: 1.1 })}">${t(value)}</div>
+    ${sub ? `<div style="${st({ fontSize: 12, color: tc && tone !== 'green' ? tc : C.textSecondary, marginTop: 4 })}">${t(sub)}</div>` : ''}
+  </div>`;
+};
+const Tab = ({ label, n, active, testID, attention, k }) => `<button data-testid="${testID}" data-a="tab" data-id="${k}" style="${st({ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '7px 12px', borderRadius: 999, border: attention ? `1px solid ${active ? AMBER : '#F1D9B8'}` : '1px solid transparent', cursor: 'pointer', fontSize: 13, fontFamily: active || attention ? FONT.bodySemi : FONT.bodyMed,
+  background: attention ? (active ? AMBER : AMBER_BG) : active ? C.accentBg : 'transparent', color: attention ? (active ? '#fff' : '#6B3F0A') : active ? C.accentInk : C.textSecondary, opacity: attention && !n ? 0.55 : 1 })}">${attention ? I('bell', 12) : ''}${t(label)}${n !== undefined ? `<span style="${st({ ...S.mono, fontSize: 11, padding: '1px 6px', borderRadius: 999, background: attention ? (active ? 'rgba(255,255,255,.25)' : '#F7E2C4') : active ? '#fff' : C.sunken, color: attention ? (active ? '#fff' : AMBER) : active ? C.accent : C.textMuted })}">${n}</span>` : ''}</button>`;
+const Field = (label, children, { hint, red, style } = {}) => `<div style="${st({ flex: 1, minWidth: 0, ...(style || {}) })}"><div style="${st({ ...S.label, color: red ? C.danger : C.textMuted, marginBottom: 5 })}">${t(label)}</div>${children}${hint ? `<div style="${st({ fontSize: 11.5, color: red ? C.danger : C.textMuted, marginTop: 4 })}">${t(hint)}</div>` : ''}</div>`;
+const Input = ({ value, f, placeholder, testID, area, rows = 3, style }) => area
+  ? `<textarea${testID ? ` data-testid="${testID}"` : ''} data-f="${f}" placeholder="${t(placeholder || '')}" rows="${rows}" style="${st({ ...S.inp, resize: 'vertical', lineHeight: 1.45, ...(style || {}) })}">${t(value ?? '')}</textarea>`
+  : `<input${testID ? ` data-testid="${testID}"` : ''} data-f="${f}" type="text" value="${t(value ?? '')}" placeholder="${t(placeholder || '')}" autocomplete="off" style="${st({ ...S.inp, ...(style || {}) })}">`;
+const Select = ({ value, opts, testID, f, a, style }) => `<select${testID ? ` data-testid="${testID}"` : ''}${f ? ` data-f="${f}"` : ''}${a ? ` data-c="${a}"` : ''} style="${st({ ...S.inp, padding: '8px 10px', ...(style || {}) })}">${opts.map((o) => `<option value="${o.k}"${o.k === value ? ' selected' : ''}>${t(o.l)}</option>`).join('')}</select>`;
+const Menu = ({ items, testID, right = 0 }) => `<div data-a="menu-close" style="position:fixed;inset:0;z-index:1600"></div>
+  <div data-testid="${testID}" style="${st({ position: 'absolute', right, top: '100%', marginTop: 6, background: '#fff', border: `1px solid ${C.border}`, borderRadius: 10, boxShadow: '0 12px 30px rgba(0,0,0,0.14)', zIndex: 1601, minWidth: 200, padding: 4 })}">
+    ${items.map((it) => `<button${it.testID ? ` data-testid="${it.testID}"` : ''} data-a="${it.a}"${it.id ? ` data-id="${it.id}"` : ''}${it.disabled ? ' disabled' : ''} style="${st({ display: 'block', width: '100%', textAlign: 'left', border: 0, background: 'transparent', padding: '9px 12px', borderRadius: 7, cursor: it.disabled ? 'not-allowed' : 'pointer', fontSize: 13.5, fontFamily: FONT.bodyMed, color: it.danger ? C.danger : C.text, opacity: it.disabled ? 0.45 : 1 })}">${t(it.label)}</button>`).join('')}
+  </div>`;
+const Sec = (title, children, { action = '', testID } = {}) => `<div${testID ? ` data-testid="${testID}"` : ''} style="display:flex;flex-direction:column;gap:8px"><div style="display:flex;justify-content:space-between;align-items:center"><div style="${st(S.label)}">${t(title)}</div>${action}</div>${children}</div>`;
+const Empty = ({ icon, title, sub, testID }) => `<div data-testid="${testID}" style="${st({ padding: '44px 20px', textAlign: 'center', color: C.textMuted })}">${I(icon, 28, C.textMuted)}<div style="${st({ fontFamily: FONT.bodySemi, color: C.text, marginTop: 10, fontSize: 15 })}">${t(title)}</div>${sub ? `<div style="font-size:13px;margin-top:4px">${t(sub)}</div>` : ''}</div>`;
+const Dialog = ({ title, sub, width = 560, footer, testID, body }) => `<div data-a="dialog-close" style="${st({ position: 'fixed', inset: 0, background: 'rgba(30,28,26,0.45)', zIndex: 1500, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20 })}">
+  <div data-testid="${testID}" data-a="noop" style="${st({ background: '#fff', borderRadius: 16, width, maxWidth: '100%', maxHeight: 'calc(var(--app-h) - 32px)', display: 'flex', flexDirection: 'column', boxShadow: '0 24px 60px rgba(0,0,0,0.25)' })}">
+    <div style="${st({ padding: '18px 22px 12px', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12 })}">
+      <div><div style="${st({ fontFamily: FONT.display, fontSize: 20 })}">${t(title)}</div>${sub ? `<div style="${st({ ...S.sub, marginTop: 2 })}">${t(sub)}</div>` : ''}</div>
+      <button data-testid="${testID}-close" data-a="dialog-close" style="${st({ border: 0, background: 'transparent', cursor: 'pointer', color: C.textMuted, fontSize: 16 })}">${I('xmark')}</button>
+    </div>
+    <div data-dialog-body style="${st({ padding: '4px 22px 18px', overflowY: 'auto', minHeight: 0, flex: 1, display: 'flex', flexDirection: 'column', gap: 14 })}">${body}</div>
+    ${footer ? `<div style="${st({ padding: '12px 22px 18px', borderTop: `1px solid ${C.border}`, display: 'flex', justifyContent: 'flex-end', gap: 8 })}">${footer}</div>` : ''}
+  </div>
+</div>`;
+const Drawer = ({ header, body, footer, testID, width = 460 }) => `<div data-a="drawer-close" style="${st({ position: 'fixed', inset: 0, background: 'rgba(30,28,26,0.35)', zIndex: 1400, display: 'flex', justifyContent: 'flex-end' })}">
+  <div data-testid="${testID}" data-a="noop" style="${st({ width, maxWidth: '100%', background: '#fff', height: 'var(--app-h)', maxHeight: 'var(--app-h)', display: 'flex', flexDirection: 'column', boxShadow: '-12px 0 40px rgba(0,0,0,0.18)' })}">
+    <div style="${st({ padding: '18px 20px 14px', borderBottom: `1px solid ${C.border}`, display: 'flex', gap: 12, alignItems: 'flex-start' })}">
+      <div style="flex:1;min-width:0">${header}</div>
+      <button data-testid="drawer-close" data-a="drawer-close" style="${st({ border: 0, background: 'transparent', cursor: 'pointer', color: C.textMuted })}">${I('xmark', 16)}</button>
+    </div>
+    <div data-drawer-body style="${st({ flex: 1, minHeight: 0, overflowY: 'auto', padding: 20, display: 'flex', flexDirection: 'column', gap: 18 })}">${body}</div>
+    ${footer ? `<div style="${st({ padding: '12px 20px 16px', borderTop: `1px solid ${C.border}`, display: 'flex', gap: 8, alignItems: 'center' })}">${footer}</div>` : ''}
+  </div>
+</div>`;
+
+// ───────────────────────── formatters (utils/format.ts + kit.tsx) ─────────────────────────
+const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const money = (v) => { const n = typeof v === 'string' ? Number(v) : v; if (n === null || n === undefined || Number.isNaN(n)) return '—'; const r = Math.round(n * 100) / 100; return (r < 0 ? '-$' : '$') + Math.abs(r).toLocaleString('en-AU', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
+const money0 = (n) => '$' + Math.round(n || 0).toLocaleString('en-AU');   // the server's f"${n:,.0f}"
+const fmtDate = (v) => { if (!v) return '—'; const d = new Date(v); return `${d.getDate()} ${MON[d.getMonth()]} ${d.getFullYear()}`; };
+const fmtDay = (v) => { if (!v) return '—'; const d = new Date(v); return `${d.getDate()} ${MON[d.getMonth()]}`; };
+const ago = (iso) => { if (!iso) return ''; const m = Math.floor((Date.now() - new Date(iso).getTime()) / 60000); if (m < 1) return 'just now'; if (m < 60) return `${m}m ago`; const h = Math.floor(m / 60); if (h < 24) return `${h}h ago`; const d = Math.floor(h / 24); if (d === 1) return 'yesterday'; if (d < 30) return `${d}d ago`; return fmtDay(iso); };
+const daysUntil = (iso) => { if (!iso) return 0; const a = new Date(iso); a.setHours(0, 0, 0, 0); const b = new Date(); b.setHours(0, 0, 0, 0); return Math.round((a.getTime() - b.getTime()) / 86400000); };
+const fmtSize = (n) => (!n ? '0 KB' : n >= 1024 * 1024 ? `${(n / 1024 / 1024).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1024))} KB`);
+const KIND_LABEL = { owner: 'Owner', tenant: 'Tenant', agent: 'Agent / PM', builder: 'Builder', strata: 'Strata', business: 'Business' };
+const KINDS = ['owner', 'tenant', 'agent', 'builder', 'strata', 'business'];
+const SOURCES = ['manual', 'social', 'website', 'phone', 'google', 'referral', 'repeat'];
+const SOURCE_LABEL = { manual: 'Manual', social: 'Facebook / Instagram', website: 'Website', phone: 'Phone', google: 'Google', referral: 'Referral', repeat: 'Repeat' };
+const ROLES = [['owner', 'Owner'], ['site', 'Site contact'], ['accounts', 'Accounts'], ['pm', 'Property manager'], ['builder', 'Builder'], ['other', 'Other']];
+const ROLE_LABEL = Object.fromEntries(ROLES); const ROLE_OPTS = ROLES.map(([k, l]) => ({ k, l }));
+
+// ───────────────────────── made-up data — the records a business would hold; every figure on the page is worked out from these ─────────────────────────
+const NOW = Date.now(), H = 60, D = 1440;
+const iso = (m) => new Date(NOW - m * 60000).toISOString();                       // m minutes ago
+const dayAt = (d) => { const x = new Date(NOW); x.setHours(9, 0, 0, 0); x.setDate(x.getDate() + d); return x.toISOString(); };   // 9 am, d days from today
+const ymd = (x) => `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`;
+const dueIn = (d) => { const x = new Date(NOW); x.setDate(x.getDate() + d); return ymd(x); };
+const BUSINESS = { name: 'Harbour & Hill Painting', owner: 'Sam Hill' };
+let CLIENTS = [
+  { id: 'c01', name: 'Sarah Thorne', kind: 'owner', tags: ['repeat'], phone: '0491 570 006', email: 'sarah.thorne@example.com', address: '14 Glenmore Road, Paddington NSW 2021', suburb: 'Paddington', created: 412 * D,
+    est: [{ n: 'EST-0041', status: 'viewed', total: 8450, created: 6 * D, sent: 5 * D + 2 * H, viewed: 4 * D + H, views: 3, followups: [{ due: 0, note: '' }] }, { n: 'EST-0019', status: 'accepted', total: 6200, created: 400 * D, sent: 399 * D, accepted: 395 * D, signer: 'Sarah Thorne' }],
+    inv: [{ n: 'INV-0024', status: 'paid', total: 6200, paid: 6200, sent: 380 * D, due: -366, est: 'EST-0019', payments: [{ amount: 6200, at: 372 * D }] }],
+    jobs: [{ name: 'Thorne — Interior repaint', status: 'done', est: 'EST-0019', retired: true }] },
+  { id: 'c02', name: 'Marcus Bell', kind: 'builder', company: 'Bell & Co Builders', tags: ['builder'], phone: '0491 570 110', email: 'marcus@bellandco.example.com', address: '8 Sydenham Road, Marrickville NSW 2204', suburb: 'Marrickville', created: 230 * D,
+    est: [{ n: 'EST-0033', status: 'accepted', total: 12800, created: 40 * D, sent: 39 * D, accepted: 36 * D, signer: 'Marcus Bell' }],
+    inv: [{ n: 'INV-0052', status: 'paid', total: 3840, paid: 3840, sent: 36 * D, due: -29, est: 'EST-0033', payments: [{ amount: 3840, at: 34 * D }] }, { n: 'INV-0058', status: 'overdue', total: 3200, paid: 0, sent: 23 * D, due: -9, est: 'EST-0033' }],
+    jobs: [{ name: 'Bell — Unit 4 repaint', status: 'in_progress', est: 'EST-0033', log: [{ title: 'Job started', at: 20 * D }] }],
+    msgs: [{ ch: 'email', dir: 'out', at: 2 * D + 3 * H, subject: 'Reminder: invoice INV-0058 is overdue', read: true }],
+    runs: [{ name: 'Overdue invoice reminder', due: 1, channel: 'email' }] },
+  { id: 'c03', name: 'Priya Nair', kind: 'owner', phone: '0491 570 156', email: 'priya.nair@example.com', address: '31 Australia Street, Newtown NSW 2042', suburb: 'Newtown', preferred: 'sms', created: 9 * D,
+    est: [{ n: 'EST-0044', status: 'sent', total: 5960, created: 2 * D, sent: D + 3 * H }],
+    msgs: [{ ch: 'sms', dir: 'out', at: D + 2 * H, read: true }, { ch: 'sms', dir: 'in', at: 25, read: false }] },
+  { id: 'c04', name: 'Dana Whitlock', kind: 'strata', company: 'Greenway Strata', tags: ['strata', 'repeat'], phone: '0491 570 157', email: 'dana@greenwaystrata.example.com', address: '2 Help Street, Chatswood NSW 2067', suburb: 'Chatswood', created: 610 * D,
+    contacts: [{ id: 'k1', name: 'Leo Hartman', role: 'accounts', phone: '02 5550 0142', email: 'accounts@greenwaystrata.example.com', send_invoices: true }, { id: 'k2', name: 'Rosa Ibarra', role: 'site', phone: '0491 570 158', notes: 'Building manager — opens up at 6:30' }],
+    est: [{ n: 'EST-0036', status: 'accepted', total: 18400, created: 60 * D, sent: 58 * D, accepted: 50 * D, signer: 'Dana Whitlock' }, { n: 'EST-0008', status: 'accepted', total: 27900, created: 600 * D, sent: 598 * D, accepted: 590 * D, signer: 'Dana Whitlock' }],
+    inv: [{ n: 'INV-0055', status: 'partial', total: 18400, paid: 9200, sent: 12 * D, due: 6, est: 'EST-0036', payments: [{ amount: 9200, at: 3 * D }] }, { n: 'INV-0011', status: 'paid', total: 27900, paid: 27900, sent: 570 * D, due: -556, est: 'EST-0008', payments: [{ amount: 27900, at: 560 * D }] }],
+    jobs: [{ name: 'Greenway — Block C stairwells', status: 'on_hold', est: 'EST-0036' }, { name: 'Greenway — Block A exterior', status: 'done', est: 'EST-0008', retired: true }],
+    rem: [{ text: 'Call about scaffold dates', due: 2 }],
+    files: [{ id: 'f1', name: 'Block C floor plan.pdf', kind: 'pdf', size: 1887436, by: 'Sam Hill', at: 58 * D, added_on: 'estimate', est: 'EST-0036', job: 'Greenway — Block C stairwells' }, { id: 'f2', name: 'Strata by-laws — painting.pdf', kind: 'pdf', size: 421888, by: 'Sam Hill', at: 50 * D, added_on: 'customer' }] },
+  { id: 'c05', name: 'Tom Becker', kind: 'owner', suburb: 'Glebe', created: 2 * D },
+  { id: 'c06', name: 'Thomas Becker', kind: 'owner', phone: '0491 570 159', email: 'tom.becker@example.com', address: '5 Wigram Road, Glebe NSW 2037', suburb: 'Glebe', created: 300 * D,
+    est: [{ n: 'EST-0015', status: 'accepted', total: 4300, created: 298 * D, sent: 297 * D, accepted: 294 * D, signer: 'Thomas Becker' }],
+    inv: [{ n: 'INV-0020', status: 'paid', total: 4300, paid: 4300, sent: 285 * D, due: -271, est: 'EST-0015', payments: [{ amount: 2150, at: 290 * D }, { amount: 2150, at: 280 * D }] }],
+    jobs: [{ name: 'Becker — Front fence and gate', status: 'done', est: 'EST-0015', retired: true }] },
+  { id: 'c07', name: 'Hannah Lowe', kind: 'tenant', phone: '0491 570 313', address: '9 Rochford Street, Erskineville NSW 2043', suburb: 'Erskineville', created: 6 * D,
+    lead: { status: 'contacted', source: 'website', at: 6 * D, message: 'Two bedrooms and the hallway before we move out.' },
+    act: [{ type: 'call', at: 3 * H, outcome: 'answered' }], rem: [{ text: 'Site visit', due: 3 }] },
+  { id: 'c08', name: 'Oliver Grant', kind: 'owner', phone: '0491 570 737', email: 'oliver.grant@example.com', address: '22 Darling Street, Balmain NSW 2041', suburb: 'Balmain', created: 20 * D,
+    est: [{ n: 'EST-0039', status: 'draft', total: 0, created: D + 2 * H }], act: [{ type: 'note', at: D + H }] },
+  { id: 'c09', name: 'Mei Tanaka', kind: 'owner', phone: '0491 571 266', email: 'mei.tanaka@example.com', address: '40 Norton Street, Leichhardt NSW 2040', suburb: 'Leichhardt', created: 190 * D,
+    est: [{ n: 'EST-0012', status: 'accepted', total: 6300, created: 188 * D, sent: 187 * D, accepted: 180 * D, signer: 'Mei Tanaka' }],
+    inv: [{ n: 'INV-0016', status: 'paid', total: 3150, paid: 3150, sent: 178 * D, due: -164, est: 'EST-0012', payments: [{ amount: 3150, at: 170 * D }] }, { n: 'INV-0021', status: 'paid', total: 3150, paid: 3150, sent: 72 * D, due: -58, est: 'EST-0012', payments: [{ amount: 3150, at: 64 * D }] }],
+    jobs: [{ name: 'Tanaka — Bedrooms and bathroom', status: 'done', est: 'EST-0012', retired: true }] },
+  { id: 'c10', name: 'Julia Reyes', kind: 'agent', company: 'Northside Property Management', tags: ['pm'], phone: '0491 571 491', email: 'julia@northsidepm.example.com', address: '120 Pacific Highway, Crows Nest NSW 2065', suburb: 'Crows Nest', created: 340 * D,
+    contacts: [{ id: 'k3', name: 'Omar Haddad', role: 'owner', phone: '0491 571 804', email: 'omar.haddad@example.com', send_quotes: true, notes: 'Owns 6/21 Alexander St — signs off on quotes' }],
+    est: [{ n: 'EST-0043', status: 'sent', total: 3180, created: 3 * D, sent: 2 * D + 4 * H, followups: [{ due: -2, note: "Chase the owner's approval" }] }, { n: 'EST-0028', status: 'accepted', total: 9400, created: 80 * D, sent: 79 * D, accepted: 74 * D, signer: 'Omar Haddad' }, { n: 'EST-0022', status: 'accepted', total: 12540, created: 200 * D, sent: 199 * D, accepted: 195 * D, signer: 'Julia Reyes' }],
+    inv: [{ n: 'INV-0060', status: 'sent', total: 2750, paid: 0, sent: 5 * D, due: 9, est: 'EST-0028' }, { n: 'INV-0047', status: 'paid', total: 6650, paid: 6650, sent: 70 * D, due: -56, est: 'EST-0028', payments: [{ amount: 6650, at: 60 * D }] }, { n: 'INV-0031', status: 'paid', total: 12540, paid: 12540, sent: 160 * D, due: -146, est: 'EST-0022', payments: [{ amount: 12540, at: 150 * D }] }],
+    jobs: [{ name: 'Northside — 6/21 Alexander St', status: 'in_progress', est: 'EST-0028' }, { name: 'Northside — 3 Holt Ave', status: 'done', est: 'EST-0022', retired: true }] },
+  { id: 'c11', name: "Jack O'Connor", kind: 'owner', phone: '0491 572 549', email: 'jack.oconnor@example.com', address: '17 Evans Street, Rozelle NSW 2039', suburb: 'Rozelle', created: 75 * D,
+    est: [{ n: 'EST-0030', status: 'accepted', total: 4850, created: 30 * D, sent: 29 * D, accepted: 26 * D, signer: "Jack O'Connor" }],
+    jobs: [{ name: "O'Connor — Fence and deck", status: 'done', est: 'EST-0030' }], act: [{ type: 'call', at: 4 * D + 2 * H, outcome: 'answered' }] },
+  { id: 'c12', name: 'Elena Petrova', kind: 'business', company: 'Petrova Dental', phone: '0491 572 665', email: 'elena@petrovadental.example.com', address: '85 Military Road, Mosman NSW 2088', suburb: 'Mosman', created: 28 * D,
+    est: [{ n: 'EST-0040', status: 'on_hold', total: 14200, created: 12 * D, sent: 10 * D, updated: 6 * D }],
+    msgs: [{ ch: 'email', dir: 'out', at: 6 * D + H, subject: 'Re: start date after the fit-out', read: true }] },
+  { id: 'c13', name: 'Ben Walsh', kind: 'owner', phone: '0491 573 770', email: 'ben.walsh@example.com', address: '6 Burns Bay Road, Lane Cove NSW 2066', suburb: 'Lane Cove', created: 16 * D,
+    est: [{ n: 'EST-0042', status: 'accepted', total: 9640, created: 6 * D, sent: 5 * D, viewed: 4 * D, accepted: 2 * D, signer: 'Ben Walsh' }],
+    inv: [{ n: 'INV-0061', status: 'sent', total: 2892, paid: 0, sent: D + 20 * H, due: 5, est: 'EST-0042' }],
+    jobs: [{ name: 'Walsh — Whole house interior', status: 'quoted', est: 'EST-0042' }] },
+  { id: 'c14', name: 'Chloe Martin', kind: 'owner', phone: '0491 574 118', email: 'chloe.martin@example.com', address: '51 Albion Street, Surry Hills NSW 2010', suburb: 'Surry Hills', created: 120 * D,
+    est: [{ n: 'EST-0027', status: 'accepted', total: 10820, created: 90 * D, sent: 89 * D, accepted: 85 * D, signer: 'Chloe Martin' }],
+    inv: [{ n: 'INV-0044', status: 'paid', total: 5410, paid: 5410, sent: 60 * D, due: -46, est: 'EST-0027', payments: [{ amount: 5410, at: 50 * D }] }, { n: 'INV-0049', status: 'overdue', total: 2705, paid: 0, sent: 35 * D, due: -21, est: 'EST-0027' }, { n: 'INV-0053', status: 'overdue', total: 2705, paid: 0, sent: 20 * D, due: -6, est: 'EST-0027' }],
+    jobs: [{ name: 'Martin — Terrace exterior', status: 'in_progress', est: 'EST-0027' }],
+    msgs: [{ ch: 'email', dir: 'out', at: 3 * D, subject: 'Reminder: invoice INV-0049 is overdue', read: true }, { ch: 'email', dir: 'in', at: 2 * H, subject: 'Re: Reminder: invoice INV-0049 is overdue', read: false }] },
+  { id: 'c15', name: 'Ravi Sharma', kind: 'owner', phone: '0491 574 632', email: 'ravi.sharma@example.com', address: '12 Marsden Street, Parramatta NSW 2150', suburb: 'Parramatta', created: 260 * D,
+    est: [{ n: 'EST-0017', status: 'accepted', total: 11200, created: 250 * D, sent: 249 * D, accepted: 244 * D, signer: 'Ravi Sharma' }],
+    inv: [{ n: 'INV-0026', status: 'paid', total: 5600, paid: 5600, sent: 240 * D, due: -226, est: 'EST-0017', payments: [{ amount: 5600, at: 232 * D }] }, { n: 'INV-0046', status: 'paid', total: 5600, paid: 5600, sent: 48 * D, due: -34, est: 'EST-0017', payments: [{ amount: 5600, at: 41 * D }] }],
+    jobs: [{ name: 'Sharma — Exterior and garage', status: 'done', est: 'EST-0017', retired: true }] },
+  { id: 'c16', name: 'Sophie Dubois', kind: 'owner', email: 'sophie.dubois@example.com', suburb: 'Bondi', created: D + 4 * H,
+    lead: { status: 'new', source: 'website', at: D + 4 * H, message: 'Looking for a quote on a two-storey exterior.' } },
+  { id: 'c17', name: 'Nick Papas', kind: 'business', company: 'Coastal Cafe Group', tags: ['commercial'], phone: '0491 575 254', email: 'nick@coastalcafe.example.com', address: '33 The Corso, Manly NSW 2095', suburb: 'Manly', created: 45 * D,
+    est: [{ n: 'EST-0045', status: 'sent', total: 22750, created: D, sent: 3 * H }], runs: [{ name: 'Quote follow-up', due: 3, channel: 'email' }] },
+  { id: 'c18', name: 'Grace Kim', kind: 'owner', phone: '0491 575 789', email: 'grace.kim@example.com', address: '70 Blaxland Road, Ryde NSW 2112', suburb: 'Ryde', preferred: 'sms', created: 150 * D,
+    est: [{ n: 'EST-0035', status: 'accepted', total: 8240, created: 44 * D, sent: 43 * D, accepted: 40 * D, signer: 'Grace Kim' }],
+    inv: [{ n: 'INV-0050', status: 'paid', total: 4120, paid: 4120, sent: 33 * D, due: -19, est: 'EST-0035', payments: [{ amount: 4120, at: 25 * D }] }, { n: 'INV-0057', status: 'sent', total: 4120, paid: 0, sent: 5 * D + H, due: 2, est: 'EST-0035' }],
+    jobs: [{ name: 'Kim — Kitchen and living', status: 'in_progress', est: 'EST-0035' }],
+    msgs: [{ ch: 'sms', dir: 'out', at: D + H, read: true }], rem: [{ text: 'Colour sign-off', due: 0 }] },
+  { id: 'c19', name: 'Daniel Foster', kind: 'owner', tags: ['referral'], phone: '0491 576 398', email: 'daniel.foster@example.com', address: '4 Rawson Street, Epping NSW 2121', suburb: 'Epping', created: 380 * D,
+    est: [{ n: 'EST-0010', status: 'accepted', total: 3900, created: 376 * D, sent: 375 * D, accepted: 370 * D, signer: 'Daniel Foster' }],
+    inv: [{ n: 'INV-0013', status: 'paid', total: 3900, paid: 3900, sent: 340 * D, due: -326, est: 'EST-0010', payments: [{ amount: 1950, at: 360 * D }, { amount: 1950, at: 330 * D }] }],
+    jobs: [{ name: 'Foster — Deck and pergola', status: 'done', est: 'EST-0010', retired: true }] },
+  { id: 'c20', name: 'Amelia Wright', kind: 'owner', phone: '0491 577 426', email: 'amelia.wright@example.com', address: '19 Avoca Street, Randwick NSW 2031', suburb: 'Randwick', created: 22 * D,
+    est: [{ n: 'EST-0038', status: 'viewed', total: 7380, created: 10 * D, sent: 9 * D + H, viewed: 8 * D + 2 * H, views: 2 }] },
+  { id: 'c21', name: 'Lucas Brown', kind: 'builder', company: 'Brown Constructions', tags: ['builder', 'repeat'], phone: '0491 577 644', email: 'lucas@brownconstructions.example.com', address: '60 Wattle Street, Alexandria NSW 2015', suburb: 'Alexandria', created: 500 * D,
+    est: [{ n: 'EST-0034', status: 'accepted', total: 24600, created: 42 * D, sent: 41 * D, accepted: 38 * D, signer: 'Lucas Brown' }, { n: 'EST-0018', status: 'accepted', total: 33600, created: 300 * D, sent: 299 * D, accepted: 296 * D, signer: 'Lucas Brown' }],
+    inv: [{ n: 'INV-0051', status: 'paid', total: 12300, paid: 12300, sent: 36 * D, due: -22, est: 'EST-0034', payments: [{ amount: 12300, at: 30 * D }] }, { n: 'INV-0059', status: 'partial', total: 12300, paid: 6300, sent: 8 * D, due: 12, est: 'EST-0034', payments: [{ amount: 6300, at: 4 * D + 3 * H }] }, { n: 'INV-0029', status: 'paid', total: 33600, paid: 33600, sent: 220 * D, due: -206, est: 'EST-0018', payments: [{ amount: 33600, at: 210 * D }] }],
+    jobs: [{ name: 'Brown — Wattle St townhouses', status: 'in_progress', est: 'EST-0034' }, { name: 'Brown — Mitchell Rd duplex', status: 'done', est: 'EST-0018', retired: true }] },
+  { id: 'c22', name: 'Isla Morgan', kind: 'tenant', phone: '0491 578 148', suburb: 'Redfern', created: 12 * D, act: [{ type: 'call', at: 11 * D + 2 * H, outcome: 'left_message' }] },
+  { id: 'c23', name: 'Henry Zhao', kind: 'owner', phone: '0491 578 957', email: 'henry.zhao@example.com', address: '28 Forest Road, Hurstville NSW 2220', suburb: 'Hurstville', created: 210 * D,
+    est: [{ n: 'EST-0014', status: 'accepted', total: 7450, created: 205 * D, sent: 204 * D, accepted: 200 * D, signer: 'Henry Zhao' }],
+    inv: [{ n: 'INV-0023', status: 'paid', total: 7450, paid: 7450, sent: 110 * D, due: -96, est: 'EST-0014', payments: [{ amount: 3725, at: 190 * D }, { amount: 3725, at: 95 * D }] }],
+    jobs: [{ name: 'Zhao — Interior repaint', status: 'done', est: 'EST-0014', retired: true }] },
+  { id: 'c24', name: 'Paul Novak', kind: 'owner', phone: '0491 579 212', suburb: 'Concord', created: 90 * D, archived: true, archivedAt: 14 * D },
+  { id: 'c25', name: 'Wendy Clarke', kind: 'owner', phone: '0491 579 760', email: 'wendy.clarke@example.com', suburb: 'Kogarah', created: 420 * D, archived: true, archivedAt: 40 * D,
+    est: [{ n: 'EST-0009', status: 'declined', total: 5100, created: 418 * D, sent: 417 * D, declined: 410 * D }] },
+];
+const LEADS = { new_leads: 3, stale_leads: 1, open_leads: 5 };   // the Leads view's own rows — not drawn on this page
+
+// ───────────────────────── the server's sums (backend/services/crm_stats.py, routes/crm.py) ─────────────────────────
+const bal = (i) => Math.round(Math.max(0, (i.total || 0) - (i.paid || 0)) * 100) / 100;
+const title = (s) => String(s).replace(/_/g, ' ').replace(/\b\w/g, (m) => m.toUpperCase());
+function statsFor(c) {
+  const ests = c.est || [], invs = c.inv || [], projs = c.jobs || [], msgs = c.msgs || [], today = ymd(new Date());
+  const accepted = ests.filter((e) => e.status === 'accepted'), openQ = ests.filter((e) => ['sent', 'viewed'].includes(e.status));
+  const liveInv = invs.filter((i) => !['archived', 'credited'].includes(i.status));
+  const owedInv = liveInv.filter((i) => ['sent', 'viewed', 'partial', 'overdue'].includes(i.status) && bal(i) > 0.005);
+  const overdue = owedInv.filter((i) => dueIn(i.due) < today);
+  const activeJobs = projs.filter((p) => ['quoted', 'in_progress', 'on_hold'].includes(p.status));
+  const live = projs.filter((p) => ['in_progress', 'on_hold'].includes(p.status) || (['done', 'invoiced'].includes(p.status) && !p.retired)).length;
+  const flags = [], chips = [];
+  if (overdue.length) flags.push({ tone: 'red', text: `${overdue.length} invoice${overdue.length > 1 ? 's' : ''} overdue · ${money0(overdue.reduce((a, i) => a + bal(i), 0))}` });
+  openQ.forEach((e) => { const last = Math.min(...[e.sent, e.viewed].filter((x) => x !== undefined)); const days = Math.floor(last / D); if (Number.isFinite(last) && days >= 3) flags.push({ tone: 'amber', text: `${e.n} quiet ${days} days` }); });
+  ests.forEach((e) => (e.followups || []).forEach((f) => { if (!f.done && f.due <= 0) flags.push({ tone: f.due < 0 ? 'red' : 'amber', text: `Follow-up ${f.due < 0 ? 'late' : 'due today'}` }); }));
+  if (!(c.phone || c.email)) flags.push({ tone: 'amber', text: 'No contact details' });
+  if (msgs.some((m) => m.dir === 'in' && !m.read)) flags.push({ tone: 'red', text: 'Unread reply' });
+  projs.forEach((p) => { if (['completed', 'done'].includes(p.status) && !liveInv.some((i) => i.est === p.est)) flags.push({ tone: 'amber', text: `Job done, not invoiced · ${p.name || ''}` }); });
+  ests.forEach((e) => { if (['sent', 'viewed', 'on_hold', 'draft'].includes(e.status)) chips.push({ tone: e.status === 'draft' ? 'muted' : 'accent', text: `${e.n} ${title(e.status)}` }); });
+  activeJobs.forEach((p) => chips.push({ tone: 'green', text: `Job ${p.status.replace(/_/g, ' ')}` }));
+  owedInv.forEach((i) => chips.push({ tone: overdue.includes(i) ? 'red' : 'amber', text: `${i.n} ${overdue.includes(i) ? 'Overdue' : title(i.status)}` }));
+  const openLead = c.lead && ['new', 'contacted'].includes(c.lead.status);
+  const segment = live ? 'active' : (openQ.length || ests.some((e) => ['draft', 'on_hold'].includes(e.status))) ? 'quoting' : (openLead && !ests.length) ? 'lead' : (accepted.length || liveInv.length) ? 'past' : 'new';
+  // last touch — the latest of: a message, a call / note / email, a quote sent or accepted, an invoice sent, a payment
+  const touch = [];
+  msgs.forEach((m) => touch.push({ at: m.at, kind: m.ch, dir: m.dir, text: `${m.ch === 'email' ? 'Email' : 'SMS'} ${m.dir === 'in' ? 'from' : 'to'} client` }));
+  (c.act || []).forEach((a) => touch.push({ at: a.at, kind: a.type, dir: 'out', text: { call: 'Call', note: 'Note added', email_sent: 'Email sent' }[a.type] }));
+  ests.forEach((e) => { if (e.sent !== undefined) touch.push({ at: e.sent, kind: 'quote', dir: 'out', text: `${e.n} sent` }); if (e.status === 'accepted' && e.accepted !== undefined) touch.push({ at: e.accepted, kind: 'quote', dir: 'in', text: `${e.n} accepted` }); });
+  invs.forEach((i) => { if (i.sent !== undefined) touch.push({ at: i.sent, kind: 'invoice', dir: 'out', text: `${i.n} sent` }); (i.payments || []).forEach((p) => touch.push({ at: p.at, kind: 'payment', dir: 'in', text: `Paid ${money0(p.amount)}` })); });
+  const lt = touch.length ? touch.reduce((a, b) => (b.at < a.at ? b : a)) : null;
+  // next action — the soonest of: an open follow-up, a reminder, a scheduled automated message
+  const next = [];
+  ests.forEach((e) => (e.followups || []).forEach((f) => { if (!f.done) next.push({ at: dayAt(f.due), kind: 'followup', text: f.note || `Follow up ${e.n}` }); }));
+  (c.rem || []).forEach((r) => next.push({ at: dayAt(r.due), kind: 'reminder', text: r.text }));
+  (c.runs || []).forEach((r) => next.push({ at: dayAt(r.due), kind: 'automation', text: r.name || 'Automated message', automated: true }));
+  const na = next.length ? next.reduce((a, b) => (new Date(b.at) < new Date(a.at) ? b : a)) : null;
+  return { lifetime: accepted.reduce((a, e) => a + e.total, 0), accepted_count: accepted.length, open_quotes: openQ.reduce((a, e) => a + e.total, 0), open_count: openQ.length,
+    invoiced: liveInv.reduce((a, i) => a + i.total, 0), owed: owedInv.reduce((a, i) => a + bal(i), 0), overdue: overdue.length, jobs: projs.length, active_jobs: live,
+    last_touch: lt ? { ...lt, at: iso(lt.at) } : null, next_action: na, flags, chips: chips.slice(0, 6), segment, worst: flags.some((f) => f.tone === 'red') ? 'red' : flags.length ? 'amber' : null,
+    unread: msgs.filter((m) => m.dir === 'in' && !m.read).length };
+}
+function summary() {
+  const act = CLIENTS.filter((c) => !c.archived), all = CLIENTS;
+  const open = all.flatMap((c) => (c.est || []).filter((e) => ['sent', 'viewed'].includes(e.status)));
+  const owed = all.flatMap((c) => (c.inv || []).filter((i) => ['sent', 'viewed', 'partial', 'overdue'].includes(i.status) && bal(i) > 0.005));
+  const today = ymd(new Date());
+  return { clients: act.length, added_30d: act.filter((c) => c.created <= 30 * D).length, open_quotes: open.reduce((a, e) => a + e.total, 0), open_count: open.length, owed: owed.reduce((a, i) => a + bal(i), 0),
+    overdue_count: owed.filter((i) => dueIn(i.due) < today).length, unread: all.reduce((a, c) => a + (c.msgs || []).filter((m) => m.dir === 'in' && !m.read).length, 0), ...LEADS };
+}
+function timelineFor(c) {   // the rows the drawer's "Latest activity" takes its first five from
+  const rows = [], add = (r) => rows.push(r);
+  (c.msgs || []).forEach((m) => add({ at: m.at, title: m.ch === 'sms' || m.dir === 'in' ? (m.subject || (m.dir === 'in' ? 'SMS from client' : 'SMS sent')) : (m.subject || 'Email sent'), unread: m.dir === 'in' && !m.read }));
+  (c.act || []).forEach((a) => add({ at: a.at, title: a.type === 'call' ? `Call · ${String(a.outcome || '').replace(/_/g, ' ')}`.replace(/ · $/, '') : a.type === 'note' ? 'Note' : (a.subject || 'Email sent') }));
+  (c.est || []).forEach((e) => { add({ at: e.created, title: `${e.n} created` }); if (e.sent !== undefined) add({ at: e.sent, title: `${e.n} sent` }); if (e.viewed !== undefined) add({ at: e.viewed, title: `${e.n} opened${e.views > 1 ? ` ×${e.views}` : ''}` });
+    if (e.status === 'accepted') add({ at: e.accepted, title: `${e.n} accepted` }); if (e.status === 'declined') add({ at: e.declined, title: `${e.n} declined` }); if (e.status === 'on_hold') add({ at: e.updated, title: `${e.n} on hold` }); });
+  (c.inv || []).forEach((i) => { if (i.sent !== undefined) add({ at: i.sent, title: `${i.n} sent` }); (i.payments || []).forEach((p) => add({ at: p.at, title: `Paid ${money(p.amount)} on ${i.n}` })); });
+  (c.jobs || []).forEach((p) => (p.log || []).forEach((ev) => add({ at: ev.at, title: ev.title })));
+  if (c.lead) add({ at: c.lead.at, title: `Lead received · ${c.lead.source || 'manual'}` });
+  return rows.filter((r) => r.at !== undefined).sort((a, b) => a.at - b.at);
+}
+const withStats = () => CLIENTS.forEach((c) => { c.stats = statsFor(c); c.created_at = iso(c.created); });
+withStats();
+
+// ───────────────────────── page state (CrmHome + ClientsView) ─────────────────────────
+const TABS = [['all', 'All'], ['lead', 'Leads'], ['quoting', 'Quoting'], ['active', 'Active jobs'], ['owes', 'Owes money'], ['past', 'Past clients'], ['archived', 'Archived']];
+const state = { view: 'clients', tab: 'all', q: '', sort: 'touch', shown: 15, sel: null, form: null, merge: null, contact: null, rowMenu: null, drawerMenu: false, contactMenu: null, fileMenu: null, rail: false, confirm: null };
+const byId = (id) => CLIENTS.find((c) => c.id === id);
+const inTab = (c, tab) => { const s = c.stats || {}; if (tab === 'archived') return !!c.archived; if (c.archived) return false; if (tab === 'all') return true; if (tab === 'attention') return (s.flags || []).length > 0; if (tab === 'owes') return s.owed > 0; return s.segment === tab; };
+const viaContact = (c, q) => { const k = q.trim().toLowerCase(); if (!k) return null; return (c.contacts || []).find((x) => [x.name, x.email, x.phone].filter(Boolean).some((v) => v.toLowerCase().includes(k))) || null; };
+const matches = (c, q) => { if (!q) return true; const hay = [c.name, c.company, c.email, c.phone, c.address, c.suburb, ...(c.tags || []), ...((c.stats?.chips || []).map((x) => x.text))].filter(Boolean).join(' ').toLowerCase(); return hay.includes(q.toLowerCase()) || !!viaContact(c, q); };
+const touchIcon = (k) => ({ email: 'envelope', sms: 'comment-sms', call: 'phone', note: 'note-sticky', quote: 'file-lines', invoice: 'file-invoice-dollar', payment: 'dollar-sign', email_sent: 'envelope' })[k || ''] || 'clock';
+const nextIcon = (k) => ({ followup: 'reply', reminder: 'bell', automation: 'bolt' })[k || ''] || 'calendar';
+const filtered = () => CLIENTS.filter((c) => matches(c, state.q));
+const listRows = () => { const l = filtered().filter((c) => inTab(c, state.tab)); const s = (c) => c.stats || {}; const sort = state.sort;
+  l.sort((a, b) => sort === 'name' ? (a.name || '').localeCompare(b.name || '') : sort === 'owed' ? (s(b).owed || 0) - (s(a).owed || 0) : sort === 'lifetime' ? (s(b).lifetime || 0) - (s(a).lifetime || 0) : sort === 'next' ? (new Date(s(a).next_action?.at || '2999').getTime() - new Date(s(b).next_action?.at || '2999').getTime()) : (new Date(s(b).last_touch?.at || b.created_at || 0).getTime() - new Date(s(a).last_touch?.at || a.created_at || 0).getTime())); return l; };
+const count = (tab) => filtered().filter((c) => inTab(c, tab)).length;
+
+// the app's own toast, and the prototype's own note (in the black bar)
+let toastTimer = null; const say = (m) => { state.toast = m; renderToast(); clearTimeout(toastTimer); toastTimer = setTimeout(() => { state.toast = ''; renderToast(); }, 3200); };
+let noteTimer = null; const note = (m) => { const el = document.getElementById('pmsg'); el.textContent = m; fitBar(); clearTimeout(noteTimer); noteTimer = setTimeout(() => { el.textContent = ''; fitBar(); }, 6000); };
+
+// ───────────────────────── sidebar (components/design-system/Sidebar.tsx) ─────────────────────────
+const NAV = [{ items: [['Dashboard', 'grid-outline']] }, { title: 'Pipeline', items: [['Estimates', 'document-text-outline'], ['Invoices', 'receipt-outline'], ['Live Projects', 'briefcase-outline'], ['CRM', 'people-outline']] },
+  { title: 'Operations', items: [['Calendar', 'calendar-outline'], ['Daily Reports', 'today-outline'], ['Timesheets', 'time-outline'], ['Equipment', 'construct-outline']] },
+  { title: 'HR', items: [['Employees', 'person-outline'], ['Performance', 'trending-up-outline'], ['Contracts', 'reader-outline'], ['Training Videos', 'videocam-outline']] }];
+const ion = (n, size, color, opacity = 1) => `<svg class="ion" viewBox="0 0 512 512" width="${size}" height="${size}" style="color:${color};fill:currentColor;opacity:${opacity}">${ION[n]}</svg>`;
+const LOGO_P = 'M21 14h21a13 13 0 0 1 0 26H31v20H21z M31 22h10a5 5 0 0 1 0 10H31z';
+const logo = (size) => `<svg width="${size}" height="${size}" viewBox="0 0 64 64"><defs><path id="p" fill-rule="evenodd" d="${LOGO_P}"/></defs><rect width="64" height="64" rx="14" fill="#4B3E86"/><g transform="translate(6 6) scale(0.81)"><g transform="skewX(-9) translate(7 0)"><g fill="#C9C2E8" stroke="#C9C2E8" stroke-width="0.4" stroke-linejoin="round">${Array.from({ length: 20 }, (_, i) => -(6 - i * 0.3)).map((d) => `<use href="#p" transform="translate(${d.toFixed(2)} ${d.toFixed(2)})"/>`).join('')}</g><use href="#p" fill="#fff"/></g></g></svg>`;
+function navRow(label, icon, { active, compact } = {}) {
+  const fg = active ? '#34295E' : '#1E1C1A';
+  return `<div class="rn navrow${active ? ' on' : ''}" data-a="nav" data-id="${t(label)}" data-testid="sidebar-nav-${label.toLowerCase().replace(/\s+/g, '-')}" title="${compact ? t(label) : ''}" style="flex-direction:row;align-items:center;border-radius:8px;${compact ? 'justify-content:center;width:44px;height:40px;padding:0;margin-bottom:2px;gap:0' + (state.rail ? ';align-self:center' : '') : 'gap:12px;padding:9px 8px'}">
+    ${ion(icon, compact ? 20 : 17, fg, active ? 1 : 0.85)}${compact ? '' : `<span class="rt" style="font-size:14px;flex:1 1 0%;color:${fg};${active ? FAM['@semi'] : FAM['@med']}">${t(label)}</span>`}</div>`;
+}
+function renderSidebar() {
+  const rail = state.rail, el = document.getElementById('sidebar');
+  el.style.cssText = `width:${rail ? 64 : 260}px;background-color:#FFFFFF;border-right-width:1px;border-right-color:#E7E3DA;height:100%;flex-direction:column;padding:24px ${rail ? 10 : 12}px 16px;${rail ? 'overflow:visible' : ''}`;
+  el.innerHTML = `
+    <div class="rn" style="flex-direction:row;align-items:center;gap:12px;${rail ? 'justify-content:center;padding:0;margin-bottom:22px' : 'padding:0 8px;margin-bottom:32px'}">
+      <div class="rn" data-testid="sidebar-brand" ${rail ? 'data-a="rail" title="Expand the sidebar"' : ''} style="border-radius:9px;${rail ? 'cursor:pointer' : ''}">${logo(34)}</div>
+      ${rail ? '' : `<div class="rn" data-testid="sidebar-brand-text" style="flex-shrink:1;min-width:0;padding-right:24px"><span class="rt rt1" style="color:#1E1C1A;${FAM['@display']};font-size:16px">Paint Trade HQ</span><span class="rt rt1" style="color:#9B968A;font-size:11.5px;margin-top:1px">${t(BUSINESS.name)}</span></div>
+      <button type="button" class="sbtoggle" data-testid="sidebar-toggle" data-a="rail" title="Collapse the sidebar (⌥ + [)" aria-label="Collapse the sidebar" style="position:absolute;right:-6px;top:2px;width:26px;height:26px;border-radius:7px;border:1px solid #E7E3DA;background:#FFFFFF;color:#9B968A;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0">${ion('chevron-back', 14, 'inherit')}</button>`}
+    </div>
+    <div class="rn" style="flex:1 1 0%;overflow-y:auto;overflow-x:hidden;scrollbar-width:none"><div class="rn" style="padding-bottom:24px;padding-top:8px">
+      ${NAV.map((g, gi) => `<div class="rn" style="${rail ? `margin-bottom:14px;padding-top:${gi === 0 ? 0 : 8}px;border-top-width:${gi === 0 ? 0 : 1}px;border-top-color:#E7E3DA` : 'margin-bottom:24px'}">${g.title && !rail ? `<span class="rt" style="color:#9B968A;${FAM['@med']};font-size:12px;letter-spacing:0.4px;padding:0 8px;margin-bottom:8px">${g.title}</span>` : ''}${g.items.map(([l, ic]) => navRow(l, ic, { active: l === 'CRM', compact: rail })).join('')}</div>`).join('')}
+    </div></div>
+    <div class="rn" data-testid="sidebar-bottom-nav" style="padding-top:8px;${rail ? '' : 'flex-direction:row;align-items:center;gap:8px;padding-left:8px;padding-right:8px'}">${navRow('Settings', 'settings-outline', { compact: true })}${navRow('Help', 'help-circle-outline', { compact: true })}</div>
+    <div class="rn" style="margin-top:8px;padding-top:16px;border-top-width:1px;border-top-color:#E7E3DA;${rail ? 'padding-left:0;padding-right:0;align-items:center' : 'padding-left:8px;padding-right:8px'}">
+      <div class="rn" data-testid="sidebar-user-row" data-a="nav" data-id="the account menu" style="flex-direction:row;align-items:center;gap:12px;border-radius:8px;cursor:pointer">
+        <div class="rn" style="width:32px;height:32px;border-radius:999px;background-color:#4B3E86;align-items:center;justify-content:center"><span class="rt" style="color:#fff;${FAM['@semi']};font-size:12px">${t(initials(BUSINESS.owner))}</span></div>
+        ${rail ? '' : `<div class="rn" style="flex:1 1 0%"><span class="rt rt1" style="color:#1E1C1A;${FAM['@semi']};font-size:13.5px">${t(BUSINESS.owner)}</span><span class="rt rt1" style="color:#9B968A;font-size:11.5px">Owner · Admin</span></div>${ion('ellipsis-horizontal', 15, '#9B968A')}`}
+      </div>
+    </div>`;
+}
+
+// ───────────────────────── CRM home (CrmHome.tsx) ─────────────────────────
+function renderMain() {
+  const sm = summary(), view = state.view, main = document.getElementById('main');
+  main.style.cssText = st({ ...S.page, display: 'flex', flexDirection: 'column', gap: 18, flex: 1, minHeight: 0, overflowY: 'auto' });
+  main.innerHTML = `
+    <div style="${st({ ...S.pageTop, marginBottom: 0 })}" data-testid="crm-page-top">
+      <div><h1 style="${st(S.h1)}">CRM</h1><div style="${st(S.sub)}" data-testid="crm-page-sub">${sm.clients} client${sm.clients === 1 ? '' : 's'} · ${sm.new_leads} new lead${sm.new_leads === 1 ? '' : 's'} · ${sm.unread} unread</div></div>
+      <div style="display:flex;gap:8px">
+        <button data-testid="crm-settings" data-a="setup" aria-label="Messages setup" title="Messages setup" style="${st({ ...btn('ghost'), width: 40, height: 40, padding: 0, justifyContent: 'center', color: C.accent })}">${I('gear', 18, C.accent)}</button>
+        ${view === 'clients' ? Btn({ kind: 'ghost', testID: 'crm-export-btn', label: 'CSV', icon: 'download', a: 'csv' }) : ''}
+        ${Btn({ testID: 'crm-new-client-btn', label: 'New client', icon: 'plus', a: 'new-client' })}
+      </div>
+    </div>
+    <div data-testid="crm-vseg" style="${st({ display: 'inline-flex', alignSelf: 'flex-start', background: C.sunken, borderRadius: 10, padding: 3, gap: 2 })}">
+      ${[['clients', 'Clients', 'users', sm.clients], ['leads', 'Leads', 'inbox', sm.open_leads ?? sm.new_leads], ['inbox', 'Inbox', 'envelope', sm.unread]].map(([k, l, ic, n]) => `
+        <button data-testid="crm-view-${k}-btn" data-a="view" data-id="${k}" style="${st({ padding: '7px 14px', borderRadius: 8, border: 'none', cursor: 'pointer', fontSize: 13.5, fontFamily: FONT.bodySemi, background: view === k ? '#fff' : 'transparent', color: view === k ? C.text : C.textSecondary, boxShadow: view === k ? '0 1px 3px rgba(0,0,0,0.12)' : 'none', display: 'inline-flex', alignItems: 'center', gap: 8 })}">
+          ${I(ic, 12, view === k ? C.accent : C.textMuted)}${l}${n !== undefined && n !== null ? `<span data-testid="crm-badge-${k}" style="${st({ ...S.mono, fontSize: 11, padding: '1px 6px', borderRadius: 999, background: k === 'inbox' && n > 0 ? C.danger : view === k ? C.accentBg : '#fff', color: k === 'inbox' && n > 0 ? '#fff' : view === k ? C.accent : C.textMuted })}">${n}</span>` : ''}
+        </button>`).join('')}
+    </div>
+    ${view === 'clients' ? `<div data-testid="crm-view-clients" style="display:flex;flex-direction:column;gap:16px">
+      <div style="display:flex;gap:12px" data-testid="clients-stats" id="tiles"></div>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap" data-testid="clients-toolbar">
+        <div style="display:flex;align-items:center;gap:4px;flex-wrap:wrap" id="tabs"></div>
+        <div style="display:flex;gap:8px;align-items:center">
+          ${Select({ testID: 'customers-sort', value: state.sort, a: 'sort', style: { width: 'auto', padding: '7px 10px', fontSize: 13 }, opts: [{ k: 'touch', l: 'Sort: Last touch' }, { k: 'name', l: 'Sort: Name' }, { k: 'owed', l: 'Sort: Owed' }, { k: 'lifetime', l: 'Sort: Lifetime' }, { k: 'next', l: 'Sort: Next action' }] })}
+          <div style="${st({ display: 'flex', alignItems: 'center', gap: 8, border: `1px solid ${C.border}`, borderRadius: 9, padding: '0 10px', background: '#fff', width: 300, maxWidth: '100%' })}">
+            ${I('magnifying-glass', 13, C.textMuted)}
+            <input data-testid="customers-search-input" id="search" value="${t(state.q)}" placeholder="Search name, phone, email, address, tags, quote or invoice #" autocomplete="off" style="${st({ ...S.inp, border: 'none', padding: '8px 0', fontSize: 13 })}">
+            <button id="search-clear" data-a="search-clear" style="${st({ border: 0, background: 'transparent', cursor: 'pointer', color: C.textMuted, display: state.q ? undefined : 'none' })}">${I('xmark', 12)}</button>
+          </div>
+        </div>
+      </div>
+      <div style="${st({ ...S.card, overflow: 'hidden' })}" data-testid="customers-table" id="table"></div>
+      <div id="ov"></div>
+    </div>` : `<div class="notyet" data-testid="view-notyet"><b>PROTOTYPE</b>The ${view === 'leads' ? 'Leads' : 'Inbox'} view is not drawn here yet — this prototype covers the first page, Clients. It comes next, one page at a time.</div><div id="ov"></div>`}
+    <div id="toast"></div>`;
+  if (view === 'clients') { renderTiles(); renderTabs(); renderTable(); }
+  renderOverlays(); renderToast();
+}
+function renderToast() { const el = document.getElementById('toast'); if (el) el.innerHTML = state.toast ? `<div data-testid="toast" style="${st({ position: 'fixed', bottom: 24, left: '50%', transform: 'translateX(-50%)', background: '#1E1C1A', color: '#fff', padding: '10px 16px', borderRadius: 10, fontSize: 13.5, zIndex: 3000, fontFamily: FONT.bodyMed, maxWidth: 520 })}">${t(state.toast)}</div>` : ''; }
+
+// ───────────────────────── Clients view (ClientsView.tsx) ─────────────────────────
+function renderTiles() {
+  const sm = summary(), tab = state.tab;
+  document.getElementById('tiles').innerHTML =
+    Tile({ testID: 'stat-clients', label: 'Clients', value: sm.clients, sub: `${sm.added_30d ?? 0} added in the last 30 days`, active: tab === 'all', a: 'tile-all' }) +
+    Tile({ testID: 'stat-quoting', label: 'Open quotes', value: money(sm.open_quotes), sub: `${sm.open_count ?? 0} quote${sm.open_count === 1 ? '' : 's'} sent or viewed`, active: tab === 'quoting', a: 'tile-quoting' }) +
+    Tile({ testID: 'stat-owes', label: 'Owed', value: money(sm.owed), tone: sm.overdue_count ? 'red' : undefined, sub: sm.overdue_count ? `${sm.overdue_count} invoice${sm.overdue_count === 1 ? '' : 's'} overdue` : 'nothing overdue', active: tab === 'owes', a: 'tile-owes' }) +
+    Tile({ testID: 'stat-leads', label: 'New leads', value: sm.new_leads ?? 0, tone: sm.stale_leads ? 'amber' : undefined, sub: sm.stale_leads ? `${sm.stale_leads} untouched 2+ days` : 'all touched', a: 'tile-leads' });
+}
+function renderTabs() {
+  const tab = state.tab;
+  document.getElementById('tabs').innerHTML = Tab({ testID: 'tab-attention', attention: true, label: 'Needs attention', n: count('attention'), active: tab === 'attention', k: 'attention' }) +
+    `<span style="width:1px;height:20px;background:${C.border};margin:0 6px"></span>` + TABS.map(([k, l]) => Tab({ testID: `tab-${k}`, label: l, n: count(k), active: tab === k, k })).join('');
+}
+const GRID = 'minmax(220px,2.2fr) minmax(150px,1.4fr) minmax(130px,1.3fr) minmax(130px,1.3fr) minmax(170px,1.8fr) 92px 92px 36px';
+function clientRow(c) {
+  const s = c.stats || {}, worst = s.worst, na = s.next_action, nd = na ? daysUntil(na.at) : null, naTone = nd === null ? undefined : nd < 0 ? C.danger : nd === 0 ? AMBER : undefined, q = state.q, via = q ? viaContact(c, q) : null;
+  return `<div data-testid="customer-row-${c.id}" class="crm-row" data-a="row" data-id="${c.id}" style="${st({ display: 'grid', gridTemplateColumns: GRID, gap: 10, padding: '11px 14px', borderBottom: `1px solid ${C.border}`, cursor: 'pointer', alignItems: 'center', borderLeft: `3px solid ${worst === 'red' ? C.danger : worst === 'amber' ? AMBER : 'transparent'}`, fontSize: 13 })}">
+    <div style="display:flex;gap:10px;align-items:center;min-width:0">${Avatar(c.name, 34, worst)}<div style="min-width:0"><div style="display:flex;gap:6px;align-items:center;min-width:0"><span style="${st({ fontFamily: FONT.bodySemi, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' })}">${t(c.name)}</span>${Pill(KIND_LABEL[c.kind] || 'Owner')}</div>${via ? `<div data-testid="client-via-${c.id}" style="font-size:11.5px;color:${C.textMuted};white-space:nowrap">via ${t(via.name)}</div>` : ''}<div style="font-size:12px;color:${C.textMuted};white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${t([c.company, ...(c.tags || [])].filter(Boolean).join(' · ') || c.suburb || '')}</div></div></div>
+    <div style="min-width:0;font-size:12.5px">${c.phone || c.email ? `${c.phone ? `<div style="display:flex;gap:5px;align-items:center">${I(c.preferred === 'sms' ? 'comment-sms' : 'phone', 11, C.textMuted)}${t(c.phone)}</div>` : ''}${c.email ? `<div style="color:${C.textSecondary};white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${t(c.email)}</div>` : ''}` : `<span style="${st({ color: AMBER, fontFamily: FONT.bodyMed })}" data-testid="customer-missing-contact-${c.id}">${I('triangle-exclamation', 11, AMBER)} No contact details</span>`}</div>
+    <div style="min-width:0;font-size:12.5px">${s.last_touch ? `<div style="display:flex;gap:5px;align-items:center;white-space:nowrap;overflow:hidden">${I(touchIcon(s.last_touch.kind), 11, C.textMuted)}${t(s.last_touch.text)}</div><div style="color:${C.textMuted}">${ago(s.last_touch.at)}${s.last_touch.dir === 'in' ? ' · from client' : ''}</div>` : `<span style="color:${C.textMuted}">—</span>`}</div>
+    <div style="min-width:0;font-size:12.5px">${na ? `<div style="${st({ display: 'flex', gap: 5, alignItems: 'center', color: naTone || C.text, fontFamily: naTone ? FONT.bodySemi : FONT.body, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' })}">${I(nextIcon(na.kind), 11, naTone || C.textMuted)}${t(na.text)}</div><div style="color:${naTone || C.textMuted}">${nd < 0 ? `${-nd}d late` : nd === 0 ? 'today' : fmtDate(na.at)}${na.automated ? ' · automated' : ''}</div>` : `<span style="color:${C.textMuted}">—</span>`}</div>
+    <div style="min-width:0;display:flex;flex-direction:column;gap:3px"><div style="display:flex;gap:4px;flex-wrap:wrap">${(s.chips || []).slice(0, 4).map((ch) => Pill(ch.text, ch.tone === 'red' ? 'red' : ch.tone === 'amber' ? 'amber' : ch.tone === 'green' ? 'green' : ch.tone === 'muted' ? 'muted' : 'accent')).join('')}</div>${(s.flags || []).slice(0, 2).map((f) => `<div style="${st({ fontSize: 11.5, color: f.tone === 'red' ? C.danger : AMBER, fontFamily: FONT.bodyMed, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' })}">${t(f.text)}</div>`).join('')}</div>
+    <div style="${st({ ...S.mono, textAlign: 'right', fontSize: 13 })}">${money(s.lifetime)}</div>
+    <div style="${st({ ...S.mono, textAlign: 'right', fontSize: 13, color: s.owed > 0 ? (s.overdue ? C.danger : C.text) : C.textMuted, fontWeight: s.overdue ? 700 : 400 })}">${s.owed > 0 ? money(s.owed) : '—'}</div>
+    <div style="position:relative" data-a="noop"><button data-testid="customer-row-menu-${c.id}" data-a="row-menu" data-id="${c.id}" style="${st({ border: 0, background: 'transparent', cursor: 'pointer', color: C.textMuted, padding: 6 })}">${I('ellipsis')}</button>${state.rowMenu === c.id ? Menu({ testID: 'row-menu', items: [{ label: 'Open client', a: 'open-client', id: c.id }, { label: 'Quick view', a: 'row', id: c.id }] }) : ''}</div>
+  </div>`;
+}
+function renderTable() {
+  const list = listRows(), shown = state.shown, tab = state.tab, q = state.q;
+  document.getElementById('table').innerHTML = `
+    <div style="${st({ display: 'grid', gridTemplateColumns: GRID, gap: 10, padding: '9px 14px', borderBottom: `1px solid ${C.border}`, background: C.sunken, ...S.label, fontSize: 10.5 })}">
+      <span>Client</span><span>Contact</span><span>Last touch</span><span>Next action</span><span>Open items</span><span style="text-align:right">Lifetime</span><span style="text-align:right">Owed</span><span></span>
+    </div>
+    ${list.length === 0 ? Empty({ testID: 'customers-empty', icon: 'users', title: tab === 'attention' ? 'Nothing needs attention' : 'No clients here', sub: q ? 'Try a different search' : tab === 'all' ? 'Add your first client with + New client' : undefined }) : list.slice(0, shown).map(clientRow).join('')}
+    ${list.length > shown ? `<div style="padding:10px 14px;display:flex;justify-content:space-between;align-items:center;border-top:1px solid ${C.border}"><span style="font-size:12.5px;color:${C.textMuted}" data-testid="customers-showing">Showing ${shown} of ${list.length}</span>${Btn({ kind: 'ghost', small: true, testID: 'customers-more', label: `Show ${Math.min(15, list.length - shown)} more`, a: 'more' })}</div>` : list.length ? `<div data-testid="customers-showing" style="padding:8px 14px;font-size:12.5px;color:${C.textMuted};border-top:1px solid ${C.border}">Showing ${list.length} of ${list.length}</div>` : ''}
+    ${tab === 'archived' ? `<div data-testid="clients-archived-footer" style="padding:10px 14px;border-top:1px solid ${C.border};font-size:12.5px;color:${C.textMuted}">Also in the <a data-testid="clients-archive-link" data-a="archive-link" style="${st({ color: C.accent, fontFamily: FONT.bodySemi, cursor: 'pointer' })}">Archive</a>.</div>` : ''}`;
+}
+
+// ───────────────────────── quick-view drawer (ClientDrawer + ContactsBlock compact + ClientFilesCard compact) ─────────────────────────
+const KIND_FILE = { pdf: ['PDF', '#FBE9E7', '#B3261E'], img: ['IMG', '#E3F4F1', '#0F6E5C'], doc: ['DOC', '#E7EEFB', '#1F4E9C'] };
+const Chip = (txt, tone) => `<span style="${st({ fontSize: 11, padding: '2px 8px', borderRadius: 999, fontFamily: FONT.bodySemi, background: tone === 'accent' ? C.accentBg : tone === 'green' ? '#E8F5EA' : C.sunken, color: tone === 'accent' ? C.accent : tone === 'green' ? '#1F6B33' : C.textSecondary, whiteSpace: 'nowrap' })}">${t(txt)}</span>`;
+function contactsBlock(c) {
+  const list = c.contacts || [];
+  return `<div data-testid="contacts-block" style="border-top:1px solid ${C.border};padding-top:10px;display:flex;flex-direction:column;gap:10px">
+    <div data-testid="contacts-head" style="display:flex;justify-content:space-between;align-items:center">
+      <span style="${st({ ...S.label, color: C.textMuted })}">Other contacts · ${list.length}</span>
+      <button data-testid="contact-add" data-a="contact-add" style="${st({ ...S.link, border: 0, background: 'transparent', fontSize: 12.5, display: 'inline-flex', gap: 5, alignItems: 'center' })}">${I('plus', 11)} Add contact</button>
+    </div>
+    ${!list.length ? `<div data-testid="contacts-empty" style="font-size:12.5px;color:${C.textMuted};line-height:1.5">Just ${t(first(c.name))} so far. Add the people who also need quotes or invoices — a partner, the accounts desk, a property manager, a builder.</div>` : ''}
+    <div data-testid="contacts-list" style="display:flex;flex-direction:column;gap:10px">
+      ${list.map((x) => `<div data-testid="contact-row-${x.id}" style="display:flex;gap:10px;align-items:flex-start;position:relative">
+        <div style="${st({ width: 26, height: 26, borderRadius: '50%', background: C.accentBg, color: C.accent, fontSize: 10.5, fontFamily: FONT.bodySemi, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 })}">${t(initials(x.name))}</div>
+        <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:3px">
+          <div style="display:flex;gap:7px;align-items:center;flex-wrap:wrap"><span style="${st({ fontSize: 13.5, fontFamily: FONT.bodySemi, color: C.text })}">${t(x.name)}</span>${Pill(ROLE_LABEL[x.role || 'other'] || 'Other', x.role === 'owner' ? 'amber' : x.role === 'accounts' ? 'accent' : 'muted')}</div>
+          ${x.phone || x.email ? `<div style="font-size:12.5px;color:${C.textSecondary};display:flex;gap:6px;flex-wrap:wrap">${x.phone ? `<a data-a="dial" data-id="${t(x.phone)}" style="${st(S.link)}">${t(x.phone)}</a>` : ''}${x.phone && x.email ? `<span style="color:${C.textMuted}">·</span>` : ''}${x.email ? `<a data-a="mailto" data-id="${t(x.email)}" style="${st({ ...S.link, wordBreak: 'break-all' })}">${t(x.email)}</a>` : ''}</div>` : `<div style="font-size:12.5px;color:${C.textMuted};font-style:italic">No phone or email yet</div>`}
+          ${x.notes ? `<div style="font-size:12.5px;color:${C.textSecondary}">${t(x.notes)}</div>` : ''}
+          ${x.send_quotes || x.send_invoices ? `<div data-testid="contact-gets-${x.id}" style="display:flex;gap:5px">${x.send_quotes ? Pill('Gets quotes', 'green') : ''}${x.send_invoices ? Pill('Gets invoices', 'green') : ''}</div>` : ''}
+        </div>
+        <div style="position:relative">
+          <button data-testid="contact-menu-${x.id}" data-a="contact-menu" data-id="${x.id}" style="border:0;background:transparent;cursor:pointer;color:${C.textMuted};font-size:16px;line-height:1;padding:0 4px">⋯</button>
+          ${state.contactMenu === x.id ? Menu({ testID: 'contact-rowmenu', items: [{ label: 'Edit', testID: 'contact-rowmenu-edit', a: 'contact-edit', id: x.id }, { label: (c.est || []).some((e) => ['draft', 'sent', 'viewed'].includes(e.status)) ? 'Send a quote to…' : 'Send a quote to… — No open quote', testID: 'contact-rowmenu-send', disabled: true, a: 'noop' }, { label: 'Remove', testID: 'contact-rowmenu-remove', danger: true, a: 'contact-remove', id: x.id }] }) : ''}
+        </div>
+      </div>`).join('')}
+    </div>
+  </div>`;
+}
+function filesCard(c) {
+  const items = c.files || [], groups = new Map();
+  items.forEach((a) => { const k = a.job || a.est || 'client'; const g = groups.get(k) || { label: a.added_on === 'customer' && !a.job && !a.est ? 'On the client' : [a.est, a.job].filter(Boolean).join(' · ') || 'Job', proj: a.job, rows: [] }; g.rows.push(a); groups.set(k, g); });
+  const ordered = [...groups.entries()].sort(([a], [b]) => (a === 'client' ? 1 : b === 'client' ? -1 : 0));
+  const row = (a) => { const o = a.added_on === 'estimate' ? { t: `From the quote ${a.est || ''}`.trim(), tone: 'accent' } : a.added_on === 'project' ? { t: 'Added on the job', tone: 'muted' } : { t: 'On the client', tone: 'muted' };
+    return `<div data-testid="cl-row-${a.id}" style="display:flex;gap:12px;padding:10px 0;border-top:1px solid ${C.border};align-items:flex-start">
+      <div style="${st({ width: 38, height: 44, borderRadius: 7, background: KIND_FILE[a.kind][1], color: KIND_FILE[a.kind][2], display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 10.5, fontFamily: FONT.bodySemi, letterSpacing: 0.6, flexShrink: 0, border: `1px solid ${C.border}` })}">${KIND_FILE[a.kind][0]}</div>
+      <div style="flex:1;min-width:0">
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><a data-testid="cl-name-${a.id}" data-a="file-open" data-id="${a.id}" style="${st({ fontFamily: FONT.bodySemi, fontSize: 13.5, color: C.text, cursor: 'pointer', overflowWrap: 'anywhere' })}">${t(a.name)}</a>${Chip(o.t, o.tone)}</div>
+        <div style="font-size:12px;color:${C.textMuted};margin-top:3px">${fmtSize(a.size)} · ${t(a.by || '—')} · ${fmtDay(iso(a.at))}</div>
+      </div>
+      <div style="position:relative"><button data-testid="cl-menu-${a.id}" data-a="file-menu" data-id="${a.id}" aria-label="File actions" style="border:0;background:transparent;cursor:pointer;color:${C.textMuted};font-size:16px;line-height:1;padding:0 4px">⋯</button>
+        ${state.fileMenu === a.id ? Menu({ testID: 'cl-rowmenu', items: [{ label: 'Open', a: 'file-open', id: a.id }, { label: 'Download', a: 'file-open', id: a.id }, { label: 'Rename', a: 'file-rename', id: a.id }, { label: 'Delete', a: 'file-delete', id: a.id, danger: true }] }) : ''}</div>
+    </div>`; };
+  return `<div data-testid="drawer-files" style="display:flex;flex-direction:column;gap:4px">
+    <div style="display:flex;justify-content:space-between;align-items:center"><span style="${st({ fontSize: 11, letterSpacing: 0.8, textTransform: 'uppercase', fontFamily: FONT.bodySemi, color: C.textMuted })}">Files · ${items.length}</span><button data-testid="drawer-files-add" data-a="file-add" style="${st({ border: 0, background: 'transparent', color: C.accent, fontFamily: FONT.bodySemi, fontSize: 12.5, cursor: 'pointer', padding: 0 })}">+ Add file</button></div>
+    ${ordered.length ? ordered.map(([k, g]) => `<div data-testid="cl-files-group-${t(k)}" class="cl-files-group" style="margin-top:6px"><div style="${st({ display: 'flex', justifyContent: 'space-between', fontSize: 11, letterSpacing: 0.6, textTransform: 'uppercase', color: C.textMuted, fontFamily: FONT.bodySemi })}"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${t(g.label)}</span>${k !== 'client' ? `<a data-a="open-job" style="color:${C.accent};cursor:pointer;text-transform:none;letter-spacing:0;white-space:nowrap">${g.proj ? 'Open job' : 'Open quote'}</a>` : ''}</div>${g.rows.map(row).join('')}</div>`).join('')
+      : `<div data-testid="cl-files-empty" style="font-size:12.5px;color:${C.textMuted}">No files yet. Approvals, plans and by-laws for this client live here; files on a quote or job show under that job.</div>`}
+    <div style="font-size:11.5px;color:${C.textMuted};margin-top:4px">Stored in Paint Trade HQ cloud.</div>
+  </div>`;
+}
+function clientDrawer(c) {
+  const s = c.stats || {};
+  const recRows = [...(c.est || []).map((e) => ({ k: 'q', n: e.n, st: e.status, amt: e.total })), ...(c.inv || []).map((i) => ({ k: 'i', n: i.n, st: i.status, amt: i.total })), ...(c.jobs || []).map((p) => ({ k: 'j', n: p.name || 'Job', st: p.status, amt: null }))];
+  const hasRecords = recRows.length > 0 || (s.chips || []).length > 0 || s.jobs > 0 || s.accepted_count > 0 || s.invoiced > 0;
+  const tl = timelineFor(c).slice(0, 5);
+  const header = `<div style="display:flex;gap:12px;align-items:center">${Avatar(c.name, 44, s.worst)}<div style="min-width:0"><div style="display:flex;gap:8px;align-items:center"><span style="${st({ fontFamily: FONT.display, fontSize: 19 })}">${t(c.name)}</span>${Pill(KIND_LABEL[c.kind] || 'Owner')}</div><div style="font-size:12.5px;color:${C.textSecondary}">${t([c.company, c.suburb, c.created_at ? `client since ${fmtDate(c.created_at)}` : null].filter(Boolean).join(' · '))}</div></div></div>`;
+  const footer = `<div style="position:relative">${Btn({ kind: 'ghost', testID: 'drawer-menu', label: I('ellipsis'), a: 'drawer-menu' })}${state.drawerMenu ? Menu({ testID: 'drawer-menu-list', items: [{ label: 'Edit details', a: 'edit', testID: 'drawer-edit' }, { label: 'Merge duplicates…', a: 'merge', testID: 'drawer-merge' }, ...(c.archived ? [] : [{ label: 'Archive', a: 'archive', danger: true, testID: 'drawer-archive' }])] }) : ''}</div>
+    ${c.archived ? Btn({ kind: 'ghost', testID: 'drawer-restore', label: 'Restore', a: 'restore', icon: 'rotate-left' }) + Btn({ kind: 'danger', testID: 'drawer-delete', label: 'Delete forever', disabled: hasRecords, a: 'delete' }) : ''}
+    <div style="flex:1"></div>${Btn({ testID: 'drawer-open-client', label: 'Open client', a: 'open-client', id: c.id, icon: 'arrow-up-right-from-square' })}`;
+  const body = `
+    ${c.archived ? `<div data-testid="drawer-archived-banner" style="background:${C.sunken};border-radius:9px;padding:9px 12px;font-size:12.5px;color:${C.textSecondary}">Archived ${fmtDate(iso(c.archivedAt))}. ${hasRecords ? 'Has quotes, invoices or jobs — can be restored but not deleted.' : 'No records — can be deleted forever.'}</div>` : ''}
+    ${(s.flags || []).length ? `<div data-testid="drawer-flags" style="display:flex;flex-direction:column;gap:4px">${s.flags.map((f) => `<div style="${st({ fontSize: 12.5, color: f.tone === 'red' ? C.danger : AMBER, fontFamily: FONT.bodyMed, display: 'flex', gap: 6, alignItems: 'center' })}">${I(f.tone === 'red' ? 'circle-exclamation' : 'triangle-exclamation', 12)}${t(f.text)}</div>`).join('')}</div>` : ''}
+    <div style="display:grid;grid-template-columns:repeat(4, 1fr);gap:8px">
+      ${[['call', 'Call', 'phone'], ['sms', 'SMS', 'comment-sms'], ['email', 'Email', 'envelope'], ['quote', 'New quote', 'plus']].map(([k, l, ic]) => `<button data-testid="drawer-${k}" data-a="drawer-${k}" style="${st({ ...S.card, padding: '12px 6px', cursor: 'pointer', display: 'flex', flexDirection: 'column', gap: 6, alignItems: 'center', background: k === 'quote' ? C.accent : '#fff', color: k === 'quote' ? '#fff' : C.text, borderColor: k === 'quote' ? C.accent : C.border, fontFamily: FONT.bodySemi, fontSize: 12.5 })}">${I(ic, 16, k === 'quote' ? '#fff' : C.accent)}${l}</button>`).join('')}
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(3, 1fr);gap:8px">${[['Lifetime', money(s.lifetime), undefined], ['Owed', s.owed > 0 ? money(s.owed) : '—', s.overdue ? C.danger : undefined], ['Open quotes', s.open_quotes > 0 ? money(s.open_quotes) : '—', undefined]].map(([l, v, col]) => `<div style="background:${C.sunken};border-radius:10px;padding:10px 12px"><div style="${st(S.label)}">${l}</div><div style="${st({ ...S.mono, fontSize: 17, fontWeight: 700, color: col || C.text })}">${v}</div></div>`).join('')}</div>
+    ${Sec('Contact', `
+      ${[['Mobile', c.phone, 'phone'], ['Email', c.email, 'envelope'], ['Address', c.address, 'location-dot'], ['Company', c.company, 'building']].filter(([, v]) => v).map(([l, v, ic]) => `<div style="display:flex;gap:10px;font-size:13px;align-items:flex-start"><span style="width:80px;color:${C.textMuted};flex-shrink:0">${l}</span><span style="display:flex;gap:6px;align-items:center">${I(ic, 11, C.textMuted)}${t(v)}</span></div>`).join('')}
+      ${!c.phone && !c.email ? `<div data-testid="customer-missing-contact" style="background:#FBF3E4;border-radius:8px;padding:8px 10px;font-size:12.5px;color:#6B3F0A">No way to reach them — <button data-a="edit" style="${st({ ...S.link, border: 0, background: 'transparent', fontSize: 12.5 })}">Add a mobile or email</button></div>` : ''}
+      ${contactsBlock(c)}`, { action: `<button data-testid="drawer-edit-contact" data-a="edit" style="${st({ ...S.link, border: 0, background: 'transparent', fontSize: 12.5 })}">Edit</button>` })}
+    ${Sec('Records', recRows.length ? recRows.map((r) => `<div data-a="open-record" data-id="${t(r.n)}" data-testid="drawer-record-${t(r.n)}" style="display:flex;justify-content:space-between;align-items:center;font-size:13px;cursor:pointer;padding:6px 0;border-bottom:1px solid ${C.border}"><span style="display:flex;gap:8px;align-items:center">${I(r.k === 'q' ? 'file-lines' : r.k === 'i' ? 'file-invoice-dollar' : 'briefcase', 12, C.textMuted)}<span style="${st({ ...S.mono, fontSize: 12.5, color: C.accent })}">${t(r.n)}</span>${Pill(String(r.st || '').replace('_', ' '), ['overdue', 'declined'].includes(r.st) ? 'red' : ['accepted', 'paid', 'done'].includes(r.st) ? 'green' : ['sent', 'viewed', 'in_progress', 'partial'].includes(r.st) ? 'accent' : 'muted')}</span>${r.amt !== null && r.amt !== undefined ? `<span style="${st({ ...S.mono, fontSize: 12.5 })}">${money(r.amt)}</span>` : ''}</div>`).join('') : `<span style="font-size:12.5px;color:${C.textMuted}">No quotes, invoices or jobs yet.</span>`, { testID: 'drawer-records' })}
+    ${filesCard(c)}
+    ${Sec('Latest activity', tl.length ? tl.map((r) => `<div style="font-size:12.5px;display:flex;gap:8px;padding:5px 0;border-bottom:1px solid ${C.border}"><span style="color:${C.textMuted};width:78px;flex-shrink:0">${ago(iso(r.at))}</span><span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${t(r.title)}${r.unread ? Pill('unread', 'red', { marginLeft: 6 }) : ''}</span></div>`).join('') : `<span style="font-size:12.5px;color:${C.textMuted}">No activity yet.</span>`, { testID: 'drawer-activity' })}`;
+  return Drawer({ testID: 'customer-drawer', header, body, footer });
+}
+
+// ───────────────────────── New client / Edit client (ClientForm + ContactsFormSection) ─────────────────────────
+const blankForm = (c) => ({ id: c?.id || null, name: c?.name || '', phone: c?.phone || '', email: c?.email || '', address: c?.address || '', kind: c?.kind || 'owner', source: c?.source || 'manual', preferred: c?.preferred || 'phone', company: c?.company || '', tags: (c?.tags || []).join(', '), notes: c?.notes || '', more: !!(c?.company || c?.notes || (c?.tags || []).length), contacts: (c?.contacts || []).map((x) => ({ ...x })) });
+const digits = (s) => String(s || '').replace(/\D/g, '');
+function dupesFor(f) {   // GET /customers/duplicates
+  if (!f.name && !f.phone && !f.email) return [];
+  const d = digits(f.phone), nm = f.name.trim().toLowerCase(), em = f.email.trim().toLowerCase();
+  return CLIENTS.filter((r) => r.id !== f.id && ((nm && (r.name || '').toLowerCase() === nm) || (d.length >= 8 && digits(r.phone).includes(d.slice(-8))) || (em && (r.email || '').toLowerCase() === em)))
+    .map((r) => ({ ...r, match: d.length >= 8 && digits(r.phone).includes(d.slice(-8)) ? 'phone' : em && (r.email || '').toLowerCase() === em ? 'email' : 'name' }));
+}
+const dupesHtml = (f) => { const dupes = dupesFor(f); return dupes.length ? `<div data-testid="customer-dupe-warning" style="background:#FBF3E4;border:1px solid #F1D9B8;border-radius:9px;padding:9px 12px;font-size:12.5px;color:#6B3F0A;display:flex;flex-direction:column;gap:4px"><b>Looks like a duplicate</b>${dupes.slice(0, 3).map((d) => `<div>${t(d.name)}${d.phone ? ` · ${t(d.phone)}` : ''}${d.email ? ` · ${t(d.email)}` : ''} matches by ${d.match} — <a data-testid="customer-dupe-open-${d.id}" class="crm-link" data-a="open-client" data-id="${d.id}" style="${st({ ...S.link, color: '#6B3F0A' })}">open them instead</a></div>`).join('')}</div>` : ''; };
+function clientForm(f) {
+  const narrow = window.innerWidth <= 1100, grid = narrow ? '1.3fr 120px 1fr 1.3fr auto auto auto' : '1.3fr 130px 1fr 1.3fr auto auto auto';
+  const body = `
+    ${Field('Full name', Input({ testID: 'customer-name-input', value: f.name, f: 'name', placeholder: 'e.g. Sarah Thorne' }))}
+    <div style="display:flex;gap:10px">${Field('Mobile', Input({ testID: 'customer-phone-input', value: f.phone, f: 'phone', placeholder: '04xx xxx xxx' }))}${Field('Email', Input({ testID: 'customer-email-input', value: f.email, f: 'email', placeholder: 'name@example.com' }))}</div>
+    <div id="dupes" style="display:contents">${dupesHtml(f)}</div>
+    ${Field('Address', `<input data-testid="customer-address-input" data-f="address" value="${t(f.address)}" placeholder="Start typing the street address" autocomplete="off" spellcheck="false" style="${st(S.inp)}">`)}
+    ${Field('Relationship', `<div style="display:flex;gap:6px;flex-wrap:wrap">${KINDS.map((k) => `<button data-testid="customer-kind-${k}" data-a="f-kind" data-id="${k}" style="${st({ ...S.inp, width: 'auto', cursor: 'pointer', borderRadius: 999, padding: '6px 12px', fontSize: 12.5, background: f.kind === k ? C.accentBg : '#fff', borderColor: f.kind === k ? C.accent : C.border, color: f.kind === k ? C.accent : C.text, fontFamily: FONT.bodyMed })}">${KIND_LABEL[k]}</button>`).join('')}</div>`)}
+    <div style="display:flex;gap:10px">
+      ${Field('Source', `<div style="display:flex;gap:5px;flex-wrap:wrap">${SOURCES.map((k) => `<button data-testid="customer-source-${k}" data-a="f-source" data-id="${k}" style="${st({ ...S.inp, width: 'auto', cursor: 'pointer', borderRadius: 999, padding: '5px 10px', fontSize: 12, background: f.source === k ? C.accentBg : '#fff', borderColor: f.source === k ? C.accent : C.border, color: f.source === k ? C.accent : C.text })}">${SOURCE_LABEL[k]}</button>`).join('')}</div>`)}
+      ${Field('Preferred contact', Select({ testID: 'customer-preferred', value: f.preferred, f: 'preferred', opts: [{ k: 'phone', l: 'Phone' }, { k: 'sms', l: 'SMS' }, { k: 'email', l: 'Email' }] }), { style: { maxWidth: 170 } })}
+    </div>
+    <div data-testid="f-contacts" style="display:flex;flex-direction:column;gap:8px;border-top:1px solid ${C.border};padding-top:10px">
+      <div style="display:flex;justify-content:space-between;align-items:baseline">
+        <div><span style="${st({ fontSize: 13.5, fontFamily: FONT.bodySemi, color: C.text })}">Contacts</span> <span style="font-size:12.5px;color:${C.textMuted}">· who else gets quotes and invoices</span></div>
+        <button data-testid="f-contact-add" data-a="f-contact-add" style="${st({ ...S.link, border: 0, background: 'transparent', fontSize: 12.5, display: 'inline-flex', gap: 5, alignItems: 'center' })}">${I('plus', 11)} Add contact</button>
+      </div>
+      <div data-testid="f-contact-primary" style="display:flex;gap:7px;align-items:center;font-size:12.5px;color:${C.textSecondary};background:${C.sunken};border-radius:8px;padding:7px 10px">${I('lock', 11)}<span><b id="f-primary-name" style="color:${C.text}">${t(f.name || 'This client')}</b> is the main contact — the mobile and email above. Always on the To list.</span></div>
+      ${f.contacts.map((r, i) => `<div data-testid="f-contact-row-${i}" style="display:grid;grid-template-columns:${grid};gap:6px;align-items:center">
+        ${Input({ testID: `f-contact-name-${i}`, value: r.name, f: `contacts.${i}.name`, placeholder: 'Name' })}
+        ${Select({ testID: `f-contact-role-${i}`, value: r.role || 'other', f: `contacts.${i}.role`, opts: ROLE_OPTS })}
+        ${Input({ testID: `f-contact-phone-${i}`, value: r.phone || '', f: `contacts.${i}.phone`, placeholder: 'Mobile' })}
+        ${Input({ testID: `f-contact-email-${i}`, value: r.email || '', f: `contacts.${i}.email`, placeholder: 'Email' })}
+        <label title="Quotes and variations" style="display:flex;gap:4px;align-items:center;font-size:12px;white-space:nowrap;cursor:pointer"><input type="checkbox" data-f="contacts.${i}.send_quotes"${r.send_quotes ? ' checked' : ''}>${narrow ? 'Q' : 'Quotes'}</label>
+        <label title="Invoices and receipts" style="display:flex;gap:4px;align-items:center;font-size:12px;white-space:nowrap;cursor:pointer"><input type="checkbox" data-f="contacts.${i}.send_invoices"${r.send_invoices ? ' checked' : ''}>${narrow ? 'I' : 'Invoices'}</label>
+        <button data-testid="f-contact-remove-${i}" data-a="f-contact-remove" data-id="${i}" title="Remove" style="border:0;background:transparent;cursor:pointer;color:${C.textMuted};font-size:15px">×</button>
+      </div>`).join('')}
+    </div>
+    <button data-testid="customer-more-details" data-a="f-more" style="${st({ ...S.link, border: 0, background: 'transparent', textAlign: 'left', fontSize: 13, padding: 0 })}">${I(f.more ? 'chevron-up' : 'chevron-down', 11)} More details</button>
+    ${f.more ? `<div style="display:flex;gap:10px">${Field('Company / strata / agency', Input({ testID: 'customer-company-input', value: f.company, f: 'company' }))}${Field('Tags', Input({ testID: 'customer-tags-input', value: f.tags, f: 'tags', placeholder: 'repeat, heritage, strata' }), { hint: 'Comma separated' })}</div>
+      ${Field('Notes', Input({ area: true, testID: 'customer-notes-input', value: f.notes, f: 'notes' }))}` : ''}`;
+  return Dialog({ testID: 'customer-form', title: f.id ? 'Edit client' : 'New client', sub: f.id ? undefined : 'Basics first — you can add more later', width: narrow ? 820 : 640, body,
+    footer: Btn({ kind: 'ghost', testID: 'customer-form-close', label: 'Cancel', a: 'dialog-close' }) + Btn({ testID: 'customer-save-btn', label: f.id ? 'Save changes' : 'Create client', a: 'f-save' }) });
+}
+
+// ───────────────────────── Merge duplicates (MergeDialog) ─────────────────────────
+function mergeCands(keep) {   // GET /customers/{id}/merge-candidates
+  const surname = (keep.name || '').split(' ').slice(-1)[0], d = digits(keep.phone), sub = keep.suburb;
+  return CLIENTS.filter((r) => r.id !== keep.id && ((surname.length >= 3 && (r.name || '').toLowerCase().endsWith(surname.toLowerCase())) || (d.length >= 8 && digits(r.phone).includes(d.slice(-8))) || (keep.email && (r.email || '').toLowerCase() === keep.email.toLowerCase()) || (sub && r.suburb === sub)))
+    .map((r) => ({ ...r, rank: (d.length >= 8 && digits(r.phone).includes(d.slice(-8))) || (keep.email && (r.email || '').toLowerCase() === keep.email.toLowerCase()) ? 'likely' : 'possible' })).sort((a, b) => (a.rank !== 'likely') - (b.rank !== 'likely')).slice(0, 12);
+}
+function mergeDialog(m) {
+  const keep = byId(m.id), cands = mergeCands(keep), q = m.q || '';
+  const extra = q ? CLIENTS.filter((c) => c.id !== keep.id && (c.name || '').toLowerCase().includes(q.toLowerCase()) && !cands.some((x) => x.id === c.id)).slice(0, 5) : [];
+  const row = (d) => `<label data-testid="merge-pick-${d.id}" data-a="merge-pick" data-id="${d.id}" style="display:flex;gap:10px;align-items:center;padding:10px 12px;border:1px solid ${m.pick === d.id ? C.accent : C.border};border-radius:10px;cursor:pointer;background:${m.pick === d.id ? C.accentBg : '#fff'}"><input type="radio"${m.pick === d.id ? ' checked' : ''} readonly>${Avatar(d.name, 30)}<div style="flex:1;min-width:0;font-size:13px"><div style="${st({ fontFamily: FONT.bodySemi })}">${t(d.name)}${d.archived ? Pill('archived', 'muted', { marginLeft: 6 }) : ''}</div><div style="color:${C.textSecondary};font-size:12px">${t([d.phone, d.email, d.suburb].filter(Boolean).join(' · ') || 'no contact details')}</div></div>${d.rank ? Pill(d.rank === 'likely' ? 'Likely match' : 'Possible', d.rank === 'likely' ? 'amber' : 'muted') : ''}</label>`;
+  const body = `<div id="merge-list" style="display:contents">${cands.length ? cands.map(row).join('') : `<div style="font-size:13px;color:${C.textMuted}">No likely duplicates by surname, mobile, email or suburb.</div>`}</div>
+    ${Field('Or search another client', `<input data-testid="merge-search" id="merge-search" value="${t(q)}" placeholder="Type a name…" autocomplete="off" style="${st(S.inp)}">`)}
+    <div id="merge-extra" style="display:contents">${extra.map(row).join('')}</div>
+    <div style="font-size:12px;color:${C.textMuted}">Re-points quotes, invoices, jobs, messages, calls, notes, reminders, leads and scheduled automations; fills empty contact fields; unions tags and notes.</div>`;
+  return Dialog({ testID: 'merge-modal', title: 'Merge duplicates', sub: `Everything moves onto ${keep.name}; the duplicate is deleted.`, width: 560, body, footer: Btn({ kind: 'ghost', label: 'Cancel', a: 'dialog-close' }) + Btn({ testID: 'merge-confirm', label: 'Merge into this client', a: 'merge-go', disabled: !m.pick }) });
+}
+
+// ───────────────────────── Add / Edit contact (ContactEditor) ─────────────────────────
+function contactEditor(e) {
+  const client = byId(state.sel), f = e.f;
+  const body = `${e.err ? `<div data-testid="cm-error" style="background:${AMBER_BG};border:1px solid #F1D9B8;border-radius:9px;padding:9px 12px;font-size:12.5px;color:#6B3F0A">${t(e.err)}</div>` : ''}
+    <div style="display:flex;gap:10px">${Field('Name', Input({ testID: 'cm-name', value: f.name, f: 'name', placeholder: 'e.g. Maria Costa' }))}${Field('Role', Select({ testID: 'cm-role', value: f.role || 'other', f: 'role', opts: ROLE_OPTS }), { style: { maxWidth: 170 } })}</div>
+    <div style="display:flex;gap:10px">${Field('Mobile', Input({ testID: 'cm-phone', value: f.phone || '', f: 'phone', placeholder: '04xx xxx xxx' }))}${Field('Email', Input({ testID: 'cm-email', value: f.email || '', f: 'email', placeholder: 'name@example.com' }))}</div>
+    ${Field('Notes', Input({ area: true, rows: 2, testID: 'cm-notes', value: f.notes || '', f: 'notes', placeholder: 'Signs off on quotes, opens up at 6:30…' }))}
+    ${Field('Gets sent', `<div style="display:flex;gap:16px;font-size:13px">
+      <label style="display:flex;gap:6px;align-items:center;cursor:pointer"><input type="checkbox" data-testid="cm-quotes" data-f="send_quotes"${f.send_quotes ? ' checked' : ''}> Quotes and variations</label>
+      <label style="display:flex;gap:6px;align-items:center;cursor:pointer"><input type="checkbox" data-testid="cm-invoices" data-f="send_invoices"${f.send_invoices ? ' checked' : ''}> Invoices and receipts</label>
+    </div>`, { hint: `Ticked people are pre-selected in the To list when you send. ${first(client.name)} is always on it.` })}`;
+  return Dialog({ testID: 'contact-editor', title: e.id ? 'Edit contact' : 'Add contact', width: 520, body,
+    footer: (e.id ? Btn({ kind: 'ghost', testID: 'cm-remove', label: 'Remove', a: 'contact-remove', id: e.id, style: { color: C.danger, marginRight: 'auto' } }) : '') + Btn({ kind: 'ghost', testID: 'cm-cancel', label: 'Cancel', a: 'dialog-close' }) + Btn({ testID: 'cm-save', label: 'Save contact', a: 'cm-save' }) });
+}
+
+function renderOverlays() {
+  const el = document.getElementById('ov'); if (!el) return;
+  const keep = el.querySelector('[data-drawer-body]'), top = keep ? keep.scrollTop : 0;
+  const c = state.sel ? byId(state.sel) : null;
+  el.innerHTML = (c ? clientDrawer(c) : '') + (state.form ? clientForm(state.form) : '') + (state.merge ? mergeDialog(state.merge) : '') + (state.contact ? contactEditor(state.contact) : '') +
+    (state.confirm ? `<div class="bconfirm" data-testid="browser-confirm"><div><small>The browser's own confirm box</small>${t(state.confirm.text)}<div class="bb"><button data-a="confirm-no">Cancel</button><button class="ok" data-a="confirm-yes" data-testid="browser-confirm-ok">OK</button></div></div></div>` : '');
+  const now = el.querySelector('[data-drawer-body]'); if (now) now.scrollTop = top;
+}
+
+// ───────────────────────── what a click does ─────────────────────────
+const closeMenus = () => { state.rowMenu = null; state.drawerMenu = false; state.contactMenu = null; state.fileMenu = null; };
+const readForm = (root, f) => root.querySelectorAll('[data-f]').forEach((el) => { const path = el.dataset.f.split('.'); let o = f; while (path.length > 1) o = o[path.shift()]; o[path[0]] = el.type === 'checkbox' ? el.checked : el.value; });
+const formRoot = () => document.querySelector('[data-testid="customer-form"]');
+const askBrowser = (text, yes) => { state.confirm = { text, yes }; renderOverlays(); };
+const ACT = {
+  noop() {},
+  nav(id) { note(`“${id}” is another page — this prototype is the CRM's first page only.`); },
+  rail() { state.rail = !state.rail; renderSidebar(); },
+  setup() { note('The gear opens Messages setup — a separate page, not drawn here yet.'); },
+  csv() { note(`CSV downloads “clients-${state.tab}.csv” with the ${listRows().length} client${listRows().length === 1 ? '' : 's'} listed.`); },
+  'new-client'() { if (state.view !== 'clients') state.view = 'clients'; state.form = blankForm(null); renderMain(); },
+  view(id) { state.view = id; state.sel = null; state.form = null; state.merge = null; closeMenus(); renderMain(); },
+  'tile-all'() { state.tab = 'all'; refresh(); }, 'tile-quoting'() { state.tab = 'quoting'; refresh(); }, 'tile-owes'() { state.tab = 'owes'; refresh(); },
+  'tile-leads'() { ACT.view('leads'); },
+  tab(id) { state.tab = id; if (id !== 'attention') state.shown = 15; refresh(); },
+  'search-clear'() { state.q = ''; state.shown = 15; const s = document.getElementById('search'); s.value = ''; document.getElementById('search-clear').style.display = 'none'; refreshList(); },
+  more() { state.shown += 15; renderTable(); },
+  'archive-link'() { note('“Archive” opens the Archive page on its Clients tab — another page.'); },
+  row(id) { closeMenus(); state.sel = id; renderTable(); renderOverlays(); },
+  'row-menu'(id) { state.rowMenu = id; renderTable(); },
+  'menu-close'() { closeMenus(); renderTable(); renderOverlays(); },
+  'open-client'(id) { const c = byId(id); closeMenus(); renderTable(); renderOverlays(); note(`“Open client” goes to ${c ? c.name + "'s" : 'the'} client page — the next page to draw.`); },
+  'drawer-close'() { state.sel = null; closeMenus(); renderOverlays(); },
+  'dialog-close'() { if (state.contact) state.contact = null; else if (state.merge) state.merge = null; else state.form = null; renderOverlays(); },
+  'drawer-menu'() { state.drawerMenu = true; renderOverlays(); },
+  'drawer-call'() { const c = byId(state.sel); if (c.phone) note(`Call dials ${c.phone} on this device.`); else say('No mobile on file'); },
+  'drawer-sms'() { note('SMS opens the message box here in the panel — not drawn yet.'); },
+  'drawer-email'() { note('Email opens the message box here in the panel — not drawn yet.'); },
+  'drawer-quote'() { note(`New quote starts a quote for ${byId(state.sel).name} in the quote editor.`); },
+  dial(id) { note(`Dials ${id} on this device.`); }, mailto(id) { note(`Starts an email to ${id} in this device's mail app.`); },
+  'open-record'(id) { note(`Opens ${id}.`); }, 'open-job'() { note('Opens the job.'); },
+  'file-open'(id) { closeMenus(); renderOverlays(); note('Opens the file in a new tab.'); }, 'file-add'() { note('“+ Add file” opens this device’s file picker.'); },
+  'file-menu'(id) { state.fileMenu = id; renderOverlays(); }, 'file-rename'() { closeMenus(); renderOverlays(); note('Rename turns the file name into a box to type in.'); },
+  'file-delete'(id) { const c = byId(state.sel), a = c.files.find((x) => x.id === id); closeMenus(); askBrowser(`Delete “${a.name}”? It is removed from the quote, the job and the client. This cannot be undone.`, () => { c.files = c.files.filter((x) => x.id !== id); say('File deleted'); }); },
+  edit() { closeMenus(); state.form = blankForm(byId(state.sel)); renderOverlays(); },
+  merge() { closeMenus(); state.merge = { id: state.sel, pick: null, q: '' }; renderOverlays(); },
+  archive() { const c = byId(state.sel); closeMenus(); c.archived = true; c.archivedAt = 0; say(`${c.name} archived`); state.sel = null; refresh(); },
+  restore() { const c = byId(state.sel); c.archived = false; say(`${c.name} restored`); state.sel = null; refresh(); },
+  delete() { const c = byId(state.sel); askBrowser(`Delete ${c.name} forever? This can't be undone.`, () => { CLIENTS = CLIENTS.filter((x) => x.id !== c.id); say('Client deleted'); state.sel = null; refresh(); }); },
+  'confirm-no'() { state.confirm = null; renderOverlays(); }, 'confirm-yes'() { const y = state.confirm.yes; state.confirm = null; y(); renderOverlays(); },
+  // the form
+  'f-kind'(id) { readForm(formRoot(), state.form); state.form.kind = id; renderOverlays(); }, 'f-source'(id) { readForm(formRoot(), state.form); state.form.source = id; renderOverlays(); },
+  'f-more'() { readForm(formRoot(), state.form); state.form.more = !state.form.more; renderOverlays(); },
+  'f-contact-add'() { readForm(formRoot(), state.form); state.form.contacts.push({ name: '', role: 'other', phone: '', email: '', send_quotes: false, send_invoices: false }); renderOverlays(); },
+  'f-contact-remove'(id) { readForm(formRoot(), state.form); state.form.contacts.splice(Number(id), 1); renderOverlays(); },
+  'f-save'() {
+    const f = state.form; readForm(formRoot(), f); if (!f.name.trim()) { say('Name is required'); return; }
+    const vals = { name: f.name.trim(), phone: f.phone.trim(), email: f.email.trim(), address: f.address.trim(), suburb: (/,\s*([^,]+?)\s+[A-Z]{2,3}\s+\d{4}$/.exec(f.address.trim()) || [])[1], kind: f.kind, source: f.source, preferred: f.preferred, company: f.company.trim(), tags: f.tags.split(',').map((x) => x.trim()).filter(Boolean), notes: f.notes, contacts: f.contacts.filter((x) => (x.name || '').trim()).map((x, i) => ({ id: x.id || `n${Date.now()}${i}`, ...x })) };
+    if (f.id) { const c = byId(f.id); Object.assign(c, vals, { suburb: vals.suburb || c.suburb }); state.form = null; withStats(); say('Details saved'); refresh(); }
+    else { const c = { id: `n${Date.now()}`, created: 0, ...vals }; CLIENTS.unshift(c); withStats(); state.form = null; state.sel = c.id; state.tab = 'all'; say(`${c.name} added`); refresh(); }
+  },
+  // merge
+  'merge-pick'(id) { state.merge.pick = id; state.merge.q = document.getElementById('merge-search').value; renderOverlays(); },
+  'merge-go'() { const keep = byId(state.merge.id), gone = byId(state.merge.pick); const moved = { estimates: (gone.est || []).length, invoices: (gone.inv || []).length, projects: (gone.jobs || []).length, messages: (gone.msgs || []).length };
+    ['est', 'inv', 'jobs', 'msgs', 'act', 'rem', 'runs', 'files'].forEach((k) => { if ((gone[k] || []).length) keep[k] = [...(keep[k] || []), ...gone[k]]; }); ['phone', 'email', 'address', 'suburb', 'company'].forEach((k) => { if (!keep[k] && gone[k]) keep[k] = gone[k]; }); keep.tags = [...new Set([...(keep.tags || []), ...(gone.tags || [])])];
+    CLIENTS = CLIENTS.filter((x) => x.id !== gone.id); withStats(); state.merge = null; state.sel = null;
+    say(`Merged · ${Object.entries(moved).filter(([, v]) => v > 0).map(([k, v]) => `${v} ${k}`).join(', ') || 'no records to move'}`); refresh(); },
+  // contacts on the drawer
+  'contact-add'() { state.contact = { id: null, f: { name: '', role: 'other', phone: '', email: '', notes: '', send_quotes: false, send_invoices: false } }; renderOverlays(); },
+  'contact-menu'(id) { state.contactMenu = state.contactMenu === id ? null : id; renderOverlays(); },
+  'contact-edit'(id) { const x = byId(state.sel).contacts.find((k) => k.id === id); closeMenus(); state.contact = { id, f: { ...x } }; renderOverlays(); },
+  'contact-remove'(id) { const c = byId(state.sel), x = c.contacts.find((k) => k.id === id); closeMenus(); renderOverlays(); askBrowser(`Remove ${x.name} from ${c.name}? Past emails to them stay in the timeline.`, () => { c.contacts = c.contacts.filter((k) => k.id !== id); state.contact = null; say(`${x.name} removed`); }); },
+  'cm-save'() { const e = state.contact, c = byId(state.sel); readForm(document.querySelector('[data-testid="contact-editor"]'), e.f); const f = e.f;
+    const err = !f.name.trim() ? 'Every contact needs a name' : f.email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(f.email.trim()) ? "That email doesn't look right" : (f.send_quotes || f.send_invoices) && !f.email ? 'To receive quotes or invoices they need an email address' : null;
+    if (err) { e.err = err; renderOverlays(); return; }
+    c.contacts = [...(c.contacts || []).filter((k) => k.id !== e.id), { ...f, id: e.id || `k${Date.now()}` }]; state.contact = null; say(e.id ? 'Contact saved' : 'Contact added'); renderOverlays(); },
+};
+function refreshList() { renderTabs(); renderTable(); }
+function refresh() { withStats(); if (state.view !== 'clients') { renderMain(); return; } const sub = document.querySelector('[data-testid="crm-page-sub"]'), sm = summary(); if (sub) sub.textContent = `${sm.clients} client${sm.clients === 1 ? '' : 's'} · ${sm.new_leads} new lead${sm.new_leads === 1 ? '' : 's'} · ${sm.unread} unread`;
+  const b = document.querySelector('[data-testid="crm-badge-clients"]'); if (b) b.textContent = sm.clients; renderTiles(); refreshList(); renderOverlays(); }
+
+document.addEventListener('click', (e) => {
+  const el = e.target.closest('[data-a]'); if (!el || el.disabled) return;
+  if (el.tagName === 'LABEL' && e.target.tagName === 'INPUT') return;   // the radio's own click re-fires on the label
+  const fn = ACT[el.dataset.a]; if (fn) fn(el.dataset.id);
+});
+document.addEventListener('change', (e) => { if (e.target.dataset && e.target.dataset.c === 'sort') { state.sort = e.target.value; renderTable(); } });
+let dupeTimer = null;
+document.addEventListener('input', (e) => {
+  const el = e.target;
+  if (el.id === 'search') { state.q = el.value; state.shown = 15; document.getElementById('search-clear').style.display = state.q ? '' : 'none'; refreshList(); return; }
+  if (el.id === 'merge-search') { const m = state.merge; m.q = el.value; const keep = byId(m.id), cands = mergeCands(keep); const tmp = document.createElement('div'); tmp.innerHTML = mergeDialog(m); document.getElementById('merge-extra').innerHTML = tmp.querySelector('#merge-extra').innerHTML; return; }
+  if (state.form && formRoot() && formRoot().contains(el) && ['name', 'phone', 'email'].includes(el.dataset.f)) {
+    if (el.dataset.f === 'name') document.getElementById('f-primary-name').textContent = el.value || 'This client';
+    clearTimeout(dupeTimer); dupeTimer = setTimeout(() => { if (!state.form || !formRoot()) return; readForm(formRoot(), state.form); document.getElementById('dupes').innerHTML = dupesHtml(state.form); }, 350);
+  }
+});
+document.addEventListener('keydown', (e) => { if (e.altKey && !e.ctrlKey && !e.metaKey && e.code === 'BracketLeft') { e.preventDefault(); ACT.rail(); } });
+function fitBar() { document.documentElement.style.setProperty('--pbar-h', document.querySelector('.pbar').offsetHeight + 'px'); }
+window.addEventListener('resize', fitBar); fitBar();
+renderSidebar(); renderMain();
+</script>
+</body>
+</html>
