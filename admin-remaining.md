@@ -436,6 +436,14 @@ Josh: "check". Emergent finished at 12:47 UTC and is stopped. App `main` is stil
 - **Found on the way — the whole suite in one run is not reliable.** Emergent ran every test file in one go, twice, beyond the brief: about 237 failed-or-errored lines in a run, a different set each time, **before and after** the repairs (so not caused by them). Files run by name pass. So "tests pass" in every round's report means the files named for that round, not the whole app in one run. Not looked into further; a "make the whole suite run clean" piece of work is Josh's call (it ties to his older open item on lighter test runs).
 - The whole-suite run also rewrote three files under Emergent's `memory/`; it restored them and committed none.
 
+### 7 Dec — fault found: the invoice never shows the logo (`invoice-logo-message.md` — DRAFT, NOT SENT)
+
+Josh, 7 Dec: "I think the invoice isn't loading the logo, it's just the business name."
+
+- **Cause, from the code (`3bb3f49`, read-only; his account not looked at):** the invoice's client document carries `business_profile.logo_url`, but no invoice header draws it — on screen `components/invoice/v2/InvoiceDoc.tsx` (the builder's Client view and the client's online invoice), the PDF `services/pdf.py` `render_invoice_pdf`, and the credit note PDF `render_credit_note_pdf`. The online invoice's top bar (`app/invoice/[token].tsx`) always draws a plain purple square. The quote draws the logo in all three places.
+- **Draft:** `invoice-logo-message.md` — the invoice gets the logo the quote shows, same place and size; credit note PDF included; emails not touched. No prototype (nothing new designed — it copies the quote). One What's new Draft card.
+- **Waiting:** Josh's "send". Emergent's state is checked at that moment (one round at a time).
+
 ## On hold by your call (specs exist)
 
 - **Round 77 — Dashboard home diet** (`dashboard-diet-notes.md`): superseded — Rounds 85 and 86 took the dashboard's server time on production from 10,094 ms to 270 ms (25 Oct).
