@@ -503,6 +503,17 @@ Josh, 7 Dec: "don't worry about the variation, that's not your round." **Dropped
 - **Queue, each on Josh's "send":** B-090 (running) → the crew paint list fix (`crew-paint-once-message.md`) → the hand-typed-lines round (`custom-line-paint-message.md`; its prototype is already saved with Emergent). The crew fix goes first because the hand-typed round checks the crew's list.
 - A check-in every 20 minutes sends the next one when Emergent is idle and tells Josh. The crew chat's note says the admin chat is sending the crew fix.
 
+### 7 Dec 20:04 UTC — check: B-090 is built with Josh's correction; the crew paint fix sent
+
+- **B-090 built** (Emergent's report; GitHub `main` is still `3bb3f49`, so not read against the code here): commits `059a0d0` (Part 1 as first written), `3ff0b42` (the pill), `cdfb460` (Part 1 as changed by Josh, Parts 2 and 4), report and What's new card `118c7ac` (draft #47, 35 cards; card "A sent invoice stays as you sent it").
+  - Josh's own Mark as › Draft on a sent, unpaid invoice works; Lucy and the connector are refused by a guard inside `w_set_invoice_status` (the route cannot tell them from the screen, so the status event carries no `via`); every status change writes an event; an invoice that was ever sent is never rebuilt on open; Mark as › Sent keeps the first sent date.
+  - A variation on another live invoice of the quote (sent or draft) is not put on a draft nor listed; an untick is remembered on the invoice at each save; a send is refused when a variation line is already on another raised invoice; an invoice whose job is gone joins its quote's live job when opened.
+  - 8 new backend tests; six screen items passed at 1440 and 1024.
+- **Not proven, by its own account:** Lucy's refusal was checked in-process with the model faked, not on screen; `base_to_invoice` was not read directly and no run was made against the code before the round, so "the sums are the same as before" rests on hand figures for billable, invoiced and still-to-invoice; two Lucy test files (L4, L5) errored in one long combined run — L5 passes alone, L4 was not run alone; at 1024 the editor's pill is a dot with the word in its tooltip (the editor's existing narrow form).
+- **Existing rows:** two drafts that already both carry a variation — whichever is opened first gives it up.
+- **This chat's wording error, found by Emergent:** the refusal told the reader to "use Credit and re-issue", which only exists for an invoice with a payment. Corrected in the next message.
+- **Crew paint fix sent 7 Dec 20:04 UTC** — `crew-paint-once-message.md`, on Josh's "send"; accepted and queued; it also carries the one-sentence correction above. Hand-typed lines follows when it reports (the check-in handles it).
+
 ## On hold by your call (specs exist)
 
 - **Round 77 — Dashboard home diet** (`dashboard-diet-notes.md`): superseded — Rounds 85 and 86 took the dashboard's server time on production from 10,094 ms to 270 ms (25 Oct).

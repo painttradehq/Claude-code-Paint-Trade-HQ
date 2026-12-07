@@ -1,4 +1,4 @@
-# The crew sees the job page's paint — each product once, the job's colour wins — Josh said "send" 7 Dec ~19:55 UTC; QUEUED behind B-090 (one round at a time), not yet with Emergent
+# The crew sees the job page's paint — each product once, the job's colour wins — SENT to Emergent 7 Dec 20:04 UTC on Josh's "send" (after B-090 reported)
 
 Josh, 7 Dec, on the finding Emergent left alone (the crew's job screen lists a product twice when the colour typed on the job differs from the quote's): "need to fix this — the crew should always see what's in the project page because that's where things get updated. Or flag it, what you think?"
 
@@ -16,6 +16,11 @@ Josh, 7 Dec, on the finding Emergent left alone (the crew's job screen lists a p
 2. **The job's colour wins.** Where the colour of a job's row was typed on the job page, the crew sees that colour for that product everywhere on the job screen — in the paint list and beside each line that uses the product.
 3. **A product with two colours on the quote** (walls one colour, a feature wall another) keeps each line's own colour from the quote until someone types a colour on the job's row; then that typed text is what shows.
 4. **No screen is redrawn** — the same list and lines, with one answer.
+
+## Added when sent (7 Dec 20:04 UTC)
+
+- **One sentence from B-090**, as the round's Part 2: Emergent's B-090 report pointed out that "Credit and re-issue" only exists for an invoice with a payment (confirmed in `routes/invoices.py`, `credit_reissue`: "Only invoices with a payment can be credited and re-issued"), so this chat's refusal sentence for Lucy and the connector sent the reader somewhere that refuses. It now reads: "{number} has been sent, so it can't be set back to Draft from here. You can do that yourself in Invoices › Mark as › Draft." The rule is not changed.
+- The message also tells Emergent the hand-typed-lines brief comes after this round, and to build nothing for it yet. The text below is the brief as drafted; the sent one has those two additions.
 
 ---
 
