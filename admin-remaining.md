@@ -495,6 +495,12 @@ Josh's bug list of 26 Nov, given 7 Dec with "please check before fixing them".
 
 Josh, 7 Dec: "don't worry about the variation, that's not your round." **Dropped here:** this chat does not ask about, design or send anything for the existing $320 variations (plus GST or including; INV-0016). The earlier "his call, open" lines about them in these notes are closed for this chat. B-090's own variation rules (one invoice at a time, an untick stays) are unaffected — they are part of the round already sent.
 
+### 7 Dec ~19:55 UTC — Josh: "send" (the crew paint list fix); queued behind B-090
+
+- Emergent was still running B-090 (on-screen testing; the correction is in as commit `cdfb460`, "B-090 Part 1 as changed by Josh"), so nothing was sent — one round at a time.
+- **Queue, each on Josh's "send":** B-090 (running) → the crew paint list fix (`crew-paint-once-message.md`) → the hand-typed-lines round (`custom-line-paint-message.md`; its prototype is already saved with Emergent). The crew fix goes first because the hand-typed round checks the crew's list.
+- A check-in every 20 minutes sends the next one when Emergent is idle and tells Josh. The crew chat's note says the admin chat is sending the crew fix.
+
 ## On hold by your call (specs exist)
 
 - **Round 77 — Dashboard home diet** (`dashboard-diet-notes.md`): superseded — Rounds 85 and 86 took the dashboard's server time on production from 10,094 ms to 270 ms (25 Oct).

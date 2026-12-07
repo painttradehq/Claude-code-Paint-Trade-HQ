@@ -17,4 +17,6 @@ Emergent's testing agent saw it and changed nothing: **when a colour typed on th
 
 Cause, from the code (`routes/projects.py`, the crew job read): the list takes the job's rows, then the quote's products that are not already there — matched by product **and colour** (`material_id|colour`). A different colour on the two sides is read as two products. It was built this way before today's round; keeping a colour typed on the job makes it easier to reach.
 
-Emergent's own suggestion (not taken, not sent by this chat): list each product once, using the job's own row when it has one.
+**Update, 7 Dec ~19:55 UTC — Josh has decided it and told the admin chat to send the fix:** "the crew should always see what's in the project page because that's where things get updated." The admin chat sends `crew-paint-once-message.md` as its own small round once B-090 reports — **please do not send a second fix for it.** It changes only the server reads in `routes/projects.py` (the crew job read, `_crew_areas_and_products`, `_crew_scope`); nothing under `app/employee/*` or `components/crew/*`, and what the crew app receives keeps its shape:
+- the paint list shows each product once — the job's own row; a product from the quote only when the job has no row for it;
+- beside each line (job screen and Scope), the colour is the one typed on the job page when there is one, otherwise the quote's.

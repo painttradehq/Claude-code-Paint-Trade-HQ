@@ -1,4 +1,4 @@
-# The crew sees the job page's paint — each product once, the job's colour wins — DRAFT, NOT SENT (waits for Josh's "send")
+# The crew sees the job page's paint — each product once, the job's colour wins — Josh said "send" 7 Dec ~19:55 UTC; QUEUED behind B-090 (one round at a time), not yet with Emergent
 
 Josh, 7 Dec, on the finding Emergent left alone (the crew's job screen lists a product twice when the colour typed on the job differs from the quote's): "need to fix this — the crew should always see what's in the project page because that's where things get updated. Or flag it, what you think?"
 
