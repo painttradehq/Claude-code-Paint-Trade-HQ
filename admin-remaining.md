@@ -2,6 +2,8 @@
 
 Everything the admin chat has specced so far is built, except the items below. Order is a suggestion; Josh decides. One round at a time across both chats.
 
+**Standing rule from Josh, 7 Dec 2026 (his words): "note that the app and the account is live so don't change anything major without asking."** The app and his account are in live use. Read by this chat as: nothing major — anything that changes how money, invoices, quotes, jobs, crew screens or stored records behave, removes or renames something he uses, or touches existing records — goes to Emergent without first being put to him in plain words and getting his answer; a recommendation is not his answer, and a bare "send" after a question with two options is checked, not assumed (the B-090 strict rule, 7 Dec, was taken that way and had to be corrected). Small faults he has reported and said to fix still go on his "send". No backfill, no rewriting of stored rows, no test on his account — as before. Publishing stays his click.
+
 **Order set by Josh, 10 Nov:** Fix Round I (sent) → Round 92 → Rounds 93 + 94 → Rounds 95, 96, 97 (prototypes first) → **as of 11 Nov:** everything through **Round 97 is built and on GitHub `main` (`5e16d97`)**: Fix I, 92, 93 + 94, 95, 98 (published), the 98 fix, 96 and 97 with the Review & Send change (not yet published). **Emergent is out of credit**; the only open step is the **Publish** click. After that: Fix Round J, the sign-in for every business → the rest. This chat has push rights on the app repo (checked 11 Nov) and can write code there when needed; deploys still go through Emergent's Publish.
 
 ## Ready now (a spec exists, waits for a word)
