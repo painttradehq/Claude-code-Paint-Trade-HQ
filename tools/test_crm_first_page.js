@@ -179,7 +179,9 @@ async function run(p, w, label) {
   {
     const p = await b.newPage({ viewport: { width: 1440, height: 900 } }); const errs = [];
     p.on('pageerror', (e) => errs.push(String(e))); p.on('console', (m) => { if (m.type() === 'error') errs.push(m.text()); });
-    await p.setContent('<!doctype html><html><body style="margin:0"><iframe id="v" sandbox="allow-scripts" style="border:0;width:100vw;height:100vh"></iframe></body></html>');
+    // the host page is served from a named address: a sandboxed srcdoc frame inside a blank page crashes this browser build
+    await p.route('http://viewer.test/**', (r) => r.fulfill({ contentType: 'text/html', body: '<!doctype html><html><body style="margin:0"><iframe id="v" sandbox="allow-scripts" style="border:0;width:100vw;height:100vh"></iframe></body></html>' }));
+    await p.goto('http://viewer.test/');
     await p.evaluate((html) => { document.getElementById('v').srcdoc = html; }, src); await p.waitForTimeout(900);
     const fr = p.frameLocator('#v');
     ok((await fr.locator('[data-testid^="customer-row-"]:not([data-testid^="customer-row-menu-"])').count()) === 15, 'viewer: the list draws');

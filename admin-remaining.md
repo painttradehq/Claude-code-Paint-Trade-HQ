@@ -470,6 +470,14 @@ Josh's bug list of 26 Nov, given 7 Dec with "please check before fixing them".
 - **The three older ones (26 Nov, before Fix Round K):** B-082 fixed going forward — an existing job clears its completed date on its next status save (by hand: On hold, then In progress); B-080 fixed going forward — old records covered by Part 4 of the draft; B-087 fixed going forward — the existing $320 variations need Josh's decision (were clients told $320 plus GST or including; has INV-0016 gone out).
 - **Waiting:** Josh's "send" and his word on the stricter rule; Emergent is on the paint round (one round at a time).
 
+### 7 Dec — hand-typed lines: prototype made (`custom-line-paint.html`, `custom-line-paint-message.md` — DRAFT, NOT SENT)
+
+- Josh's "fix" (7 Dec) read as yes to giving a hand-typed line a paint and colour picker; prototype first, its own round.
+- **Prototype:** `custom-line-paint.html` — the hand-typed line's panel (Today / Fixed) and where its paint then shows (the quote's Paint section, the client's Products and colours, the job). Checks `tools/test_custom_line_paint.js` — 74 of 74 at 1440, 1024 and in the locked-down viewer.
+- **Choices in it:** only a hand-typed line whose Kind is Labour; litres by hand only (no coats or measured area for Auto); no "Recommended for this item", no "Use this product and colour for all…"; switching the Kind away from Labour drops the paint; money does not move.
+- **Tests:** the viewer step in both prototype tests now serves its host page from a named address — a sandboxed frame inside a blank page crashes this session's browser build (`site_instance_impl.cc`, "Check failed: has_site_"); the app's viewer is not affected. `tools/test_crm_first_page.js` still 218 of 218.
+- **Waiting:** Josh to look at it; then his "send" and his upload of the file to Emergent's chat (after the paint round and B-090 — one round at a time).
+
 ## On hold by your call (specs exist)
 
 - **Round 77 — Dashboard home diet** (`dashboard-diet-notes.md`): superseded — Rounds 85 and 86 took the dashboard's server time on production from 10,094 ms to 270 ms (25 Oct).
