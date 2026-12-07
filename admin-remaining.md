@@ -522,6 +522,12 @@ Josh, 7 Dec: "don't worry about the variation, that's not your round." **Dropped
 - **Hand-typed-lines round sent 7 Dec 20:17 UTC** — `custom-line-paint-message.md`; accepted and queued; the message says the prototype is already saved with Emergent.
 - **Queue is empty after this.** No further check-in is set; the next read is on Josh's "check".
 
+### 7 Dec — Josh's screenshot of a job's "Paint for this job": the 3 Dec paint round is live
+
+- The card on his app shows **"Bring from the quote"** beside "+ Add paint" — that button came with the round of 3 Dec (`paint-everywhere-message.md`), so that round **is published**. This chat's line "nothing published since about 1–2 Dec" was out of date; how far past 3 Dec the live app is (4 Dec rounds, today's four) is not known from the picture.
+- The one row shown reads "4 × 10L · added by the tin" with no litres — the older shape of a row (a count of tins, `litres` empty); rows the current quote-to-job copy writes always carry litres. Its colour is filled in.
+- Josh's point stands: jobs have their paint rows on the job page, so the crew's list reads the job's row. The leftover this chat raised (a quote-only paint with two colours on an old, untouched job) is left alone — "Bring from the quote" on such a job covers it. Nothing sent for it.
+
 ## On hold by your call (specs exist)
 
 - **Round 77 — Dashboard home diet** (`dashboard-diet-notes.md`): superseded — Rounds 85 and 86 took the dashboard's server time on production from 10,094 ms to 270 ms (25 Oct).
