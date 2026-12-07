@@ -514,6 +514,14 @@ Josh, 7 Dec: "don't worry about the variation, that's not your round." **Dropped
 - **This chat's wording error, found by Emergent:** the refusal told the reader to "use Credit and re-issue", which only exists for an invoice with a payment. Corrected in the next message.
 - **Crew paint fix sent 7 Dec 20:04 UTC** — `crew-paint-once-message.md`, on Josh's "send"; accepted and queued; it also carries the one-sentence correction above. Hand-typed lines follows when it reports (the check-in handles it).
 
+### 7 Dec 20:17 UTC — check-in: the crew paint fix is built; the hand-typed-lines round sent
+
+- **Crew paint fix built** (Emergent's report; not on GitHub): `dd39123` (the crew's paint list has each product once; a colour typed on the job wins beside each line, job screen and Scope — `routes/projects.py` only, no crew file, same shape to the crew app), `d5ed325` (the refusal sentence without "Credit and re-issue"), report and What's new card `8c66d76` (draft #47, 36 cards). 3 new tests; 32 pass with the crew job, scope, paint and B-090 tests; the testing agent passed a crew member's phone at 390 and 360 wide. TS_ rows 0 left.
+- **What it tells us about the edges:** one product on two lines with two colours and a colour typed on the job → both lines show the typed colour (as briefed); a typed colour later emptied → the line falls back to the quote's colour, the list row has none (its own reading; no test).
+- **A gap this chat's brief left — NOT yet fixed, put to Josh:** a product that is only on the quote (the job has no row for it) and has **two colours** on the quote now shows in the crew's paint list as one row carrying the **first colour only**; before the fix it showed as two rows, one per colour. The lines beside it still show their own colours. Proposed: that row carries all its colours, joined the way a job's row is. Waits for his word.
+- **Hand-typed-lines round sent 7 Dec 20:17 UTC** — `custom-line-paint-message.md`; accepted and queued; the message says the prototype is already saved with Emergent.
+- **Queue is empty after this.** No further check-in is set; the next read is on Josh's "check".
+
 ## On hold by your call (specs exist)
 
 - **Round 77 — Dashboard home diet** (`dashboard-diet-notes.md`): superseded — Rounds 85 and 86 took the dashboard's server time on production from 10,094 ms to 270 ms (25 Oct).

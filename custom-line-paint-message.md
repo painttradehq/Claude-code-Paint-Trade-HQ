@@ -1,4 +1,4 @@
-# A hand-typed line can carry a paint and a colour — DRAFT, NOT SENT (waits for Josh to see the prototype and say "send")
+# A hand-typed line can carry a paint and a colour — SENT to Emergent 7 Dec 20:17 UTC on Josh's "send" (he had seen the prototype and uploaded it to Emergent himself; sent after the crew paint fix reported)
 
 Josh, 7 Dec: "I don't think the paints and the colours that are chosen in the library or manual in the estimates are coming into the live project." Asked whether a hand-typed line should get the same Product and Colour block as a Library line (prototype first, its own round): "fix".
 
@@ -30,7 +30,7 @@ Josh, 7 Dec: "I don't think the paints and the colours that are chosen in the li
 
 **Josh's rules, first:** no test runs on his account — not signed in to, not read, not written; every database read carries the TS_ business's own filter; seed only through the dry-run server; TS_ rows only, removed after; nothing leaves.
 
-From the admin chat, on Josh's word. One round, two commits in this order, one report at the end. Josh uploads `custom-line-paint.html` with this message — save it as `memory/specs/admin/custom-line-paint.html` and build the panel as it shows. **If the file is not with you yet, wait for it.** It is not an answer to any open point of yours or to your "next action items"; change nothing for those.
+From the admin chat, on Josh's word. One round, two commits in this order, one report at the end. **The prototype is already with you** — `memory/specs/admin/custom-line-paint.html`, which Josh uploaded on 7 Dec; build the panel as it shows. It is not an answer to any open point of yours or to your "next action items"; change nothing for those.
 
 Josh: "The paints and the colours that are chosen in the library **or manual** in the estimates are not coming into the live project."
 
