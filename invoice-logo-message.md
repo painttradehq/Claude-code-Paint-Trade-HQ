@@ -1,4 +1,4 @@
-# The invoice never shows the logo — only the business name — DRAFT, NOT SENT (waits for Josh's "send")
+# The invoice never shows the logo — only the business name — SENT to Emergent 7 Dec 10:45 UTC on Josh's "send"
 
 Josh, 7 Dec: "I think the invoice isn't loading the logo, it's just the business name."
 
@@ -29,7 +29,7 @@ No prototype: nothing new is designed — the invoice gets the logo the quote al
 
 **Josh's rules, first:** no test runs on his account — not signed in to, not read, not written; every database read carries the TS_ business's own filter; seed only through the dry-run server; TS_ rows only, removed after; nothing leaves.
 
-From the admin chat, on Josh's word. A small fix of its own, one commit, one report at the end. It is not an answer to any open point of yours or to your "next action items"; change nothing for those.
+From the admin chat, on Josh's word. A small fix of its own, one commit, one report at the end. No file is coming with it. It is not an answer to any open point of yours or to your "next action items"; change nothing for those.
 
 Josh: "The invoice isn't loading the logo, it's just the business name."
 
