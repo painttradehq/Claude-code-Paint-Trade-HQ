@@ -1,4 +1,4 @@
-# The job's paint follows the quote — DRAFT, NOT SENT (waits for Josh's "send", and for the invoice-logo round to report)
+# The job's paint follows the quote — SENT to Emergent 7 Dec 11:27 UTC on Josh's "fix" (after the invoice-logo round reported)
 
 Josh, 7 Dec: "I don't think the paints and the colours that are chosen in the library or manual in the estimates are coming into the live project. Please check and fix."
 
@@ -44,7 +44,7 @@ Josh, 7 Dec: "I don't think the paints and the colours that are chosen in the li
 
 **Josh's rules, first:** no test runs on his account — not signed in to, not read, not written; every database read carries the TS_ business's own filter; seed only through the dry-run server; TS_ rows only, removed after; nothing leaves.
 
-From the admin chat, on Josh's word. One round, one commit, one report at the end. No file is coming with it. It is not an answer to any open point of yours or to your "next action items"; change nothing for those.
+From the admin chat, on Josh's word. One round, one commit, one report at the end. No file is coming with it. It is not an answer to any open point of yours or to your "next action items" (the logo width in the top bar included); change nothing for those.
 
 Josh: "I don't think the paints and the colours that are chosen in the estimates are coming into the live project. Please check and fix."
 

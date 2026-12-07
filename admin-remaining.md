@@ -452,7 +452,23 @@ Josh, 7 Dec: "I don't think the paints and the colours that are chosen in the li
 - **Still not coming through, even with that round:** a product picked on the quote after the job exists (needs the button); a colour changed later (never reaches a row already on the job; on an accepted quote a colour change is refused without Reset to draft); a hand-typed line (it has no product picker or colour box at all); jobs made before the round (no backfill — the button).
 - **Draft:** `paint-follows-quote-message.md` — the job's paint is brought in step with its quote by itself: on every save of an accepted quote with a job and at every acceptance; adds missing products and updates colours not typed on the job; never changes litres, tins or cost; removes nothing; not while the quote is in Draft; no backfill; message alone (no screen changes); one What's new Draft card.
 - **Put to Josh:** hand-typed lines — give them the same Product and colour block as a Library line (needs a prototype), or leave them as words.
-- **Waiting:** Josh's "send", and Emergent to report the invoice-logo round first (one round at a time).
+- **Sent 7 Dec 11:27 UTC on Josh's "fix"** — after the invoice-logo round had reported and Emergent was idle; accepted and queued; message alone. **Next "check":** its report `memory/reports/paint-follows-quote-report.md` and the commit against the brief. Hand-typed lines: Josh's "fix" read as yes — prototype first, its own round.
+
+### 7 Dec ~11:25 UTC — check: the invoice logo fix is built (Emergent's report; not on GitHub yet)
+
+- Fix `01453db`, report and What's new card `76f83a7` (draft #47, now 33 cards). Emergent reports: the editor's Client view, the online invoice (top bar and document), the invoice PDF and the credit note PDF draw the logo; no logo → the square and the name as before; a logo still being moved → nothing drawn; all three credit-note callers already passed the logo; 2 new backend tests pass; screens passed at 1440, 1024 and phone width; TS_ rows 0 left. **Not read against the code here** — it is not on GitHub.
+- **One point Emergent raises:** on a phone a wide logo fills most of the online invoice's top bar (270 of 390 px) and the business name beside it wraps onto three lines — the same rule the quote's page has. A width limit on the bar's logo on both pages would be a small follow-up; Josh's call.
+
+### 7 Dec — B-090 checked: a sent invoice went back to Draft and pulled in every variation (`b090-sent-invoice-message.md` — DRAFT, NOT SENT)
+
+Josh's bug list of 26 Nov, given 7 Dec with "please check before fixing them".
+
+- **What can move a sent invoice to Draft (code `3bb3f49`; his account not looked at):** only the status route with `draft` — from the Invoices list's Mark as › Draft, or from Lucy / the connector's tool `set_invoice_status`. It refuses only when a payment is recorded and writes no event, so the invoice keeps no trace. **Approving a variation writes to no invoice** — `draft_invoice_id` is worked out on read and pointed at INV-0014 because it was already a draft carrying the line.
+- **Why it pulled in all five variations:** a draft milestone / balance invoice is rebuilt on every open with every "open" variation; a variation on another **draft** still counts as open, so two drafts both take it; the rebuild ignores an untick, so it comes back on reload.
+- **Also:** the editor's pill reads "Overdue" on a draft with an old sent date.
+- **Draft:** a sent invoice cannot go back to Draft by anyone (Credit and re-issue is the way); every status change is written on the invoice; an ever-sent invoice is never rebuilt; a variation goes to one invoice at a time; an untick stays; a send is refused when a variation line is already on another raised invoice; the editor's pill matches; an invoice pointing at a deleted job is re-pointed when opened (B-080, old records). No prototype, no backfill; one What's new Draft card.
+- **The three older ones (26 Nov, before Fix Round K):** B-082 fixed going forward — an existing job clears its completed date on its next status save (by hand: On hold, then In progress); B-080 fixed going forward — old records covered by Part 4 of the draft; B-087 fixed going forward — the existing $320 variations need Josh's decision (were clients told $320 plus GST or including; has INV-0016 gone out).
+- **Waiting:** Josh's "send" and his word on the stricter rule; Emergent is on the paint round (one round at a time).
 
 ## On hold by your call (specs exist)
 
