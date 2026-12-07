@@ -491,6 +491,10 @@ Josh's bug list of 26 Nov, given 7 Dec with "please check before fixing them".
 - **Seen in Emergent's log:** Josh uploaded `custom-line-paint.html` to its chat at 19:43 UTC; Emergent saved it as `memory/specs/admin/custom-line-paint.html` and is waiting for the brief. The check-in set for after B-090 sends that brief.
 - **The crew's double listing — Josh: "need to fix this, the crew should always see what's in the project page … or flag it, what you think?"** This chat's view: fix, no flag. Draft `crew-paint-once-message.md` — the crew's paint list shows each product once (the job's row; a quote product only when the job has no row for it), and a colour typed on the job page is what the crew sees for that product, in the list and beside each line (job screen and Scope). Server reads in `routes/projects.py` only; no crew file. Waits for Josh's "send"; the crew chat's note is updated when it goes.
 
+### 7 Dec — the $320 variations (B-087) are not this chat's round
+
+Josh, 7 Dec: "don't worry about the variation, that's not your round." **Dropped here:** this chat does not ask about, design or send anything for the existing $320 variations (plus GST or including; INV-0016). The earlier "his call, open" lines about them in these notes are closed for this chat. B-090's own variation rules (one invoice at a time, an untick stays) are unaffected — they are part of the round already sent.
+
 ## On hold by your call (specs exist)
 
 - **Round 77 — Dashboard home diet** (`dashboard-diet-notes.md`): superseded — Rounds 85 and 86 took the dashboard's server time on production from 10,094 ms to 270 ms (25 Oct).
