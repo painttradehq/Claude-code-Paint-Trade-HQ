@@ -478,6 +478,13 @@ Josh's bug list of 26 Nov, given 7 Dec with "please check before fixing them".
 - **Tests:** the viewer step in both prototype tests now serves its host page from a named address — a sandboxed frame inside a blank page crashes this session's browser build (`site_instance_impl.cc`, "Check failed: has_site_"); the app's viewer is not affected. `tools/test_crm_first_page.js` still 218 of 218.
 - **Waiting:** Josh to look at it; then his "send" and his upload of the file to Emergent's chat (after the paint round and B-090 — one round at a time).
 
+### 7 Dec 19:44 UTC — check: the paint round is built; B-090 sent on Josh's "send"
+
+- **"The job's paint follows the quote" is built** (Emergent's report; not on GitHub yet, so not read against the code here): fix `af4fb5f`, report and What's new card `88972e7` (draft #47, now 34 cards), two small lint follow-ups. A product picked on an accepted quote reaches the job with that save, never twice; a colour changed through Reset to draft reaches the job at the re-acceptance, with litres, tins and cost unchanged; nothing moves while the quote is in Draft; a colour or litres typed on the job are kept; "Bring from the quote" uses the same function and words both results; Job money unchanged by a no-litres row. 3 new backend tests (65 with the paint, reset, revise and job-money tests); screens at 1440 and 1024 — at 1024 the typed-colour-kept check was not read; the colour changes on the quote were driven through the save route, not typed in the editor. TS_ rows 0 left.
+- **Finding it left alone (crew screen):** when a colour typed on the job differs from the quote's colour for the same product, the crew's job screen lists the product twice (matched by product and colour). Written up for the crew chat: `crew-chat-note-paint-follows-quote.md`.
+- **B-090 sent 7 Dec 19:44 UTC** — `b090-sent-invoice-message.md`, message alone, accepted and queued; Emergent was idle before it. It carries the stricter rule (a sent invoice cannot go back to Draft by anyone); Josh said "send" without choosing between the two, after being told the stricter one was the recommendation. **Still open with Josh:** the existing $320 variations (B-087) — plus GST or including, and whether INV-0016 has gone out.
+- **Next in line, on the same "send":** the hand-typed-lines round (`custom-line-paint-message.md`) once B-090 reports — Josh uploads `custom-line-paint.html` to Emergent's chat for it.
+
 ## On hold by your call (specs exist)
 
 - **Round 77 — Dashboard home diet** (`dashboard-diet-notes.md`): superseded — Rounds 85 and 86 took the dashboard's server time on production from 10,094 ms to 270 ms (25 Oct).

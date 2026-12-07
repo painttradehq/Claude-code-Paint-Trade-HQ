@@ -1,4 +1,4 @@
-# B-090 — a sent invoice went back to Draft and pulled in every approved variation — DRAFT, NOT SENT (waits for Josh's "send")
+# B-090 — a sent invoice went back to Draft and pulled in every approved variation — SENT to Emergent 7 Dec 19:44 UTC on Josh's "send" (the stricter rule, as recommended; he raised no objection)
 
 Josh's bug list of 26 Nov, given to this chat 7 Dec ("please check before fixing them"): INV-0014 was sent on 19 Nov; on 26 Nov its stored status was Draft; being a draft it recalculated on open and pulled in all five approved variations, four of them already on the next invoice; unticking them saved but every reload added them back; "Record payment" was refused on a draft. "Not known: what moved INV-0014 back to draft."
 
@@ -46,7 +46,7 @@ Josh's bug list of 26 Nov, given to this chat 7 Dec ("please check before fixing
 
 **Josh's rules, first:** no test runs on his account — not signed in to, not read, not written; every database read carries the TS_ business's own filter; seed only through the dry-run server; TS_ rows only, removed after; nothing leaves.
 
-From the admin chat, on Josh's word. One round, three commits in this order, one report at the end. No file is coming with it. It is not an answer to any open point of yours or to your "next action items"; change nothing for those.
+From the admin chat, on Josh's word. One round, three commits in this order, one report at the end. No file is coming with it. It is not an answer to any open point of yours or to your "next action items" (the crew screen's double listing included); change nothing for those.
 
 **What happened on Josh's side:** an invoice sent on 19 Nov was a Draft a week later. As a draft it was rebuilt on open and took all five approved variations — four already on the next invoice. Unticking them saved, and every reload put them back. Nothing on the invoice said what had moved it.
 
