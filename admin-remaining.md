@@ -444,6 +444,16 @@ Josh, 7 Dec: "I think the invoice isn't loading the logo, it's just the business
 - **Draft:** `invoice-logo-message.md` — the invoice gets the logo the quote shows, same place and size; credit note PDF included; emails not touched. No prototype (nothing new designed — it copies the quote). One What's new Draft card.
 - **Sent 7 Dec 10:45 UTC on Josh's "send".** Emergent was idle before it (waiting for input since its 4 Dec report on the test repairs; nothing from the crew chat running); the message was accepted and queued. Message alone, no file. **Next "check":** read its report `memory/reports/invoice-logo-report.md` and the commit against the brief.
 
+### 7 Dec — checked: paints and colours from the quote onto the job (`paint-follows-quote-message.md` — DRAFT, NOT SENT)
+
+Josh, 7 Dec: "I don't think the paints and the colours that are chosen in the library or manual in the estimates are coming into the live project. Please check and fix."
+
+- **Read from the code (`3bb3f49`); his account not looked at; the live app cannot be reached from here.** A job's Paint rows are copied from the quote once, when the job is made (all three ways go through `write_quote_paint`). Since 3 Dec the copy takes every product picked on a Library line with its colour — built and on GitHub, **Publish not reported**, so the live app would still copy only products whose line gives litres.
+- **Still not coming through, even with that round:** a product picked on the quote after the job exists (needs the button); a colour changed later (never reaches a row already on the job; on an accepted quote a colour change is refused without Reset to draft); a hand-typed line (it has no product picker or colour box at all); jobs made before the round (no backfill — the button).
+- **Draft:** `paint-follows-quote-message.md` — the job's paint is brought in step with its quote by itself: on every save of an accepted quote with a job and at every acceptance; adds missing products and updates colours not typed on the job; never changes litres, tins or cost; removes nothing; not while the quote is in Draft; no backfill; message alone (no screen changes); one What's new Draft card.
+- **Put to Josh:** hand-typed lines — give them the same Product and colour block as a Library line (needs a prototype), or leave them as words.
+- **Waiting:** Josh's "send", and Emergent to report the invoice-logo round first (one round at a time).
+
 ## On hold by your call (specs exist)
 
 - **Round 77 — Dashboard home diet** (`dashboard-diet-notes.md`): superseded — Rounds 85 and 86 took the dashboard's server time on production from 10,094 ms to 270 ms (25 Oct).
