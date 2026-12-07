@@ -485,6 +485,12 @@ Josh's bug list of 26 Nov, given 7 Dec with "please check before fixing them".
 - **B-090 sent 7 Dec 19:44 UTC** — `b090-sent-invoice-message.md`, message alone, accepted and queued; Emergent was idle before it. It carries the stricter rule (a sent invoice cannot go back to Draft by anyone); Josh said "send" without choosing between the two, after being told the stricter one was the recommendation. **Still open with Josh:** the existing $320 variations (B-087) — plus GST or including, and whether INV-0016 has gone out.
 - **Next in line, on the same "send":** the hand-typed-lines round (`custom-line-paint-message.md`) once B-090 reports — Josh uploads `custom-line-paint.html` to Emergent's chat for it.
 
+### 7 Dec 19:51 UTC — B-090 corrected on Josh's word; the crew's double listing drafted (`crew-paint-once-message.md` — DRAFT, NOT SENT)
+
+- **Josh: "I want the Mark as Draft."** Correction sent 7 Dec 19:51 UTC while Emergent was mid-round (Part 1 with the stricter rule already committed there): the admin's own Mark as › Draft on a sent invoice stays; only Lucy and the connector are refused; the status event and "never rebuilt once sent" stay. Written into `b090-sent-invoice-message.md`.
+- **Seen in Emergent's log:** Josh uploaded `custom-line-paint.html` to its chat at 19:43 UTC; Emergent saved it as `memory/specs/admin/custom-line-paint.html` and is waiting for the brief. The check-in set for after B-090 sends that brief.
+- **The crew's double listing — Josh: "need to fix this, the crew should always see what's in the project page … or flag it, what you think?"** This chat's view: fix, no flag. Draft `crew-paint-once-message.md` — the crew's paint list shows each product once (the job's row; a quote product only when the job has no row for it), and a colour typed on the job page is what the crew sees for that product, in the list and beside each line (job screen and Scope). Server reads in `routes/projects.py` only; no crew file. Waits for Josh's "send"; the crew chat's note is updated when it goes.
+
 ## On hold by your call (specs exist)
 
 - **Round 77 — Dashboard home diet** (`dashboard-diet-notes.md`): superseded — Rounds 85 and 86 took the dashboard's server time on production from 10,094 ms to 270 ms (25 Oct).

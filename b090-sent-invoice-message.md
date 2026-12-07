@@ -38,6 +38,10 @@ Josh's bug list of 26 Nov, given to this chat 7 Dec ("please check before fixing
 5. **Lucy's and the connector's own code is not touched** — the rule lives in the route they call; they relay its sentence.
 6. **No prototype:** no screen is redrawn — a refusal sentence, an untick that stays, a pill that matches.
 
+## Correction sent 7 Dec 19:51 UTC — Josh: "I want the Mark as Draft"
+
+Sent to Emergent while B-090 was being built (its Part 1 with the stricter rule was already committed). **Part 1, point 1 now reads:** the signed-in admin's own Mark as › Draft on a sent, unpaid invoice works as before the round; Lucy and the connector's `set_invoice_status` is refused for a sent invoice — "{number} has been sent, so it can't be set back to Draft from here. You can do that yourself in Invoices › Mark as › Draft, or use Credit and re-issue." If the route cannot tell them apart, the one change allowed in the connector's file is a guard inside `w_set_invoice_status`. Unchanged: the status event, and an invoice that was ever sent is never rebuilt on open — so a sent invoice Josh marks Draft keeps its lines and total. The What's new card becomes "A sent invoice stays as you sent it". The message below is the brief as first sent.
+
 ---
 
 ## The message for Emergent
