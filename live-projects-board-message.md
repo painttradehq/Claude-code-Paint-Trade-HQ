@@ -1,4 +1,4 @@
-# Live Projects: a job starts on its date, and moves to Invoiced when its last invoice is sent — READY, goes when the Material line fix reports (Josh: "send", start "yes", past dates "a")
+# Live Projects: a job starts on its date, and moves to Invoiced when its last invoice is sent — SENT to Emergent 8 Dec 01:07 UTC (Josh: "send", start "yes", past dates "a")
 
 One board round made of the two drafts `job-moves-to-invoiced-message.md` (Part 2 here) and `job-starts-on-its-date-message.md` (Part 1 here). Their "what the code shows" and "choices" sections stand.
 
@@ -15,6 +15,8 @@ Josh's words, 8 Dec:
 # Live Projects: a job starts on its date, and moves to Invoiced when its last invoice is sent
 
 **Josh's rules, first:** no test runs on his account — not signed in to, not read, not written; every database read carries the TS_ business's own filter; seed only through the dry-run server; TS_ rows only, removed after; nothing leaves. The app and his account are live.
+
+**After the slip in the Material round:** every seed and every run starts by checking the dry-run address is set, and stops if it is not — as you wrote in that report.
 
 From the admin chat, on Josh's word. One round, two commits in this order, one report at the end. No prototype — nothing new is drawn. It is not an answer to any open point of yours or to your "next action items"; change nothing for those.
 
