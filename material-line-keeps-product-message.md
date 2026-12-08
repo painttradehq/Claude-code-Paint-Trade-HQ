@@ -1,4 +1,4 @@
-# A hand-typed Material line keeps its product — DRAFT, not sent (waits for Josh's "send")
+# A hand-typed Material line keeps its product — SENT to Emergent 8 Dec 00:43 UTC on Josh's "send"
 
 Found on Josh's "check", 8 Dec, reading the app code on GitHub at `8bba307` against the 7 Dec brief (`custom-line-paint-message.md`). **The fault is in my brief, not in Emergent's build** — Emergent built what the brief said.
 

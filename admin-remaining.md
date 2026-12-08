@@ -559,6 +559,14 @@ His account is not read from here (his rule; and the live app is not reachable).
 - **Drafted, NOT sent:** `job-moves-to-invoiced-message.md` — a Done job with nothing left to invoice moves to Invoiced by itself (checked when an invoice leaves Draft, and when a job becomes Done); Done stays by hand; forward only; no backfill (Emma's and Liz Vagg's jobs by hand: Mark as › Invoiced); Past and the automatic start not touched. Waits for Josh's "send".
 - **Still open with Josh:** the automatic start on the start date (his 12 Nov pick was a nudge + Start job button; no answer yet — not in any draft); the Material line fix (`material-line-keeps-product-message.md`) waits for "send".
 
+### 8 Dec 00:43 UTC — Josh: start date "yes"; Past "only the paid in full … then 30 days starts"; "send"
+
+- **Past:** only once paid in full, then the 30 days — that is what the code does today (`paid_in_full_at` + `RETIRE_DAYS`). Nothing to build.
+- **Material line fix SENT 8 Dec 00:43 UTC** (`material-line-keeps-product-message.md`) — accepted and queued.
+- **Queue, in this order, one at a time:** the Material fix (running) → the Invoiced round (`job-moves-to-invoiced-message.md`, covered by this "send") → the automatic start (`job-starts-on-its-date-message.md`).
+- **Automatic start — Josh's "yes" is the decision; one point is open and put to him:** a job whose start date has already passed (quote accepted late, or already past when this goes live): (a) only on the day, past dates keep today's nudge — this chat's recommendation, the draft is written for it; (b) today or earlier, the old behaviour — every such job in every business starts at the first run. **Not sent until he says which.** If his answer is in before the Invoiced round goes, the two go as one board round.
+- A check-in is set to send the next round when Emergent reports.
+
 ## On hold by your call (specs exist)
 
 - **Round 77 — Dashboard home diet** (`dashboard-diet-notes.md`): superseded — Rounds 85 and 86 took the dashboard's server time on production from 10,094 ms to 270 ms (25 Oct).
