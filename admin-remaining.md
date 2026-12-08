@@ -553,6 +553,12 @@ His account is not read from here (his rule; and the live app is not reachable).
 
 **Put to Josh, not sent:** (a) Invoiced moves by itself when a Done job has nothing left to invoice (and a job marked Done that is already fully invoiced goes on to Invoiced); (b) automatic start on the start date — turning his 12 Nov pick around; (c) Past — on Finalised / completion report sent: whether a job may go to Past while money is still owed (a Past job leaves "To invoice & collect" and Needs attention), and whether the 30-day rule stays. Emma and Liz can be moved by hand today (Mark as › Invoiced). The app is live: nothing built until he says which.
 
+### 8 Dec — Josh on Past: "keep it the 30 days rule"
+
+- **Past stays as it is** — 30 days after the last invoice is paid in full. No Finalised label, no move on the completion report. Nothing to build there.
+- **Drafted, NOT sent:** `job-moves-to-invoiced-message.md` — a Done job with nothing left to invoice moves to Invoiced by itself (checked when an invoice leaves Draft, and when a job becomes Done); Done stays by hand; forward only; no backfill (Emma's and Liz Vagg's jobs by hand: Mark as › Invoiced); Past and the automatic start not touched. Waits for Josh's "send".
+- **Still open with Josh:** the automatic start on the start date (his 12 Nov pick was a nudge + Start job button; no answer yet — not in any draft); the Material line fix (`material-line-keeps-product-message.md`) waits for "send".
+
 ## On hold by your call (specs exist)
 
 - **Round 77 — Dashboard home diet** (`dashboard-diet-notes.md`): superseded — Rounds 85 and 86 took the dashboard's server time on production from 10,094 ms to 270 ms (25 Oct).
