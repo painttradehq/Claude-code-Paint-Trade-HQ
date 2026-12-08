@@ -1,4 +1,4 @@
-# A Done job moves to Invoiced when its last invoice is sent — DRAFT, not sent (waits for Josh's "send")
+# A Done job moves to Invoiced when its last invoice is sent — Josh 8 Dec: "send". Goes as Part 2 of `live-projects-board-message.md`
 
 Josh, 8 Dec, with two pictures of Live Projects: "the Emma job has been invoiced and sent but the job itself hasn't moved to the Invoiced section yet? … the 'Done' is also manual as the finishing date of the job often moves around. And the 'Invoiced' section is when the final invoice has been released, which the project page automatically moves into the 'Invoiced' section." On Past: "keep it the 30 days rule."
 

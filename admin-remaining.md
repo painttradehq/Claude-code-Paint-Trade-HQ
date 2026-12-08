@@ -567,6 +567,12 @@ His account is not read from here (his rule; and the live app is not reachable).
 - **Automatic start — Josh's "yes" is the decision; one point is open and put to him:** a job whose start date has already passed (quote accepted late, or already past when this goes live): (a) only on the day, past dates keep today's nudge — this chat's recommendation, the draft is written for it; (b) today or earlier, the old behaviour — every such job in every business starts at the first run. **Not sent until he says which.** If his answer is in before the Invoiced round goes, the two go as one board round.
 - A check-in is set to send the next round when Emergent reports.
 
+### 8 Dec ~00:50 UTC — Josh on a past start date: "a" (only on the day)
+
+- **Automatic start: only on the day.** A job whose date has already passed keeps today's nudge and Start job button; nothing starts in bulk when this goes live.
+- **One board round is ready:** `live-projects-board-message.md` — Part 1 a job starts by itself on its start date, Part 2 a Done job moves to Invoiced when its last invoice is sent. Goes when the Material line fix reports (check-in every 20 minutes); then Josh is told.
+- **Seen in Emergent's log while the Material fix runs (to check in its report):** its first seed of this round ran without the dry-run settings file (`/tmp/dry_env.sh` was gone), so the TS_ seed went to the preview server once; it looked at what had gone out (two TS_ quote emails to `…@ts-pthq.example` addresses), rebuilt the settings file, tore the rows down and seeded again through the dry-run server. TS_ rows only; not Josh's account.
+
 ## On hold by your call (specs exist)
 
 - **Round 77 — Dashboard home diet** (`dashboard-diet-notes.md`): superseded — Rounds 85 and 86 took the dashboard's server time on production from 10,094 ms to 270 ms (25 Oct).

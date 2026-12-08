@@ -1,4 +1,4 @@
-# A job starts by itself on its start date — DRAFT, not sent (one point waits for Josh)
+# A job starts by itself on its start date — Josh 8 Dec: "a" (only on the day). Goes as Part 1 of `live-projects-board-message.md`
 
 Josh, 5 Dec (parking lot): "the estimates that are accepted and have a project detail page and starting dates, on the starting date they need to move to the 'start' phase in the live project page." 8 Dec: "based on the scheduled starting date the project will move to 'In progress'." Asked whether he wants the automatic start back on, knowing a job then starts on its date even with no crew assigned: **"yes."**
 
