@@ -665,6 +665,15 @@ None is already fixed. Each was read in the code; B-118 was also run on the conn
 - **Choices in the drafts, told to Josh:** a stage stays with its invoice while the invoice carries that stage's own line; a second draft of a taken stage keeps only its variations and cannot be sent as that stage; back to Accepted brings the archived deposit draft back instead of a new number; `accepted_total` = the accepted figure while revising; the connector matches areas by name; no new Library categories (the app has none).
 - **Found on the way, for Josh's word, in no draft:** an accepted quote with paint charged on top is re-costed at every save and is not in the money comparison — the same thing that keeps the quote-side tin fitting out.
 
+### 09 Dec 22:37 UTC — check-in: the editable Paint card is built; the paint faults round sent
+
+- **Editable Paint card built** (Emergent's report; not on GitHub yet): `b2d2769` (the row's PATCH takes `tins`, `prices`, `tins_auto`; a row's own prices sit over the product's in its fit; `fit_tins` untouched; the Library never written), `643f3fc` (the card: edit tins under the row, set price, set litres on a by-the-tin row, Back to auto), `ab06dd6` (prototype, report, pictures; What's new draft #47 = 40 cards). 4 new backend tests; the testing agent found no faults at 1440, 1024 and crew phone width.
+  - **The prototype was with Emergent after all** — Josh uploaded it at 21:39 UTC, two minutes before the brief arrived; this chat's "nothing was uploaded" was read a moment too early. Built to it.
+  - Its notes: anything typed in the editor makes the row "set by hand" (so "set price" on a fitted row keeps the tins shown; Back to auto undoes that and keeps the price); **an emptied price box goes back to the product's price** (the prototype shows "no price" instead — it asks which); a row added by the tin, once set by hand, keeps its tins when litres are typed and fits only after Back to auto; a row still waiting for litres also has "edit tins"; the on-screen run was finished in two passes and did not read the "Bring from the quote" message, only that by-hand rows stayed.
+- **Paint faults round SENT 09 Dec 22:37 UTC** — `job-paint-faults-message.md` (on a job a size with no price does not win the fit; one paint in two colours — each line keeps its own), on Josh's "please fix those too". Accepted and queued. Its quoted words were corrected to the ones he said for this round.
+- **Waiting for Josh's "send":** the two rounds for the bug list of 7–9 Dec. **Waiting for his yes or no:** paint charged on top on an accepted quote (with the quote-side tin fitting); refusing email to made-up test addresses.
+- No check-in is set; the next read is on his "check".
+
 ## On hold by your call (specs exist)
 
 - **Round 77 — Dashboard home diet** (`dashboard-diet-notes.md`): superseded — Rounds 85 and 86 took the dashboard's server time on production from 10,094 ms to 270 ms (25 Oct).

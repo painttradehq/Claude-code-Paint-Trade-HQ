@@ -1,4 +1,4 @@
-# Two faults from Josh's picture of a job's Paint card — APPROVED by Josh 9 Dec ("if you also find other bugs on the tin paint that we just fixed please fix those too"); goes when the editable Paint card round reports
+# Two faults from Josh's picture of a job's Paint card — SENT to Emergent 09 Dec 22:37 UTC (Josh, 9 Dec: "if you also find other bugs on the tin paint that we just fixed please fix those too")
 
 Josh, 9 Dec, with the same picture of a job's "Paint for this job" card: "also check these bugs, some of them might have been fixed, but take a look and test on the test account and if legitimate fix them."
 
@@ -33,7 +33,7 @@ Josh, 9 Dec, with the same picture of a job's "Paint for this job" card: "also c
 
 From the admin chat, on Josh's word. One round, two commits in this order, one report at the end. No prototype — nothing new is drawn. It is not an answer to any open point of yours or to your "next action items"; change nothing for those.
 
-Josh, with a picture of a job's "Paint for this job" card: "Check these bugs — take a look and **test on the test account**, and if legitimate fix them."
+The admin chat found these two faults while reading Josh's picture of a job's "Paint for this job" card. Josh: "If you also find other bugs on the paint that we just fixed, please fix those too." His standing word for bugs: "take a look and **test on the test account**, and if legitimate fix them."
 
 **So each part starts by showing the fault on the TS_ business, before any code changes. If a fault does not show, stop that part and say what you saw.**
 
