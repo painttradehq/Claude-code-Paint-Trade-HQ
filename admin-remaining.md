@@ -587,6 +587,23 @@ His account is not read from here (his rule; and the live app is not reachable).
 - **Board round SENT 8 Dec 01:07 UTC** — `live-projects-board-message.md` (Part 1 a job starts by itself on its start date, only on the day; Part 2 a Done job moves to Invoiced when its last invoice is sent), on Josh's "send", "yes" and "a"; accepted and queued. One line added: every seed and run first checks the dry-run address is set.
 - **Queue is empty after this.** No further check-in is set; the next read is on Josh's "check".
 
+### 9 Dec — check: the Material fix and the board round are on GitHub (`e605728`) and read against the briefs; the email provider's log read
+
+- **GitHub `main` = `e605728`** (Josh saved): `3e240f9` (the Material fix, in Emergent's automatic "checkpoint" commit), `c567868` (its report), `9aa1df2` (board Part 1), `496d060` (board Part 2), `e605728` (report, pictures, What's new draft #47 = 39 cards). No file under `app/employee/*` or `components/crew/*` changed.
+- **Material fix — matches the brief.** `_product_row` gives a row for Labour and Material hand-typed lines; `drop_hand_paint` keeps `product_id` on a Material line; the panel's Save leaves a line that opened as Material alone and still drops the paint from a line that opened as Labour. This chat's own side-by-side run repeated on the new code: the Material line's product and pack are back, and the save step keeps them.
+- **Board round — matches the brief.** Part 1: `project_start_rollover` is back in `worker.py` (hourly); `start_scheduled_projects` starts a job only when its start date **is** today (was "today or earlier"). Part 2: `services/job_status.py` `move_done_to_invoiced` (status `done`, has a quote, a raised invoice, `still_to_invoice` ≤ 1 cent from `money_for_estimate`; writes only Done → Invoiced with the line "Invoiced — nothing left to invoice"; catches its own errors), called from the invoice's first email send, the status route when an invoice leaves Draft, `update_project` when a job becomes Done from an unfinished status, and the completion report's Done.
+- **Emergent's notes on the board round (its report), none acted on:**
+  1. Two ways a Draft becomes raised are **not wired**: the client opening a Draft's public link (it becomes Viewed) and a card payment on a Draft's public page (`routes/invoice_payments.py`, check-only in the brief). A Done job then stays Done until moved by hand. One line each — Josh's word.
+  2. With the "Job starts tomorrow" rule switched on (off unless a business turns it on): if that text was not already scheduled or sent for the job, it goes to the client at once on the start morning — the same as pressing Start job on the day. Read from the code, not run.
+  3. The preview's worker was not restarted, so the hourly start is not running in preview; in production it starts on Publish.
+  4. **The test harness runs its own worker, which now carries the hourly start** — a test run crossing the top of an hour would run it for every business in the preview database (as it already does for the other scheduled jobs). None of its runs crossed an hour. It asks whether the harness should skip it.
+  5. Two on-screen steps were Emergent's own, not the testing agent's (Start job by hand; sending the last invoice).
+- **The email provider's log (Resend), read on Josh's "check" — the slip was six emails, not four, and it was not the first time:**
+  - **8 Dec 00:45 UTC:** two welcome emails and two "TS_ quote" emails to made-up test addresses — all four **bounced**; plus **two "Tester joined: TS_ … Painting" emails delivered to Josh's own inbox**, which Emergent's report did not mention. No client received anything.
+  - **The same set went out on 3 Dec 11:25 UTC** (four bounced, two "Tester joined" delivered to Josh) — during the 3 Dec paint round; never reported. **4 Dec 12:36 and 12:40 UTC:** six "tester invite" emails to made-up addresses, all bounced. **28 Nov 11:42–11:44 UTC:** two TS_ welcome emails bounced, and "Tester joined" to Josh.
+  - So test runs have reached the real email provider at least four times since 28 Nov. **Of the 40 most recent emails on the account, 16 bounced — every one a test address.** The account also sends Josh's real invoices and client emails; a provider can restrict an account whose bounce rate is high. Not acted on; put to Josh.
+- **Nothing is queued or running at Emergent.**
+
 ## On hold by your call (specs exist)
 
 - **Round 77 — Dashboard home diet** (`dashboard-diet-notes.md`): superseded — Rounds 85 and 86 took the dashboard's server time on production from 10,094 ms to 270 ms (25 Oct).
