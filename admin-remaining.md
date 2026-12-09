@@ -646,6 +646,25 @@ His account is not read from here (his rule; and the live app is not reachable).
 - **"Leave the connector alone" (28 Nov)** was said about one Lucy round (contracts on the full package only — the connector not to be restricted with her). Three of the five new bugs are connector bugs and Josh asks for them to be checked and fixed, so that sentence is not read as covering this list.
 - **The five bugs are being checked against the code** (`e605728`); results in the next entry.
 
+### 9 Dec — the five bugs of 7–9 Dec checked against the code (`e605728`); two rounds drafted, not sent
+
+None is already fixed. Each was read in the code; B-118 was also run on the connector's own function.
+
+| Bug | Verdict | Why |
+|---|---|---|
+| **B-116** stage drafted twice | Legitimate | Three readers (`schedule_plan`, `_resolve_kind`, the invoice's schedule strip) count a stage only while the invoice's `kind` is `milestone`; the builder's add / change of a line sets `kind: custom` (old B-091, still there). Connector: `update_invoice` advertises `lineItems`, which a current invoice ignores (answers OK); `lines` on a stage draft are rebuilt on the next read. |
+| **B-117** read an invoice's lines | Legitimate, a missing feature | `get_invoices` returns totals only. |
+| **B-114.1** refusal not shown | Legitimate in the Quotes list | The sentence goes to the drawer only; from a row's menu nothing shows. The editor shows it. |
+| **B-114.2** second deposit draft | Partly | Reset to draft archives the unsent deposit draft; back to Accepted makes a new one (new number). With a sent or paid deposit the code makes none. |
+| **B-114.3** `accepted_total` | Legitimate | It is the current total, also while revising. |
+| **B-114 "ideally"** | Already so | Back to Accepted compares the money, not the words; the job takes figures and paint. Gap: paint charged on top is not in the comparison. |
+| **B-118** duplicate areas | Legitimate, reproduced | The name index holds only areas with ids; an area sent without an id never gets one. |
+| **B-119** prep rate, categories | Legitimate | Unknown keys dropped in silence; the list tool reports `prep_rate`, the save wants `prepRate`. Categories are a fixed list; the app cannot add one either. |
+
+- **Drafted, NOT sent:** `bugs-7-9-dec-invoices-message.md` (B-116, B-117, B-114) and `bugs-7-9-dec-connector-message.md` (B-118, B-119). Each part starts by showing the fault on the TS_ business — Josh's "test on the test account". They wait for his "send", behind the editable Paint card round (running) and the paint faults round (approved, next).
+- **Choices in the drafts, told to Josh:** a stage stays with its invoice while the invoice carries that stage's own line; a second draft of a taken stage keeps only its variations and cannot be sent as that stage; back to Accepted brings the archived deposit draft back instead of a new number; `accepted_total` = the accepted figure while revising; the connector matches areas by name; no new Library categories (the app has none).
+- **Found on the way, for Josh's word, in no draft:** an accepted quote with paint charged on top is re-costed at every save and is not in the money comparison — the same thing that keeps the quote-side tin fitting out.
+
 ## On hold by your call (specs exist)
 
 - **Round 77 — Dashboard home diet** (`dashboard-diet-notes.md`): superseded — Rounds 85 and 86 took the dashboard's server time on production from 10,094 ms to 270 ms (25 Oct).
