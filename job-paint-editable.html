@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Paint for this job — every figure editable — Paint Trade HQ</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500..700&family=Inter:wght@400..700&family=IBM+Plex+Mono:wght@400..700&display=swap');
+:root{ --accent:#4B3E86; --accent-bg:#F1EEFA; --success:#1C8A4B; --success-bg:#E7F6ED; --warning:#B45309; --warning-bg:#FCF0E1; --danger:#C6382E; --danger-bg:#FBEAEA; --bg:#FAF9F6; --surface:#FFFFFF; --surface-sunken:#F4F2EE; --border:#E7E3DA; --border-strong:#D8D3C7; --text-primary:#1E1C1A; --text-secondary:#6B675F; --text-muted:#9B968A; --font-display:'Fraunces',Georgia,serif; --font-body:'Inter',-apple-system,sans-serif; --font-mono:'IBM Plex Mono',Consolas,monospace; --pbar-h:44px; }
+*{ box-sizing:border-box; } html,body{ margin:0; background:var(--bg); color:var(--text-primary); font-family:var(--font-body); font-size:14px; }
+button,input{ font:inherit; } button{ cursor:pointer; }
+.pbar{ position:sticky; top:0; z-index:1000; min-height:var(--pbar-h); background:#1E1C1A; color:#fff; padding:9px 16px; display:flex; gap:8px; align-items:center; flex-wrap:wrap; font-size:12.5px; }
+.pbar b{ font-weight:600; margin-right:4px; } .pbar .lbl{ color:#a8a39a; } .pbar button{ border:1px solid #55514a; background:none; color:#d9d5cc; border-radius:999px; padding:4px 11px; font-size:12px; } .pbar button.on{ background:#fff; color:#1E1C1A; border-color:#fff; font-weight:600; } .pbar .sep{ width:1px; height:18px; background:#55514a; margin:0 4px; }
+.wrap{ padding:22px 32px 90px; max-width:1500px; }
+h1{ font-family:var(--font-display); font-weight:600; font-size:26px; margin:0 0 4px; } .lead{ color:var(--text-secondary); font-size:13.5px; margin:0 0 16px; max-width:940px; line-height:1.5; } .lead b{ color:var(--text-primary); }
+.tag{ display:inline-block; font-size:11px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; border-radius:999px; padding:2px 9px; margin-bottom:10px; } .tag.was{ background:var(--danger-bg); color:var(--danger); } .tag.now{ background:var(--success-bg); color:var(--success); }
+.card{ background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:16px 18px; margin-bottom:14px; }
+.phead{ display:flex; align-items:flex-end; gap:12px; border-bottom:2px solid var(--text-primary); padding-bottom:8px; flex-wrap:wrap; } .phead .t{ flex:1; min-width:220px; } .ptitle{ font-family:var(--font-display); font-size:22px; } .psub{ font-size:12.5px; color:var(--text-secondary); margin-top:2px; }
+.pill{ border:1px solid var(--border); border-radius:999px; padding:6px 14px; font-size:12.5px; background:#fff; font-weight:600; color:var(--text-primary); } .pill.acc{ color:var(--accent); }
+table.pt{ width:100%; border-collapse:collapse; margin-top:6px; table-layout:fixed; } .pt th{ text-align:left; font-size:10.5px; letter-spacing:1px; text-transform:uppercase; color:var(--text-muted); font-weight:600; padding:8px 6px 4px; border-bottom:1px solid var(--border); } .pt td{ padding:8px 6px; border-bottom:1px solid var(--border); font-size:13px; vertical-align:top; overflow-wrap:anywhere; } .pt .r{ text-align:right; } .pt .sub{ display:block; font-size:11.5px; color:var(--text-muted); margin-top:2px; } .pt tr.open > td{ border-bottom:none; }
+.mono{ font-family:var(--font-mono); }
+.lnk{ border:none; background:none; color:var(--accent); font-size:12.5px; padding:0; text-decoration:underline; text-underline-offset:2px; }
+.lit{ border:none; background:none; padding:0; font-family:var(--font-mono); font-size:13px; color:var(--text-primary); border-bottom:1px dashed var(--text-muted); }
+.linp{ width:76px; text-align:right; padding:4px 6px; border:1px solid var(--accent); border-radius:8px; font-family:var(--font-mono); font-size:13px; outline:none; }
+.cin{ display:block; width:100%; border:1px solid var(--border); border-radius:8px; padding:7px 10px; font-size:13px; background:#fff; outline:none; color:var(--text-primary); } .cin + .cin{ margin-top:6px; } .cin:focus{ border-color:var(--accent); }
+.x{ border:none; background:none; color:var(--text-muted); font-size:16px; line-height:1; padding:0; }
+.short{ color:var(--warning); font-weight:600; }
+.hint{ font-size:12px; color:var(--text-muted); margin-top:8px; line-height:1.5; }
+/* the tins editor — a row under the product's row */
+.ed{ background:var(--surface-sunken); border:1px solid var(--border); border-radius:10px; padding:12px 14px; margin:0 0 4px; }
+.ed .et{ font-size:11px; letter-spacing:.6px; text-transform:uppercase; color:var(--text-muted); font-weight:600; margin-bottom:8px; }
+.ed .sizes{ display:flex; flex-wrap:wrap; gap:8px 18px; }
+.ed .sz{ display:flex; align-items:center; gap:6px; font-size:12.5px; white-space:nowrap; }
+.ed .sz input{ padding:4px 6px; border:1px solid var(--border); border-radius:6px; font-family:var(--font-mono); font-size:12.5px; background:#fff; outline:none; } .ed .sz input:focus{ border-color:var(--accent); }
+.ed .sz .cnt{ width:52px; text-align:right; } .ed .sz .pr{ width:78px; text-align:right; } .ed .sz .pr.empty{ border-color:var(--warning); background:var(--warning-bg); }
+.ed .ef{ display:flex; align-items:center; gap:14px; margin-top:10px; flex-wrap:wrap; font-size:12.5px; color:var(--text-secondary); } .ed .ef .sum{ flex:1; min-width:180px; }
+.b{ padding:6px 12px; border-radius:8px; font-size:12.5px; font-weight:600; border:1px solid transparent; background:var(--accent); color:#fff; }
+.new{ display:inline-block; font-size:10px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; background:var(--success-bg); color:var(--success); border-radius:999px; padding:1px 7px; margin-left:6px; vertical-align:1px; }
+.notes{ display:grid; grid-template-columns:1fr 1fr; gap:14px; } .notes .card{ margin:0; } .notes h3{ font-family:var(--font-display); font-size:16px; margin:0 0 6px; font-weight:600; } .notes ul{ margin:0; padding-left:18px; font-size:13px; line-height:1.55; color:var(--text-secondary); } .notes li b{ color:var(--text-primary); }
+.toast{ position:fixed; left:50%; bottom:26px; transform:translateX(-50%); background:#1E1C1A; color:#fff; padding:11px 18px; border-radius:10px; font-size:13.5px; z-index:2000; display:none; max-width:90vw; } .toast.on{ display:block; }
+@media (max-width:1100px){ .wrap{ padding:18px 16px 80px; } .notes{ grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+<div class="pbar" data-testid="pbar">
+  <b>Prototype</b>
+  <button data-mode="today">Today</button>
+  <button data-mode="edit" class="on">Editable</button>
+  <span class="sep"></span>
+  <span class="lbl">Tin fitting:</span>
+  <button data-fit="today" class="on">As today</button>
+  <button data-fit="priced">Priced sizes first</button>
+  <span class="sep"></span>
+  <button data-reset="1">Reset</button>
+</div>
+<div class="wrap" id="wrap" data-testid="wrap"></div>
+<div class="toast" id="toast" data-testid="toast"></div>
+<script>
+(function(){
+'use strict';
+/* The four rows are the ones in Josh's picture of 9 Dec. Porter's Eggshell Acrylic's sizes and prices are the app's own catalogue; the other two products' sizes and prices are made up for the prototype. */
+var PRODUCTS = {
+  egg: { brand: "Porter's Paints", name: 'Eggshell Acrylic', coverage: 12, sizes: [{ label:'1L', litres:1, price:null }, { label:'2L', litres:2, price:105 }, { label:'4L', litres:4, price:169 }, { label:'10L', litres:10, price:377 }, { label:'15L', litres:15, price:null }] },
+  trim: { brand: 'Haymes', name: 'Ultra Premium Trimplus Semi Gloss', coverage: null, sizes: [{ label:'1L', litres:1, price:32 }, { label:'4L', litres:4, price:85 }, { label:'10L', litres:10, price:190 }] },
+  ceil: { brand: 'Dulux', name: 'Professional Ceiling Flat White', coverage: null, sizes: [{ label:'4L', litres:4, price:42 }, { label:'10L', litres:10, price:85 }, { label:'15L', litres:15, price:117.75 }] }
+};
+function fresh(){ return [
+  { id:'r1', p:'egg', litres:10, byTin:null, hand:null, prices:{}, colour:'Blue Fin', code:"Porter's Blue Fin – living room walls" },
+  { id:'r2', p:'egg', litres:10, byTin:null, hand:null, prices:{}, colour:'Vintage Blue', code:"Porter's Vintage Blue – master bedroom walls" },
+  { id:'r3', p:'trim', litres:null, byTin:{ label:'4L', count:1 }, hand:null, prices:{}, colour:'', code:'' },
+  { id:'r4', p:'ceil', litres:null, byTin:{ label:'15L', count:1 }, hand:null, prices:{}, colour:'', code:'' }
+]; }
+var S = { mode:'edit', fit:'today', rows:fresh(), editL:null, editT:null, focus:null };
+var $ = function(id){ return document.getElementById(id); };
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]; }); }
+function money(n){ return '$' + Number(n).toLocaleString('en-AU', { minimumFractionDigits:2, maximumFractionDigits:2 }); }
+function r1(n){ return Math.round(n * 10) / 10; }
+function prod(r){ return PRODUCTS[r.p]; }
+function priceOf(r, label){ if (Object.prototype.hasOwnProperty.call(r.prices, label)) return r.prices[label]; var s = prod(r).sizes.filter(function(x){ return x.label === label; })[0]; return s ? s.price : null; }
+/* the app's fit (services/paint.py fit_tins): largest tins while whole ones fit, the rest by the smallest size that covers it; or all one size; cheapest, then fewest. A size with no price counts as $0 — that is today's rule. */
+function fitOver(need, sizes){
+  var Sz = sizes.slice().sort(function(a, b){ return a.litres - b.litres; }); if (!Sz.length || !(need > 0)) return [];
+  var cost = function(c){ return c.reduce(function(s, x){ return s + x.count * (x.price || 0); }, 0); }, cnt = function(c){ return c.reduce(function(s, x){ return s + x.count; }, 0); };
+  var rem = need, A = [];
+  for (var i = Sz.length - 1; i >= 0; i--){ var n = Math.floor(rem / Sz[i].litres + 1e-9); if (n > 0){ A.push({ label:Sz[i].label, litres:Sz[i].litres, price:Sz[i].price, count:n }); rem = Math.round((rem - n * Sz[i].litres) * 1000) / 1000; } }
+  if (rem > 0.001){ var s = Sz.filter(function(x){ return x.litres >= rem; })[0] || Sz[Sz.length - 1]; var e = A.filter(function(x){ return x.label === s.label; })[0]; if (e) e.count += 1; else A.push({ label:s.label, litres:s.litres, price:s.price, count:1 }); }
+  var opts = [A].concat(Sz.map(function(s){ return [{ label:s.label, litres:s.litres, price:s.price, count:Math.ceil(need / s.litres - 1e-9) }]; }));
+  opts.sort(function(a, b){ return (Math.round(cost(a) * 1e6) - Math.round(cost(b) * 1e6)) || (cnt(a) - cnt(b)); });
+  return opts[0].slice().sort(function(a, b){ return b.litres - a.litres; });
+}
+function fit(r, need){
+  var sizes = prod(r).sizes.map(function(s){ return { label:s.label, litres:s.litres, price:priceOf(r, s.label) }; });
+  if (S.fit === 'priced'){ var priced = sizes.filter(function(s){ return s.price != null; }); if (priced.length) sizes = priced; }  // proposed: a size with no price is used only when the product has no priced size
+  return fitOver(need, sizes);
+}
+function tinsOf(r){
+  var out;
+  if (r.hand) out = prod(r).sizes.filter(function(s){ return (r.hand[s.label] || 0) > 0; }).map(function(s){ return { label:s.label, litres:s.litres, count:r.hand[s.label] }; }).sort(function(a, b){ return b.litres - a.litres; });
+  else if (r.litres > 0) out = fit(r, r.litres);
+  else if (r.byTin) { var s = prod(r).sizes.filter(function(x){ return x.label === r.byTin.label; })[0]; out = [{ label:r.byTin.label, litres:s ? s.litres : 0, count:r.byTin.count }]; }
+  else out = [];
+  return out.map(function(t){ return { label:t.label, litres:t.litres, count:t.count, price:priceOf(r, t.label) }; });
+}
+function tinsText(t){ return t.map(function(x){ return x.count + ' × ' + x.label; }).join(' + '); }
+function bought(t){ return r1(t.reduce(function(s, x){ return s + x.count * x.litres; }, 0)); }
+function costOf(t){ if (!t.length) return 0; if (t.some(function(x){ return x.price == null; })) return null; return Math.round(t.reduce(function(s, x){ return s + x.count * x.price; }, 0) * 100) / 100; }
+function toast(m){ var t = $('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(function(){ t.classList.remove('on'); }, 2600); }
+
+function tinSubHtml(r, t){
+  var byLitre = r.litres != null, n = t.reduce(function(s, x){ return s + x.count; }, 0);
+  if (r.hand) return 'set by hand · ' + bought(t) + ' L bought' + (byLitre && bought(t) + 1e-9 < r.litres ? ' · <span class="short" data-testid="row-short-' + r.id + '">' + r1(r.litres - bought(t)) + ' L short</span>' : '');
+  if (byLitre) return bought(t) + ' L bought · ' + n + ' tin' + (n === 1 ? '' : 's');
+  return 'added by the tin';
+}
+function costHtml(r, c){ var E = S.mode === 'edit'; return c == null ? '—<span class="sub">no price' + (E && S.editT !== r.id ? ' · <button class="lnk" data-testid="row-price-' + r.id + '" data-tprice="' + r.id + '">set price</button>' : '') + '</span>' : money(c); }
+function sumText(t, c){ return t.length ? tinsText(t) + ' · ' + bought(t) + ' L · ' + (c == null ? 'a size has no price yet' : money(c)) : 'no tins'; }
+function subtitleText(){ var rows = S.rows, litres = r1(rows.reduce(function(s, r){ return s + (r.litres || 0); }, 0)), total = Math.round(rows.reduce(function(s, r){ return s + (costOf(tinsOf(r)) || 0); }, 0) * 100) / 100;
+  return rows.length ? rows.length + ' product' + (rows.length === 1 ? '' : 's') + (litres > 0 ? ' · ' + litres + ' L' : '') + ' · ' + money(total) + ' at your cost prices' : 'No paint on this job yet'; }
+/* typing in the tins editor updates the row in place — the editor itself is not redrawn, so the cursor and the buttons stay put */
+function patchRow(r){
+  var t = tinsOf(r), c = costOf(t), q = function(k){ return document.querySelector('[data-testid="' + k + '"]'); }, el;
+  if ((el = q('row-tins-' + r.id))) el.textContent = t.length ? tinsText(t) : '—';
+  if ((el = q('row-tinsub-' + r.id))) el.innerHTML = tinSubHtml(r, t);
+  if ((el = q('row-cost-' + r.id))) el.innerHTML = costHtml(r, c);
+  if ((el = q('tins-sum-' + r.id))) el.textContent = sumText(t, c);
+  if ((el = q('project-products-subtitle'))) el.textContent = subtitleText();
+  [].forEach.call(document.querySelectorAll('[data-tprice-in="' + r.id + '"]'), function(i){ i.classList.toggle('empty', i.value === ''); });
+}
+function rowHtml(r){
+  var p = prod(r), E = S.mode === 'edit', t = tinsOf(r), c = costOf(t), byLitre = r.litres != null;
+  var sub = p.coverage ? p.coverage + ' m²/L' : (byLitre ? 'no coverage' : (r.byTin && !r.hand ? r.byTin.label + ' · ' + money(priceOf(r, r.byTin.label)) + '/ea' : 'no coverage'));
+  var lit;
+  if (S.editL === r.id) lit = '<input class="linp" data-testid="row-litres-input-' + r.id + '" data-linp="' + r.id + '" type="number" min="0.1" step="0.1" value="' + (r.litres || '') + '">';
+  else if (byLitre) lit = '<button class="lit" title="Click to change the litres" data-testid="row-litres-' + r.id + '" data-lit="' + r.id + '">' + r.litres + ' L</button>';
+  else if (E) lit = '<button class="lnk" data-testid="row-litres-' + r.id + '" data-lit="' + r.id + '">set litres</button><span class="new">new</span>';
+  else lit = '<span style="color:var(--text-muted)" data-testid="row-litres-' + r.id + '">—</span>';
+  var tinSub = tinSubHtml(r, t);
+  var tin = '<span data-testid="row-tins-' + r.id + '">' + (t.length ? tinsText(t) : '—') + '</span><span class="sub"><span data-testid="row-tinsub-' + r.id + '">' + tinSub + '</span>' + (E && S.editT !== r.id ? ' · <button class="lnk" data-testid="row-tins-edit-' + r.id + '" data-tedit="' + r.id + '">edit tins</button><span class="new">new</span>' : '') + '</span>';
+  var cost = costHtml(r, c);
+  var h = '<tr data-testid="product-row-' + r.id + '"' + (S.editT === r.id ? ' class="open"' : '') + '>' +
+    '<td><b>' + esc(p.brand) + ' ' + esc(p.name) + '</b><span class="sub">' + sub + '</span></td>' +
+    '<td class="r mono">' + lit + '</td><td>' + tin + '</td>' +
+    '<td><input class="cin" data-testid="row-colour-' + r.id + '" data-col="' + r.id + '" placeholder="Colour / shade · e.g. Natural White, Low sheen" value="' + esc(r.colour) + '"><input class="cin" data-testid="row-code-' + r.id + '" data-code="' + r.id + '" placeholder="Code / hex" value="' + esc(r.code) + '"></td>' +
+    '<td class="r mono" data-testid="row-cost-' + r.id + '">' + cost + '</td>' +
+    '<td class="r"><button class="x" title="Remove" data-testid="product-remove-' + r.id + '" data-rm="' + r.id + '">×</button></td></tr>';
+  if (S.editT === r.id) h += '<tr data-testid="tins-editor-row-' + r.id + '"><td colspan="6" style="padding-top:0">' + editorHtml(r) + '</td></tr>';
+  return h;
+}
+function editorHtml(r){
+  var p = prod(r), t = tinsOf(r), c = costOf(t), counts = {}; t.forEach(function(x){ counts[x.label] = x.count; });
+  var h = '<div class="ed" data-testid="tins-editor-' + r.id + '"><div class="et">Tins for ' + esc(p.brand) + ' ' + esc(p.name) + ' — how many of each size, and what each costs you</div><div class="sizes">';
+  p.sizes.forEach(function(s){ var pr = priceOf(r, s.label);
+    h += '<label class="sz"><input class="cnt" type="number" min="0" step="1" data-testid="tin-count-' + r.id + '-' + s.label + '" data-tcount="' + r.id + '" data-size="' + s.label + '" value="' + (counts[s.label] || 0) + '"> × ' + s.label + ' &nbsp;@ $<input class="pr' + (pr == null ? ' empty' : '') + '" type="number" min="0" step="0.01" placeholder="price" data-testid="tin-price-' + r.id + '-' + s.label + '" data-tprice-in="' + r.id + '" data-size="' + s.label + '" value="' + (pr == null ? '' : pr) + '"></label>'; });
+  h += '</div><div class="ef"><span class="sum" data-testid="tins-sum-' + r.id + '">' + sumText(t, c) + '</span>' +
+    (r.litres > 0 ? '<button class="lnk" data-testid="tins-auto-' + r.id + '" data-tauto="' + r.id + '">Back to auto</button>' : '') +
+    '<button class="b" data-testid="tins-done-' + r.id + '" data-tdone="' + r.id + '">Done</button></div>' +
+    '<div class="hint" style="margin-top:8px">A price typed here is for this job only — your Products keep their own prices.</div></div>';
+  return h;
+}
+function render(){
+  var E = S.mode === 'edit', rows = S.rows;
+  var h = '<span class="tag ' + (E ? 'now' : 'was') + '" data-testid="mode-tag">' + (E ? 'Editable' : 'Today') + '</span>' +
+    '<h1>Paint for this job — every figure editable</h1>' +
+    '<p class="lead">' + (E
+      ? 'The card on a job’s page, with the rows from your picture. <b>The tins and what they cost can now be changed on the row</b>, a row added by the tin can be given litres, and the cost follows. Litres, colour and remove work as they do today.'
+      : 'The card as it is today. <b>Only the litres, the colour boxes and the × can be changed.</b> The tins and the cost are worked out for you and cannot be touched; a row “added by the tin” cannot be changed at all.') + '</p>';
+  h += '<div class="card" data-testid="project-products-card"><div class="phead"><div class="t"><div class="ptitle">Paint for this job</div><div class="psub" data-testid="project-products-subtitle">' + subtitleText() + '</div></div>' +
+    '<button class="pill" data-testid="project-products-from-quote" data-same="Bring from the quote">Bring from the quote</button><button class="pill acc" data-testid="project-products-toggle" data-same="Add paint">+ Add paint</button></div>';
+  h += rows.length ? '<table class="pt" data-testid="project-products-table"><thead><tr><th style="width:27%">Product</th><th class="r" style="width:11%">Litres</th><th style="width:20%">Tins</th><th style="width:26%">Colour</th><th class="r" style="width:12%">Cost</th><th style="width:28px"></th></tr></thead><tbody>' + rows.map(rowHtml).join('') + '</tbody></table>'
+    : '<div style="font-size:13px;color:var(--text-secondary);padding:14px 0" data-testid="project-products-empty">No paint on this job yet — Add paint, pick the product, type the litres.</div>';
+  h += '<div class="hint" data-testid="project-products-hint">Tins are fitted the way the quote fits them — the largest that fill whole, the rest from the sizes below, cheapest first. Colour comes across from the estimate when it was chosen there; otherwise type it here so the crew know what to open. Click the litres to change them' + (E ? ', or <b>edit tins</b> to choose the sizes and prices yourself.' : '.') + '</div></div>';
+  h += '<div class="notes"><div class="card" data-testid="note-change"><h3>' + (E ? 'What changes' : 'What you cannot change today') + '</h3><ul>' + (E
+    ? '<li><b>edit tins</b> on every row — a count for each size the product comes in, and what each costs you. The row then says “set by hand”.</li><li><b>set price</b> where a size has no price — the cost fills in.</li><li><b>set litres</b> on a row added by the tin — the tins then fit themselves.</li><li><b>Back to auto</b> hands the tins back to the app.</li><li>If the tins you set hold less than the litres, the row says how many litres short.</li>'
+    : '<li>The <b>tins</b> — 10 L of Porter’s Eggshell comes out as one 15 L tin.</li><li>The <b>cost</b> — “no price” stays until the price is typed in your Products.</li><li>A row <b>added by the tin</b> — no litres, no count; only remove and add again.</li>') + '</ul></div>' +
+    '<div class="card" data-testid="note-fit"><h3>Why 10 L shows a 15 L tin</h3><ul><li>The app picks the cheapest tins. <b>A size with no price counts as $0</b>, so it always wins: Porter’s 15 L has no price, the 10 L is $377.</li><li>Switch <b>Tin fitting → Priced sizes first</b> in the black bar: a size with no price is only used when the product has no priced size. 10 L then gives one 10 L tin.</li><li>This is a separate decision — the quote’s Paint card uses the same rule.</li></ul></div></div>';
+  $('wrap').innerHTML = h;
+  [].forEach.call(document.querySelectorAll('.pbar [data-mode]'), function(b){ b.classList.toggle('on', b.getAttribute('data-mode') === S.mode); });
+  [].forEach.call(document.querySelectorAll('.pbar [data-fit]'), function(b){ b.classList.toggle('on', b.getAttribute('data-fit') === S.fit); });
+  if (S.focus){ var el = document.querySelector(S.focus); S.focus = null; if (el){ el.focus(); if (el.select) el.select(); } }
+}
+function row(id){ return S.rows.filter(function(r){ return r.id === id; })[0]; }
+function saveLitres(id, v){ var r = row(id), n = Number(v); S.editL = null; if (r && n > 0){ r.litres = r1(n); if (!r.hand) r.byTin = null; } render(); }
+function startHand(r){ if (!r.hand){ var t = tinsOf(r), h = {}; t.forEach(function(x){ h[x.label] = x.count; }); return h; } return r.hand; }
+
+document.addEventListener('click', function(e){
+  var el = e.target.closest ? e.target.closest('button') : null; if (!el) return;
+  var a = function(k){ return el.getAttribute(k); };
+  if (a('data-mode')){ S.mode = a('data-mode'); S.editL = null; S.editT = null; render(); return; }
+  if (a('data-fit')){ S.fit = a('data-fit'); render(); return; }
+  if (a('data-reset')){ S.rows = fresh(); S.editL = null; S.editT = null; render(); toast('Back to the rows in your picture'); return; }
+  if (a('data-same')){ toast(a('data-same') + ' works as it does today — not part of this change'); return; }
+  if (a('data-lit')){ S.editL = a('data-lit'); S.focus = '[data-linp="' + S.editL + '"]'; render(); return; }
+  if (a('data-rm')){ S.rows = S.rows.filter(function(r){ return r.id !== a('data-rm'); }); if (S.editT === a('data-rm')) S.editT = null; render(); return; }
+  if (a('data-tedit')){ S.editT = a('data-tedit'); S.focus = '[data-tcount="' + S.editT + '"]'; render(); return; }
+  if (a('data-tprice')){ S.editT = a('data-tprice'); var r = row(S.editT), miss = tinsOf(r).filter(function(x){ return x.price == null; })[0]; S.focus = miss ? '[data-tprice-in="' + r.id + '"][data-size="' + miss.label + '"]' : null; render(); return; }
+  if (a('data-tdone')){ S.editT = null; render(); return; }
+  if (a('data-tauto')){ var r2 = row(a('data-tauto')); r2.hand = null; S.editT = null; render(); toast('Tins fitted for you again'); return; }
+});
+document.addEventListener('change', function(e){
+  var el = e.target, a = function(k){ return el.getAttribute && el.getAttribute(k); }, r;
+  if (a('data-linp')){ saveLitres(a('data-linp'), el.value); return; }
+  if (a('data-col')){ row(a('data-col')).colour = el.value; return; }
+  if (a('data-code')){ row(a('data-code')).code = el.value; return; }
+});
+document.addEventListener('input', function(e){
+  var el = e.target, a = function(k){ return el.getAttribute && el.getAttribute(k); }, r;
+  if (a('data-tcount')){ r = row(a('data-tcount')); r.hand = startHand(r); r.hand[a('data-size')] = Math.max(0, Math.round(Number(el.value) || 0)); r.byTin = null; patchRow(r); return; }
+  if (a('data-tprice-in')){ r = row(a('data-tprice-in')); var sz = prod(r).sizes.filter(function(x){ return x.label === a('data-size'); })[0];
+    r.hand = startHand(r); r.byTin = null;  // anything typed in the editor keeps the tins as they stand — a price must not make them jump
+    if (el.value === '') { if (sz && sz.price == null) delete r.prices[a('data-size')]; else r.prices[a('data-size')] = null; } else r.prices[a('data-size')] = Math.max(0, Math.round(Number(el.value) * 100) / 100);
+    patchRow(r); return; }
+});
+document.addEventListener('keydown', function(e){
+  var el = e.target; if (!el.getAttribute) return;
+  if (el.getAttribute('data-linp')){ if (e.key === 'Enter'){ e.preventDefault(); el.blur(); } if (e.key === 'Escape'){ S.editL = null; render(); } }
+});
+document.addEventListener('focusout', function(e){ var el = e.target; if (el.getAttribute && el.getAttribute('data-linp') && S.editL === el.getAttribute('data-linp')) saveLitres(S.editL, el.value); });
+render();
+})();
+</script>
+</body>
+</html>
