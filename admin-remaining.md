@@ -640,6 +640,12 @@ His account is not read from here (his rule; and the live app is not reachable).
 - **Waiting for:** the right photo / list. No check-in is set; the next read is on his "check".
 - **Lesson:** when a message says "these bugs" and no list is in it, ask for the list before reading a picture as the list.
 
+### 9 Dec — the right list arrived (`PTHQ-bugs-recent-7-9Dec.md`: B-116, B-114 update, B-118, B-117, B-119), and Josh: "if you also find the other bugs on the tin paint that we just fixed please fix those too"
+
+- **The paint faults round is approved** (`job-paint-faults-message.md`: a size with no price does not win the fit on a job; one paint in two colours — each line keeps its own). Goes when the editable card round reports; check-in set. The quote-side tin fitting stays out of that round (it needs an accepted quote's paint money to stay put — see the entry above).
+- **"Leave the connector alone" (28 Nov)** was said about one Lucy round (contracts on the full package only — the connector not to be restricted with her). Three of the five new bugs are connector bugs and Josh asks for them to be checked and fixed, so that sentence is not read as covering this list.
+- **The five bugs are being checked against the code** (`e605728`); results in the next entry.
+
 ## On hold by your call (specs exist)
 
 - **Round 77 — Dashboard home diet** (`dashboard-diet-notes.md`): superseded — Rounds 85 and 86 took the dashboard's server time on production from 10,094 ms to 270 ms (25 Oct).

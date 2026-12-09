@@ -1,4 +1,4 @@
-# Two faults from Josh's picture of a job's Paint card — ON HOLD, NOT SENT (Josh, 9 Dec: "wait wrong photo" — the picture was not the one he meant; nothing here goes without his word)
+# Two faults from Josh's picture of a job's Paint card — APPROVED by Josh 9 Dec ("if you also find other bugs on the tin paint that we just fixed please fix those too"); goes when the editable Paint card round reports
 
 Josh, 9 Dec, with the same picture of a job's "Paint for this job" card: "also check these bugs, some of them might have been fixed, but take a look and test on the test account and if legitimate fix them."
 
