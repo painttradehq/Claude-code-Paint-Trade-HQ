@@ -613,6 +613,13 @@ His account is not read from here (his rule; and the live app is not reachable).
 - **FOUND while reading his picture — why 10 L of Porter's Eggshell shows one 15 L tin with "no price":** the fit (`services/paint.py` `fit_tins`, mirrored in `estModel.ts`) picks the cheapest tins, and **a size with no price counts as $0, so it always wins**. Run on the catalogue's Porter's Eggshell Acrylic (1L no price, 2L $105, 4L $169, 10L $377, 15L no price): 4 L, 6 L, 10 L and 12 L all come out as "1 × 15L, no price"; with every size priced, 10 L is one 10 L tin. The same rule fits the quote's Paint card, so a quote's paint cost can read $0 for such a product. **Possible fix, a separate decision (it changes the quote's figures too): a size with no price is used only when the product has no priced size** — the prototype's black bar shows it ("Tin fitting: Priced sizes first"). Not sent.
 - **Not sent to Emergent; no brief written yet** — waits for Josh's word on the prototype.
 
+### 09 Dec 21:42 UTC — Josh: "send" (after the prototype and three questions) — the editable Paint card sent; two questions still open
+
+- **Taken as:** yes to the editable Paint card, the one item whose question ended "say send". **Not taken as an answer** to the other two questions in the same message (the tin-fitting rule; refusing email to made-up test addresses) — a bare "send" is checked, not assumed. Both are put to him again for a plain yes or no.
+- **SENT 09 Dec 21:42 UTC** — `job-paint-editable-message.md`: Part 1 the server takes `tins`, `prices`, `tins_auto` for a job's paint row (same stored shape as a fitted row, plus `tins_by_hand`; the Library never written; `fit_tins` untouched); Part 2 the card (edit tins as a row under the product, set price, set litres on a by-the-tin row, Back to auto, "x L short"). Accepted and queued.
+- **The prototype is not with Emergent** — its chat shows no upload since the board round. The message is complete in words and says to match the file if Josh uploads it.
+- **Nothing else is queued.** The next read is on Josh's "check".
+
 ## On hold by your call (specs exist)
 
 - **Round 77 — Dashboard home diet** (`dashboard-diet-notes.md`): superseded — Rounds 85 and 86 took the dashboard's server time on production from 10,094 ms to 270 ms (25 Oct).
