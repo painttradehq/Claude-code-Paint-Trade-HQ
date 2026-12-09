@@ -679,6 +679,14 @@ None is already fixed. Each was read in the code; B-118 was also run on the conn
 - Taken for the two rounds named with "send" in the message before it: `bugs-7-9-dec-invoices-message.md` (B-116, B-117, B-114), then `bugs-7-9-dec-connector-message.md` (B-118, B-119). **Not** taken as an answer to the two yes-or-no questions beside it (paint charged on top on an accepted quote; refusing email to made-up test addresses) — both still open.
 - **Emergent is running the paint faults round**, so nothing was sent now — one round at a time. A check-in every 20 minutes sends round 1 when it reports, then round 2 when round 1 reports, and tells Josh each time.
 
+### 09 Dec 23:04 UTC — check-in: the paint faults round is built; bug-list round 1 sent
+
+- **Paint faults built** (Emergent's report; not on GitHub yet): `b38d157` (on a job, only priced sizes take part in the fit while one has a price — `_fit_material` and the card's preview; the hint's new sentence), `abacbb4` (`_job_colours`: a typed colour applies only when the job has exactly one for the product), `929a541` (report, pictures; What's new draft #47 = 41 cards). **Both faults showed on the TS_ business first:** 10 L → "1 × 15L", no cost, the job's materials cost 0; the two-colour job showed the first colour beside both lines. 3 new tests, 43 with the related ones; the testing agent's 8 on-screen checks passed at 1440, 1024 and crew phone width (10 L now previews "1 × 10L · $377.00").
+  - **Not looked at on screen: the crew's Scope screen** — the Scope read was checked in-process only. The crew's job screen was.
+  - The quote's Paint card is untouched and still fits the unpriced size (as briefed).
+- **Bug-list round 1 SENT 09 Dec 23:04 UTC** — `bugs-7-9-dec-invoices-message.md` (B-116 a stage stays with its invoice and is never billed twice; B-116/B-117 the connector's invoice tools; B-114 going back to Accepted), on Josh's "send". Accepted and queued. ("four commits" corrected to three before sending.)
+- **Next:** round 2 (`bugs-7-9-dec-connector-message.md`) when round 1 reports; a check-in is set.
+
 ## On hold by your call (specs exist)
 
 - **Round 77 — Dashboard home diet** (`dashboard-diet-notes.md`): superseded — Rounds 85 and 86 took the dashboard's server time on production from 10,094 ms to 270 ms (25 Oct).

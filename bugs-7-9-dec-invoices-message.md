@@ -1,4 +1,4 @@
-# Bug list 7–9 Dec, round 1 of 2 — B-116, B-117, B-114: a stage is never billed twice; re-acceptance — Josh: "send" (09 Dec 22:42 UTC); QUEUED, goes when the paint faults round reports
+# Bug list 7–9 Dec, round 1 of 2 — B-116, B-117, B-114: a stage is never billed twice; re-acceptance — SENT to Emergent 09 Dec 23:04 UTC on Josh's "send"
 
 Josh, 9 Dec, with `PTHQ-bugs-recent-7-9Dec.md`: "check these bugs, some of them might have been fixed, but take a look and test on the test account and if legitimate fix them."
 
@@ -29,7 +29,7 @@ Josh, 9 Dec, with `PTHQ-bugs-recent-7-9Dec.md`: "check these bugs, some of them 
 
 **After the slip in the Material round:** every seed and every run starts by checking the dry-run address is set, and stops if it is not.
 
-From the admin chat, on Josh's word. One round, four commits in this order, one report at the end. No prototype — nothing new is drawn. It is not an answer to any open point of yours or to your "next action items"; change nothing for those.
+From the admin chat, on Josh's word. One round, three commits in this order (one per part), one report at the end. No prototype — nothing new is drawn. It is not an answer to any open point of yours or to your "next action items"; change nothing for those.
 
 Josh: "Check these bugs — take a look and **test on the test account**, and if legitimate fix them." **So every part starts by showing the fault on the TS_ business, before any code changes. If one does not show, stop that part and say what you saw.**
 
