@@ -674,6 +674,11 @@ None is already fixed. Each was read in the code; B-118 was also run on the conn
 - **Waiting for Josh's "send":** the two rounds for the bug list of 7–9 Dec. **Waiting for his yes or no:** paint charged on top on an accepted quote (with the quote-side tin fitting); refusing email to made-up test addresses.
 - No check-in is set; the next read is on his "check".
 
+### 09 Dec 22:42 UTC — Josh: "send" — the two bug-list rounds are queued
+
+- Taken for the two rounds named with "send" in the message before it: `bugs-7-9-dec-invoices-message.md` (B-116, B-117, B-114), then `bugs-7-9-dec-connector-message.md` (B-118, B-119). **Not** taken as an answer to the two yes-or-no questions beside it (paint charged on top on an accepted quote; refusing email to made-up test addresses) — both still open.
+- **Emergent is running the paint faults round**, so nothing was sent now — one round at a time. A check-in every 20 minutes sends round 1 when it reports, then round 2 when round 1 reports, and tells Josh each time.
+
 ## On hold by your call (specs exist)
 
 - **Round 77 — Dashboard home diet** (`dashboard-diet-notes.md`): superseded — Rounds 85 and 86 took the dashboard's server time on production from 10,094 ms to 270 ms (25 Oct).

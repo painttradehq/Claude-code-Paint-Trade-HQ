@@ -1,4 +1,4 @@
-# Bug list 7–9 Dec, round 1 of 2 — B-116, B-117, B-114: a stage is never billed twice; re-acceptance — DRAFT, not sent (waits for Josh's "send")
+# Bug list 7–9 Dec, round 1 of 2 — B-116, B-117, B-114: a stage is never billed twice; re-acceptance — Josh: "send" (09 Dec 22:42 UTC); QUEUED, goes when the paint faults round reports
 
 Josh, 9 Dec, with `PTHQ-bugs-recent-7-9Dec.md`: "check these bugs, some of them might have been fixed, but take a look and test on the test account and if legitimate fix them."
 
