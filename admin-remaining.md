@@ -632,6 +632,14 @@ His account is not read from here (his rule; and the live app is not reachable).
 - **Still open with Josh:** refusing email to made-up test addresses (not covered by this message).
 - `crew-chat-note-two-colours.md` written for the crew chat.
 
+### 9 Dec ~22:15 UTC — Josh: "wait wrong photo"
+
+- The picture with "also check these bugs …" was **not the one he meant**. This chat's reading (the faults in the Paint card picture) was wrong; his bug list has not arrived yet.
+- **Nothing was sent on that message.** The check-in that would have sent `job-paint-faults-message.md` is **cancelled**; the file is marked ON HOLD. The two faults in it are real (run here) but are this chat's own findings, not something he asked for — they wait for his word, like the quote-side tin fitting and the test-email guard.
+- **Still running at Emergent:** the editable Paint card round (sent on his "send" to the prototype — that was the right picture for "make this editable").
+- **Waiting for:** the right photo / list. No check-in is set; the next read is on his "check".
+- **Lesson:** when a message says "these bugs" and no list is in it, ask for the list before reading a picture as the list.
+
 ## On hold by your call (specs exist)
 
 - **Round 77 — Dashboard home diet** (`dashboard-diet-notes.md`): superseded — Rounds 85 and 86 took the dashboard's server time on production from 10,094 ms to 270 ms (25 Oct).
