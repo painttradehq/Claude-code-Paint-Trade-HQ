@@ -620,6 +620,18 @@ His account is not read from here (his rule; and the live app is not reachable).
 - **The prototype is not with Emergent** — its chat shows no upload since the board round. The message is complete in words and says to match the file if Josh uploads it.
 - **Nothing else is queued.** The next read is on Josh's "check".
 
+### 9 Dec — Josh, with the Paint card picture again: "also check these bugs, some of them might have been fixed, but take a look and test on the test account and if legitimate fix them"
+
+- **Only the picture arrived — no list.** Taken as the faults the picture shows; said so to Josh.
+- **Checked, each run on the app's own code here:**
+  1. Tins, cost and by-the-tin rows not editable → the round sent today.
+  2. **10 L → "1 × 15L · no price"** → the fit counts a size with no price as $0 (run on the catalogue's Porter's Eggshell: 4, 6, 10, 12 L all give 1 × 15L). Legitimate, not fixed. The job's cost leaves that paint out ($202.75 counts two rows of four).
+  3. **The same paint in two colours typed on the job** → the crew are shown the first colour beside every line of that paint (run on `_job_colours` + `_crew_areas_and_products`: Master bedroom walls show Blue Fin). Legitimate, not fixed; from this chat's 7 Dec round.
+- **READY, not sent (Emergent is building the editable card):** `job-paint-faults-message.md` — Part 1 a size with no price does not win the fit **on a job** (the job's `_fit_material` and the card's preview only; `fit_tins` and every quote figure untouched); Part 2 a colour typed on the job wins beside a line only when the job has one typed colour for that product. Each part starts by showing the fault on the TS_ business — Josh's "test on the test account". Goes when the editable round reports; a check-in is set.
+- **Kept out, for Josh's word:** the quote's Paint card has the same fitting fault. Read from the code, not run: every save re-costs a quote's paint whatever its status, and the accepted lock does not look at the paint total — so fixing the fit on quotes would move an accepted quote's total at its next save where paint is charged on top (as a Library price change after acceptance already does today).
+- **Still open with Josh:** refusing email to made-up test addresses (not covered by this message).
+- `crew-chat-note-two-colours.md` written for the crew chat.
+
 ## On hold by your call (specs exist)
 
 - **Round 77 — Dashboard home diet** (`dashboard-diet-notes.md`): superseded — Rounds 85 and 86 took the dashboard's server time on production from 10,094 ms to 270 ms (25 Oct).
