@@ -802,7 +802,7 @@ None is already fixed. Each was read in the code; B-118 was also run on the conn
 - Its "next action items" (a "Tick all" button in the report pop-up, rename on the tile, "sent with N pairs" on a sent report): not asked for, nothing sent.
 - **Nothing sent; no check-in set.** Waiting on Josh: Save to GitHub and Publish; whether Lucy or the connector made the two lines on EST-0057.
 
-### 10 Dec 22:15 UTC — Josh: "check" — the B-129 to B-132 round read against the brief: it matches, one small gap
+### 10 Dec ~21:57 UTC — Josh: "check" — the B-129 to B-132 round read against the brief: it matches, one small gap
 
 - **GitHub `main` = `ab6dcd0`** (Josh saved). Read `d3527d9..ab6dcd0`: nine app files, **none under `app/employee/*` or `components/crew/*`**; the report `memory/reports/bugs-b129-b132-report.md` read in full.
 - **B-129 matches.** `ProjectPhotos.tsx`: the pair pop-up and the photo editor are wrapped in the file's own `Portal`; nothing else in them changed. Both open only from admin-only buttons, so the crew's grid cannot reach either. Emergent's before / after on the TS_ job (scrolled 3,053 px, 900 px screen): pop-up at −2,891…−2,314 px, editor at −3,037…−2,169 px → pop-up at 165…736, editor at 16…884.
@@ -815,12 +815,12 @@ None is already fixed. Each was read in the code; B-118 was also run on the conn
 - **Not run by this chat:** Emergent's six tests and its on-screen checks (they need the app); read only.
 - **Nothing sent.** Told Josh it is fine to Publish.
 
-### 10 Dec 22:15 UTC — Josh, mid-check: "did you send the fix so the approved variation would show up in the estimates?" then "I think we might need a prototype for that."
+### 10 Dec ~21:57 UTC — Josh, mid-check: "did you send the fix so the approved variation would show up in the estimates?" then "I think we might need a prototype for that."
 
 - **Answered: no** — it was recorded on 10 Dec as a parking-lot item on his "parking lots:" and nothing was designed or sent.
 - **His second message takes it off the parking lot for a prototype.** Next: read how approved variations and an accepted quote are stored and shown, then a prototype for him to look at. Nothing goes to Emergent without his "send".
 
-### 10 Dec 22:35 UTC — the prototype: approved variations inside the accepted quote (`variation-in-quote.html`)
+### 10 Dec ~22:08 UTC — the prototype: approved variations inside the accepted quote (`variation-in-quote.html`)
 
 - **Read first (app `ab6dcd0`):** a variation lives on the job (`project.variations`: title, description, price, GST stamp, timeframe, `area` — one of the quote's area names or empty —, `lines`, status draft → sent → approved | declined, `responded_by`, `responded_at`). The quote's screens (`Builder.tsx`, `ClientDoc.tsx`, the client's page) hold nothing about variations — only the Review & Send window mentions them. Today they show on the job page (Variations card, Job money), on invoices and in the completion report.
 - **The prototype** — one file, made-up data (EST-0102, two approved variations), black bar: three screens and a Today / New switch.
@@ -832,6 +832,15 @@ None is already fixed. Each was read in the code; B-118 was also run on the conn
 - **Tested:** `tools/test_variation_in_quote.js` — 76 of 76 at 1440, 1024 and inside the locked-down viewer; looked at in pictures.
 - **Not his existing $320 variations / B-087.** Nothing sent to Emergent; waits for his word.
 - **Parking lot the same turn:** B-133 (`update_variation` keeps the old price when only lines are sent) — recorded, not checked. Next bug number B-134.
+
+### 10 Dec 22:12 UTC — Josh: "send" — the variation-in-quote round SENT
+
+- **"send" came with neither of the two open answers**, so they were asked before anything went (his 7 Dec rule): the client's copy shows the "Approved variations" block — **yes**; the Estimates list shows the "+ variations" line — **yes**.
+- **SENT 10 Dec 22:12 UTC** — the Emergent part of `variation-in-quote-message.md`: three parts (the admin's quote; the client's page and PDF; the Estimates list), rules for all three — only approved variations, only while the quote is Accepted, read and never stored, the app's own figures (`variation_money.amount`, `approved_variations`, `billable_total`), the accepted total never changes. Accepted and queued. One What's new card in it.
+- **Emergent's state was not re-read before this send:** its last round finished at 10:42 UTC and nothing has been sent since.
+- **The prototype is not with Emergent** unless Josh uploads `variation-in-quote.html` to its chat; the brief is complete without it and says so. Told Josh.
+- **Times in the three entries above were corrected** — they had been written ahead of the clock.
+- A check-in is set to read the report; nothing further is queued.
 
 ## On hold by your call (specs exist)
 
