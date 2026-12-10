@@ -761,6 +761,16 @@ None is already fixed. Each was read in the code; B-118 was also run on the conn
 - **Corrected to Josh:** the check was from the code and by rebuilding here; showing each on the test business is Emergent's first step in the round, not something this chat can run.
 - **Seen, not asked for, left alone:** the editor's "Before / after" list has no Process choice. Josh's idea (ask Before / Progress / After when adding; set several at once) stays in the parking lot.
 
+### 10 Dec 05:47 UTC — check-in: the take-out and the variation page fix are built
+
+- **Built** (Emergent's report; **not on GitHub yet** — `main` is `e2c816b`): `65ed29b` (`8681ff0` taken out — back to Accepted compares the stored total, nothing is costed at the check), `ae48a05` (the client's variation page scrolls inside itself; only `VariationApproval.tsx` changed), `2055f7a` (a checkpoint before the testing agent), `478b953` (report, pictures; a dated line at the foot of the paint report). No What's new card.
+- **Part 1 (the take-out):** a quote reset to draft and not saved goes straight back to Accepted at the accepted figures to the cent, and a save afterwards leaves its money identical; a quote saved as a Draft at a different total is refused with the existing sentence; with the price put back and saved it is allowed. On screen at 1440 and 1024: $858.00 → Reset to draft → $968.00 → nothing changed → Mark as › Accepted → $858.00, the same after reload. **The editor does not save by itself between Reset to draft and Mark as › Accepted** (watched for 8 seconds; the only writes were the reset and the Mark as). 9 tests in the paint file, 38 with the reset-to-draft, B-114 and paint tests.
+- **Part 2 (the variation page):** the fault showed first on the TS_ business — at 390 × 664 with touch the Approve button sat 895 px down a 664 px screen (1,645 px on a long variation) and finger drags did not move the page. After: the same drags bring it on screen; at 390 × 664 and 360 × 640 Approve gave "✓ Approved by TS_ Phone Client", Decline worked on a second variation, a long description with eight lines is reachable throughout. Desktop 1440 × 900 and 1024 × 600 scroll when taller and look as before when not; the wrong-link error stays centred; Review & Send's preview unchanged.
+- **Its own limits:** the keyboard check is a stand-in (the screen shortened to 390 × 330 with the name box focused — not a real phone keyboard); the quote, invoice and report public pages were not opened (no file of theirs is in either commit).
+- **Publish:** Emergent says the app was published after the paint round and before this one — so the live app has `8681ff0` and the variation page that does not scroll until the next Publish. Not something this chat can see.
+- Its "next action items" (a sticky Approve bar, a phone-size check for the other public pages, a real-phone check by Josh): not asked for, nothing sent.
+- **Nothing sent from this check-in; no further check-in set.** Waiting on Josh: Save to GitHub and Publish; "send" for `bugs-b129-b131-photos-message.md`.
+
 ## On hold by your call (specs exist)
 
 - **Round 77 — Dashboard home diet** (`dashboard-diet-notes.md`): superseded — Rounds 85 and 86 took the dashboard's server time on production from 10,094 ms to 270 ms (25 Oct).
