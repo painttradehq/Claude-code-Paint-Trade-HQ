@@ -1,4 +1,4 @@
-# The client's variation page scrolls on a phone — DRAFT, not sent (waits for Josh's "send")
+# The client's variation page scrolls on a phone — SENT 10 Dec 05:19 UTC as Part 2 of `back-to-accepted-and-variation-scroll-message.md` (Josh: "send the variation fix")
 
 Josh, 10 Dec: "parking lots: just received feedback from my client regarding the approval of variation — she said she couldn't approve the variation on her mobile phone and she had to use desktop to approve them. Please check."
 

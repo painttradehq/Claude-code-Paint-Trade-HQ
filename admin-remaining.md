@@ -739,6 +739,13 @@ None is already fixed. Each was read in the code; B-118 was also run on the conn
 - Its "next action items" (a "paint priced at acceptance" note, a price-change flag, an unpriced-size hint in the Library): not asked for, nothing sent.
 - **Nothing sent from this check-in.** Josh has not said "send" for `variation-approval-scroll-message.md`. No further check-in set.
 
+### 10 Dec 05:19 UTC — Josh: "take it out and send the variation fix" — SENT as one round
+
+- **Josh's answer on the fourth commit: take it out** — the stored-total comparison. A quote reset to draft and not saved since goes straight back to Accepted at the figures the client accepted; one saved as a Draft at a different total is still refused.
+- **SENT 10 Dec 05:19 UTC** — `back-to-accepted-and-variation-scroll-message.md`, one round, two parts in order: Part 1 `8681ff0` comes out (only what it added, in `services/quote_revise.py` and its test); Part 2 the client's variation page scrolls on a phone (`variation-approval-scroll-message.md` as drafted). Emergent was stopped; accepted and queued. No new What's new card.
+- **Asked for in the report:** whether the editor saves by itself anywhere between Reset to draft and Mark as › Accepted (that would turn the straight-back path into a refusal) — to be said, not changed.
+- A check-in is set to read the report; nothing further is queued.
+
 ## On hold by your call (specs exist)
 
 - **Round 77 — Dashboard home diet** (`dashboard-diet-notes.md`): superseded — Rounds 85 and 86 took the dashboard's server time on production from 10,094 ms to 270 ms (25 Oct).
