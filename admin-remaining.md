@@ -859,7 +859,7 @@ None is already fixed. Each was read in the code; B-118 was also run on the conn
 - **Not sent.** Goes at 6pm Melbourne (07:00 UTC 11 Dec) on his "send".
 - **Also this hour, parking lot:** the "Paint for this job" card — redesign much simpler, a prototype later (Josh).
 
-### 10 Dec 23:01 UTC — check-in: the variation-in-quote round is built
+### 10 Dec 22:59 UTC — check-in: the variation-in-quote round is built
 
 - **Built** (Emergent's log and summary; finished 22:46 UTC; **not on GitHub yet**, so not read): `531a82f` (Part 1 — a new reader `services/quote_variations.py`; the quote's read carries a `variation_block`; `components/estimate/v2/Variations.tsx`, Builder and QuoteDetails), `34d3af3` (Part 2 — the public quote answer, the PDF and the ClientDoc block), `5f15a3f` (Part 3 — the Estimates list, on the list's existing single read of the jobs), `09d8c5c` (a fourth small commit — a variation's area reads as the quote's own area name; the client table's wrapping), `31ee3f5` (report, pictures; What's new draft #47 = 45 cards). The prototype reached it — saved as `memory/specs/admin/variation-in-quote.html`.
 - **Read, never stored:** it reports the quote's lines, totals, both signatures, schedule and invoices identical after a read and after a builder save. **"Total now" equals the job's own figure** — in its log the block's total now 1,527.90 = the job's billable total 1,527.90, variations 753.50 both sides.
