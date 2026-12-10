@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Approved variations in the accepted quote — Paint Trade HQ</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500..700&family=Inter:wght@400..700&family=IBM+Plex+Mono:wght@400..700&display=swap');
+  :root{ --accent:#4B3E86; --accent-bg:#F1EEFA; --accent-ink:#34295E; --success:#1C8A4B; --success-bg:#E7F5EC; --danger:#C6382E;
+    --surface:#fff; --sunken:#F4F2EE; --bg:#FAF9F6; --border:#E7E3DA; --border-strong:#D8D3C7; --text:#1E1C1A; --text-2:#6B675F; --muted:#9B968A;
+    --display:'Fraunces', Georgia, 'Times New Roman', serif; --body:'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; --mono:'IBM Plex Mono', 'SFMono-Regular', Consolas, monospace; }
+  *{ box-sizing:border-box; }
+  html, body{ height:100%; }
+  body{ margin:0; font-family:var(--body); color:var(--text); background:var(--bg); font-size:13.5px; overflow:hidden; }
+  button{ font:inherit; color:inherit; cursor:pointer; }
+  b{ font-weight:650; }
+
+  /* the prototype's own strip — not part of the app */
+  .proto-bar{ min-height:38px; display:flex; align-items:center; gap:6px; padding:5px 12px; background:#1E1C1A; color:#CFCAC0; font-size:12px; flex-wrap:wrap; }
+  .proto-bar b{ color:#fff; margin-right:6px; }
+  .proto-bar .lbl{ color:#9B968A; margin-left:4px; }
+  .proto-bar button{ height:26px; padding:0 10px; border-radius:7px; border:1px solid #4A463F; background:transparent; color:#E9E5DC; font-size:12px; font-weight:600; white-space:nowrap; }
+  .proto-bar button.on{ background:#fff; color:#1E1C1A; border-color:#fff; }
+  .proto-bar .sep{ width:1px; height:18px; background:#4A463F; margin:0 4px; }
+  #app{ position:relative; }
+
+  /* the admin shell */
+  .shell{ display:flex; height:100%; }
+  .nav{ flex:0 0 68px; background:#fff; border-right:1px solid var(--border); display:flex; flex-direction:column; align-items:center; gap:14px; padding:18px 0; }
+  .nav i{ width:26px; height:26px; border-radius:7px; background:var(--sunken); display:block; }
+  .nav i.on{ background:var(--accent-bg); outline:1px solid #DCD5F0; }
+  .content{ flex:1; min-width:0; display:flex; flex-direction:column; position:relative; }
+  .scroll{ flex:1; min-height:0; overflow-y:auto; overflow-x:hidden; }
+
+  /* the quote builder's top bar */
+  .topbar{ flex:0 0 56px; display:flex; align-items:center; gap:8px; padding:0 16px; background:#fff; border-bottom:1px solid var(--border); }
+  .tb{ height:34px; padding:0 12px; border-radius:9px; border:1px solid var(--border); background:#fff; font-weight:600; font-size:13px; white-space:nowrap; }
+  .num{ font-family:var(--mono); font-weight:700; font-size:14px; white-space:nowrap; }
+  .tag{ display:inline-flex; align-items:center; padding:2px 9px; border-radius:99px; font-size:11.5px; font-weight:650; white-space:nowrap; }
+  .tag.ok{ background:var(--success-bg); color:var(--success); } .tag.muted{ background:var(--sunken); color:var(--text-2); } .tag.accent{ background:var(--accent-bg); color:var(--accent-ink); }
+  .tag.var{ background:var(--accent); color:#fff; font-size:10px; letter-spacing:.07em; text-transform:uppercase; padding:2px 8px; }
+  .grow{ flex:1; min-width:0; }
+  .saved{ font-size:12px; color:var(--muted); white-space:nowrap; }
+
+  /* the paper */
+  .wrap{ display:flex; justify-content:center; padding:22px 20px 110px; }
+  .paper{ flex:1; min-width:0; max-width:1040px; background:#fff; border-radius:14px; border-left:6px solid var(--accent); padding:34px 40px 40px; box-shadow:0 2px 24px rgba(0,0,0,.06); }
+  .paper h1{ font-family:var(--display); font-size:30px; font-weight:600; margin:0; letter-spacing:-.3px; }
+  .paper .sub{ color:var(--text-2); margin-top:2px; }
+  .cards{ display:grid; grid-template-columns:1fr 1fr 1fr; gap:12px; margin-top:18px; }
+  .card{ border:1px solid var(--border); border-radius:12px; padding:12px 14px; min-width:0; }
+  .card .k{ font-size:10.5px; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); font-weight:700; margin-bottom:4px; }
+  .card .s{ color:var(--text-2); font-size:12.5px; }
+  .area{ margin-top:26px; }
+  .ahead{ display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; border-bottom:2px solid var(--text); padding-bottom:8px; }
+  .ahead h3{ font-family:var(--display); font-size:21px; font-weight:500; margin:0; }
+  .ahead .dims{ font-family:var(--mono); font-size:12px; color:var(--text-2); }
+  .ahead .at{ margin-left:auto; font-family:var(--mono); font-size:15px; font-weight:700; white-space:nowrap; }
+  .ahead .plus{ font-family:var(--mono); font-size:12.5px; color:var(--accent-ink); font-weight:600; white-space:nowrap; }
+  .line{ display:grid; grid-template-columns:minmax(0,1fr) 120px 100px 110px; gap:10px; align-items:center; padding:9px 0; border-bottom:1px solid var(--border); }
+  .line .nm{ font-weight:600; } .line .ds{ color:var(--text-2); font-size:12px; margin-top:1px; }
+  .line .q, .line .r{ font-family:var(--mono); font-size:13px; text-align:right; color:var(--text-2); white-space:nowrap; }
+  .line .t{ font-family:var(--mono); font-weight:700; text-align:right; white-space:nowrap; }
+  /* an approved variation, inside its area */
+  .vrow{ display:block; width:100%; text-align:left; border:none; border-bottom:1px solid var(--border); border-left:3px solid var(--accent); background:var(--accent-bg); padding:10px 0 10px 12px; margin:0; }
+  .vrow:hover{ background:#EAE5F7; }
+  .vrow .top{ display:grid; grid-template-columns:minmax(0,1fr) 110px; gap:10px; align-items:center; }
+  .vrow .nm{ font-weight:650; display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+  .vrow .ds{ color:var(--text-2); font-size:12px; margin-top:2px; }
+  .vrow .t{ font-family:var(--mono); font-weight:700; text-align:right; white-space:nowrap; color:var(--accent-ink); }
+  .vrow .vl{ display:grid; grid-template-columns:minmax(0,1fr) 120px 100px 110px; gap:10px; font-size:12px; color:var(--text-2); padding-top:5px; }
+  .vrow .vl span:not(:first-child){ font-family:var(--mono); text-align:right; white-space:nowrap; }
+
+  /* the quote's total */
+  .qt{ margin-top:34px; }
+  .qt .h{ display:flex; align-items:flex-end; gap:12px; border-bottom:2px solid var(--text); padding-bottom:8px; }
+  .qt .h .tt{ flex:1; } .qt .h .tt div:first-child{ font-family:var(--display); font-size:21px; } .qt .h .tt div:last-child{ font-size:12.5px; color:var(--text-2); margin-top:2px; }
+  .qt .h .big{ font-family:var(--mono); font-size:25px; font-weight:700; white-space:nowrap; }
+  .rows{ margin:10px 0 0 auto; width:400px; max-width:100%; }
+  .rows .rr{ display:flex; justify-content:space-between; gap:20px; padding:4px 0; color:var(--text-2); } .rows .rr span:last-child{ font-family:var(--mono); color:var(--text); white-space:nowrap; }
+  .rows .rr.b{ font-weight:700; color:var(--text); border-top:1px solid var(--border); margin-top:4px; padding-top:8px; }
+  .rows .rr.v span:last-child{ color:var(--accent-ink); font-weight:600; }
+  .rows .rr.small{ font-size:12px; padding-top:0; } .rows .rr.small span:last-child{ color:var(--text-2); }
+  .rows .now{ display:flex; justify-content:space-between; gap:20px; align-items:center; margin-top:8px; padding:11px 14px; border-radius:10px; background:var(--accent-bg); color:var(--accent-ink); font-weight:700; font-size:15px; }
+  .rows .now span:last-child{ font-family:var(--mono); white-space:nowrap; }
+
+  /* right-hand panel — every panel opens on the right */
+  .scrim{ position:absolute; inset:0; background:rgba(20,18,30,.38); z-index:40; }
+  .rpanel{ position:absolute; top:0; right:0; bottom:0; width:460px; max-width:100%; background:#fff; z-index:41; display:flex; flex-direction:column; box-shadow:-12px 0 40px rgba(0,0,0,.18); }
+  .rpanel header{ display:flex; align-items:center; gap:10px; padding:18px 20px 14px; border-bottom:1px solid var(--border); }
+  .rpanel header h2{ font-family:var(--display); font-size:21px; font-weight:600; margin:0; flex:1; }
+  .rpanel header button{ width:32px; height:32px; border-radius:8px; border:1px solid var(--border); background:#fff; font-size:15px; }
+  .rpanel .body{ flex:1; min-height:0; overflow-y:auto; padding:18px 20px; }
+  .rpanel h3{ font-family:var(--display); font-size:19px; font-weight:600; margin:10px 0 4px; }
+  .rpanel .meta{ color:var(--text-2); font-size:12.5px; line-height:1.5; }
+  .rpanel .desc{ margin:12px 0 0; line-height:1.55; }
+  .rpanel .lbl{ font-size:10.5px; letter-spacing:.08em; text-transform:uppercase; font-weight:700; color:var(--muted); margin:18px 0 4px; }
+  .pl{ display:grid; grid-template-columns:minmax(0,1fr) auto; gap:10px; padding:7px 0; border-bottom:1px solid var(--border); } .pl span:last-child{ font-family:var(--mono); white-space:nowrap; } .pl small{ display:block; color:var(--text-2); font-size:12px; }
+  .psum{ margin-top:10px; } .psum div{ display:flex; justify-content:space-between; padding:3px 0; color:var(--text-2); } .psum div span:last-child{ font-family:var(--mono); color:var(--text); } .psum .b{ font-weight:700; color:var(--text); border-top:1px solid var(--border); margin-top:4px; padding-top:8px; }
+  .rpanel .quiet{ color:var(--text-2); font-size:12.5px; margin:18px 0 0; line-height:1.5; }
+  .rpanel footer{ display:flex; gap:10px; padding:14px 20px; border-top:1px solid var(--border); }
+  .btn{ height:40px; padding:0 16px; border-radius:10px; border:1px solid var(--border-strong); background:#fff; font-weight:650; white-space:nowrap; }
+  .btn.primary{ background:var(--accent); border-color:var(--accent); color:#fff; flex:1; }
+  .toast{ position:absolute; left:50%; bottom:26px; transform:translateX(-50%); max-width:min(680px, calc(100% - 40px)); background:#1E1C1A; color:#fff; padding:11px 16px; border-radius:11px; font-size:13px; line-height:1.45; z-index:80; box-shadow:0 10px 30px rgba(0,0,0,.25); }
+
+  /* the client's own page */
+  .cpage{ height:100%; overflow-y:auto; background:var(--sunken); padding:18px 16px 80px; }
+  .cinner{ max-width:900px; margin:0 auto; }
+  .strip{ padding:10px 16px; border-radius:10px; font-size:13.5px; font-weight:600; margin-bottom:12px; line-height:1.45; background:#E8F5EA; color:#1F6B33; }
+  .doc{ background:#fff; border-radius:12px; padding:26px 28px; box-shadow:0 2px 18px rgba(0,0,0,.06); }
+  .doc .head{ display:flex; justify-content:space-between; gap:16px; align-items:flex-start; }
+  .doc .biz{ font-family:var(--display); font-size:20px; font-weight:600; } .doc .biz small{ display:block; font-family:var(--body); font-size:12px; color:var(--text-2); font-weight:400; margin-top:2px; }
+  .doc .title{ font-family:var(--display); color:var(--accent); font-size:40px; line-height:40px; text-align:right; }
+  .doc .meta{ text-align:right; font-size:12.5px; color:var(--text-2); margin-top:6px; } .doc .meta b{ color:var(--text); font-family:var(--mono); font-weight:600; }
+  .doc .for{ margin-top:18px; line-height:1.5; }
+  .doc h4{ font-family:var(--display); font-size:18px; font-weight:600; margin:24px 0 0; display:flex; justify-content:space-between; align-items:baseline; gap:12px; border-bottom:2px solid var(--text); padding-bottom:6px; } .doc h4 span{ font-family:var(--mono); font-size:14px; }
+  .doc table{ width:100%; border-collapse:collapse; }
+  .doc th{ text-align:left; font-size:10.5px; letter-spacing:.07em; text-transform:uppercase; color:var(--muted); padding:8px 0 6px; border-bottom:1px solid var(--border-strong); }
+  .doc td{ padding:8px 0; border-bottom:1px solid var(--border); vertical-align:top; }
+  .doc td.n, .doc th.n{ text-align:right; font-family:var(--mono); white-space:nowrap; padding-left:10px; }
+  .doc td.a{ font-weight:650; padding-top:14px; } .doc td small{ display:block; color:var(--text-2); font-size:12px; }
+  .doc .sum{ margin:14px 0 0 auto; width:320px; max-width:100%; }
+  .doc .sum div{ display:flex; justify-content:space-between; gap:16px; padding:3px 0; } .doc .sum span:last-child{ font-family:var(--mono); white-space:nowrap; }
+  .doc .sum .big{ border-top:1px solid var(--border-strong); margin-top:5px; padding-top:8px; font-weight:700; font-size:15px; }
+  .doc .sum .now{ margin-top:8px; padding:10px 12px; border-radius:10px; background:var(--accent-bg); color:var(--accent-ink); font-weight:700; }
+
+  /* the Estimates list */
+  .list{ padding:26px 28px 80px; max-width:1100px; }
+  .list h1{ font-family:var(--display); font-size:28px; font-weight:600; margin:0 0 14px; }
+  .list table{ width:100%; border-collapse:collapse; background:#fff; border:1px solid var(--border); border-radius:12px; overflow:hidden; }
+  .list th{ text-align:left; font-size:10.5px; letter-spacing:.07em; text-transform:uppercase; color:var(--muted); padding:10px 14px; border-bottom:1px solid var(--border); background:#fff; }
+  .list td{ padding:12px 14px; border-bottom:1px solid var(--border); vertical-align:top; } .list tr:last-child td{ border-bottom:none; }
+  .list td.n, .list th.n{ text-align:right; font-family:var(--mono); white-space:nowrap; } .list td small{ display:block; color:var(--text-2); font-size:12px; font-family:var(--body); } .list td .vn{ color:var(--accent-ink); font-family:var(--mono); font-size:12px; font-weight:600; }
+
+  @media (max-width:1100px){ .paper{ padding:26px 22px 32px; } .line, .vrow .vl{ grid-template-columns:minmax(0,1fr) 96px 84px 100px; } .cards{ grid-template-columns:1fr 1fr; } }
+</style>
+</head>
+<body>
+<div class="proto-bar" id="bar">
+  <b>Prototype</b>
+  <button data-screen="quote">The quote</button><button data-screen="client">Client's copy</button><button data-screen="list">Estimates list</button>
+  <span class="sep"></span>
+  <button data-mode="was">Today</button><button data-mode="new">New</button>
+  <span class="sep"></span>
+  <span class="lbl">Client's copy:</span><button data-client="with">shows variations</button><button data-client="plain">as accepted</button>
+</div>
+<div id="app"></div>
+
+<script>
+// Made-up data. Amounts before GST; GST 10% on top, as on this quote.
+const Q = { number: 'EST-0102', client: 'Sam Client', first: 'Sam', job: '12 Example Street — inside and out', accepted: '28 Nov 2026', gst: 10,
+  areas: [
+    { name: 'Lounge', dims: '4.2 × 5.0 × 2.7 m', lines: [['Walls · 2 coats', 'Low sheen', 42, 'm²', 14], ['Ceiling · 2 coats', 'Flat white', 20, 'm²', 12], ['Skirting', 'Gloss enamel', 18, 'lm', 6.5]] },
+    { name: 'Kitchen', dims: '3.0 × 4.0 × 2.7 m', lines: [['Walls · 2 coats', 'Low sheen', 30, 'm²', 14], ['Ceiling · 2 coats', 'Flat white', 12, 'm²', 12]] },
+    { name: 'Exterior', dims: '', lines: [['Weatherboards · 2 coats', 'Exterior low sheen', 95, 'm²', 22], ['Fascia and gutters', 'Gloss', 38, 'lm', 9.5]] },
+    { name: 'Whole job', dims: '', whole: true, lines: [['Site setup and protection', 'Drop sheets, masking, clean-up', 1, 'job', 180]] },
+  ] };
+const V = [
+  { id: 'v1', area: 'Lounge', title: 'Repair water-damaged ceiling', by: 'Sam Client', on: '2 Dec 2026', time: 'half a day', desc: 'Cut out the stained section near the window, patch, stain-block and repaint the whole ceiling so it matches.', lines: [['Cut out and patch plasterboard', 1, 'each', 220], ['Stain-block and repaint ceiling', 20, 'm²', 9]] },
+  { id: 'v2', area: 'Exterior', title: 'Paint the garage door', by: 'Sam Client', on: '5 Dec 2026', time: '', desc: 'Prepare and paint the outside face of the garage door to match the fascia.', lines: [['Garage door — outside face', 1, 'each', 285]] },
+];
+const WAITING = 1; // one more variation is with the client, not approved yet — it does not show in the quote
+const S = { screen: 'quote', mode: 'new', client: 'with', panel: null, toast: '' };
+
+const $ = (n) => '$' + n.toLocaleString('en-AU', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const r2 = (n) => Math.round(n * 100) / 100;
+const lineT = (l) => r2(l[2] * l[4]);
+const areaT = (a) => r2(a.lines.reduce((s, l) => s + lineT(l), 0));
+const vT = (v) => r2(v.lines.reduce((s, l) => s + l[1] * l[3], 0));
+const varsOf = (a) => V.filter((v) => v.area === a.name || (a.whole && !Q.areas.some((x) => x.name === v.area)));
+const sub = r2(Q.areas.reduce((s, a) => s + areaT(a), 0)), gst = r2(sub * Q.gst / 100), total = r2(sub + gst);
+const vSub = r2(V.reduce((s, v) => s + vT(v), 0)), vGst = r2(vSub * Q.gst / 100), vTot = r2(vSub + vGst);
+const isNew = () => S.mode === 'new';
+const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+const qty = (n) => (Number.isInteger(n) ? n.toFixed(1) : String(n));
+
+function quote(){
+  const areas = Q.areas.map((a) => { const vs = isNew() ? varsOf(a) : []; const plus = r2(vs.reduce((s, v) => s + vT(v), 0));
+    return `<div class="area" data-area="${esc(a.name)}"><div class="ahead"><h3>${esc(a.name)}</h3>${a.dims ? `<span class="dims">${a.dims}</span>` : ''}${a.whole ? `<span class="dims" style="font-family:var(--body)">site setup, hire, materials and anything not tied to one area</span>` : ''}
+      <span class="at">${$(areaT(a))}</span>${plus ? `<span class="plus" data-plus>+ ${$(plus)} variation${vs.length === 1 ? '' : 's'}</span>` : ''}</div>
+      ${a.lines.map((l) => `<div class="line"><div><div class="nm">${esc(l[0])}</div><div class="ds">${esc(l[1])}</div></div><div class="q">${qty(l[2])} ${l[3]}</div><div class="r">${l[4].toFixed(2)}</div><div class="t">${$(lineT(l))}</div></div>`).join('')}
+      ${vs.map((v) => `<button class="vrow" data-var="${v.id}"><div class="top"><div><div class="nm"><span class="tag var">Variation</span>${esc(v.title)}</div><div class="ds">Approved by ${esc(v.by)} · ${v.on}${v.time ? ' · ' + esc(v.time) : ''}</div></div><div class="t">+ ${$(vT(v))}</div></div>
+        ${v.lines.map((l) => `<div class="vl"><span>${esc(l[0])}</span><span>${qty(l[1])} ${l[2]}</span><span>${l[3].toFixed(2)}</span><span>${$(r2(l[1] * l[3]))}</span></div>`).join('')}</button>`).join('')}
+    </div>`; }).join('');
+  const rows = `<div class="rows">
+      <div class="rr"><span>Subtotal</span><span>${$(sub)}</span></div>
+      <div class="rr"><span>GST ${Q.gst}%</span><span>${$(gst)}</span></div>
+      <div class="rr b"><span>${isNew() ? 'Quote as accepted' : 'Total'}</span><span data-accepted>${$(total)}</span></div>
+      ${isNew() ? `<div class="rr v" style="margin-top:6px"><span>Approved variations · ${V.length}</span><span data-vtot>+ ${$(vTot)}</span></div>
+      <div class="rr small"><span>${$(vSub)} + GST ${$(vGst)}</span><span></span></div>
+      <div class="now"><span>Total now</span><span data-now>${$(r2(total + vTot))}</span></div>` : ''}
+    </div>`;
+  const v = S.panel && V.find((x) => x.id === S.panel);
+  return `<div class="shell"><div class="nav"><i></i><i></i><i class="on"></i><i></i><i></i><i></i></div>
+    <div class="content">
+      <div class="topbar"><button class="tb">‹ Estimates</button><span class="num">${Q.number}</span><span class="tag ok">Accepted</span><span style="color:var(--text-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(Q.client)}</span><span class="grow"></span><span class="saved">Saved</span><button class="tb">Preview</button><button class="tb">⋯</button></div>
+      <div class="scroll"><div class="wrap"><div class="paper">
+        <h1>${esc(Q.job)}</h1><div class="sub">${Q.number} · accepted by ${esc(Q.client)} on ${Q.accepted}</div>
+        <div class="cards"><div class="card"><div class="k">Client</div><div>${esc(Q.client)}</div><div class="s">sam@example.com</div></div><div class="card"><div class="k">Job</div><div>12 Example Street</div><div class="s">Start 1 Dec 2026</div></div><div class="card"><div class="k">Accepted</div><div>${Q.accepted}</div><div class="s">signed online by ${esc(Q.client)}</div></div></div>
+        ${areas}
+        <div class="qt"><div class="h"><div class="tt"><div>Quote total</div><div>As accepted on ${Q.accepted}${isNew() ? ` · ${V.length} approved variations since` : ''}</div></div><div class="big" data-big>${$(total)}</div></div>${rows}</div>
+      </div></div></div>
+      ${v ? `<div class="scrim" data-close></div><div class="rpanel" data-panel><header><h2>Variation</h2><button data-close aria-label="Close">✕</button></header>
+        <div class="body"><span class="tag ok">Approved</span><h3>${esc(v.title)}</h3><div class="meta">${esc(v.area)} · approved by ${esc(v.by)} on ${v.on}${v.time ? ' · ' + esc(v.time) : ''}</div><p class="desc">${esc(v.desc)}</p>
+          <div class="lbl">Lines</div>${v.lines.map((l) => `<div class="pl"><span>${esc(l[0])}<small>${qty(l[1])} ${l[2]} × ${$(l[3])}</small></span><span>${$(r2(l[1] * l[3]))}</span></div>`).join('')}
+          <div class="psum"><div><span>Price</span><span>${$(vT(v))}</span></div><div><span>GST ${Q.gst}%</span><span>${$(r2(vT(v) * Q.gst / 100))}</span></div><div class="b"><span>The client pays</span><span>${$(r2(vT(v) * (1 + Q.gst / 100)))}</span></div></div>
+          <p class="quiet">A variation is made, sent and changed on the job. The quote shows it once the client has approved it; the quote the client accepted stays as it was.</p></div>
+        <footer><button class="btn" data-close>Close</button><button class="btn primary" data-job>Open on the job</button></footer></div>` : ''}
+      ${S.toast ? `<div class="toast">${esc(S.toast)}</div>` : ''}
+    </div></div>`;
+}
+
+function client(){
+  const withV = isNew() && S.client === 'with';
+  const body = Q.areas.map((a) => `<tr><td class="a" colspan="4">${esc(a.name)}${a.dims ? ` <span style="font-family:var(--mono);font-size:12px;color:var(--text-2);font-weight:400;margin-left:6px">${a.dims}</span>` : ''}</td><td class="n"></td></tr>` +
+    a.lines.map((l) => `<tr><td>${esc(l[0])}<small>${esc(l[1])}</small></td><td class="n">${qty(l[2])}</td><td style="padding-left:10px">${l[3]}</td><td class="n">${l[4].toFixed(2)}</td><td class="n">${$(lineT(l))}</td></tr>`).join('')).join('');
+  return `<div class="cpage"><div class="cinner"><div class="strip">✓ Accepted by ${esc(Q.client)} on ${Q.accepted}</div>
+    <div class="doc"><div class="head"><div class="biz">Example Painting Co<small>ABN 00 000 000 000 · 0400 000 000</small></div><div><div class="title">Quote</div><div class="meta"><b>${Q.number}</b> · ${Q.accepted}</div></div></div>
+      <div class="for"><b>Prepared for ${esc(Q.client)}</b><br>12 Example Street</div>
+      <h4>What we will do <span>${$(sub)}</span></h4>
+      <table><thead><tr><th>Description</th><th class="n">Qty</th><th style="padding-left:10px">Unit</th><th class="n">Rate</th><th class="n">Amount</th></tr></thead><tbody>${body}</tbody></table>
+      <div class="sum"><div><span>Subtotal</span><span>${$(sub)}</span></div><div><span>GST ${Q.gst}%</span><span>${$(gst)}</span></div><div class="big"><span>Total</span><span data-ctotal>${$(total)}</span></div></div>
+      ${withV ? `<h4 data-cvars>Approved variations <span>${$(vSub)}</span></h4>
+      <table><thead><tr><th>Variation</th><th>Area</th><th>Approved</th><th class="n">Amount</th></tr></thead><tbody>${V.map((v) => `<tr><td>${esc(v.title)}<small>${v.lines.map((l) => esc(l[0])).join(' · ')}</small></td><td>${esc(v.area)}</td><td style="white-space:nowrap">${v.on}</td><td class="n">${$(vT(v))}</td></tr>`).join('')}</tbody></table>
+      <div class="sum"><div><span>Variations</span><span>${$(vSub)}</span></div><div><span>GST ${Q.gst}%</span><span>${$(vGst)}</span></div><div><span>Quote as accepted</span><span>${$(total)}</span></div><div class="now"><span>Total with variations</span><span data-cnow>${$(r2(total + vTot))}</span></div></div>` : ''}
+    </div></div></div>`;
+}
+
+function list(){
+  const row = (n, c, j, st, tone, t, extra) => `<tr><td class="n" style="text-align:left">${n}</td><td>${c}<small>${j}</small></td><td><span class="tag ${tone}">${st}</span></td><td class="n">${t}${extra || ''}</td></tr>`;
+  return `<div class="shell"><div class="nav"><i></i><i></i><i class="on"></i><i></i><i></i><i></i></div><div class="content"><div class="scroll"><div class="list"><h1>Estimates</h1>
+    <table><thead><tr><th>Number</th><th>Client</th><th>Status</th><th class="n">Total</th></tr></thead><tbody>
+      ${row('EST-0103', 'Alex Example', '4 Sample Road', 'Draft', 'muted', $(2310))}
+      ${row(Q.number, esc(Q.client), '12 Example Street', 'Accepted', 'ok', $(total), isNew() ? `<small data-lvars><span class="vn">+ ${$(vTot)}</span> in ${V.length} approved variations</small>` : '')}
+      ${row('EST-0101', 'Jo Sample', '9 Test Avenue', 'Sent', 'accent', $(6820))}
+    </tbody></table></div></div></div></div>`;
+}
+
+const SCREENS = { quote, client, list };
+function fit(){ const bar = document.getElementById('bar'); document.getElementById('app').style.height = Math.max(200, window.innerHeight - bar.offsetHeight) + 'px'; }
+function render(){
+  const app = document.getElementById('app'); const keep = app.querySelector('.scroll, .cpage'); const top = keep ? keep.scrollTop : 0;
+  app.innerHTML = SCREENS[S.screen]();
+  const now = app.querySelector('.scroll, .cpage'); if (now) now.scrollTop = top;
+  document.querySelectorAll('#bar [data-screen]').forEach((b) => b.classList.toggle('on', b.dataset.screen === S.screen));
+  document.querySelectorAll('#bar [data-mode]').forEach((b) => b.classList.toggle('on', b.dataset.mode === S.mode));
+  document.querySelectorAll('#bar [data-client]').forEach((b) => b.classList.toggle('on', b.dataset.client === S.client));
+  fit();
+}
+let toastTimer = null;
+document.addEventListener('click', (e) => {
+  const t = e.target;
+  const sc = t.closest('[data-screen]'); if (sc) { S.screen = sc.dataset.screen; S.panel = null; S.toast = ''; render(); const s = document.querySelector('#app .scroll, #app .cpage'); if (s) s.scrollTop = 0; return; }
+  const m = t.closest('[data-mode]'); if (m) { S.mode = m.dataset.mode; S.panel = null; S.toast = ''; render(); return; }
+  const c = t.closest('[data-client]'); if (c) { S.client = c.dataset.client; S.screen = 'client'; S.panel = null; S.toast = ''; render(); return; }
+  if (t.closest('[data-job]')) { S.panel = null; S.toast = "Opens the job's Variations card, where a variation is made, sent and changed."; render(); clearTimeout(toastTimer); toastTimer = setTimeout(() => { S.toast = ''; render(); }, 4000); return; }
+  if (t.closest('[data-close]')) { S.panel = null; render(); return; }
+  const v = t.closest('[data-var]'); if (v) { S.panel = v.dataset.var; S.toast = ''; render(); return; }
+});
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && S.panel) { S.panel = null; render(); } });
+window.addEventListener('resize', fit);
+render();
+</script>
+</body>
+</html>

@@ -820,6 +820,19 @@ None is already fixed. Each was read in the code; B-118 was also run on the conn
 - **Answered: no** — it was recorded on 10 Dec as a parking-lot item on his "parking lots:" and nothing was designed or sent.
 - **His second message takes it off the parking lot for a prototype.** Next: read how approved variations and an accepted quote are stored and shown, then a prototype for him to look at. Nothing goes to Emergent without his "send".
 
+### 10 Dec 22:35 UTC — the prototype: approved variations inside the accepted quote (`variation-in-quote.html`)
+
+- **Read first (app `ab6dcd0`):** a variation lives on the job (`project.variations`: title, description, price, GST stamp, timeframe, `area` — one of the quote's area names or empty —, `lines`, status draft → sent → approved | declined, `responded_by`, `responded_at`). The quote's screens (`Builder.tsx`, `ClientDoc.tsx`, the client's page) hold nothing about variations — only the Review & Send window mentions them. Today they show on the job page (Variations card, Job money), on invoices and in the completion report.
+- **The prototype** — one file, made-up data (EST-0102, two approved variations), black bar: three screens and a Today / New switch.
+  - **The quote** (the admin's accepted quote): each approved variation sits under its own area as a tinted row tagged VARIATION, with who approved it and when, its lines and its amount; the area's heading keeps its accepted total and adds "+ $400.00 variation"; the Quote total stays the accepted figure ($4,554.00), then "Approved variations · 2  + $753.50" and "Total now $5,307.50". A click on a variation opens it on the right, read-only, with "Open on the job" — a variation is still made, sent and changed on the job.
+  - **Client's copy:** the quote as signed, then a block "Approved variations" (title, area, approved date, amount) and "Total with variations". A switch in the bar shows it without the block.
+  - **Estimates list:** the accepted total with "+ $753.50 in 2 approved variations" under it.
+- **Choices made, for Josh to confirm:** only approved variations show (draft, sent, declined do not); the accepted total never changes — the variations are added beside it; a variation with no area, or an area no longer on the quote, sits under Whole job; nothing can be edited from the quote.
+- **For Josh to decide:** (1) does the client's copy (online page and PDF) show the block, or stay as accepted; (2) does the Estimates list show the "+ variations" line.
+- **Tested:** `tools/test_variation_in_quote.js` — 76 of 76 at 1440, 1024 and inside the locked-down viewer; looked at in pictures.
+- **Not his existing $320 variations / B-087.** Nothing sent to Emergent; waits for his word.
+- **Parking lot the same turn:** B-133 (`update_variation` keeps the old price when only lines are sent) — recorded, not checked. Next bug number B-134.
+
 ## On hold by your call (specs exist)
 
 - **Round 77 — Dashboard home diet** (`dashboard-diet-notes.md`): superseded — Rounds 85 and 86 took the dashboard's server time on production from 10,094 ms to 270 ms (25 Oct).
