@@ -801,6 +801,24 @@ None is already fixed. Each was read in the code; B-118 was also run on the conn
 - Its "next action items" (a "Tick all" button in the report pop-up, rename on the tile, "sent with N pairs" on a sent report): not asked for, nothing sent.
 - **Nothing sent; no check-in set.** Waiting on Josh: Save to GitHub and Publish; whether Lucy or the connector made the two lines on EST-0057.
 
+### 10 Dec 22:15 UTC — Josh: "check" — the B-129 to B-132 round read against the brief: it matches, one small gap
+
+- **GitHub `main` = `ab6dcd0`** (Josh saved). Read `d3527d9..ab6dcd0`: nine app files, **none under `app/employee/*` or `components/crew/*`**; the report `memory/reports/bugs-b129-b132-report.md` read in full.
+- **B-129 matches.** `ProjectPhotos.tsx`: the pair pop-up and the photo editor are wrapped in the file's own `Portal`; nothing else in them changed. Both open only from admin-only buttons, so the crew's grid cannot reach either. Emergent's before / after on the TS_ job (scrolled 3,053 px, 900 px screen): pop-up at −2,891…−2,314 px, editor at −3,037…−2,169 px → pop-up at 165…736, editor at 16…884.
+- **B-131 matches.** `PhotoEditor.tsx`: `pairOptional = scope === 'project'`; Save, the red border, "No pair" and the red line all follow it; with `scope` estimate nothing changed. A quote's photo opened from the job page still goes in as `estimate`, which is right — its route still refuses.
+- **B-130 matches — run here on the new functions** (`ticked_ids`, `report_photos`, lifted by name): no stored report → 8 of 8 ticked, 5 pairs; **Josh's case (old ticked list of 3) → 3 of 8, 0 pairs, as before — he ticks the five once**; an old empty list → all, as before; new way with one unticked → 4 pairs; all unticked → none; a pair added after the ticks were saved → in by default; a sent report with a pair added later → the client's page still 5 pairs while the owner's pop-up shows 6 for Send again; a report sent before this round → its old list, as before. The pop-up sends the unticked list only when a tick changes, Send sends no ticks, and the sent lists are written with the report. The pop-up's counts are of the ticked photos.
+- **B-132 matches — run here:** the connector's `_resolve_quote_lines` now hands the save `kind: custom`, `category: labour`; the builder's `withKinds` gives a kind-less line its kind on load, the rate box then writes `rate` (8.05 → $177.10); a quote whose lines all have kinds is handed back untouched.
+- **One small gap (B-132):** when a save is refused (409) the builder reloads the quote with `setEst(r.data)` — the one place `withKinds` was not put. After a refused save on a quote with such a line (an Accepted quote, say), its rate box is back to the old behaviour until the page is reloaded. One word to fix; not sent — to ride with a later round on Josh's word.
+- **Emergent's three points, read:** (1) a draft saved the old way keeps its ticks (above); (2) "a sent report stays as sent" holds for reports sent from now on — one sent before has no kept list and reads its old ticks; if its ticks are changed in the pop-up afterwards its page follows them until Send again (as it did before this round); (3) an old draft with an empty ticked list prints all photos, as it always did, and the pop-up now shows them all ticked. All three are within the brief.
+- **The crew grid:** in the report — "Crew grid at 390: tiles, tap opens the photo with Close only, Add photo there, no pair button — pass", run by Emergent itself after putting a TS_ crew member on the TS_ job (the "viewer_opens: 0" in its log was before that). And no code the crew can reach changed.
+- **Not run by this chat:** Emergent's six tests and its on-screen checks (they need the app); read only.
+- **Nothing sent.** Told Josh it is fine to Publish.
+
+### 10 Dec 22:15 UTC — Josh, mid-check: "did you send the fix so the approved variation would show up in the estimates?" then "I think we might need a prototype for that."
+
+- **Answered: no** — it was recorded on 10 Dec as a parking-lot item on his "parking lots:" and nothing was designed or sent.
+- **His second message takes it off the parking lot for a prototype.** Next: read how approved variations and an accepted quote are stored and shown, then a prototype for him to look at. Nothing goes to Emergent without his "send".
+
 ## On hold by your call (specs exist)
 
 - **Round 77 — Dashboard home diet** (`dashboard-diet-notes.md`): superseded — Rounds 85 and 86 took the dashboard's server time on production from 10,094 ms to 270 ms (25 Oct).
