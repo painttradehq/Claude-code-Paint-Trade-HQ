@@ -1,4 +1,4 @@
-# Paint on quotes: an accepted price stays put, and a tin with no price no longer wins — READY, goes when the test-email round reports (Josh: "send", 10 Dec)
+# Paint on quotes: an accepted price stays put, and a tin with no price no longer wins — SENT 10 Dec 02:27 UTC (Josh: "send", 10 Dec)
 
 Asked three times on 9–10 Dec: "An accepted quote with paint charged on top is re-costed every time it's saved, and that isn't part of the 'has the price changed' check. This is why I've kept the tin-fitting fix off quotes. Do you want that closed?" Josh, 10 Dec: **"send"** — taken as yes; said to him with what it does before it goes.
 

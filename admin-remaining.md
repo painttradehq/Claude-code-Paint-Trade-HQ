@@ -710,16 +710,25 @@ None is already fixed. Each was read in the code; B-118 was also run on the conn
 - **Test-email round SENT ~02:13 UTC** — `test-email-guard-message.md`: an address on a reserved test domain is never handed to an email provider; the step that asked carries on as today. Accepted and queued.
 - **Paint on quotes — confirmed by running the app's own code:** `apply_totals` (run at every save) on a made-up accepted quote with paint charged on top: $1,925.00 at acceptance, $1,969.00 saved again after the product's Library price rose; `money_signature` and `content_signature` identical both times — the accepted lock and "back to Accepted" do not see it. Brief: `quote-paint-money-message.md` (next entry).
 
-### 10 Dec ~02:40 UTC — the test-email round is built; the paint-on-quotes brief is written; Job money card to the parking lot
+### 10 Dec ~02:20 UTC — the test-email round is built; the paint-on-quotes brief is written; Job money card to the parking lot
 
 - **Test-email round built** (Emergent's report; **not on GitHub yet** — `main` is still `9c5793e`): `3350240` (the rule, in `services/email.py`: reserved recipients taken out of `to` / `cc` / `bcc`, From and reply-to left alone, the log line "email not sent — reserved test address" with the domain and subject; one import line in `worker.py` so the rule is on before any background job), `d532987` (report). The fault showed first against a recorder: a quote email to `@ts-pthq.example` and a welcome email to `@test.pthq.local` both reached it; after, neither does, the quote is still marked sent, the welcome step still gets an id. 20 new tests, all against the recorder. TS_ rows 0 left. No What's new card.
   - **Senders it names as covered:** `send_email` on both providers (welcome email, tester invites, every other caller) and the five files that call the provider themselves — quote, invoice and credit note, variation, completion report, CRM template emails.
   - **Its own limits:** only the quote and invoice emails were driven through their routes; for variation, completion report, credit note and CRM template it checked that each file's call reaches the guarded send. "The signup still completes" was checked at the welcome step only. Under the dry run the rule is not layered on top (existing tests rely on the dry run's own answer).
   - **Publish:** Emergent says a publish was started mid-round, before `3350240` was committed, so the published app "almost certainly" went out without the rule. **Not something this chat can see.** Told Josh: Save to GitHub and Publish once more.
   - Its "next action items" (a "not sent — test address" label, full route tests, a bounce list in Settings): not asked for, nothing sent.
-- **`quote-paint-money-message.md` written** — three parts in order: (1) an accepted quote's paint money is not re-costed at a save, the editor shows the accepted figure, the paint list still refreshes; (2) back to Accepted needs the same total to the cent; (3) on a quote, a size with no price is left out of the fit when another size has one. **Not sent yet:** told Josh what it does first; a check-in sends it unless he says hold, and sends the variation scroll fix ahead of it if he says "send" for that.
+- **`quote-paint-money-message.md` written** — three parts in order: (1) an accepted quote's paint money is not re-costed at a save, the editor shows the accepted figure, the paint list still refreshes; (2) back to Accepted needs the same total to the cent; (3) on a quote, a size with no price is left out of the fit when another size has one. **Not sent at this point** — the reply to Josh and the check-in were both cut off by a restart of this chat (see the next entry).
 - **Parking lot:** the Job money card — too complicated, numbers repeat (Josh, 10 Dec). Recorded with what repeats in his picture; nothing designed.
 - **Still waiting on Josh's "send":** `variation-approval-scroll-message.md` (a client cannot reach Approve on a phone).
+
+### 10 Dec 02:27 UTC — the paint-on-quotes round SENT
+
+- **This chat restarted mid-turn**; Josh's last three messages then arrived again as one ("send", the variation feedback, the Job money picture). **Read as the same "send" as before, not a new one** — so it is **not** taken as "send" for the variation scroll fix, which he has not yet been told is drafted.
+- **Checked against the code before sending** (`9c5793e`): `revising.total` is stored at Reset to draft; `back_to_accepted` compares `measure` (the money signature) and gives the sentence "…'s price has changed since {first} accepted it, so {first} needs to accept it again — send it with Review & send."; `apply_totals` re-costs with the products at every save; `estModel.ts` `calc` and `fitTins`, `PaintCard.tsx`, `paint_line` all exist as named.
+- **SENT 10 Dec 02:27 UTC** — the Emergent part of `quote-paint-money-message.md`, on Josh's "send" (10 Dec). Emergent was stopped (the test-email round finished at 02:14); accepted and queued. One round at a time.
+- **Corrected times:** the test-email round went at 02:07 UTC and finished at 02:14 UTC (Emergent's own clock), not ~02:13.
+- **Told Josh:** what the round does; not to Publish while it runs (the last Publish landed mid-round); the variation fix waits for his "send"; the test-email guard needs Save to GitHub and one more Publish.
+- A check-in is set to read the report; nothing further is queued.
 
 ## On hold by your call (specs exist)
 
