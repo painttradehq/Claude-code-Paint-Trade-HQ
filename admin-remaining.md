@@ -780,6 +780,12 @@ None is already fixed. Each was read in the code; B-118 was also run on the conn
 - **Draft renamed `bugs-b129-b132-message.md`**, now four parts; Part 4: the connector stores `kind: "custom"`; a line already stored without one works in the builder and takes its kind at the quote's next save there (no stored quote rewritten by the round; the accepted-quote signatures do not look at a line's kind). **Not sent.**
 - **By hand today for B-132:** delete the line and add it again with Add work › Custom line.
 
+### 10 Dec 10:04 UTC — Josh: "send" — the B-129 to B-132 round SENT
+
+- **SENT 10 Dec 10:04 UTC** — the Emergent part of `bugs-b129-b132-message.md`, four parts (B-129 the pair pop-up and the photo editor open in view; B-130 the report prints the pairs the pop-up promises; B-131 an unpaired After photo saves in the editor; B-132 a connector-made line's rate can be changed), on Josh's "send". Emergent was stopped (the variation round finished at 05:39); accepted and queued. One What's new card in it.
+- **Not answered by Josh:** whether Lucy or the connector made the two lines on EST-0057. Part 4's "show it first" is on a connector-made line, so the round stands either way; if he typed them in with Add work, his case has another cause and needs another look.
+- A check-in is set to read the report; nothing further is queued.
+
 ## On hold by your call (specs exist)
 
 - **Round 77 — Dashboard home diet** (`dashboard-diet-notes.md`): superseded — Rounds 85 and 86 took the dashboard's server time on production from 10,094 ms to 270 ms (25 Oct).

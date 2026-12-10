@@ -1,4 +1,4 @@
-# Bugs B-129 to B-132 — the job's photo pop-ups, the report's pairs, an unpaired After photo, a connector-made line's rate — DRAFT, not sent (waits for Josh's "send")
+# Bugs B-129 to B-132 — the job's photo pop-ups, the report's pairs, an unpaired After photo, a connector-made line's rate — SENT 10 Dec 10:04 UTC (Josh: "send")
 
 Josh, 10 Dec: "few other bugs for later" (B-129, B-130, B-131, found on Sophie's job — 303 The Boulevard, EST-0039), then "check"; later the same day "also:" B-132 (EST-0057, Jake).
 
