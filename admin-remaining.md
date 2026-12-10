@@ -786,6 +786,21 @@ None is already fixed. Each was read in the code; B-118 was also run on the conn
 - **Not answered by Josh:** whether Lucy or the connector made the two lines on EST-0057. Part 4's "show it first" is on a connector-made line, so the round stands either way; if he typed them in with Add work, his case has another cause and needs another look.
 - A check-in is set to read the report; nothing further is queued.
 
+### 10 Dec 21:45 UTC — the B-129 to B-132 round is built (this chat was down for about eleven and a half hours after the send)
+
+- **This chat's worker stopped straight after the send** (10:04 UTC) and came back at 21:42 UTC; the reply to Josh about the send was never written. The round finished at 10:42 UTC by Emergent's clock. The check-in that had been set for 22:23 was removed; the report was read now.
+- **Built** (Emergent's log and summary; **not on GitHub yet** — `main` is still `d3527d9`, so its report file and code have not been read): `3c47a0f` (B-129 — the pair pop-up and the photo editor go through the Portal), `ccabc59` (B-131 — on a job's photo an After saves with no pair; "No pair"; a quote's photo keeps the rule), `b49eb1b` (B-130 — the report holds the **unticked** photos, `completion_report.photo_off`; `sent_photos` kept at Send; an old `photo_ids` list read as before; the pop-up sends its ticks only on a tick change and counts from the ticked photos), `bf234d2` (B-132 — the connector stores `kind: "custom"`, `category: "labour"`; a line stored with no kind works in the builder), `fa61df4` (report, pictures; What's new draft #47 = 44 cards).
+- **All four faults showed on the TS_ business first** (its summary). After, from its log: the pair pop-up sits at 165–736 px and the editor at 16–884 px of a 900 px screen with the page scrolled 3,113 px; the pop-up says 5 pairs with 8 of 8 ticked, the preview has 5 pairs and 3 more, the PDF prints "BEFORE AFTER" five times; the unpaired After photo's tile reads "TS_ Master bedroom"; the kind-less line's rate set to 9 in Edit details → $198.00, the same after a reload. 6 new tests; the completion-report, photo, Lucy-report and connector tests pass.
+- **What it flags:**
+  - **A draft saved before this round keeps its ticks** — so on Josh's real job the paired photos stay unticked until one tick is changed in the pop-up; the pop-up's count now tells the truth about that. From that change on, new photos are in by default.
+  - **A sent report stays as sent** by keeping the photos it was sent with (`sent_photos`); reports sent before this round are read as before.
+  - **"One reading of mine on an old empty tick list"** — named in its report as a point for Josh's eye; the detail is in the report file, **not readable here until Save to GitHub**.
+  - The testing agent could not drive the editor-after-upload step; Emergent ran it itself (in view). On a quote the editor opens from the photo's Edit button, not by itself after an upload — not a fault.
+  - **The crew's photo grid:** its script at phone width recorded 18 tiles, the Add button, no Pair button, no Edit marks or Delete button — and "viewer_opens: 0"; it then looked at a picture named `crew-viewer-390.png`. Its summary says only "Crew files were not modified." **Whether a tap on a photo opened the viewer for the crew is not clear from what can be read here** — to be read in the report and the code once on GitHub.
+  - Its last test command ended with an error code after "31 passed" — not explained in the summary.
+- Its "next action items" (a "Tick all" button in the report pop-up, rename on the tile, "sent with N pairs" on a sent report): not asked for, nothing sent.
+- **Nothing sent; no check-in set.** Waiting on Josh: Save to GitHub and Publish; whether Lucy or the connector made the two lines on EST-0057.
+
 ## On hold by your call (specs exist)
 
 - **Round 77 — Dashboard home diet** (`dashboard-diet-notes.md`): superseded — Rounds 85 and 86 took the dashboard's server time on production from 10,094 ms to 270 ms (25 Oct).
