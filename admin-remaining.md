@@ -859,6 +859,21 @@ None is already fixed. Each was read in the code; B-118 was also run on the conn
 - **Not sent.** Goes at 6pm Melbourne (07:00 UTC 11 Dec) on his "send".
 - **Also this hour, parking lot:** the "Paint for this job" card — redesign much simpler, a prototype later (Josh).
 
+### 10 Dec 23:01 UTC — check-in: the variation-in-quote round is built
+
+- **Built** (Emergent's log and summary; finished 22:46 UTC; **not on GitHub yet**, so not read): `531a82f` (Part 1 — a new reader `services/quote_variations.py`; the quote's read carries a `variation_block`; `components/estimate/v2/Variations.tsx`, Builder and QuoteDetails), `34d3af3` (Part 2 — the public quote answer, the PDF and the ClientDoc block), `5f15a3f` (Part 3 — the Estimates list, on the list's existing single read of the jobs), `09d8c5c` (a fourth small commit — a variation's area reads as the quote's own area name; the client table's wrapping), `31ee3f5` (report, pictures; What's new draft #47 = 45 cards). The prototype reached it — saved as `memory/specs/admin/variation-in-quote.html`.
+- **Read, never stored:** it reports the quote's lines, totals, both signatures, schedule and invoices identical after a read and after a builder save. **"Total now" equals the job's own figure** — in its log the block's total now 1,527.90 = the job's billable total 1,527.90, variations 753.50 both sides.
+- **The list's server time:** 11.5–11.9 ms before, 12.1–12.3 ms after, on 42 TS_ quotes; the reads do not grow with rows.
+- **The client's page at phone size:** reaches its foot with nothing off sideways at 390 × 664 and 360 × 640 — **Emergent's own run with finger drags; the testing agent had measured the wrong element.** The PDF was rendered and looked at.
+- 8 new tests; the quote, quote-guard, invoice and variation tests pass (one run in between showed 12 set-up errors in the cross-business quote tests while its test server was restarting; the re-run passed 78). TS_ rows 0 left.
+- **What it flags:**
+  - **For Josh to decide — on the Estimates list the small line wraps to three lines** in the 96 px Amount column; one line would mean widening that column for every row. Left wrapping.
+  - The "variation from before the GST stamp" was built (a TS_ variation with its stamp removed), not found.
+  - The PDF emailed with a quote carries no block (a quote being sent is not Accepted); the PDF downloaded later does.
+  - The builder's Client view shows the block too on an Accepted quote — it shares the client page's renderer.
+- Its "next action items" (widen the Amount column, a "Has variations" filter, a "1 more variation is with the client" hint): not asked for, nothing sent.
+- **Nothing sent; no check-in set.** Waiting on Josh: Save to GitHub and Publish; the list-line choice; "send" for the 6pm full test.
+
 ## On hold by your call (specs exist)
 
 - **Round 77 — Dashboard home diet** (`dashboard-diet-notes.md`): superseded — Rounds 85 and 86 took the dashboard's server time on production from 10,094 ms to 270 ms (25 Oct).
