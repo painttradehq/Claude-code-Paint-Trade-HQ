@@ -842,6 +842,14 @@ None is already fixed. Each was read in the code; B-118 was also run on the conn
 - **Times in the three entries above were corrected** — they had been written ahead of the clock.
 - A check-in is set to read the report; nothing further is queued.
 
+### 10 Dec 22:15 UTC — Josh: a full test cycle today at 6pm, on a new account
+
+- **His words:** "we need to run a proper test cycle again; we have done this multiple times before but we still come across so many bugs. Today at 6pm we need to create a new account and run a full test. This test needs to include using all the elements and functionalities in the app, even the most small ones."
+- **Read as:** 6pm his time — taken as Melbourne (11 Dec 18:00 = 07:00 UTC 11 Dec; it is about 9:15am there now) — a brand-new test business, every screen and every control used, a numbered bug list out of it. Told him the time reading so he can correct it.
+- **What this chat can and cannot do:** it cannot open the app. A run "by us" is Emergent's testing agent on the preview through the dry-run server (nothing leaves), on a new TS_ business made through the real sign-up screen; or Josh by hand from the same checklist. Things only a real account can prove (an email or SMS truly arriving, a real card payment, Google Drive / Calendar, Xero) are his by hand.
+- **Next, before 6pm:** build the full checklist from the code — every page, panel and control, admin, the client's pages and the crew app (testing only; crew-side bugs go on a list for the crew chat) — then the test round's brief for Emergent: test and list, fix nothing. Both shown to Josh; it goes at 6pm on his "send".
+- **His standing rules hold:** no run on his account; TS_ rows only; the dry-run address checked first; nothing leaves; bugs numbered from B-134.
+
 ## On hold by your call (specs exist)
 
 - **Round 77 — Dashboard home diet** (`dashboard-diet-notes.md`): superseded — Rounds 85 and 86 took the dashboard's server time on production from 10,094 ms to 270 ms (25 Oct).
