@@ -874,6 +874,18 @@ None is already fixed. Each was read in the code; B-118 was also run on the conn
 - Its "next action items" (widen the Amount column, a "Has variations" filter, a "1 more variation is with the client" hint): not asked for, nothing sent.
 - **Nothing sent; no check-in set.** Waiting on Josh: Save to GitHub and Publish; the list-line choice; "send" for the 6pm full test.
 
+### 10 Dec 23:37 UTC — Josh: "check" — the variation-in-quote round read against the brief: it matches
+
+- **Josh said "check" at 23:19 UTC; the round was not on GitHub then. Saved by 23:35 — `main` = `460456b`.** Read `ab6dcd0..460456b`: twelve app files, **none under `app/employee/*` or `components/crew/*`**; the report read in full. (The fourth commit is `5c95e3e` on GitHub — `09d8c5c` in Emergent's summary.)
+- **The reader, `services/quote_variations.py` — matches, and run here on made-up data** (lifted with a stand-in for the database module): six variations on an Accepted quote (three approved, one sent, one declined, one draft) → the three approved only; an area named "  lounge " finds the quote's "Lounge"; no area and an area not on the quote → Whole job; prices 785.00, GST 78.50, the client pays 863.50, total now 5,417.50 — **equal to the app's own `approved_variations` and `billable_total`**; the same quote as a Draft, sent or declined → nothing; its job archived or no job → nothing; GST inside the rates, GST off and a variation from before the GST stamp → no GST added, amount = price; the list's line `{count: 3, amount: 863.5}`, none for a sent quote.
+- **What the client's page is given:** only `title`, `line_names`, `area`, `approved_at`, `price`, `gst`, `amount` per variation and the sums — the description, the approver's name, ids and notes are not in it (checked on the output).
+- **Read, never stored — run:** the quote's read adds `variation_block`; the builder's save does send it back in its body (`STRIP` in `estModel.ts` was not given the key), but **the save's own model drops it** — `Estimate(**body).dict()` run here with pydantic 2.12.3 keeps no variation key, and the model declares none. So nothing is stored; the brief's "the builder's save never carries a variation" is met in effect, not to the letter. One word in `STRIP` would tidy it — to ride with a later round on Josh's word.
+- **The screens — match:** `Variations.tsx` (tinted row, VARIATION tag, "Approved by … · date · timeframe", "+ price", its lines; "+ … variation" on the area heading; a Whole job block for the area-less ones); `QuoteDetails.tsx` ("Quote as accepted", "Approved variations · n", the small GST line, "Total now", the sub-title); the panel is the builder's right-hand `Sheet` with Close and Open on the job; `ClientDoc.tsx` and `services/pdf.py` carry the block after the totals with the same figures; the Estimates list reads its jobs in one aggregate, not per row.
+- **Still Josh's choice:** the list's line wraps to three lines in the 96 px Amount column.
+- **Seen along the way, not from this round (in Emergent's report, confirmed in the code):** the client's quote page reads **"Signed by undefined on …"** for a quote marked Accepted by hand in the admin — `app/quote/[token].tsx` prints `data.signer_name` with nothing behind it. Told Josh; not numbered, not sent.
+- **Not run by this chat:** Emergent's eight tests and its on-screen checks.
+- **Nothing sent.** Told Josh it is fine to Publish.
+
 ## On hold by your call (specs exist)
 
 - **Round 77 — Dashboard home diet** (`dashboard-diet-notes.md`): superseded — Rounds 85 and 86 took the dashboard's server time on production from 10,094 ms to 270 ms (25 Oct).
