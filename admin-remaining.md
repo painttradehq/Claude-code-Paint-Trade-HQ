@@ -687,6 +687,18 @@ None is already fixed. Each was read in the code; B-118 was also run on the conn
 - **Bug-list round 1 SENT 09 Dec 23:04 UTC** — `bugs-7-9-dec-invoices-message.md` (B-116 a stage stays with its invoice and is never billed twice; B-116/B-117 the connector's invoice tools; B-114 going back to Accepted), on Josh's "send". Accepted and queued. ("four commits" corrected to three before sending.)
 - **Next:** round 2 (`bugs-7-9-dec-connector-message.md`) when round 1 reports; a check-in is set.
 
+### 10 Dec 01:49 UTC — bug-list round 1 is built; round 2 sent (this chat was down for about two and a half hours in between)
+
+- **Round 1 built** (Emergent's report; not on GitHub yet): `e37c641` + `c73f26f` (B-116 — the stage's own line is marked `stage:<n>`; `stage_of` / `stage_on_raised` in `services/invoice_lines.py`; a second draft of a taken stage keeps only its variations; Send and Mark as › Sent refuse "{stage} is already on {number}. Remove it from this invoice first."), `122b6fb` (B-116 / B-117 — the connector's `update_invoice` takes `lines`, refuses `lineItems`; `lines` stay on a stage draft; `get_invoices {id}` returns the invoice in full), `afef5f7` (B-114 — the refusal as a 6-second toast in Quotes; back to Accepted restores the archived deposit draft with its old number; `accepted_total` is the accepted figure while revising), `a590ab7` (report, pictures; What's new draft #47 = 42 cards).
+  - **All three faults showed on the TS_ business first.** After a line was added to a stage invoice the stored row read `kind: custom`, **`milestone` still 1** — the stage number survives, so an invoice changed the old way (Josh's INV-0016) is recognised by its stored stage and its stage line; the next invoice then came out as the following stage, from the app and from the connector.
+  - **Five commits, not three:** `c73f26f` adds the fallback of rule 4 (stage number not kept → the earliest free stage of the percentage in the line's name) — "a reading from the line's percentage, not a stored fact".
+  - **Not clicked through on screen:** making the next invoice from the quote picker and seeing the next stage (covered in-process four ways). The testing agent's first pass failed three steps for reasons outside the code (the preview served an old copy of two screens; the TS_ client had no email so Send was greyed) — Emergent re-ran those itself.
+  - **Its "before" evidence was regenerated** from a copy of the code as it stood before the round (it had not saved the first run's output); nothing committed from that copy.
+  - 4 new tests, 45 with the related invoice, reset-to-draft and B-090 tests. TS_ rows 0 left.
+- **Round 2 SENT 10 Dec 01:49 UTC** — `bugs-7-9-dec-connector-message.md` (B-118 areas found by name; B-119 the Library item's prep names, unknown keys, the category list), on Josh's "send". Accepted and queued. No What's new card in it.
+- **For Josh's real job after Publish:** opening the second draft should leave it with its variation lines only; the first invoice counts as its stage again. Not something this chat can see on his account.
+- A check-in is set to read round 2's report and tell Josh; nothing further is queued.
+
 ## On hold by your call (specs exist)
 
 - **Round 77 — Dashboard home diet** (`dashboard-diet-notes.md`): superseded — Rounds 85 and 86 took the dashboard's server time on production from 10,094 ms to 270 ms (25 Oct).

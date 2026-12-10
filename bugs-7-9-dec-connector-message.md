@@ -1,4 +1,4 @@
-# Bug list 7–9 Dec, round 2 of 2 — B-118, B-119: the connector's quote areas and Library items — Josh: "send" (09 Dec 22:42 UTC); QUEUED, goes after round 1 reports
+# Bug list 7–9 Dec, round 2 of 2 — B-118, B-119: the connector's quote areas and Library items — SENT to Emergent 10 Dec 01:49 UTC on Josh's "send"
 
 Josh, 9 Dec, with `PTHQ-bugs-recent-7-9Dec.md`: "check these bugs … test on the test account and if legitimate fix them."
 
