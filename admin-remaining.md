@@ -851,7 +851,7 @@ None is already fixed. Each was read in the code; B-118 was also run on the conn
 - **Next, before 6pm:** build the full checklist from the code — every page, panel and control, admin, the client's pages and the crew app (testing only; crew-side bugs go on a list for the crew chat) — then the test round's brief for Emergent: test and list, fix nothing. Both shown to Josh; it goes at 6pm on his "send".
 - **His standing rules hold:** no run on his account; TS_ rows only; the dry-run address checked first; nothing leaves; bugs numbered from B-134.
 
-### 10 Dec 22:33 UTC — the full test cycle is prepared; nothing sent
+### 10 Dec 22:20 UTC — the full test cycle is prepared; nothing sent
 
 - **Built from the code (`ab6dcd0`), not from memory:** `full-test-cycle-controls.md` — every `data-testid` / `testID` in `frontend/app` and `frontend/components`: **3,801 controls in 269 files**, in twelve areas (A sign-up and shell 198 · B Settings and setup 449 · C Library and products 174 · D CRM 327 · E quotes 546 · F client's pages 53 · G jobs 328 · H calendar 114 · I invoices 211 · J crew from the office 581 · K dashboard, Lucy, Archive, Platform 314 · L crew app 506). Also counted: 573 server routes, 16 background jobs, about 80 connector tools.
 - **`full-test-cycle-message.md`** — the round for Emergent, DRAFT: test and list, fix nothing; the control list rebuilt from the code it tests; a control is tested only when driven on screen; "not tested" never "passed"; a brand-new TS_ business through the real sign-up screen on the dry-run server, and a second for isolation; twenty journeys in three passes; faults in Josh's format from B-134, crew-side faults as C-1… for the crew chat, a "Worth a look" list; coverage per file handed back; TS_ rows removed after.
