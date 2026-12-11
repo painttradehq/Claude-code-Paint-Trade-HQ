@@ -1011,6 +1011,23 @@ None is already fixed. Each was read in the code; B-118 was also run on the conn
 - **Emergent's "next action items"** (fix B-136, B-138, B-137, C-1; re-run the suite without its global worker; a fault tick-off page) — none acted on.
 - **Waits for Josh:** Save to GitHub (so the report can be read and each fault checked from the code); his word on which faults to fix and in what order; his word on the 666 rows and on the harness worker.
 
+### 11 Dec 22:35 UTC — Josh: "saved to git", then "you choose which to fix" — the report read, each fault checked in the code, a fix round drafted; nothing sent
+
+- **GitHub `main` = `62ad42e`.** 492 files, all under `memory/` (the report, 251 pictures, the lists, the test scripts and ledgers) — **no file under `frontend/` or `backend/` changed**, none under `app/employee/*` or `components/crew/*`.
+- **Two small things the test run did to `memory/PARKING_LOT.md`** (commits by "PTHQ feedback inbox", made by the suite's own tester-feedback test): two stale "TS_ Alpha" test entries from 4 Dec removed, nothing of Josh's touched.
+- **The jobs that ran for every business, from the report:** `fire_due_reminders` six times, and `crm_automations_job`, `crm_inbox_sync_job`, `doc_expiry_nudges`, `operating_hours_reminders` once each, 09:07–09:13 UTC. Read in the code: a reminder due in that window is marked fired; an automation due then is run with its email or text held by the dry run. The report calls the database "preview"; whether it is the live app's is still not answered.
+- **Each new fault checked in the code (read-only):**
+  - **B-136 — confirmed.** `GET /timeclock/live` answers `[]` when the business has no crew; `LiveTab.tsx` reads `live.not_signed_in.length`. Every new business hits it.
+  - **B-137 — it is the rule as written, not a slip.** `crm_stats.invoiced_total` is "invoice totals less credit notes applied", so a credit lowers "invoiced so far" and the amount comes back in `still_to_invoice` on the next invoice. Whether a credit note should make the client pay less is a money rule — Josh's.
+  - **B-138 — confirmed.** The accept route refuses only an accepted quote or one being revised; the client's page hides the buttons only when accepted or declined. Also read: a declined quote's accept is still taken if sent; a quote sent and then reset to Draft can be accepted from its old link (not reported, left alone).
+  - **B-139 — confirmed.** Four places build `/admin/invoices?convert=${p.estimate_id}`; with no quote that is `convert=null`. `POST /invoices` already takes a job id.
+  - **B-140 — confirmed.** New template posts an empty subject and body; the server's model wants one character in each.
+  - **B-141 — confirmed.** The office layout's guard only checks "signed in".
+  - **B-142 — confirmed** for the quote page (throws on a 404, stays "Loading estimate…") and the job page (swallows the error, blank).
+- **Josh: "you choose which to fix."** Chosen: the harness's worker first, then B-138, B-136, B-139, B-142, B-140, B-141. Left out: B-137 (his money rule), B-133 and B-135 (parked), C-1 and C-2 (crew chat), the 666 rows (his word).
+- **Draft: `full-test-fixes-1-message.md`** — seven parts, one commit each, the harness part first so the round's own test runs fire no job; one line asked at the top on which database the pod uses; one What's new Draft card. **Waits for his "send"** — he gave the choice, not the send.
+- **One choice inside it he may want different:** a quote On hold cannot be accepted from the client's link (as well as Archived).
+
 ## On hold by your call (specs exist)
 
 - **Round 77 — Dashboard home diet** (`dashboard-diet-notes.md`): superseded — Rounds 85 and 86 took the dashboard's server time on production from 10,094 ms to 270 ms (25 Oct).
