@@ -1034,6 +1034,16 @@ None is already fixed. Each was read in the code; B-118 was also run on the conn
 - He did not ask for a change to the On hold choice — it went as written (On hold and Archived both closed to the client's link).
 - **Still open with Josh:** B-137 (should a credit note make the client pay less, or only correct an invoice); the 666 old test sign-up rows; whether his live sign-up leads list shows TS_ entries.
 
+### 11 Dec 23:24 UTC — Josh answers the three questions — round 2 checked and drafted; nothing sent
+
+- (Before it: three stray messages — "|", a run of keys, "ignor" — taken as slips; nothing done with them.)
+- **Josh:** B-137 — a credit note means the client pays **"less in total"**. The 666 old test sign-up records — **"remove"**. Whether his live sign-up list shows TS_ entries — "not sure".
+- **B-137 checked in the code and by running the app's own `crm_stats` functions on the report's figures:** before the $50 credit — invoiced $453.50, still to invoice $493.49; after — invoiced $403.50, still to invoice **$543.49**; the three invoices add to $996.99. Under his rule: still $493.49, client pays $896.99.
+- **Also read:** a credit on a paid invoice is held for the client and can be used on another invoice or refunded; Credit and re-issue, and Archive, are the two existing ways to cancel an invoice and hand its amount back; the credit pop-up shows "Balance after credit" and nowhere says the amount returns.
+- **Two choices made in the draft, both put to Josh:** (1) a credit note that covers a **whole** invoice still cancels it and hands the amount back, as today — only a part credit changes; (2) the rule is carried by a stamp on credit notes made from now on, so no figure on an existing job moves.
+- **Draft: `credit-note-and-cleanup-message.md`** — Part 1 B-137; Part 2 the 666 rows removed (count and five samples shown first; stop if a match does not look like a test row) and the suite's teardown made to remove the rows its own sign-ups make. One What's new Draft card. **Waits for round 1 to finish (one round at a time) and for his "send".**
+- **Not in it:** the credit note of a GST-free invoice reading "GST included $4.55" (the report's "Worth a look" 2) — a wrong tax line on a client's document; noted for his word.
+
 ## On hold by your call (specs exist)
 
 - **Round 77 — Dashboard home diet** (`dashboard-diet-notes.md`): superseded — Rounds 85 and 86 took the dashboard's server time on production from 10,094 ms to 270 ms (25 Oct).
