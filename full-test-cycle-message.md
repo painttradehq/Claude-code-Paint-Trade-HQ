@@ -1,4 +1,4 @@
-# Full test cycle on a new account — DRAFT, not sent (goes at 6pm Melbourne, 11 Dec, on Josh's "send")
+# Full test cycle on a new account — SENT 11 Dec 08:52 UTC (Josh: "send"); additions SENT 08:56 UTC (Josh: "again make sure all scenarios are considered")
 
 Josh, 11 Dec (his morning): "we need to run a proper test cycle again; we have done this multiple times before but we still come across so many bugs. Today at 6pm we need to create a new account and run a full test. This test needs to include using all the elements and functionalities in the app, even the most small ones."
 
@@ -29,7 +29,7 @@ From the admin chat, on Josh's word. Josh: "We have done this multiple times bef
 
 ## The method — four rules
 
-1. **The list comes from the code.** Before testing, build the control list: every `data-testid` / `testID` in `frontend/app` and `frontend/components`, per file (about 3,800 in about 270 files at `ab6dcd0`). Save it as `memory/reports/full-test-cycle/controls.json`. This is what "everything" means.
+1. **The list comes from the code.** Before testing, build the control list: every `data-testid` / `testID` in `frontend/app` and `frontend/components`, per file (roughly 4,000 in about 280 files; your own count, from the code you are testing, is the one that stands). Save it as `memory/reports/full-test-cycle/controls.json`. This is what "everything" means.
 2. **A control is tested when it has been used at least once on screen and did what it should.** Record each one as **worked**, **fault** (with its bug number) or **not tested** (with the reason). A control that was only seen, or only covered by an in-process test, is **not tested**. **Never write "passed" for something that was not driven.**
 3. **A brand-new business, made through the real sign-up screen** on the dry-run server: "TS_ Full Test" with a made-up owner on a reserved test address. Everything in this round is made inside it by using the app's own screens, the way a painter would — not seeded behind the screens — except where a step below says otherwise. A second new business, "TS_ Other", is made the same way for the isolation checks.
 4. **Every fault is written the way Josh writes them**, numbered from **B-136**:
@@ -54,7 +54,7 @@ From the admin chat, on Josh's word. Josh: "We have done this multiple times bef
 
 **9. A job from the quote, and one without a quote.** Live Projects: every column, card, filter and the drawer; drag a card if the board allows; Mark as each status; Past and Archive.
 **10. The job page — every card, every control.** Dates, crew, colours and site details (Site card); the Work card and its history; Paint for this job — litres, tins editor, prices, colour boxes, Bring from the quote, Add paint, remove; Job money — every figure checked against the quote, the variations and the invoices by hand; equipment on the job; expenses, hire and materials — add, edit, delete; notes; the comms timeline; attachments — add, move home, remove; the photos card — add a photo and a video, file as Before / Process / After, pair and unpair, the viewer, the editor, delete; the linked records.
-**11. Variations.** New variation with lines from the Library and by hand, an area, a timeframe; edit; Review & Send; as the client at phone size: approve one with a name, decline one; leave one sent; then see each on the job, in Job money, on the next invoice and in the accepted quote if that screen exists in this build.
+**11. Variations.** New variation with lines from the Library and by hand, an area, a timeframe; edit; Review & Send; as the client at phone size: approve one with a name, decline one; leave one sent; then see each on the job, in Job money, on the next invoice and in the accepted quote — the builder, the client's page, its PDF and the Estimates list.
 **12. Calendar.** Every view; the rail; the Show menu's every switch; an event made, moved, edited, deleted; a job's dates changed from the calendar; the attention strip; Calendar settings — every control (do not connect a real outside calendar).
 **13. Invoices and credit notes.** The deposit draft; the next stage; the balance; an invoice by hand with no quote. In the builder: every field, add / edit / remove lines, GST per line, notes, dates, the numbering; Preview; Send (dry run); Mark as › each status; a part payment, a full payment, a payment removed; a credit note, applied; as the client on the invoice's public page at phone size and 1440; the list — filters, search, sorting, the drawer, the sums at the top; that a stage is never invoiced twice; that the job moves to Invoiced when nothing is left to invoice.
 **14. The completion report.** Mark the job Done; the report pop-up — every section switch, every photo tick, the message; Preview; the PDF; Send (dry run); as the client at phone size.
@@ -79,3 +79,61 @@ From the admin chat, on Josh's word. Josh: "We have done this multiple times bef
 6. **What could not be tested here at all** (a real email arriving, a real payment, outside accounts, a real phone) — as a list for Josh to do by hand.
 
 **Rules:** no app code changed; no fix; nothing from your own suggestion list. No notices or banners. No key, password or admin id in any reply. Every "TS_" row removed when the round ends, both businesses included, and the count of rows left stated. No What's new card. Save to GitHub is Josh's click; nothing in this round needs a Publish.
+
+---
+
+## The additions for Emergent — sent 11 Dec 08:56 UTC
+
+Josh, right after the "send": "again make sure all senarior are concideret". The brief was read again against the app's own pages, server routes, scheduled jobs and connector tools (`aad7bbf`); what it did not name went as a second message, same round.
+
+### Full test cycle — additions, so that every scenario is considered
+
+**Josh's rules, first:** no test runs on his account — not signed in to, not read, not written; every database read carries the TS_ business's own filter; seed only through the dry-run server; TS_ rows only, removed after; nothing leaves. The app and his account are live.
+
+**After the slip in the Material round:** every seed and every run starts by checking the dry-run address is set, and stops if it is not.
+
+From the admin chat, on Josh's word. Josh, after the full-test message: "Again, make sure all scenarios are considered." This adds to that message — same round, same method, same report. **Test and list; fix nothing; no app code changed.**
+
+## Three safety rules — these come before any coverage
+
+A. **A scheduled job is never run whole.** For step 20, run a job only for the two TS_ businesses (its per-business function, with the TS_ filter). If a job cannot be run for one business alone, do not run it: write "not tested — cannot be run for one business". The clock is moved only inside the test's own process, never on the machine.
+B. **Sign-up.** The tester code is a TS_ invite row, made the way `tests.seed` makes it. Sign-up also writes a "Tester joined" note to the platform admins and rows in `signup_leads` and `tester_invites`: show from the dry-run log that the note was held and did not leave, and remove those rows with the rest.
+C. **Nothing is done as a platform admin.** Platform pages and platform tools are only tested as "refused for a TS_ business".
+
+## Three sweeps that run through every pass
+
+1. **Words that must never be on a screen.** On every screen, every client page, every PDF and every email and SMS (read from the dry-run log), search the text for: `undefined`, `null`, `None`, `NaN`, `Invalid Date`, `[object Object]`, an unfilled `{…}`, and a gap where a name, date or number belongs. Each one found is a fault.
+2. **Console errors and failed requests.** Record every browser console error and every 4xx / 5xx answer the test did not mean to cause, by page. Each is a fault or a "Worth a look".
+3. **Every pop-up, panel and form.** Each pop-up and panel opened once with the page scrolled to its foot — it stays on the screen; closed by its ✕, by Escape and by a click outside. Each form saved empty, saved twice fast, and left with changes not saved.
+
+## Five more lists built from the code, counted like the controls (used / fault / not tested)
+
+4. **Every email and SMS the app can write** — list them from the code. Cause each one for the TS_ business and read it in the dry-run log: the right person, the subject, the link opens the right page, nothing blank.
+5. **Every PDF and export** — quote, invoice, credit note, variation, completion report, contract, timesheets, daily reports, the data export. Open each and read it; its figures equal the screen's.
+6. **Every connector tool** (`services/connector_tools.py` — 78, of which 54 change something). Call each once as "TS_ Full Test" and check the result on screen. For every `update_…` tool: send **one** field and compare the stored record before and after — only that field changed. Send new line rates — the total follows. A platform-level tool → refused. Another business's id → refused. Each call shows in the AI audit log. **Then this scenario:** open a TS_ quote in the builder, change a line's paint product and save; with that page still open, save only the crew notes through the connector; reload — is the product still the new one, and are the crew notes kept? Then the same with the quote open in a second tab that holds the older copy, and something changed there.
+7. **Every scheduled job in `worker.py`** (16 at this code) — under rule A: each does what its setting says, once, and nothing for a business that has it switched off.
+8. **Every server route that takes a record's id** — called as "TS_ Other" with an id of "TS_ Full Test": refused or not found. This sweep may be in-process. Name every route that answers otherwise.
+
+## Scenarios the first message did not name
+
+9. **Every page by its own address:** reloaded directly; opened signed out (it goes to sign-in and comes back to the page); opened with an id that does not exist — a plain "not found", not a blank page or a spinner that never ends.
+10. **Every status against every action** — for a lead, a quote, a job, a variation, an invoice: allowed, or refused with a sentence. Among them: an accepted quote taken back to revise, sent again and accepted again (the first acceptance kept in its history); an accepted quote edited; a quote opened by the client after its valid-until date; the client's link opened after the quote was revised, put on hold, archived, deleted; Accept pressed on a quote already accepted, on one declined; a variation approved twice, approved after the job is Done; an invoice past its due date; a payment larger than what is owed; a credit note larger than the invoice; retention on a job, if this build has it.
+11. **Delete or archive something that is in use** — a client with quotes; a quote with a job; a job with invoices and timesheets; a crew member who has timesheets and is on a job; a Library item, a product, a supplier, a quote template that a quote uses; an area holding photos. What is refused, what goes to Archive, and what comes back whole on Restore.
+12. **The money walk.** One job followed from quote to paid, worked out by hand beside it — once for GST on top, once for GST inside, once for GST off — with a discount, one optional extra taken and one not, paint in the rates and paint charged on top, two variations (one approved, one declined), a deposit, a stage and a balance, a part payment and a credit note. The same figure, to the cent, on the builder, the Estimates list, the client's page, the PDF, Job money, the invoices, the dashboard and the client's page in the CRM.
+13. **Plans and locks.** With the TS_ business set behind the screens (TS_ filter) to each plan, to trial ended and to locked: which pages show the locked page, and the server refuses the same thing when asked directly. Then back.
+14. **Who may do what.** The owner, each kind of team admin, and a crew member: each page and the server behind it. Each switch on Settings › Crew app, turned off, removes that thing from the crew app.
+15. **Pages the first message did not name:** Team events (office and crew); the pricing page; the notification bell — each kind of notice, mark read, and it opens the right record; the crew's join page, its QR code and the crew notice page; the calendar feed address (only this business's events; refused after it is reset); Lucy's ideas; document types; prep steps; the quote templates' own list (rename, delete); the office resetting a crew member's password and PIN, and a wrong PIN tried until it locks; the platform pages (tester invites, the feedback inbox, signup leads) opened as a TS_ business → refused.
+16. **Files.** A 15 MB photo, a HEIC, a PDF, a file of the wrong kind, a video, twenty photos at once, and an upload cut off half-way.
+17. **Sessions.** A session that ends in the middle of work — what is seen, and is typed work lost; the password changed in another tab; "sign out everywhere"; the crew phone with no signal during a clock-in and a daily report.
+18. **The admin on a phone (390 wide).** Each main page opened once: anything that cannot be done at all is a fault; the rest is "Worth a look".
+19. **Dates.** A job that runs across the end of a month; due dates and "today" just before and just after midnight Melbourne time; the daylight-saving change.
+20. **The whole in-process suite, once, at the start:** how many pass and fail, each failure named. Fix none.
+21. **Start fresh — last of all, on "TS_ Full Test" only:** every choice it offers; what is removed and what is kept; and "TS_ Other" is untouched (its row counts before and after).
+
+## Known faults — do not give these a new number
+
+If seen, write "known: B-133" (update_variation: new line rates do not change the variation's price) or "known: B-135" (a paint product change on a quote line came undone after a connector save while the builder was open — item 6's scenario; say which of its two cases did it, if either). B-129 to B-132 are fixed; if one shows again, that is a new fault and says so.
+
+## If there is not room for all of it
+
+The three safety rules always. Sweeps 1 and 2 inside the passes as they run. Then items 6, 10, 11 and 12 before the rest. Whatever is not reached is "not tested", by name.
