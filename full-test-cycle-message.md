@@ -32,8 +32,8 @@ From the admin chat, on Josh's word. Josh: "We have done this multiple times bef
 1. **The list comes from the code.** Before testing, build the control list: every `data-testid` / `testID` in `frontend/app` and `frontend/components`, per file (about 3,800 in about 270 files at `ab6dcd0`). Save it as `memory/reports/full-test-cycle/controls.json`. This is what "everything" means.
 2. **A control is tested when it has been used at least once on screen and did what it should.** Record each one as **worked**, **fault** (with its bug number) or **not tested** (with the reason). A control that was only seen, or only covered by an in-process test, is **not tested**. **Never write "passed" for something that was not driven.**
 3. **A brand-new business, made through the real sign-up screen** on the dry-run server: "TS_ Full Test" with a made-up owner on a reserved test address. Everything in this round is made inside it by using the app's own screens, the way a painter would — not seeded behind the screens — except where a step below says otherwise. A second new business, "TS_ Other", is made the same way for the isolation checks.
-4. **Every fault is written the way Josh writes them**, numbered from **B-134**:
-   `B-134 – one line saying what is wrong` · **Where** · **Did** · **Got** · **Expect** · a picture · and "seen at 1440 / 1024 / phone". One fault, one number. A fault on a crew screen (`app/employee/*`, `components/crew/*`) goes in its own list, numbered C-1, C-2…, for the crew chat. Things that work but read badly, look crowded or confuse go in a third list, "Worth a look", without numbers.
+4. **Every fault is written the way Josh writes them**, numbered from **B-136**:
+   `B-136 – one line saying what is wrong` · **Where** · **Did** · **Got** · **Expect** · a picture · and "seen at 1440 / 1024 / phone". One fault, one number. A fault on a crew screen (`app/employee/*`, `components/crew/*`) goes in its own list, numbered C-1, C-2…, for the crew chat. Things that work but read badly, look crowded or confuse go in a third list, "Worth a look", without numbers.
 
 **Sizes:** the admin's screens at 1440 × 900, then the whole pass again in short at 1024 × 720 for layout only. The client's pages and the crew app at 390 × 664 with touch, and the client's pages also at 1440.
 
@@ -73,7 +73,7 @@ From the admin chat, on Josh's word. Josh: "We have done this multiple times bef
 `memory/reports/full-test-cycle-report.md`, with pictures in `memory/reports/full-test-cycle/`:
 1. **Where it stopped**, and how long each pass took.
 2. **The numbers:** controls in the code; worked; fault; not tested — in total and per file. Every **not tested** control named, with its reason.
-3. **The bug list, B-134 onwards**, worst first, in Josh's format, each with its picture.
+3. **The bug list, B-136 onwards**, worst first, in Josh's format, each with its picture.
 4. **The crew list, C-1 onwards.**
 5. **Worth a look.**
 6. **What could not be tested here at all** (a real email arriving, a real payment, outside accounts, a real phone) — as a list for Josh to do by hand.
