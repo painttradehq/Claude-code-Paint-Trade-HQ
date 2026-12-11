@@ -900,6 +900,18 @@ None is already fixed. Each was read in the code; B-118 was also run on the conn
 - **Emergent's state was not re-read before this send:** its last round finished at 22:46 UTC 10 Dec and nothing has been sent since.
 - A check-in is set to read the report. **The 6pm full test (07:00 UTC) still waits for its own "send".**
 
+### 11 Dec 02:31 UTC — check-in: the small-fixes round is built
+
+- **Built** (Emergent's log and summary; finished 02:08 UTC; **not on GitHub yet**, so not read): `fa64792` (Part 1 — `app/quote/[token].tsx` and `app/admin/estimates.tsx`), `ed72985` (Part 2 — the builder's reload after a refused save goes through `withKinds`), `d56420b` (Part 3 — `variation_block` in `STRIP`), `4302e2e` (Part 4 — the list's variations line on two lines), `b10c620` (report, pictures, tests). Frontend only; no backend or crew file. No What's new card.
+- **Part 1 showed first on the TS_ business:** the strip read "Accepted by on 11 Dec 2026. Thank you!" and the bar "Signed by undefined on 11 Dec 2026". After: "Accepted on 11 Dec 2026. Thank you!" and "Accepted on 11 Dec 2026", at 1440, 1024 and 390 × 664; a quote the client signed reads as before.
+- **Part 2:** on an Accepted quote holding a line with no kind, a rate typed twice is refused twice with the message (409 both times) — the second try no longer goes quiet.
+- **Part 3:** the save's body carries no `variation_block`; the stored quote is the same before and after.
+- **Part 4:** "+ $440.00" over "2 variations", right-aligned; the column's width unchanged; that row is 71 px tall (it was 83), the others 56.
+- **What it flags:** the list's "Accepted by hand · not invoiced" flag shows only on an accepted quote with no invoice — accepting makes the deposit draft, after which the list says "Invoiced INV-…" — so to see it Emergent removed the "invoiced" entry from two TS_ quotes' history (TS_ filter). On a live account it will be rare.
+- 2 new tests; the variation-in-quote and quote tests pass (10 + 46). TS_ rows 0 left.
+- Its "next action items" (an "Accepted by hand by {admin}" line in the quote's history, a "Has variations" filter, a signed-copy download): not asked for, nothing sent.
+- **Nothing sent; no check-in set.** Waiting on Josh: Save to GitHub and Publish; "send" for the 6pm full test (07:00 UTC).
+
 ## On hold by your call (specs exist)
 
 - **Round 77 — Dashboard home diet** (`dashboard-diet-notes.md`): superseded — Rounds 85 and 86 took the dashboard's server time on production from 10,094 ms to 270 ms (25 Oct).
