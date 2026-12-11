@@ -987,6 +987,30 @@ None is already fixed. Each was read in the code; B-118 was also run on the conn
 - **Now:** Pass 2 — sections 9, 10, 11, 14 (the job, its page, variations, the completion report).
 - Josh has not answered on `full-test-harness-worker-message.md`; not sent.
 
+### 11 Dec 22:32 UTC — this chat was down 11:48–22:32 UTC; the full test FINISHED at 13:58 UTC — test only, nothing fixed
+
+- **This chat's worker stopped for 10 h 43 min** in the middle of the 11:48 check-in (the notes had been pushed; the next look-in had not been set until it came back). Emergent finished at 13:58 UTC (12:58am Saturday, Melbourne) and has been idle since. **Nothing is on GitHub yet (`main` = `aad7bbf`) — all below is Emergent's own summary, not read from its report and not checked from the code.**
+- **Where it stopped:** all three passes were run, none is complete. **3,949 controls: 709 worked · 5 tied to a fault · 3,235 not tested** (2,336 not reached; 742 pressed once in the sweep with the result not checked; the rest could not be driven or matched). No app file changed; both TS_ businesses removed — 1,914 rows deleted, 0 left.
+- **Two things went against Josh's rules (Emergent says so at the top of its report):**
+  1. **Scheduled jobs ran for every business for about six minutes, 09:07–09:13 UTC (8:07–8:13pm Friday, Melbourne)** — the whole-suite run this chat asked for (additions, item 20) starts the harness's own worker; five jobs ran, sending switched off. Emergent did not read any row outside TS_, so it cannot say whether a reminder or an automation of a real business was marked done with its message held back. From `worker.py`, the jobs due in that window are: due reminders (every minute), CRM automations and the inbox sync (09:10), the document-expiry nudge (09:10), due plan changes (09:07), and the operating-hours reminder. Whether the pod's database is the live app's is still not known.
+  2. **666 old test sign-up rows are in the platform's sign-up leads list**, left by earlier suite runs back to 27 September. Today's six were removed; the rest left for Josh's word.
+- **"Tester joined" notes for the two sign-ups did not leave** — the server's log shows them refused before sending.
+- **New faults (each seen twice, Emergent says) — open, nothing fixed, wait for Josh's word. Next bug number: B-143.**
+  - **B-136** — Timesheets › Live crashes on a business with nobody on the clock.
+  - **B-137** — A $50 credit note on the stage invoice comes back on the balance invoice, so the client still owes the full amount.
+  - **B-138** — A client can still accept a quote the office archived or put on hold; a job and a deposit invoice are made.
+  - **B-139** — "Create invoice" on a job with no quote opens a page that fails without a word.
+  - **B-140** — CRM set-up › New template (email) does nothing.
+  - **B-141** — A signed-in crew member who opens an office address sees the office screens, empty; no data leaks.
+  - **B-142** — A quote, invoice or job address that does not exist stays on "Loading…" forever.
+  - **C-1** (crew chat) — a crew daily report sends with 0 or 1 photos although the minimum is 2. **C-2** (crew chat) — Back on the crew's Profile does nothing after a refresh. Passed on in `crew-chat-note-full-test-11-dec.md`.
+- **Known faults:** B-133 still occurs. **B-135 occurs when a second tab holding an older copy saves** (product undone, crew notes lost); it does **not** occur when the open builder is simply reloaded after the connector's save — the same two cases this chat found from the code on 11 Dec.
+- **Other results:** the other-business sweep — 126 routes refused, 0 answered, 163 not provable or with no record to aim at; all 78 connector tools called once; 4 of the 16 scheduled jobs run for the TS_ business only, the other 12 take no business filter and were not run; the whole in-process suite — 1,823 passed, 240 failed, 15 skipped, failures not looked into (`suite-failures.txt`); nine "faults" from its first scripts were wrong on a second look and are listed apart.
+- **Not tested at all:** Start fresh, plans and locks, the office screens at 390, Lucy, the photo editor, the dashboard's cards, most pop-up edge cases, and real email, payment and phone behaviour.
+- **`full-test-harness-worker-message.md` is overtaken** (the round is over); not sent. What is still open from it: which database the pod uses, and what those five jobs touched.
+- **Emergent's "next action items"** (fix B-136, B-138, B-137, C-1; re-run the suite without its global worker; a fault tick-off page) — none acted on.
+- **Waits for Josh:** Save to GitHub (so the report can be read and each fault checked from the code); his word on which faults to fix and in what order; his word on the 666 rows and on the harness worker.
+
 ## On hold by your call (specs exist)
 
 - **Round 77 — Dashboard home diet** (`dashboard-diet-notes.md`): superseded — Rounds 85 and 86 took the dashboard's server time on production from 10,094 ms to 270 ms (25 Oct).

@@ -1,4 +1,8 @@
-# The full test and the harness's own worker — DRAFT, not sent (waits for Josh's "send")
+# The full test and the harness's own worker — NOT SENT, overtaken: the full test finished 11 Dec 13:58 UTC before Josh answered
+
+Emergent's own report now says five scheduled jobs ran for every business, 09:07–09:13 UTC, sending switched off. Still open: which database the pod uses, and what those jobs touched. A new short message will be written for Josh's word if he wants it asked.
+
+(The draft as it stood:)
 
 Found at the 11 Dec 09:42 UTC check-in. The additions asked for the whole in-process suite to be run once (item 20). Emergent ran it twice, about six minutes each (09:00–09:14 UTC). The suite's script (`backend/scripts/run_tests.sh`) starts its own copy of the worker beside the dry-run server — it has done so on every test run since Round 63. That worker runs the scheduled jobs for **every business in the database the pod uses**, with sending switched off. Emergent raised this itself on 9 Dec ("as it already does for the other scheduled jobs"); nothing was changed then.
 
