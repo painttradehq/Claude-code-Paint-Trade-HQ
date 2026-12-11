@@ -928,6 +928,21 @@ None is already fixed. Each was read in the code; B-118 was also run on the conn
 - **No fix drafted** — he said check first, and which fix is needed first depends on his answers.
 - **The full test's bug numbers now start at B-136** — `full-test-cycle-message.md` and the plan changed to match.
 
+### 11 Dec 06:10 and 07:04 UTC — Josh: "check" twice more — nothing new on GitHub either time
+
+- Both times `main` was still `460456b`; the repo's last push was 10 Dec 23:21 UTC (the variation round); Emergent idle since 02:08 UTC. Told him so; the second time asked him what he meant (he answered with a message instead: "just saved to git").
+- Nothing sent to Emergent. The 6pm full test (07:00 UTC) still waits for his "send".
+
+### 11 Dec 07:06 UTC — Josh: "just saved to git" — the small-fixes round read against the brief: it matches
+
+- **GitHub `main` = `aad7bbf`** (`fa64792`, `ed72985`, `d56420b`, `4302e2e`, report `b10c620`). Four app files, all frontend; no backend file; **nothing under `app/employee/*` or `components/crew/*`**.
+- **Part 1** (`app/quote/[token].tsx` lines 60 and 68, `app/admin/estimates.tsx` line 52): with a signer, the three lines read as before; with none — "Accepted on {date}. Thank you!", "Accepted on {date}" (extras text after it as before), and the list's flag "Accepted by hand · not invoiced". Wording run here for a name, no name, an empty name and a null: right in all four. Nothing stored.
+- **Part 2** (`Builder.tsx` line 65): the reload after a refused save is `setEst(withKinds(r.data))` — every place the builder takes a server copy now goes through `withKinds`.
+- **Part 3** (`estModel.ts`): `variation_block` is in `STRIP`. The app's own `putBody` run here on a made-up accepted quote carrying a `variation_block`: the save body has title, areas, lines, crew notes — no `variation_block`; `withKinds` still keeps it for the screen.
+- **Part 4** (`estimates.tsx` line 213): two one-line texts, right-aligned, "+ {amount}" in the accent colour and "{n} variation(s)"; the column stays 96. **One small difference from "as now":** the amount is set at 11 px (it was 13 px inside the old line) — so it is a touch smaller than before.
+- **Emergent's own checks (its report, not run here):** 2 new tests + 54 existing pass; Part 1 shown first on TS_ ("Accepted by on …", "Signed by undefined on …"); screens at 1440, 1024, 390.
+- **Not on the live app until Josh clicks Publish.**
+
 ## On hold by your call (specs exist)
 
 - **Round 77 — Dashboard home diet** (`dashboard-diet-notes.md`): superseded — Rounds 85 and 86 took the dashboard's server time on production from 10,094 ms to 270 ms (25 Oct).
