@@ -1,4 +1,4 @@
-# Fixes from the full test, round 1 — DRAFT, not sent (waits for Josh's "send")
+# Fixes from the full test, round 1 — SENT 11 Dec 23:14 UTC (Josh: "send")
 
 Josh, 12 Dec (his morning), after the full test's bug list: "you choose which to fix". This chat's choice, each fault confirmed in the code at `62ad42e` first (read-only; nothing run on his account):
 

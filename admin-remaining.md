@@ -1028,6 +1028,12 @@ None is already fixed. Each was read in the code; B-118 was also run on the conn
 - **Draft: `full-test-fixes-1-message.md`** — seven parts, one commit each, the harness part first so the round's own test runs fire no job; one line asked at the top on which database the pod uses; one What's new Draft card. **Waits for his "send"** — he gave the choice, not the send.
 - **One choice inside it he may want different:** a quote On hold cannot be accepted from the client's link (as well as Archived).
 
+### 11 Dec 23:14 UTC — Josh: "send" — fix round 1 from the full test SENT
+
+- **SENT 11 Dec 23:14 UTC** (10:14am Saturday, Melbourne) — the Emergent part of `full-test-fixes-1-message.md`, as drafted: the harness's worker first, then B-138, B-136, B-139, B-142, B-140, B-141; the one-line question on which database the pod uses; one What's new Draft card. Emergent was idle; queued and accepted.
+- He did not ask for a change to the On hold choice — it went as written (On hold and Archived both closed to the client's link).
+- **Still open with Josh:** B-137 (should a credit note make the client pay less, or only correct an invoice); the 666 old test sign-up rows; whether his live sign-up leads list shows TS_ entries.
+
 ## On hold by your call (specs exist)
 
 - **Round 77 — Dashboard home diet** (`dashboard-diet-notes.md`): superseded — Rounds 85 and 86 took the dashboard's server time on production from 10,094 ms to 270 ms (25 Oct).
