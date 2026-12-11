@@ -1,4 +1,4 @@
-# Small fixes, 11 Dec — "Signed by undefined" on the client's page, and three one-line tidy-ups — DRAFT, not sent (waits for Josh's "send")
+# Small fixes, 11 Dec — "Signed by undefined" on the client's page, and three one-line tidy-ups — SENT 11 Dec 01:58 UTC (Josh: "send")
 
 Josh, 11 Dec 00:08 UTC: "check" — read as: check the fault this chat raised in the message before it ("Signed by undefined" on the client's quote page). Nothing new was on GitHub to check (`main` = `460456b`).
 

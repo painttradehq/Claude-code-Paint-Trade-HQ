@@ -894,6 +894,12 @@ None is already fixed. Each was read in the code; B-118 was also run on the conn
 - **Draft: `small-fixes-11-dec-message.md`** — one small round, four parts: (1) the client's page and the list's flag when nobody signed; (2) the builder's reload after a refused save uses `withKinds` (the B-132 gap); (3) `variation_block` added to `STRIP` so the save does not send it; (4) the Estimates list's variations line on two short lines. Parts 2–4 are the tidy-ups already told to him; part 4 is the option recommended to him twice and not yet answered. **Not sent — waits for his "send".** No What's new card.
 - Could go before the 6pm full test (07:00 UTC); the test round itself changes no code.
 
+### 11 Dec 01:58 UTC — Josh: "send" — the small-fixes round SENT
+
+- **SENT 11 Dec 01:58 UTC** — the Emergent part of `small-fixes-11-dec-message.md`, four parts: (1) the client's quote page and the Estimates list's flag when nobody signed; (2) the builder's reload after a refused save uses `withKinds`; (3) `variation_block` in `STRIP`; (4) the list's variations line on two short lines. On Josh's "send", which followed a message that named all four and asked him to say so if he wanted part 4 otherwise. Accepted and queued. No What's new card.
+- **Emergent's state was not re-read before this send:** its last round finished at 22:46 UTC 10 Dec and nothing has been sent since.
+- A check-in is set to read the report. **The 6pm full test (07:00 UTC) still waits for its own "send".**
+
 ## On hold by your call (specs exist)
 
 - **Round 77 — Dashboard home diet** (`dashboard-diet-notes.md`): superseded — Rounds 85 and 86 took the dashboard's server time on production from 10,094 ms to 270 ms (25 Oct).
