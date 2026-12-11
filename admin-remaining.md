@@ -886,6 +886,14 @@ None is already fixed. Each was read in the code; B-118 was also run on the conn
 - **Not run by this chat:** Emergent's eight tests and its on-screen checks.
 - **Nothing sent.** Told Josh it is fine to Publish.
 
+### 11 Dec 00:09 UTC — Josh: "check" again — nothing new on GitHub; read as the "Signed by undefined" fault; checked, fix drafted, not sent
+
+- **`main` is still `460456b`** — no new round to read. His "check" came half an hour after the message that raised the fault ("tell me if you want it on the bug list or fixed"), so it was read as: check that fault. Told him how it was read.
+- **Real, and in two places on the client's quote page** (`app/quote/[token].tsx`): the foot bar "Signed by undefined on {date}" (line 68) and the green strip "Accepted by  on {date}. Thank you!" with a gap for the name (line 60). Cause: Mark as › Accepted stamps `accepted_at` only; only the client's own Accept stores `signer_name`. Every other screen that prints the signer has a fallback; the PDF prints none.
+- **Related, smaller:** the Estimates list says "Signed by {client's name} · not invoiced" for a quote accepted by hand.
+- **Draft: `small-fixes-11-dec-message.md`** — one small round, four parts: (1) the client's page and the list's flag when nobody signed; (2) the builder's reload after a refused save uses `withKinds` (the B-132 gap); (3) `variation_block` added to `STRIP` so the save does not send it; (4) the Estimates list's variations line on two short lines. Parts 2–4 are the tidy-ups already told to him; part 4 is the option recommended to him twice and not yet answered. **Not sent — waits for his "send".** No What's new card.
+- Could go before the 6pm full test (07:00 UTC); the test round itself changes no code.
+
 ## On hold by your call (specs exist)
 
 - **Round 77 — Dashboard home diet** (`dashboard-diet-notes.md`): superseded — Rounds 85 and 86 took the dashboard's server time on production from 10,094 ms to 270 ms (25 Oct).
