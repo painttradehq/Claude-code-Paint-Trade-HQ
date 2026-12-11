@@ -963,6 +963,16 @@ None is already fixed. Each was read in the code; B-118 was also run on the conn
 
 - **B-135 is parked** (paint product change on a quote line came undone, EST-0058). Checked on 11 Dec 05:58 UTC, cause not pinned; the three questions are no longer waiting on him. Nothing is built until he says. The full test tries its scenario on a TS_ quote and reports it as "known: B-135".
 
+### 11 Dec 09:42 UTC — check-in: the full test is running; one safety point about the harness's own worker
+
+- **Emergent is running** (GitHub `main` still `aad7bbf`; nothing saved yet — nothing to read). Every run it shows starts with the dry-run address check. Sign-up used a TS_ invite row, as `tests.seed` makes it. No app file changed so far (its `git status` shows none).
+- **Done so far (its own figures):** the control list from the code — 3,949 controls in 289 files; the other lists — 78 connector tools (54 change something), 34 emails and SMS, 47 PDFs and exports, 634 routes of which 291 take an id; section 1 (welcome, sign-up, sign-in) — 75 controls worked, 7 on the welcome page did not do what was expected; sections 4 and 5 (Library, products, CRM) by the testing agent — "two real issues surfaced, many flow quirks"; a sweep pressing every control on 19 admin pages is running; section 6 (the quote builder) has started.
+- **The whole in-process suite (additions, item 20) was run twice,** about six minutes each, 09:00–09:14 UTC. First run: 1,598 passed, 150 failed, 92 errors, 112 skipped — with two test servers up at once, so those failures are not to be trusted; the second run's count is not in what this chat can see yet.
+- **The safety point.** `backend/scripts/run_tests.sh` starts its own copy of the worker beside the dry-run server (since Round 63), and that worker runs the scheduled jobs for every business in the pod's database, sending switched off. So during those two runs the jobs that came due ran whole — against rule A of the additions, which this chat wrote without reading the harness script first. Emergent had raised the same thing on 9 Dec (note 4 of the board round); nothing was changed then. Read here: the job lock is released as soon as a job ends, so it stops two workers running a job at the same moment, not one after the other.
+- **Also seen:** to clear the clash between the two runs Emergent ran `pkill -f "worker.py"`, which also stopped the pod's own worker; supervisor started it again at once (so the preview's worker now runs the newest code).
+- **Not known from here:** which jobs ran in those windows; whether a row of a business that is not TS_ was written; whether the pod's database is the live app's.
+- **Draft, not sent: `full-test-harness-worker-message.md`** — no more whole-suite runs this round; the dry-run server alone where no job is needed; what the harness worker ran; one line on which database the pod uses. Told Josh; waits for his "send".
+
 ## On hold by your call (specs exist)
 
 - **Round 77 — Dashboard home diet** (`dashboard-diet-notes.md`): superseded — Rounds 85 and 86 took the dashboard's server time on production from 10,094 ms to 270 ms (25 Oct).
