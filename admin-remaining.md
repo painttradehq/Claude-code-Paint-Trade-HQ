@@ -980,6 +980,13 @@ None is already fixed. Each was read in the code; B-118 was also run on the conn
 - **Its running count:** 3,949 controls — 314 worked, 5 fault, 3,630 not yet tested; 11 faults written down, 9 refused requests, 28 console errors. About a twelfth of the controls after two hours — it will not finish all three passes in one run.
 - Josh has not answered on `full-test-harness-worker-message.md`; not sent.
 
+### 11 Dec 11:48 UTC — check-in: the full test is still running, now in Pass 2
+
+- **Running; no question; nothing saved to GitHub (`main` = `aad7bbf`).** No whole-suite run and no worker start since 09:14 UTC; every run still starts with the dry-run address check.
+- **Done since the last look (its own figures):** sections 7 and 8 (Review & Send, the client's page at phone size and 1440, the Estimates list) and section 15 (the crew, from the office). **Connector tools:** 76 of 78 called once in-process as "TS_ Full Test" (not yet: `update_library_item`, `update_supplier`). **The other-business sweep:** 126 routes refused, 0 answered; 28 turned the request down for its body before reaching the check; 135 had no record of that kind to try yet; the 4 platform addresses tried as a TS_ business were refused.
+- **Now:** Pass 2 — sections 9, 10, 11, 14 (the job, its page, variations, the completion report).
+- Josh has not answered on `full-test-harness-worker-message.md`; not sent.
+
 ## On hold by your call (specs exist)
 
 - **Round 77 — Dashboard home diet** (`dashboard-diet-notes.md`): superseded — Rounds 85 and 86 took the dashboard's server time on production from 10,094 ms to 270 ms (25 Oct).
