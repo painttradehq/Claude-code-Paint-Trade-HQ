@@ -973,6 +973,13 @@ None is already fixed. Each was read in the code; B-118 was also run on the conn
 - **Not known from here:** which jobs ran in those windows; whether a row of a business that is not TS_ was written; whether the pod's database is the live app's.
 - **Draft, not sent: `full-test-harness-worker-message.md`** — no more whole-suite runs this round; the dry-run server alone where no job is needed; what the harness worker ran; one line on which database the pod uses. Told Josh; waits for his "send".
 
+### 11 Dec 10:46 UTC — check-in: the full test is still running
+
+- **Running; no question asked; nothing saved to GitHub (`main` = `aad7bbf`).** No whole-suite run and no worker start since the two at 09:00–09:14 UTC. Its `git status` still shows no app file changed.
+- **Driven so far:** sections 1 to 6 (sign-up, shell, Settings, Library and products, CRM, the quote builder — the builder in two goes, the second for what the first could not reach); sections 7 and 8 (Review & Send, the client, the Estimates list) have started. A press-everything sweep ran over 19 admin pages.
+- **Its running count:** 3,949 controls — 314 worked, 5 fault, 3,630 not yet tested; 11 faults written down, 9 refused requests, 28 console errors. About a twelfth of the controls after two hours — it will not finish all three passes in one run.
+- Josh has not answered on `full-test-harness-worker-message.md`; not sent.
+
 ## On hold by your call (specs exist)
 
 - **Round 77 — Dashboard home diet** (`dashboard-diet-notes.md`): superseded — Rounds 85 and 86 took the dashboard's server time on production from 10,094 ms to 270 ms (25 Oct).
