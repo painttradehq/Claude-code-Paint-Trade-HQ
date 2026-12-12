@@ -1065,7 +1065,7 @@ None is already fixed. Each was read in the code; B-118 was also run on the conn
 - The two choices in it went as written (he did not ask for a change): a credit note for a whole invoice still cancels it; the rule applies to credit notes made from now on.
 - **He had also saved round 1: GitHub `main` = `78e24d0`.** To be read against the brief next.
 
-### 12 Dec 00:35 UTC — round 1 read against the brief on GitHub (`78e24d0`): it matches
+### 12 Dec 00:33 UTC — round 1 read against the brief on GitHub (`78e24d0`): it matches
 
 - **19 app files, none under `app/employee/*` or `components/crew/*`.** Commits `381defe`, `273108a`, `57f60fc`, `0b275a9`, `0384fe6`, `0dee49e`, `55b4577`, report `f082ae0`.
 - **Part 1:** `run_tests.sh` starts its worker with `PTHQ_HARNESS_JOBS_OFF_CLOCK=1` on that one command; `worker.py` then adds each of the 16 jobs with no next run time — registered, never fired. Without the switch the `add_job` call is the same as before. `test_r63_worker.py`: the harness log must show no job run; a new two-sided test compares the 16 ids and triggers with and without the switch.
@@ -1078,7 +1078,7 @@ None is already fixed. Each was read in the code; B-118 was also run on the conn
 - **Two small things seen, not asked for, left alone:** the confirm for a job with no quote reads "No invoice exists for this job yet. Create one instead?" ("instead" is left over from the with-a-quote wording); if making that invoice fails from the Job money button, the message comes as a browser alert box rather than the page's own toast.
 - **Emergent's own checks stand as reported** (232 tests, the screens) — not run here.
 
-### 12 Dec 00:36 UTC — Josh: "parking lots: … looks crowded and not easy to understand" (the approved variations inside the accepted quote)
+### 12 Dec 00:33 UTC — Josh: "parking lots: … looks crowded and not easy to understand" (the approved variations inside the accepted quote)
 
 - Added to the parking lot with what his two pictures show. Nothing designed, nothing sent. A prototype when he takes it up.
 - His pictures are of the live app, so the variation-in-quote round has been published.
