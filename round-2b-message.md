@@ -1,4 +1,4 @@
-# Round 2b — the 666 test sign-up rows deleted, and the Invoices list counts credit notes (B-143) — DRAFT, not sent (waits for Josh's "send")
+# Round 2b — the 666 test sign-up rows deleted, and the Invoices list counts credit notes (B-143) — SENT 12 Dec 01:28 UTC (Josh: "send")
 
 Round 2 finished 12 Dec 01:07 UTC. Its Part 2 stopped before deleting, as the brief's rule 3 told it to: 667 rows matched, and one of them — "Demo Lifecycle Painting Co", 14 October — is not a "TS_" row and its business still exists. Nothing was deleted. Emergent asks for Josh's word: delete the 666 "TS_" rows and leave the Demo row, delete all 667, or leave everything.
 

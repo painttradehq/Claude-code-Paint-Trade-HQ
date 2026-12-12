@@ -1103,6 +1103,12 @@ None is already fixed. Each was read in the code; B-118 was also run on the conn
 
 - `main` is still `78e24d0` (round 1, already read: it matches). Round 2's commits (`b34f02d`, `a81e14e`, report `3058003`) have not been saved. Told him; nothing sent.
 
+### 12 Dec 01:28 UTC — Josh: "send" — round 2b SENT (the 666 rows deleted by name, the Demo row left; B-143)
+
+- **SENT 12 Dec 01:28 UTC** — the Emergent part of `round-2b-message.md`, as drafted. The only thing waiting on a "send" was this, and the message before his said so. Emergent was idle; queued and accepted.
+- **In it:** delete the `signup_leads` rows whose business name starts "TS_" (the 666), "Demo Lifecycle Painting Co" untouched; B-143 — every balance on the Invoices page takes credit notes off; the overpayment stamp stays as built.
+- Round 2 itself is still not on GitHub; round 2b builds on it in Emergent's own code.
+
 ## On hold by your call (specs exist)
 
 - **Round 77 — Dashboard home diet** (`dashboard-diet-notes.md`): superseded — Rounds 85 and 86 took the dashboard's server time on production from 10,094 ms to 270 ms (25 Oct).
