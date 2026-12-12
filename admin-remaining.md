@@ -1099,6 +1099,10 @@ None is already fixed. Each was read in the code; B-118 was also run on the conn
 - **Draft, not sent: `round-2b-message.md`** — delete the 666 "TS_" rows by name and leave the Demo row; B-143; the overpayment stamp stays. **Next bug number: B-144.**
 - **Waits for Josh:** his word on the rows ("send" for round 2b, or another choice); Save to GitHub then "check" for round 2; Publish; the look at the live app's Updates page.
 
+### 12 Dec 01:27 UTC — Josh: "check" — round 2 is not on GitHub yet
+
+- `main` is still `78e24d0` (round 1, already read: it matches). Round 2's commits (`b34f02d`, `a81e14e`, report `3058003`) have not been saved. Told him; nothing sent.
+
 ## On hold by your call (specs exist)
 
 - **Round 77 — Dashboard home diet** (`dashboard-diet-notes.md`): superseded — Rounds 85 and 86 took the dashboard's server time on production from 10,094 ms to 270 ms (25 Oct).
