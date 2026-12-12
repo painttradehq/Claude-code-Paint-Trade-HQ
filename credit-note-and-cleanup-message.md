@@ -1,6 +1,6 @@
-# Round 2 from the full test — a credit note makes the client pay less (B-137), and the old test sign-up rows removed — DRAFT, not sent
+# Round 2 from the full test — a credit note makes the client pay less (B-137), and the old test sign-up rows removed — SENT 12 Dec 00:31 UTC (Josh: "send")
 
-Waits for two things: fix round 1 finishing at Emergent (one round at a time), and Josh's "send".
+Sent after fix round 1 had finished at Emergent (23:55 UTC) and on Josh's "send".
 
 Josh, 12 Dec (his morning), answering this chat's three questions:
 - B-137 — should a credit note mean the client pays less in total, or only correct a wrong invoice? **"less in total."**

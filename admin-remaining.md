@@ -1058,6 +1058,12 @@ None is already fixed. Each was read in the code; B-118 was also run on the conn
 - **Emergent's "next action items"** (B-137, C-1, a "No crew yet" line, plain template errors) — none acted on. B-137 is already drafted as round 2.
 - **Waits for Josh:** Save to GitHub then "check"; Publish; "send" for round 2 (`credit-note-and-cleanup-message.md`).
 
+### 12 Dec 00:31 UTC — Josh: "send" — round 2 SENT (B-137 and the old test sign-up rows)
+
+- **SENT 12 Dec 00:31 UTC** (11:31am Saturday, Melbourne) — the Emergent part of `credit-note-and-cleanup-message.md`, as drafted. Round 1 had finished; Emergent was idle; queued and accepted.
+- The two choices in it went as written (he did not ask for a change): a credit note for a whole invoice still cancels it; the rule applies to credit notes made from now on.
+- **He had also saved round 1: GitHub `main` = `78e24d0`.** To be read against the brief next.
+
 ## On hold by your call (specs exist)
 
 - **Round 77 — Dashboard home diet** (`dashboard-diet-notes.md`): superseded — Rounds 85 and 86 took the dashboard's server time on production from 10,094 ms to 270 ms (25 Oct).
