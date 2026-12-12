@@ -1,4 +1,4 @@
-# Round 3b — a line credit matches what the invoice charged (B-149); an SMS template needs a message (B-150) — DRAFT, not sent (waits for Josh's "send")
+# Round 3b — a line credit matches what the invoice charged (B-149); an SMS template needs a message (B-150) — SENT 12 Dec 02:20 UTC (Josh: "send")
 
 Both came out of round 3's report (12 Dec). Checked in the code here at `2e09504` (read-only; nothing run on his account). Next bug number after these: B-151.
 

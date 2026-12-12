@@ -1137,6 +1137,11 @@ None is already fixed. Each was read in the code; B-118 was also run on the conn
 - **A question for Josh's bookkeeper, not acted on:** whether an overpayment kept as a client credit should print any GST at all.
 - **Waits for Josh:** Save to GitHub then "check" for round 3; "send" for round 3b; Publish; the look at the live app's Updates page.
 
+### 12 Dec 02:20 UTC — Josh: "send" — round 3b SENT (B-149 line credits, B-150 SMS template needs a message)
+
+- **SENT 12 Dec 02:20 UTC** — the Emergent part of `round-3b-message.md`, as drafted. Round 3 had finished at Emergent (not yet saved to GitHub); queued and accepted.
+- **Still with Josh:** Save to GitHub then "check" (round 3, and 3b when built); Publish; the phone check of ticking an extra on a sent quote; the bookkeeper question on GST on an overpayment credit; the look at the live app's Updates page.
+
 ## On hold by your call (specs exist)
 
 - **Round 77 — Dashboard home diet** (`dashboard-diet-notes.md`): superseded — Rounds 85 and 86 took the dashboard's server time on production from 10,094 ms to 270 ms (25 Oct).
