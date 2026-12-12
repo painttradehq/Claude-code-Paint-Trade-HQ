@@ -1087,6 +1087,18 @@ None is already fixed. Each was read in the code; B-118 was also run on the conn
 
 - With a picture of the list: the separate "+ $2,100.45 / 2 variations" under the quote's amount is to go; approved variations are added into the amount shown. Recorded inside the same parking-lot item. Nothing designed, nothing sent.
 
+### 12 Dec 01:17 UTC — check-in: round 2 is BUILT (Emergent finished 01:07 UTC); Part 2 stopped before deleting
+
+- **Not on GitHub yet (`main` = `78e24d0`) — Emergent's own account, not read against the brief.**
+- **Part 1 — B-137 (`b34f02d`):** a credit note made from now on is stamped `off_job`; one new place, `left_to_invoice` in `services/crm_stats.py`, decides "still to invoice", and the payment plan, the balance stage, Job money, the quote page, paid-in-full, the move to Invoiced and the connector go through it. Shown first on a TS_ job ($543.49, three invoices adding to $996.99); now $493.49 and the client pays $896.99. Unstamped credits behave as before; a full credit still hands the amount back. 8 new tests; 32 existing invoice, credit, money, variation, Xero and MYOB files pass (five needed a second run — the pod ran out of network ports). On screen: the testing agent's walk at 1440 and 1024 and the client's invoice page at 390; Emergent made no separate on-screen run of its own; "balance paid" checked in-process only.
+- **Job money for the walk's job:** after the credit — Invoiced $403.50, Paid $100.00, Outstanding $303.50, Still to invoice $493.49; after the balance is paid — Invoiced $896.99, Paid $896.99, Outstanding $0.00, Still to invoice $0.00.
+- **Part 2 (`a81e14e`, test files only): nothing deleted — rule 3 stopped it.** 667 rows match, not 666: 666 are the suite's ("TS_ SEC001 a" 224, "TS_ SEC001 b" 224, "TS_ QA PreLaunch Co" 218; none of their businesses exists any more); one is **"Demo Lifecycle Painting Co", 14 October** — matched only by a crew test-domain email, not a "TS_" name, its business still exists (the one that owns "Demo Crew One"). The two test files that left the rows now remove their own.
+- **Its three points:** (1) **new fault, numbered B-143 — the Invoices list leaves credit notes out of the balance** (row $278.80 where the invoice and the client's page read $228.80; the Outstanding sums $50.00 too high; in the code since September); (2) "Invoiced" on Job money is net of the credit, so the job ends Billable $946.99 / Invoiced $896.99 / Still to invoice $0.00 with nothing naming the $50.00 gap; (3) an overpayment kept as a client credit is stamped too — it runs through the same code; stamped, the client is not billed their own overpayment again.
+- **Checked here in the code (`78e24d0`):** B-143 is real — `app/admin/invoices.tsx` has `balance = total − amount paid`; the server's list answer already carries `balance` with credits off. Point (3) is right to keep: unstamped, the overpayment would come back to be invoiced.
+- **What's new:** Draft card "A credit note now lowers what the client pays" in draft #47 (47 cards) — in the pod's database only.
+- **Draft, not sent: `round-2b-message.md`** — delete the 666 "TS_" rows by name and leave the Demo row; B-143; the overpayment stamp stays. **Next bug number: B-144.**
+- **Waits for Josh:** his word on the rows ("send" for round 2b, or another choice); Save to GitHub then "check" for round 2; Publish; the look at the live app's Updates page.
+
 ## On hold by your call (specs exist)
 
 - **Round 77 — Dashboard home diet** (`dashboard-diet-notes.md`): superseded — Rounds 85 and 86 took the dashboard's server time on production from 10,094 ms to 270 ms (25 Oct).
