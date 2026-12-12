@@ -1170,6 +1170,13 @@ None is already fixed. Each was read in the code; B-118 was also run on the conn
 - **GitHub `main` is still `c48ffb0`** — nothing to read yet. No check-in pending.
 - **Waits for Josh:** Save to GitHub then "check" for round 4; Publish; his word on the PDF link, the stage invoice wording, and the second test run.
 
+### 12 Dec 23:58 UTC — Josh asked: is the build set up to test before development (a ralph loop, or CI/CD)? — answered from the code: no
+
+- **Looked at `c48ffb0`:** no `.github/workflows`, no other CI file, no pre-commit hook, no loop script. 252 backend test files, run by hand through `backend/scripts/run_tests.sh` (Emergent names the files each round); no front-end test files, only a `lint` script. Publish is a click with no test in front of it.
+- **What exists by habit, not by set-up:** each fix is shown on a TS_ business first, gets tests that fail before the change and pass after, an on-screen run, and a read of the diff here on "check".
+- **In the way of a test gate:** the whole suite last ran 1,823 passed / 240 failed (parking lot: "whole test suite clean").
+- Nothing built, nothing sent.
+
 ## On hold by your call (specs exist)
 
 - **Round 77 — Dashboard home diet** (`dashboard-diet-notes.md`): superseded — Rounds 85 and 86 took the dashboard's server time on production from 10,094 ms to 270 ms (25 Oct).
