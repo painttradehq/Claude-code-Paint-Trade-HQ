@@ -1161,6 +1161,15 @@ None is already fixed. Each was read in the code; B-118 was also run on the conn
 - **Said to Josh:** the faults chosen from the full test are now all built or sent; what the first cycle did not reach (3,235 of 3,949 controls) is a second test run, test-only, on his word.
 - **Still with Josh:** Save to GitHub then "check" for round 4 when built; Publish (rounds 1–3b are on GitHub, not on the live app); the phone check of ticking an extra on a sent quote; the bookkeeper question on GST on an overpayment credit; the look at the live app's Updates page; his words for the stage invoice line.
 
+### 12 Dec 03:20 UTC — check-in: round 4 is BUILT at Emergent (finished 03:00 UTC), not on GitHub yet
+
+- **Emergent's own account:** one commit, `b1c9db3`. Shown first on a TS_ quote: sent, marked Draft, the link showed the whole quote, Accept went through — Accepted, with a job and an invoice. Now: the link shows the existing "This quote is being updated" screen with no document; Accept and Decline are refused with the existing sentence; the quote stays Draft with no signature, job or invoice. Sent again (Send, or Mark as › Sent) — the same link shows the quote and Accept works. Copy link on a Draft says "Send the estimate first to generate a shareable link." and copies nothing.
+- **Its checks:** in-process 100 tests passed, 0 failed; the harness worker ran no job; no whole-suite run. On screen the testing agent's run only, after the front end was restarted; no separate run of its own. Two gaps on screen: the "Public link copied" message could not be read at 1440 (the copy itself was confirmed); sending again was done by Mark as › Sent only (Send is covered in-process).
+- **Its one point:** the client's PDF link of a Draft still opens — left as briefed; a client holding it can read the quote while it is in Draft but cannot accept it. It lists closing that as a "next action item". Not acted on.
+- **Clean-up (its account):** 0 TS_ businesses, 0 TS_ rows; the dry-run server stopped. **What's new:** one line added to the Draft card "More fixes from the full test" — the pod's database only.
+- **GitHub `main` is still `c48ffb0`** — nothing to read yet. No check-in pending.
+- **Waits for Josh:** Save to GitHub then "check" for round 4; Publish; his word on the PDF link, the stage invoice wording, and the second test run.
+
 ## On hold by your call (specs exist)
 
 - **Round 77 — Dashboard home diet** (`dashboard-diet-notes.md`): superseded — Rounds 85 and 86 took the dashboard's server time on production from 10,094 ms to 270 ms (25 Oct).
