@@ -1126,6 +1126,17 @@ None is already fixed. Each was read in the code; B-118 was also run on the conn
 - **SENT 12 Dec 01:53 UTC** — the Emergent part of `round-3-leftovers-message.md`, as drafted. Round 2b had finished and was saved; Emergent idle; queued and accepted.
 - **Still with Josh:** Publish (rounds 1, 2, 2b are on GitHub, not on the live app); the look at the live app's Settings › Platform › Updates.
 
+### 12 Dec 02:19 UTC — Josh: "check" — round 3 is BUILT at Emergent (finished 02:13 UTC) but not on GitHub yet; round 3b drafted
+
+- **`main` is still `2e09504`** — nothing new to read. Emergent's own account of round 3: six parts, one commit each — `72ddd10` (B-144), `ad0f14f` (B-145), `88ee86c` (B-146), `aaff03f` (B-147), `34be502` (B-148), `47862cf` (the two wordings), report `d6c00d0`. On screen: the testing agent's run at 1440 and 1024 (the client's quote page also at 390), after the preview's front end was restarted; no separate run of its own. In-process: four harness runs of named files, all passing except `test_r12_money.py::test_6_owed_agrees_everywhere` once (the clients' pages summed $5,298.32 where the other four places read $7,521.31) — Emergent puts it down to its own leftover on-screen test data and says it passed after that was cleared. Not explained further; to be looked at when the code is read.
+- **Not checked by Emergent:** the failure message of Part 6 on screen; a partly used held credit's GST split.
+- **Its four points:** (1) an SMS template saves with an empty body; (2) at 390 on the client's quote page the testing agent's ordinary click on an extra's tick box did nothing on the sent quote, a scripted click worked — "may be the dark bar sitting over the box", not confirmed; (3) line credits on a GST-inside invoice may come out one-tenth too large — from reading the code; (4) an overpayment kept as credit now carries the invoice's GST share.
+- **Checked here:** (2) the foot bar rebuilt from the page's own styles and measured — **136 px tall at 390 and 360 wide** (the buttons wrap under the total) against the 130 px gap the page leaves under its content; 86 px on wider screens. So at most the last 6 px of the page sit under the bar on a phone — nothing a person cannot scroll clear of. Reads as the test tool clicking a box it had scrolled just under the bar, not a fault; only a real phone settles it. (3) **confirmed in the code, numbered B-149:** a line credit is `quantity × rate × (1 + GST rate)` whatever the invoice's GST mode, and it ignores the invoice's discount.
+- **What's new:** Draft card "More fixes from the full test" in draft #47 (48 cards) — the pod's database only.
+- **Draft, not sent: `round-3b-message.md`** — B-149 (a line credit gives back what the invoice charged for the line) and B-150 (an SMS template needs a message). **Next bug number: B-151.**
+- **A question for Josh's bookkeeper, not acted on:** whether an overpayment kept as a client credit should print any GST at all.
+- **Waits for Josh:** Save to GitHub then "check" for round 3; "send" for round 3b; Publish; the look at the live app's Updates page.
+
 ## On hold by your call (specs exist)
 
 - **Round 77 — Dashboard home diet** (`dashboard-diet-notes.md`): superseded — Rounds 85 and 86 took the dashboard's server time on production from 10,094 ms to 270 ms (25 Oct).
