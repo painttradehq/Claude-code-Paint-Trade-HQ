@@ -1121,6 +1121,11 @@ None is already fixed. Each was read in the code; B-118 was also run on the conn
 - **Checked and dropped:** the full test's "a client with quotes can be deleted without a warning" — the route it used archives the client (it can be restored), and the drawer's Delete forever is switched off while the client has records.
 - **Waits for Josh:** "send" for round 3; Publish; the look at the live app's Updates page.
 
+### 12 Dec 01:53 UTC — Josh: "send" — round 3 SENT (six small leftovers: B-144 to B-148 and two wordings)
+
+- **SENT 12 Dec 01:53 UTC** — the Emergent part of `round-3-leftovers-message.md`, as drafted. Round 2b had finished and was saved; Emergent idle; queued and accepted.
+- **Still with Josh:** Publish (rounds 1, 2, 2b are on GitHub, not on the live app); the look at the live app's Settings › Platform › Updates.
+
 ## On hold by your call (specs exist)
 
 - **Round 77 — Dashboard home diet** (`dashboard-diet-notes.md`): superseded — Rounds 85 and 86 took the dashboard's server time on production from 10,094 ms to 270 ms (25 Oct).

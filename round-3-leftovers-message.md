@@ -1,4 +1,4 @@
-# Round 3 from the full test — six small leftovers — DRAFT, not sent (waits for Josh's "send")
+# Round 3 from the full test — six small leftovers — SENT 12 Dec 01:53 UTC (Josh: "send")
 
 Josh, 12 Dec: "send the next one" — but no next message was written. This is the next one this chat would choose: the small faults that rounds 1, 2 and 2b flagged and left alone. Each was checked in the code first (`2e09504`, read-only; nothing run on his account). Numbered B-144 to B-148; next bug number B-149.
 
