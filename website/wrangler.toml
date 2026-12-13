@@ -13,10 +13,13 @@ main = "worker/index.js"
 compatibility_date = "2026-12-01"
 compatibility_flags = ["nodejs_compat"]
 
-# The <name>.<account subdomain>.workers.dev address, and a preview address for each uploaded version.
-# public/_headers keeps both out of search results; the real domain is indexed once it is attached.
-workers_dev = true
-preview_urls = true
+# No temporary workers.dev address (Josh, 13 Dec 2026): the site lives on painttradehq.com only.
+# The domain is attached in the dashboard (the Worker → Settings → Domains & Routes → Add → Custom domain), not
+# listed here as a route: a deploy from a build server replaces any existing DNS records for a domain listed here
+# without asking, and with none listed it leaves dashboard-added domains alone (wrangler 4.173.1, publishCustomDomains).
+# painttradehq.com.au is to be revisited later. public/_headers still keeps any workers.dev address out of search.
+workers_dev = false
+preview_urls = false
 
 [assets]
 directory = "./dist"

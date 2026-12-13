@@ -26,13 +26,14 @@ Cloudflare builds from one branch. Either tell Claude to open a pull request so 
 
 Pick one way to deploy (both give the same site):
 
-**A. Workers Builds, deploys on every push (recommended for Adam and Jay).** Cloudflare dashboard → **Workers & Pages → Create → Import a repository** → connect GitHub and pick `painttradehq/Claude-code-Paint-Trade-HQ`. Then:
+**A. Workers Builds, deploys on every push (Josh's choice, 13 Dec 2026).**
 
-1. Project name **`pthq-website`** (it must match `name` in `website/wrangler.toml`).
-2. **Root directory `website`**, build command `npm run build`, deploy command `npx wrangler deploy`.
-3. Production branch: see step 0. Other branches get their own preview links.
-4. **Build variables:** `NODE_VERSION` = `22`, `PUBLIC_CHAT_ENABLED` = `0`, and the link settings: `PUBLIC_APP_URL` = `https://painttradehq.co`, `PUBLIC_APP_OPEN` = `same-tab` (or `new-tab` / `embed`), `PUBLIC_TRIAL_TARGET` = `form` (or `app`). See `website/README.md` → Links into the app.
-5. Save and deploy. The site answers on `pthq-website.<your-subdomain>.workers.dev` (Cloudflare asks you to choose the subdomain the first time), kept out of search results by `website/public/_headers`.
+1. Cloudflare dashboard → **Workers & Pages → Create application → Continue with GitHub** (import a repository). Let Cloudflare's GitHub app see the `painttradehq` account (only the repo `Claude-code-Paint-Trade-HQ` is enough) and pick that repo.
+2. **Project name `pthq-website`** (it must match `name` in `website/wrangler.toml`). Build command `npm run build`. Deploy command `npx wrangler deploy`.
+3. **Advanced settings → Path: `website`.** Build variables: `NODE_VERSION` = `22`. Nothing else is needed: the live settings (painttradehq.com as the address, chat off, samples hidden, Log in in the same tab, Start free trial to the site's form) are in `website/.env.production`, and a build variable with the same name overrides a line there.
+4. **Deploy.** The first build runs on the repo's default branch, `main`, which does not hold the website yet, so it fails. That is expected.
+5. The new Worker → **Settings → Build → Branch control**: set the production branch to `claude/sleepy-meitner-rg5ugj` (or `main` once the website is merged there), and turn off builds for non-production branches (Josh's other Claude chats push to other branches of the same repo many times a day). **Build watch paths**: include `website/*`. Then start a build again (Deployments → the failed build → Retry, or push any change).
+6. The site has no `workers.dev` address (`workers_dev = false`, Josh: no temporary address). It appears on painttradehq.com in step 3.
 
 **B. Deploy from a Claude session or a computer.** Claude (or Adam or Jay) runs `npm run deploy` in `website/`. It needs a Cloudflare API token for your account ("Edit Cloudflare Workers" template; My Profile → API Tokens → Create Token). In a Claude session it goes into the secure credential form, never into the chat.
 
@@ -53,13 +54,13 @@ Leave `APP_LEADS_URL` unset for now. **Set up Turnstile before launch** (free, 5
 
 Test on the `workers.dev` link: fill in the free-trial form with your own email and check it arrives (and, once the knowledge file is updated and the chat is on, ask the chat box "What does it cost?"). Set `PUBLIC_SHOW_SAMPLES` = `0` for the live site unless you want the sample feedback cards and sample painter listings showing.
 
-## 3. Domain (5 min, then wait on DNS)
+## 3. Domain (5 min)
 
-> **Changed on 5 Nov 2026 (Josh):** the website and the app both go on **painttradehq.co**, the app's sign-in is reached through the website, and **painttradehq.com and painttradehq.com.au redirect to the website**. All three domains are registered at **GoDaddy** (none is in Cloudflare yet). The steps below were written for the old plan (site on .com) and get rewritten once the layout is confirmed: website on painttradehq.co with the app on a subdomain such as app.painttradehq.co is the recommendation. Do not follow them as they stand.
+**13 Dec 2026 (Josh): the website goes on `painttradehq.com`; `painttradehq.com.au` is to be revisited later; the app stays on `painttradehq.co`** (the site's Log in goes there). This replaces the 5 Nov layout (website and app both on `.co`) for now. Both `.com` zones were added to Cloudflare on 13 Dec; `painttradehq.com` was **active** the same day.
 
-1. On the Worker, **Settings → Domains & Routes → Add → Custom domain**: add `painttradehq.com`, then add `www.painttradehq.com`. Cloudflare writes the DNS records if the `.com` zone is on Cloudflare; if the domain is registered elsewhere, move its nameservers to Cloudflare first (the registrar shows where).
-2. For `painttradehq.com.au`: add the zone to Cloudflare and create a **Redirect Rule** sending everything to `https://painttradehq.com` (status 301).
-3. The app stays on `painttradehq.co`; nothing changes there.
+1. The Worker → **Settings → Domains & Routes → Add → Custom domain** → `painttradehq.com`. The zone still holds GoDaddy's two parking records for the bare domain (`A 15.197.148.33` and `A 3.33.130.190`); the custom domain replaces them, or delete them under DNS first. Cloudflare then makes the DNS record and the certificate itself. The domain is not listed in `website/wrangler.toml` on purpose: a deploy from the build server would replace DNS records for any domain listed there without asking, and with none listed it leaves this dashboard setting alone.
+2. **www:** keep the existing `www` CNAME (proxied) and add **Rules → Redirect Rules → Create rule** (the "Redirect from WWW to root" template): `www.painttradehq.com` → `https://painttradehq.com`, 301, path and query string kept.
+3. **painttradehq.com.au (later):** Cloudflare assigned this zone its own nameservers, `merlin.ns.cloudflare.com` and `sneh.ns.cloudflare.com`. On 13 Dec GoDaddy had it set to the `.com` pair (finley/marjory), so the zone stays pending and the `.com.au` address does not load until GoDaddy is changed to merlin/sneh. When it is picked up again, the plan is a 301 redirect of `painttradehq.com.au` and `www` to `https://painttradehq.com` (a proxied `AAAA 100::` record plus a Redirect Rule), so search engines see one site.
 
 ## 4. One protective rule (3 min)
 

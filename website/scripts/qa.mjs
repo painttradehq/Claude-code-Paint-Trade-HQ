@@ -39,7 +39,10 @@ try {
   const walk = (dir) => readdirSync(dir, { withFileTypes: true }).flatMap((d) => (d.isDirectory() ? walk(`${dir}/${d.name}`) : [`${dir}/${d.name}`]));
   const builtFiles = new Set(walk('dist').filter((f) => f.endsWith('.html')).map((f) => f.replace(/^dist/, '').replace(/\.html$/, '').replace(/\/index$/, '') || '/'));
 
-  for (const path of PAGES) {
+  // A sample listing page exists only in builds that show samples (PUBLIC_SHOW_SAMPLES=0 on the live site).
+  const pages = PAGES.filter((p) => p !== '/painters/harbourline-painting' || builtFiles.has(p));
+  if (pages.length < PAGES.length) ok('sample listing page not in this build (PUBLIC_SHOW_SAMPLES=0)');
+  for (const path of pages) {
     console.log(`\n${path}`);
     for (const width of WIDTHS) {
       const ctx = await browser.newContext({ viewport: { width, height: width < 700 ? 844 : 900 }, deviceScaleFactor: 1 });
@@ -56,15 +59,18 @@ try {
       const { sw, cw } = await page.evaluate(() => ({ sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth }));
       if (sw > cw) fail(`${path}@${width}: horizontal overflow (${sw} > ${cw})`); else ok(`${width}px: no overflow`);
 
-      // Chat panel closed on load; opens and closes.
-      const panelHidden = await page.$eval('#chat-panel', (el) => el.hidden && getComputedStyle(el).display === 'none');
-      if (!panelHidden) fail(`${path}@${width}: chat panel visible on load`);
-      await page.click('#chat-open');
-      const open = await page.$eval('#chat-panel', (el) => !el.hidden && getComputedStyle(el).display !== 'none');
-      if (!open) fail(`${path}@${width}: chat panel did not open`);
-      await page.click('#chat-close');
-      const closed = await page.$eval('#chat-panel', (el) => el.hidden);
-      if (!closed) fail(`${path}@${width}: chat panel did not close`);
+      // Chat panel closed on load; opens and closes. Skipped when the build left the chat box out
+      // (PUBLIC_CHAT_ENABLED=0, the live setting in .env.production); build with PUBLIC_CHAT_ENABLED=1 to test it.
+      if (await page.$('#chat-panel')) {
+        const panelHidden = await page.$eval('#chat-panel', (el) => el.hidden && getComputedStyle(el).display === 'none');
+        if (!panelHidden) fail(`${path}@${width}: chat panel visible on load`);
+        await page.click('#chat-open');
+        const open = await page.$eval('#chat-panel', (el) => !el.hidden && getComputedStyle(el).display !== 'none');
+        if (!open) fail(`${path}@${width}: chat panel did not open`);
+        await page.click('#chat-close');
+        const closed = await page.$eval('#chat-panel', (el) => el.hidden);
+        if (!closed) fail(`${path}@${width}: chat panel did not close`);
+      } else if (path === '/' && width === 1440) ok('chat box not in this build (PUBLIC_CHAT_ENABLED=0)');
 
       // Phone menu.
       if (width < 860) {
@@ -121,7 +127,7 @@ try {
   // Forbidden words and claims (knowledge file §12 and §9) must not appear on any page.
   const banned = [/\btenant\b/i, /\btester/i, /plans open at launch/i, /ask for an invite/i, /14-day/i, /\bSaaS\b/, /\bplatforms?\b/i, /AI-powered/i, /revolutionary/i, /seamless/i, /App Store app/i, /free plan/i, /\bannual\b/i, /Stripe/, /Twilio/, /Resend/, /Emergent/, /offline/i, /Xero connected/i, /\bMYOB\b(?! \.)/];
   const allow = [/no app store app/i, /no app store or play store app/i, /app store or play store apps/i, /is there a free plan\?/i, /no\. three plans/i, /annual price yet/i, /no annual price/i, /annual pricing/i, /xero or myob/i, /no myob/i, /not connected yet/i];
-  for (const path of PAGES.filter((p) => p !== '/404')) {
+  for (const path of pages.filter((p) => p !== '/404')) {
     const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
     const page = await ctx.newPage();
     await page.goto(BASE + path, { waitUntil: 'domcontentloaded' });

@@ -68,6 +68,8 @@ Work on the branch `claude/sleepy-meitner-rg5ugj`, or on your own branch with a 
 
 ## 6. Hosting and domain: where it stands
 
+> **Update, 13 Dec 2026:** Josh decided the website goes on **painttradehq.com** for now (`.com.au` later; the app stays on `painttradehq.co`), added both `.com` domains to Cloudflare (`.com` is active) and chose Workers Builds, so pushes to the live branch deploy by themselves once it is connected. The points below are the earlier picture; `docs/website/launch-checklist.md` steps 1–3 are current.
+
 - **Domains:** painttradehq.co, painttradehq.com and painttradehq.com.au, all registered at **GoDaddy**. None of them is on Cloudflare yet.
 - **Josh changed the plan on 5 Nov:** the website and the app both go on **painttradehq.co**; painttradehq.com and .com.au **redirect to the website**; and the app's sign-in is reached through the website. The exact layout is still to be confirmed with Josh. The recommendation is the website on painttradehq.co (and www) and the app moved to **app.painttradehq.co**, with old app links redirected so links already sent to clients keep working.
   - The app is live on painttradehq.co today, so moving it is work for the app builder and Jay, not a quick switch.
