@@ -1224,6 +1224,16 @@ None is already fixed. Each was read in the code; B-118 was also run on the conn
 - **Left for Josh's word:** the other office pages on a phone (their own header under the new bar on six pages; header buttons past the edge on six pages; all keep 48 px side padding); the suburb cut on the weather pill at 360; no highlighted menu row on an open invoice or job page (same on a computer).
 - **Still with Josh:** Publish (rounds 1–5 are on GitHub, not on the live app); the stage invoice wording; the PDF link of a Draft quote; the second test run; the phone check of an extra's tick; the bookkeeper question; the live Updates page.
 
+### 13 Dec 08:40 UTC — Josh: "do the six other pages" → asked which six → "Buttons off the edge" — prototype made, round 6 drafted, NOT sent
+
+- **The six:** Invoices, CRM, Daily reports, Timesheets, Equipment, Performance (round 5's report: header buttons past the right edge at 390).
+- **Read in the code at `b35fd49`:** each keeps its desktop layout at phone size — 48 px padding (Performance 36), a 34 px title, head buttons in a row that cannot wrap, and fixed-column tables (Daily reports `minWidth: 900` when narrow, Timesheets 1000, Equipment 860). CRM's inbox and Timesheets › Live already stack on a narrow screen. CRM Leads has a five-column board.
+- **Prototype: `six-pages-phone.html`** — the round-5 bar and menu; a page switcher; a Today / Phone layout flip that shows Emergent's own round-5 picture of each page. One set of rules for all six: 16 px padding; title + the filled button on one line, other buttons in a wrapping row under the sentence; tab rows scroll sideways inside themselves; summary tiles two across; search full width, drop-downs two to a row; every table becomes a list of rows of up to four lines. Timesheets' week grid becomes one card per crew member with seven day cells ("Mon 7", hours, the marks in words). Performance's period buttons get their own full-width row.
+- **On a phone, not shown in the list rows (still in the drawer / record):** Invoices' Issued date and Total column (total shows as "of $x" when part-paid); CRM's contact details and Lifetime.
+- **Checked here in a browser:** 390 × 844 and 360 × 640, all six — nothing past the edge, no cut text, no tap target under 32 px except the Show-removed checkbox inside its 40 px label; no console error; works inside a locked-down frame. Sample data is made up; the Today pictures are Emergent's test business.
+- **Draft, not sent: `round-6-six-pages-phone-message.md`** — front end only, one commit per page, nothing at 768 px and wider changes; other tabs follow the same rules (Leads board columns stack); What's new: one line added to "The office on your phone".
+- **Waits for Josh:** his look at the prototype and "send"; Publish (rounds 1–5 on GitHub, not live).
+
 ## On hold by your call (specs exist)
 
 - **Round 77 — Dashboard home diet** (`dashboard-diet-notes.md`): superseded — Rounds 85 and 86 took the dashboard's server time on production from 10,094 ms to 270 ms (25 Oct).
