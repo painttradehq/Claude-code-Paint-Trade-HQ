@@ -1177,6 +1177,15 @@ None is already fixed. Each was read in the code; B-118 was also run on the conn
 - **In the way of a test gate:** the whole suite last ran 1,823 passed / 240 failed (parking lot: "whole test suite clean").
 - Nothing built, nothing sent.
 
+### 13 Dec 03:20 UTC — Josh: "create a dashboard of pthq dashbaord for phone screen size", then "protype", then "Also include a Burger Menu" — prototype made: `dashboard-phone.html`; nothing sent
+
+- **What the code does today on a phone-size screen (`c48ffb0`, read only):** `AdminShell` returns the page alone under 768 px, so the office has **no menu at all** on a phone; the Dashboard keeps its 48 px side padding (294 px of content at 390), a 34 px greeting, six full-size cards one under another, and a 440 px map.
+- **The prototype (`dashboard-phone.html`, phone frame on a wide screen, full screen on a phone):** a top bar with the brand and a **burger button; the menu opens on the right** with the office menu's own items and groups (Dashboard · Pipeline · Operations · HR · Settings, Help · name and Sign out), closed by the X, a tap outside, or Esc. Same content as the Dashboard and the same order as its narrow layout except the Today briefing sits above Recent Activity: greeting and date; the weather pill full width with the same areas list; Overview — the six numbers; Today briefing (ticks, action buttons, "+1 more", meetings, birthdays, ideas, closing line); Recent Activity (6 rows, View all); the job map at 260 px with the same legend. Lucy's bubble stays bottom right. No new words.
+- **One choice left for Josh, switchable in the prototype:** the six numbers as **Tiles** (two across: label, number, the one coloured status line — or the helper line where a card has no status; 373 px tall) or as a **List** (one card, six rows, every line the desktop card shows; 617 px tall).
+- **One thing added for touch:** tapping a map pin shows the job's name, client, suburb and status under the map with "Open job" (the desktop shows these on hover).
+- **Checked here in a browser:** 390 × 844 and 360 × 640 — nothing past the edge, no clipped number, no console error; the menu opens and closes three ways; weather pick, ticks, both layouts, View all, pins; and inside a locked-down frame (scripts only) on a wide screen. Sample data is made up.
+- **Not decided, not sent:** whether the burger menu is for the Dashboard only or for every office page on a phone (it lives in the shell, so one build gives it to all). Waits for Josh's look and his "send".
+
 ## On hold by your call (specs exist)
 
 - **Round 77 — Dashboard home diet** (`dashboard-diet-notes.md`): superseded — Rounds 85 and 86 took the dashboard's server time on production from 10,094 ms to 270 ms (25 Oct).
