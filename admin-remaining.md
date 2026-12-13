@@ -1239,6 +1239,17 @@ None is already fixed. Each was read in the code; B-118 was also run on the conn
 - **SENT 13 Dec 09:33 UTC** — the Emergent part of `round-6-six-pages-phone-message.md`, as drafted and committed (`e97b36f`). Emergent was idle (round 5 finished); queued and accepted.
 - **Still with Josh:** Save to GitHub then "check" when built; Publish (rounds 1–5 are on GitHub, not on the live app).
 
+### 13 Dec 09:34 UTC — Josh asked: "has all the pages been mobile optumised?" — no; where each office page stands (from Emergent's round-5 pictures at 390)
+
+- **Done (on GitHub, not live):** the burger menu on every office page; the Dashboard (round 5).
+- **Being built now:** Invoices, CRM, Daily reports, Timesheets, Equipment, Performance (round 6).
+- **Not yet, and badly off on a phone:** the job page (a heading squeezed to one letter a line; the site card cut), the quote builder (measurements and the line table cut at the right), an open invoice (the three boxes squeezed to a word a line; payment-schedule tabs cut), the client page (six figures squeezed to "$.."; Note / Email / SMS / Call tabs cut).
+- **Not yet, smaller:** Estimates (table cut at the right; 48 px margins; three tiles stacked) and Live Projects ("From an estimate" past the edge; tiles stacked) — the same fixes as round 6.
+- **Have their own phone layout already, but two bars stacked:** Settings, Calendar, Employees, AI chat.
+- **Look fine at the top (not checked further down):** Contracts, Training videos, Help.
+- **Not office pages:** the client's quote and invoice links (checked at 390 in round 3); the crew app is the crew chat's.
+- Nothing sent; suggested order told to Josh.
+
 ## On hold by your call (specs exist)
 
 - **Round 77 — Dashboard home diet** (`dashboard-diet-notes.md`): superseded — Rounds 85 and 86 took the dashboard's server time on production from 10,094 ms to 270 ms (25 Oct).
