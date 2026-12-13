@@ -1284,6 +1284,14 @@ From the code at `b35fd49` and Emergent's round-5 pictures at 390 (top of each p
 - **Outside the office:** the client's quote, invoice and variation links (quote page checked at 390 in round 3); the crew app (the crew chat's).
 - **Draft, not sent: `phone-pictures-sweep-message.md`** — test only, no app change: pictures at 390 and 360 of every page above, whole page, one line each on what does not fit.
 
+### 13 Dec 10:45 UTC — check-in: round 6 is BUILT at Emergent (finished 10:30 UTC), not on GitHub yet
+
+- **Emergent's own account:** `860d763b` Invoices, `c6e8c829` CRM + the shared phone kit (`components/phone/phoneKit.tsx`) + the prototype saved, `f82d7b52` Daily reports, `b6d2d7ba` Timesheets, `3552030c` Equipment, `6b400269` Performance, `9c9a3135` (the ⋯ menu of a last row was cut by the card on Daily reports and Equipment), report `c49699e8`. Front end only; TypeScript 0 errors; two testing-agent runs plus its own run for row taps, ⋯ menus and the stacked Leads board; 390 and 360 — no sideways scroll, no console error.
+- **Its points:** (1) Performance › "Rate someone" pop-up is taller than a phone (871 px at 390, starts 14 px above the screen; worse at 360) — not changed, as briefed; (2) the Performance setup panel was not found by its script at either width — not checked; (3) CRM's CSV was not measured at 360; (4) the invoice quick view leaves a strip at the left (31 px at 390).
+- **To check when on GitHub:** its own pixel compare printed differences at desktop widths on Invoices (1440 and 1024, a block near the right of the tiles) and CRM (1440, 1024, 768) — its final message says only the 1440 "x minutes ago" words differ. It also touched shared pieces (`components/lists/ListKit.tsx` `AttentionTab` gets a `tall` prop; `components/crm/v2/kit.tsx` `Tile`) that Estimates and Live Projects use on a computer — to read that each change sits behind the phone test. And a wording change in `TeamTab` ("last rated …", "not rated yet") — phone only or everywhere.
+- **What's new:** the line added to "The office on your phone" (draft #47, 49 cards) — the pod's database only. Clean-up: TS_ rows removed, dry-run server stopped.
+- **GitHub `main` still `b35fd49`.** Waits for Josh: Save to GitHub then "check"; his word on round 7, round 8 and the picture sweep.
+
 ## On hold by your call (specs exist)
 
 - **Round 77 — Dashboard home diet** (`dashboard-diet-notes.md`): superseded — Rounds 85 and 86 took the dashboard's server time on production from 10,094 ms to 270 ms (25 Oct).
