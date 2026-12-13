@@ -1292,6 +1292,12 @@ From the code at `b35fd49` and Emergent's round-5 pictures at 390 (top of each p
 - **What's new:** the line added to "The office on your phone" (draft #47, 49 cards) — the pod's database only. Clean-up: TS_ rows removed, dry-run server stopped.
 - **GitHub `main` still `b35fd49`.** Waits for Josh: Save to GitHub then "check"; his word on round 7, round 8 and the picture sweep.
 
+### 13 Dec 23:29 UTC — Josh: "saved to git and now you can send out 7 and 8" — round 6 NOT on GitHub; round 7 SENT; round 8 to follow when 7 is built
+
+- **GitHub `main` is still `b35fd49`** (round 5) — no round-6 commit on any branch (`git ls-remote`: main, five old `claude/*` branches, one tag). The save did not land. Told Josh.
+- **SENT 13 Dec 23:29 UTC — round 7** (`round-7-estimates-projects-phone-message.md`), with one added no-change question: what the desktop pixel differences round 6's own compare printed on Invoices and CRM were, and whether its changes to the shared `ListKit` `AttentionTab`, CRM `kit` `Tile` and the `TeamTab` wording sit behind the phone test. Emergent was handling Josh's own "here" (23:28 UTC, likely a prototype upload); queued and accepted.
+- **Round 8: on Josh's word, sent when round 7 is built** — one round at a time. The picture sweep is not in his word; it waits.
+
 ## On hold by your call (specs exist)
 
 - **Round 77 — Dashboard home diet** (`dashboard-diet-notes.md`): superseded — Rounds 85 and 86 took the dashboard's server time on production from 10,094 ms to 270 ms (25 Oct).

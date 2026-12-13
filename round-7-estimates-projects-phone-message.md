@@ -1,4 +1,4 @@
-# Round 7 — Estimates and Live Projects laid out for a phone — DRAFT, not sent
+# Round 7 — Estimates and Live Projects laid out for a phone — SENT 13 Dec 23:29 UTC (Josh: "now you can send out 7 and 8")
 
 Josh, 13 Dec: "do Estimates and Live Projects next" (after I listed where each office page stands on a phone). Prototype: `estimates-projects-phone.html` (both pages; Live Projects' own Board / List switch works; a Today flip with Emergent's round-5 pictures). The same rules as round 6. Goes after round 6 is built, on Josh's "send".
 
@@ -20,6 +20,8 @@ Checked in the code here at `b35fd49` (read-only; nothing run on his account):
 From the admin chat, on Josh's word, after he saw the prototype. Front end only — one commit per page. It is not an answer to any other open point of yours or to your "next action items". **Nothing under `app/employee/*` or `components/crew/*`. No server change. No stored row is rewritten. Do not run the whole suite.** Restart the preview's front end before any on-screen check.
 
 **The prototype:** Josh has seen `estimates-projects-phone.html` in the admin chat. It is not with you unless he uploads it — if it arrives, save it as `memory/specs/admin/estimates-projects-phone.html` and match it. The words below are complete without it.
+
+**One question about round 6 first, answered in this round's report (no change):** round 6's report says the 1440 pictures differ only in the "x minutes ago" words, but your own compare printed differing blocks on Invoices (1440 and 1024, near the right of the tiles) and CRM (1440, 1024 and 768). Say what each one was. Round 6 also changed shared pieces that Estimates and Live Projects use on a computer (`ListKit.tsx` `AttentionTab`, CRM `kit.tsx` `Tile`) and a wording in `TeamTab` ("last rated …", "not rated yet") — say whether each sits behind the phone test. *(Added at sending — a question only.)*
 
 **The same rules as round 6, for two more pages** — use the shared pieces you made for round 6. **"Phone size" means narrower than `DESKTOP_BREAKPOINT`; at that width and wider nothing changes — not one pixel.** Same data, words, requests, links and pop-ups; only the layout changes. In short: 16 px sides, 18 top, 96 foot; title 26 px with the filled button on its line, other head buttons in a wrapping row under the sentence; tab rows one line, scrolling sideways inside themselves; tiles two across, an odd last one full width, each still filtering; search full width; tables become a list of rows in one card; nothing past the right edge, no sideways page scroll.
 
