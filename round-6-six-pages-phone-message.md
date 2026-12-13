@@ -1,4 +1,4 @@
-# Round 6 — six office pages laid out for a phone: Invoices, CRM, Daily reports, Timesheets, Equipment, Performance — DRAFT, not sent
+# Round 6 — six office pages laid out for a phone: Invoices, CRM, Daily reports, Timesheets, Equipment, Performance — SENT 13 Dec 09:33 UTC (Josh: "send")
 
 Josh, 13 Dec, after round 5's check: "do the six other pages", then, asked which six: **"Buttons off the edge"** (Invoices, CRM, Daily reports, Timesheets, Equipment, Performance). Prototype first: `six-pages-phone.html` (a page switcher, and a Today / Phone layout flip using Emergent's own round-5 pictures of each page).
 

@@ -1234,6 +1234,11 @@ None is already fixed. Each was read in the code; B-118 was also run on the conn
 - **Draft, not sent: `round-6-six-pages-phone-message.md`** — front end only, one commit per page, nothing at 768 px and wider changes; other tabs follow the same rules (Leads board columns stack); What's new: one line added to "The office on your phone".
 - **Waits for Josh:** his look at the prototype and "send"; Publish (rounds 1–5 on GitHub, not live).
 
+### 13 Dec 09:33 UTC — Josh: "send" — round 6 SENT (six office pages laid out for a phone)
+
+- **SENT 13 Dec 09:33 UTC** — the Emergent part of `round-6-six-pages-phone-message.md`, as drafted and committed (`e97b36f`). Emergent was idle (round 5 finished); queued and accepted.
+- **Still with Josh:** Save to GitHub then "check" when built; Publish (rounds 1–5 are on GitHub, not on the live app).
+
 ## On hold by your call (specs exist)
 
 - **Round 77 — Dashboard home diet** (`dashboard-diet-notes.md`): superseded — Rounds 85 and 86 took the dashboard's server time on production from 10,094 ms to 270 ms (25 Oct).
