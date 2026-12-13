@@ -1256,6 +1256,18 @@ None is already fixed. Each was read in the code; B-118 was also run on the conn
 - **Draft: `round-7-estimates-projects-phone-message.md`** — front end only, one commit per page, nothing at 768 and wider changes; Josh's parked "one total for variations" stays out.
 - **Seen in Emergent's thread:** Josh uploaded `six-pages-phone.html` to it ("here", 09:33 UTC) and it saved it as `memory/specs/admin/six-pages-phone.html`. Round 6 running (made `components/phone/phoneKit.tsx` for shared phone pieces).
 
+### 13 Dec 09:48 UTC — Josh: "can you check the other pages that already has been done" — the four "own phone layout" pages are old screens; Contracts, Training videos, Help checked
+
+From the code at `b35fd49` and Emergent's round-5 pictures at 390 (top of each page only; I cannot run the app):
+- **Settings** (`app/admin/settings.tsx`): under the breakpoint it shows the original app's short screen — the account, Change Password, Plans & Billing, Briefing Details (location and time), About, Logout. `SettingsDesktop` (Business, quote setup, Crew app, Alerts, Connections, Pay & hours, Suppliers, Platform…) is only rendered when wide, so **none of the real Settings can be reached on a phone**. Plans & Billing pushes `?page=billing`, which the phone branch does not read (from the code — not seen on screen).
+- **Calendar** (`app/admin/events.tsx`): under the breakpoint `MobileEvents` — "Team Events", loading `/events` only. The jobs, site visits, follow-ups and reminders of `DesktopCalendar` are not on the phone.
+- **Employees** (`app/admin/employees.tsx`): under the breakpoint `MobileEmployees` — "Employee Management", names and emails (and a delete). The `DesktopEmployees` wall is not on the phone.
+- **AI chat** (`app/admin/ai-chat.tsx`): on a computer it redirects to Lucy (Round 35); on a phone it still shows the old "AI Assistant" page, so a phone has two chat places (this page and Lucy's bubble). Not in the menu.
+- **Contracts:** works; the title and its sentence are squeezed beside "Issue documents"; the list and editor fit.
+- **Training videos:** works; the library list is half the width, so names are cut ("Required for new …").
+- **Help:** the guide cards run past the right edge (words cut). Help is kept for Adam — not ours to change without Josh's word.
+- Nothing sent. Told Josh; suggested: show the real Settings, Calendar and Employees pages on a phone (laid out for it) in place of the old screens, prototype first; the old AI chat page to go to Lucy on a phone as on a computer.
+
 ## On hold by your call (specs exist)
 
 - **Round 77 — Dashboard home diet** (`dashboard-diet-notes.md`): superseded — Rounds 85 and 86 took the dashboard's server time on production from 10,094 ms to 270 ms (25 Oct).
