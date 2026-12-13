@@ -1,34 +1,60 @@
-# Cloudflare Pages config for the Paint Trade HQ marketing site.
-# Build command: npm run build · Output: dist · Functions: ./functions
+# Cloudflare Workers config for the Paint Trade HQ marketing site (13 Dec 2026; it was a Cloudflare Pages config).
+#
+# Build:  npm run build          → ./dist (the pages, pictures and clips)
+# Deploy: npx wrangler deploy    → the Worker "pthq-website" with ./dist as its static assets
+#         (or Workers Builds: connect the GitHub repo in the dashboard, root directory "website",
+#          build command "npm run build", deploy command "npx wrangler deploy"; see README → Deploy)
+#
+# Build-time settings (PUBLIC_*) are read by Astro while it builds, so they go in the build's environment
+# (Workers Builds → Build variables, or a local .env), not in [vars] below. Secrets (API keys) are Worker
+# secrets: npx wrangler secret put NAME, or the dashboard → the Worker → Settings → Variables and secrets.
 name = "pthq-website"
-compatibility_date = "2026-10-01"
+main = "worker/index.js"
+compatibility_date = "2026-12-01"
 compatibility_flags = ["nodejs_compat"]
-pages_build_output_dir = "dist"
 
-# Rate limiting for the two functions. The code picks the best tier it finds:
-#   1. a Rate Limiting binding (CHAT_RATE_LIMIT / INVITE_RATE_LIMIT), if the Pages project supports one;
-#   2. a KV namespace bound as RATE_KV (created 5 Nov 2026, bound below);
-#   3. otherwise an in-memory counter per server, which is a soft floor only.
-# Whatever tier runs here, also add a WAF rate-limiting rule on /api/* (free plan includes one) and a
-# monthly spend cap in the Anthropic Console. See README → Deploy.
+# The <name>.<account subdomain>.workers.dev address, and a preview address for each uploaded version.
+# public/_headers keeps both out of search results; the real domain is indexed once it is attached.
+workers_dev = true
+preview_urls = true
 
-# Tier 2, in use: KV namespace "pthq-website-rate-limits", created in Josh's Cloudflare account on 5 Nov 2026.
-# One write per allowed request; the free plan allows 1,000 writes a day, and past that the code falls back to
-# tier 3 rather than failing. With pages_build_output_dir set, this file is the source of truth for the Pages
-# project's bindings (Cloudflare docs, Pages Functions → Configuration), so the binding needs no dashboard step.
+[assets]
+directory = "./dist"
+binding = "ASSETS"
+# Astro builds /pricing as pricing.html (trailingSlash "never", build.format "file"); this serves /pricing.
+html_handling = "auto-trailing-slash"
+# A path with no page gets dist/404.html with a 404 status.
+not_found_handling = "404-page"
+# Only the two serverless routes run the Worker; every page and picture is served straight from the assets.
+run_worker_first = ["/api/*"]
+
+[observability]
+enabled = true
+
+# Rate limiting for the two routes. functions/_lib/guard.js uses the best tier it finds:
+#   1. a Rate Limiting binding below (Workers only, which is one reason for the move from Pages);
+#   2. the KV namespace RATE_KV (needed for the one-a-day confirmation limit, which a binding cannot hold:
+#      a binding's period is 10 or 60 seconds);
+#   3. an in-memory counter per isolate, a soft floor only.
+# Also keep a WAF rate-limiting rule on /api/* once a domain is attached, and a monthly spend cap in the
+# Anthropic Console for the chat box. The namespace ids are this account's own numbering; any unused integers work.
+[[ratelimits]]
+name = "CHAT_RATE_LIMIT"
+namespace_id = "1001"
+simple = { limit = 20, period = 60 }
+
+[[ratelimits]]
+name = "INVITE_RATE_LIMIT"
+namespace_id = "1002"
+simple = { limit = 5, period = 60 }
+
+[[ratelimits]]
+name = "INVITE_CHAT_LIMIT"
+namespace_id = "1003"
+simple = { limit = 2, period = 60 }
+
+# KV namespace "pthq-website-rate-limits", created in Josh's Cloudflare account on 5 Nov 2026
+# (software@joshsano.com.au; checked 13 Dec 2026). INVITE_CONFIRM_LIMIT (one confirmation per address a day) uses it.
 [[kv_namespaces]]
 binding = "RATE_KV"
 id = "934463ce5861435db6b75ba387f70bee"
-
-# Tier 1 is kept for reference: Cloudflare's Pages bindings list did not include Rate Limiting when checked on
-# 5 Nov 2026 (it is a Workers binding), so it stays off unless the site moves to Workers.
-#
-# [[ratelimits]]
-# name = "CHAT_RATE_LIMIT"
-# namespace_id = "1001"
-# simple = { limit = 20, period = 60 }
-#
-# [[ratelimits]]
-# name = "INVITE_RATE_LIMIT"
-# namespace_id = "1002"
-# simple = { limit = 5, period = 60 }

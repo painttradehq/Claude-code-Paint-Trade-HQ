@@ -1,7 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
 import Button from '../../components/Button.astro';
-import { site } from '../../data/site';
+import { site, trial } from '../../data/site';
 import { visibleListings, STATES } from '../../data/directory';
 import type { Listing } from '../../data/directory';
 
@@ -72,7 +72,7 @@ const jsonLd = l.sample
 
   <section class="section section--sunken section--tight">
     <div class="container center">
-      <p class="lead">Run a painting business on Paint Trade HQ? Email <a href={`mailto:${site.supportEmail}`}>{site.supportEmail}</a> and we add a page like this one. Not on it yet? <a href={site.status.ctaHref}>Start your 30-day free trial</a>.</p>
+      <p class="lead">Run a painting business on Paint Trade HQ? Email <a href={`mailto:${site.supportEmail}`}>{site.supportEmail}</a> and we add a page like this one. Not on it yet? <a {...trial}>Start your 30-day free trial{trial.target && <span class="visually-hidden"> (opens in a new tab)</span>}</a>.</p>
     </div>
   </section>
 </Base>

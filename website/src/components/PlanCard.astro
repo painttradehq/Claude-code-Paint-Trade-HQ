@@ -1,5 +1,5 @@
 ---
-import { aud, incGst, yearly, yearlyPerMonth, type Plan, site } from '../data/site';
+import { aud, incGst, yearly, yearlyPerMonth, type Plan, site, trialLink } from '../data/site';
 import Button from './Button.astro';
 interface Props { plan: Plan }
 const { plan } = Astro.props;
@@ -31,7 +31,7 @@ const yr = yearly(plan.price);
     {plan.includes.map((f) => <li>{f}</li>)}
   </ul>
   <div class="plan__cta">
-    <Button href={`${site.status.ctaHref}?plan=${plan.id}`} variant={plan.highlight ? 'primary' : 'ghost'} class="plan__btn">{site.status.cta}</Button>
+    <Button {...trialLink(plan.id)} variant={plan.highlight ? 'primary' : 'ghost'} class="plan__btn">{site.status.cta}</Button>
   </div>
 </article>
 

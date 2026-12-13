@@ -1,5 +1,7 @@
-# Copy to .dev.vars for local `wrangler pages dev`, or set these in Cloudflare Pages → Settings → Variables and secrets.
-# Nothing here is committed; .dev.vars is git-ignored.
+# Copy to .dev.vars for local `npm run dev:worker` (wrangler dev). On Cloudflare, the keys are Worker secrets
+# (dashboard → the Worker pthq-website → Settings → Variables and secrets, or `npx wrangler secret put NAME`).
+# PUBLIC_* lines are build-time: Astro reads them while building, so on Cloudflare they go in the build's environment
+# (Workers Builds → Build variables), and locally in .env as well. Nothing here is committed; .dev.vars is git-ignored.
 
 # Chat box (functions/api/chat.js). Without ANTHROPIC_API_KEY the box says "not switched on yet" and points to email.
 # PUBLIC_CHAT_ENABLED=0 (build-time) leaves the chat box off the pages. Keep it 0 until BOTH the key exists AND the
@@ -24,3 +26,11 @@ PUBLIC_TURNSTILE_SITE_KEY=
 
 # Build-time: the site's public URL. Josh's call on 24 Oct 2026: the site on painttradehq.com, the app stays on painttradehq.co
 PUBLIC_SITE_URL=https://painttradehq.com
+
+# Build-time: links into the app (13 Dec 2026; see README → Links into the app).
+# The app's address; Log in goes to /admin/login, Crew log in to /crew, its sign-up page is /signup.
+PUBLIC_APP_URL=https://painttradehq.co
+# same-tab (default) | new-tab | embed (the app inside the site at /app; only if the app allows framing)
+PUBLIC_APP_OPEN=same-tab
+# form (default: the site's own trial form) | app (the app's sign-up page; only once it is open to the public)
+PUBLIC_TRIAL_TARGET=form

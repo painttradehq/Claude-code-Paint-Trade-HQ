@@ -20,7 +20,7 @@
 import Base from '../layouts/Base.astro';
 import Button from '../components/Button.astro';
 import Faq from '../components/Faq.astro';
-import { site, faqs, testimonials, videoFeedback } from '../data/site';
+import { site, faqs, testimonials, videoFeedback, trial, trialFlow } from '../data/site';
 import { getCollection } from 'astro:content';
 import { showSamples } from '../data/directory';
 
@@ -78,7 +78,7 @@ const fmt = (d: Date) => d.toLocaleDateString('en-AU', { day: 'numeric', month: 
         <span class="nh__dark">Everything you need to run your painting business.</span>
       </h1>
       <div class="nh__cta">
-        <Button href={site.status.ctaHref} size="lg">{site.status.cta} <span aria-hidden="true">›</span></Button>
+        <Button {...trial} size="lg">{site.status.cta} <span aria-hidden="true">›</span></Button>
         <a class="btn btn--ghost btn--lg nh__ghostbtn" href="/features">See what it does</a>
       </div>
     </div>
@@ -393,11 +393,9 @@ const fmt = (d: Date) => d.toLocaleDateString('en-AU', { day: 'numeric', month: 
     <div class="container nend__in">
       <h2 class="bento__h"><span class="nh__dark">Try it on your own jobs.</span></h2>
       <ol class="nend__steps">
-        <li>Leave your details and pick a plan. No card needed.</li>
-        <li>We set up your account and email you the login.</li>
-        <li>Use your plan free for 30 days. Then keep going, monthly or yearly, or walk away with your data.</li>
+        {trialFlow.steps.map((step) => <li>{step}</li>)}
       </ol>
-      <Button href={site.status.ctaHref} size="lg">{site.status.cta} <span aria-hidden="true">›</span></Button>
+      <Button {...trial} size="lg">{site.status.cta} <span aria-hidden="true">›</span></Button>
     </div>
   </section>
 
@@ -411,7 +409,7 @@ const fmt = (d: Date) => d.toLocaleDateString('en-AU', { day: 'numeric', month: 
   <!-- Sticky phone bar -->
   <div class="sticky" id="sticky" hidden>
     <span class="small">30 days free · no card</span>
-    <Button href={site.status.ctaHref} size="sm">{site.status.cta}</Button>
+    <Button {...trial} size="sm">{site.status.cta}</Button>
   </div>
 </Base>
 

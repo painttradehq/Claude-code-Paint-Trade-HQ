@@ -18,7 +18,7 @@ Hi Adam. Josh has asked you to take over the website work. This is everything in
 |---|---|---|
 | Josh | What the site says (claims, prices, offers), the knowledge file, access to accounts | software@joshsano.com.au |
 | Adam (you) | The website: words, pages, layout, and getting it live with Jay | (not written here: anyone can read this repo) |
-| Jay Guinto, nForce IT (web developer) | Hosting on Cloudflare Pages, domains and DNS, spam protection on the form, go-live and upkeep | jay@nforceit.com.au |
+| Jay Guinto, nForce IT (web developer) | Hosting on Cloudflare (a Worker since 13 Dec), domains and DNS, spam protection on the form, go-live and upkeep | jay@nforceit.com.au |
 | Bobby Jafari, owner of nForce IT (Jay's manager) | Backs Jay up on hosting and domains; an administrator on the Cloudflare account | bobby@nforceit.com.au |
 | The app builder (an AI agent Josh runs on Emergent) | The app itself, and new app screenshots and videos | through Josh |
 
@@ -64,7 +64,7 @@ npm run test:functions   # 49 checks for the form and chat programs, no keys nee
 
 Before the first `npm run qa`, run `npx playwright install chromium` once.
 
-Work on the branch `claude/sleepy-meitner-rg5ugj`, or on your own branch with a pull request. Once Cloudflare Pages is connected, every push to the live branch goes live, and every other branch gets its own preview link. Until then, the preview link above is published from Josh's Claude workspace.
+Work on the branch `claude/sleepy-meitner-rg5ugj`, or on your own branch with a pull request. Since 13 Dec the site runs as a Cloudflare Worker (`website/wrangler.toml`, `website/worker/index.js`). Once it is connected to GitHub (Workers Builds), every push to the live branch goes live, and every other branch gets its own preview link; until then it is deployed with `npm run deploy`. Until then, the preview link above is published from Josh's Claude workspace.
 
 ## 6. Hosting and domain: where it stands
 
@@ -109,7 +109,7 @@ From the launch checklist; the full steps are in `docs/website/launch-checklist.
 - Sample feedback is marked "Sample". No made-up testimonials or numbers.
 - Words to avoid (Josh's list): "tenant", "SaaS", "platform", "AI-powered", "revolutionary", "seamless". Also "annual" (say "yearly"), "tester" and "free plan". `npm run qa` fails if any of them appears on a page.
 - The purple ribbon on the home page is Josh's: leave it alone unless he asks.
-- No sign-in links on the site for now (Josh, 1 Nov). Josh wants the app's sign-in reached through the website once the domain layout is done.
+- "Log in" and "Crew log in" go to the app (13 Dec; this replaced the 1 Nov no-sign-in-links rule). Where they open (same tab, new tab or inside the site) and where "Start free trial" goes (the site's form or the app's sign-up) are build settings: `website/README.md` → Links into the app.
 
 ## 10. Recent history, so the rest makes sense
 

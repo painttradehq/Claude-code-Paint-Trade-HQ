@@ -8,12 +8,16 @@ interface Props {
   class?: string;
   external?: boolean;
   id?: string;
+  /** '_blank' opens a new tab; screen readers are told so. Used by the links into the app (PUBLIC_APP_OPEN=new-tab). */
+  target?: '_blank';
+  rel?: string;
 }
-const { href, variant = 'primary', size = 'md', type = 'button', class: cls = '', external = false, id } = Astro.props;
+const { href, variant = 'primary', size = 'md', type = 'button', class: cls = '', external = false, id, target, rel } = Astro.props;
 const classes = ['btn', `btn--${variant}`, size !== 'md' ? `btn--${size}` : '', cls].filter(Boolean).join(' ');
+const relOut = rel ?? (external || target === '_blank' ? 'noopener' : undefined);
 ---
 {href ? (
-  <a href={href} class={classes} id={id} rel={external ? 'noopener' : undefined}><slot /></a>
+  <a href={href} class={classes} id={id} target={target} rel={relOut}><slot />{target === '_blank' && <span class="visually-hidden"> (opens in a new tab)</span>}</a>
 ) : (
   <button type={type} class={classes} id={id}><slot /></button>
 )}

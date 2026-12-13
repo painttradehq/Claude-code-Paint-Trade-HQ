@@ -8,7 +8,7 @@
 import Base from '../../layouts/Base.astro';
 import Button from '../../components/Button.astro';
 import Reveal from '../../components/Reveal.astro';
-import { site } from '../../data/site';
+import { site, trial } from '../../data/site';
 import { visibleListings, STATES } from '../../data/directory';
 
 const hasSamples = visibleListings.some((l) => l.sample);
@@ -31,7 +31,7 @@ const counts = Object.fromEntries(ORDER.map((c) => [c, visibleListings.filter((l
         <div class="card empty">
           <h2>Listings open to painting businesses on Paint Trade HQ</h2>
           <p>The first real listings appear here as painters join. Using the app? Email <a href={`mailto:${site.supportEmail}`}>{site.supportEmail}</a> and we add your page.</p>
-          <Button href={site.status.ctaHref}>{site.status.cta}</Button>
+          <Button {...trial}>{site.status.cta}</Button>
         </div>
       </div>
     </section>
@@ -86,7 +86,7 @@ const counts = Object.fromEntries(ORDER.map((c) => [c, visibleListings.filter((l
         <li class="listed__step reveal"><span class="listed__n mono">2</span><div><h3>Email us the basics</h3><p>Business name, suburb, the areas you cover and what you do best, to <a href={`mailto:${site.supportEmail}`}>{site.supportEmail}</a>.</p></div></li>
         <li class="listed__step reveal"><span class="listed__n mono">3</span><div><h3>We add your page</h3><p>By hand, for now. You check it, and it goes live under your state.</p></div></li>
       </ol>
-      <div class="reveal"><Button href={site.status.ctaHref} variant="on-ink" size="lg">{site.status.cta}</Button></div>
+      <div class="reveal"><Button {...trial} variant="on-ink" size="lg">{site.status.cta}</Button></div>
     </div>
   </section>
 

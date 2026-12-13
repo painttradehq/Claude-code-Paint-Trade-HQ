@@ -4,7 +4,7 @@
  * function (functions/api/chat.js) holds as its system prompt. When the assistant cannot answer, it
  * asks for an email and this panel shows a small lead form that posts to /api/invite with source "chat".
  */
-import { site } from '../data/site';
+import { site, trial } from '../data/site';
 ---
 <div class="chat" id="chat" data-state="closed">
   <button class="chat__fab btn btn--primary" type="button" id="chat-open" aria-haspopup="dialog" aria-expanded="false" aria-controls="chat-panel">
@@ -43,7 +43,7 @@ import { site } from '../data/site';
       <input type="text" name="website" class="visually-hidden" tabindex="-1" autocomplete="off" aria-hidden="true" />
       <div class="row">
         <button class="btn btn--primary btn--sm" type="submit">Send</button>
-        <a class="small" href={site.status.ctaHref}>Or start your free trial</a>
+        <a class="small" {...trial}>Or start your free trial{trial.target && <span class="visually-hidden"> (opens in a new tab)</span>}</a>
       </div>
     </form>
 

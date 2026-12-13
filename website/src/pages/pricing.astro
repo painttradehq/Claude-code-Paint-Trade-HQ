@@ -12,7 +12,7 @@ import Button from '../components/Button.astro';
 import PlanCard from '../components/PlanCard.astro';
 import Faq from '../components/Faq.astro';
 import Reveal from '../components/Reveal.astro';
-import { site, plans, pricingNotes, faqs, trust, aud, incGst, yearly } from '../data/site';
+import { site, plans, pricingNotes, faqs, trust, aud, incGst, yearly, trial, trialFlow } from '../data/site';
 
 const pricingFaqs = faqs.filter((f) =>
   ['Is there a free plan?', 'Do I need a card to try it?', 'Does it do GST?', 'How many people can use it?', 'What happens if I stop paying?', 'Can I import my clients from my old software?', 'Can office staff have limited access?', 'Who sees my data?', 'Is my data in Australia?', 'Does it connect to Xero or MYOB?', 'How do I start?'].includes(f.q),
@@ -162,8 +162,8 @@ const rows = plans.flatMap((p, i) => p.includes.map((f) => ({ f, from: i })));
 
   <section class="section section--ink cta">
     <div class="container center">
-      <h2 class="tone cta__h"><span class="cta__dark">Thirty days on us.</span> <span class="cta__light">Every plan starts with a 30-day free trial, no card needed. Leave your details and your login arrives by email.</span></h2>
-      <Button href={site.status.ctaHref} variant="on-ink" size="lg">{site.status.cta}</Button>
+      <h2 class="tone cta__h"><span class="cta__dark">Thirty days on us.</span> <span class="cta__light">{trialFlow.ctaLine}</span></h2>
+      <Button {...trial} variant="on-ink" size="lg">{site.status.cta}</Button>
     </div>
   </section>
 
@@ -264,6 +264,7 @@ const rows = plans.flatMap((p, i) => p.includes.map((f) => ({ f, from: i })));
     plansEl?.querySelectorAll<HTMLAnchorElement>('a.plan__btn').forEach((btn) => {
       const base = btn.dataset.href || (btn.dataset.href = btn.getAttribute('href') || '');
       const [path, q = ''] = base.split('?');
+      if (path !== '/trial') return; // a link into the app (PUBLIC_TRIAL_TARGET=app) is left as it is
       const sp = new URLSearchParams(q);
       if (y) sp.set('billing', 'yearly'); else sp.delete('billing');
       btn.setAttribute('href', sp.toString() ? `${path}?${sp}` : path);

@@ -1,0 +1,65 @@
+---
+/**
+ * The app inside the website (PUBLIC_APP_OPEN=embed). The site's header stays at the top and the app fills the
+ * rest of the window in a frame. /app?go=login|signup|crew picks the door; anything else opens the sign-in.
+ *
+ * This only works if the app lets this site frame it. The app has to send a Content-Security-Policy
+ * frame-ancestors that names the site's address (and no X-Frame-Options: DENY or SAMEORIGIN); otherwise the
+ * browser shows an empty frame, which is why the bar above it always offers the app in its own tab.
+ * Inside a frame, signing in with Google, Microsoft or Xero (the Connections pages) is refused by those
+ * services, and when the site and the app sit on different domains some browsers keep the app's sign-in
+ * separate from a visit to the app itself. The page exists in every mode but is only linked in embed mode.
+ */
+import Base from '../layouts/Base.astro';
+import { app, appDoorUrl } from '../data/site';
+const first = appDoorUrl('login');
+---
+<Base title="Paint Trade HQ app" description="Paint Trade HQ, the app." noindex appFrame>
+  <section class="appframe">
+    <div class="container appframe__bar">
+      <p class="small">If the app doesn't show below, <a id="appframe-out" href={first} target="_blank" rel="noopener">open it in its own tab<span class="visually-hidden"> (opens in a new tab)</span></a> <span aria-hidden="true">↗</span></p>
+    </div>
+    <iframe
+      id="appframe"
+      class="appframe__frame"
+      title="Paint Trade HQ app"
+      src={first}
+      data-base={app.url}
+      data-doors={JSON.stringify(app.doors)}
+      allow="geolocation; camera; microphone; clipboard-read; clipboard-write; fullscreen"
+      referrerpolicy="strict-origin-when-cross-origin"
+    ></iframe>
+    <script is:inline>
+      // Runs as soon as the frame is parsed: pick the door from ?go= (only the three known doors).
+      (function () {
+        var frame = document.getElementById('appframe');
+        var out = document.getElementById('appframe-out');
+        if (!frame) return;
+        var doors = JSON.parse(frame.getAttribute('data-doors') || '{}');
+        var go = new URLSearchParams(location.search).get('go') || 'login';
+        var path = Object.prototype.hasOwnProperty.call(doors, go) ? doors[go] : doors.login;
+        var url = frame.getAttribute('data-base') + path;
+        if (frame.getAttribute('src') !== url) frame.setAttribute('src', url);
+        if (out) out.setAttribute('href', url);
+      })();
+    </script>
+  </section>
+</Base>
+
+<style>
+  .appframe {
+    display: flex;
+    flex-direction: column;
+    height: calc(100dvh - var(--header-h));
+    min-height: 420px;
+  }
+  .appframe__bar { padding-top: 6px; padding-bottom: 6px; }
+  .appframe__bar p { margin: 0; color: var(--text-2); }
+  .appframe__frame {
+    flex: 1 1 auto;
+    width: 100%;
+    border: 0;
+    border-top: 1px solid var(--border);
+    background: var(--surface);
+  }
+</style>

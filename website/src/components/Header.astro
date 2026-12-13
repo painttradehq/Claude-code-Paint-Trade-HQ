@@ -1,5 +1,5 @@
 ---
-import { site, nav } from '../data/site';
+import { site, nav, trial, login } from '../data/site';
 import Button from './Button.astro';
 const path = Astro.url.pathname.replace(/\.html$/, '').replace(/\/index$/, '').replace(/\/$/, '') || '/';
 ---
@@ -24,7 +24,8 @@ const path = Astro.url.pathname.replace(/\.html$/, '').replace(/\/index$/, '').r
         ))}
       </ul>
       <div class="hdr__actions">
-        <Button href={site.status.ctaHref} size="sm">{site.status.cta}</Button>
+        <Button {...login} size="sm" variant="ghost" class="hdr__login">Log in</Button>
+        <Button {...trial} size="sm">{site.status.cta}</Button>
       </div>
     </nav>
   </div>

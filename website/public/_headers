@@ -1,0 +1,10 @@
+# Response headers for the static pages and files. Workers Static Assets reads this file and does not serve it.
+# Responses made by the Worker (/api/*) set their own headers in functions/.
+
+/*
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: SAMEORIGIN
+
+# Keep the workers.dev addresses (production and version previews) out of search results.
+https://:worker.:subdomain.workers.dev/*
+  X-Robots-Tag: noindex

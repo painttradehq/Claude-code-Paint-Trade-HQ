@@ -2,6 +2,11 @@
 
 Josh asked for Bobby (bobby@nforceit.com.au) and Jay (jay@nforceit.com.au) to look after the Paint Trade HQ marketing website: hosting, go-live and upkeep. This is the handover that was emailed to them on 1 Nov 2026 from Josh's mailbox, kept here so it stays current. The click-by-click launch steps are in `launch-checklist.md` next to this file; `website/README.md` has the developer view.
 
+> **Two changes since this was sent (read first):**
+> - **5 Nov 2026, domain:** the website and the app both go on `painttradehq.co`; `painttradehq.com` and `.com.au` redirect to the website. The exact layout is still to be confirmed with Josh. Section 4 below is out of date.
+> - **13 Dec 2026, hosting:** the site now runs as a **Cloudflare Worker** with static assets, not a Pages project. `website/wrangler.toml` holds the whole configuration (the Worker `pthq-website`, `./dist` as assets, the Worker's code only on `/api/*`, Rate Limiting bindings and the KV namespace), and `website/worker/index.js` hands `/api/chat` and `/api/invite` to the unchanged handlers in `functions/api/`. Deploy with Workers Builds (Workers & Pages → Create → Import a repository; root directory `website`, build `npm run build`, deploy `npx wrangler deploy`) or `npm run deploy` with an API token. The `PUBLIC_*` settings become **build variables**; the keys become **Worker secrets**. The current steps are in `docs/website/launch-checklist.md` steps 1 and 2; section 2 below describes the old Pages route.
+> - **13 Dec 2026, links:** the site now has "Log in" (header and footer) and "Crew log in" (footer) going to the app, with three build settings (`PUBLIC_APP_URL`, `PUBLIC_APP_OPEN`, `PUBLIC_TRIAL_TARGET`) described in `website/README.md` → Links into the app.
+
 ## 1. What the website is
 
 - A **static site** built with Astro 5 on Node 22. Source: GitHub repo `painttradehq/Claude-code-Paint-Trade-HQ`, folder `website/`, branch `claude/sleepy-meitner-rg5ugj` (all work is on that branch; it has not been merged to `main`). Josh grants repo access.

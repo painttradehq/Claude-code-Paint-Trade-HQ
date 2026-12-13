@@ -1,6 +1,6 @@
 # Website launch checklist (Josh's side)
 
-What has to happen for painttradehq.com to be live. Everything in the code is done, reviewed and pushed on branch `claude/sleepy-meitner-rg5ugj`.
+What has to happen for the website to be live (its domain is being settled: see step 3). Everything in the code is done, reviewed and pushed on branch `claude/sleepy-meitner-rg5ugj`. Since 13 Dec 2026 the site runs as a Cloudflare Worker (step 1).
 
 ## What the three services are for
 
@@ -18,18 +18,27 @@ Allow about an hour for the Cloudflare part, mostly waiting on DNS.
 
 Cloudflare builds from one branch. Either tell Claude to open a pull request so the website lands on `main`, or in step 1 set the production branch to `claude/sleepy-meitner-rg5ugj` for now. Merging to `main` is the tidier choice.
 
-## 1. Cloudflare Pages project (15 min)
+## 1. Cloudflare Worker (15 min)
 
-**Already done from Claude's side (5 Nov 2026, through your Cloudflare connector):** the storage the form and chat use for their spam limits (a KV namespace called `pthq-website-rate-limits`) is created in your Cloudflare account and wired into `website/wrangler.toml`, so there is nothing to click for it. The connector found no other Workers or storage in the account. Your Cloudflare login is software@joshsano.com.au (you, 5 Nov); to confirm the connector reached that same account, open **Storage & databases → KV** in the dashboard and look for `pthq-website-rate-limits`. It cannot create the Pages project, connect GitHub, set secrets or add the domain; those are the steps below.
+> **Changed on 13 Dec 2026:** the site now runs as a **Cloudflare Worker** with static assets, not a Pages project (Cloudflare's recommended setup for new sites; it also allows proper rate limiting). `website/wrangler.toml` holds the whole configuration, so the steps are short. The old Pages steps are gone.
 
-1. In the Cloudflare dashboard open **Workers & Pages → Create → Pages → Connect to Git**, and pick the repo `painttradehq/Claude-code-Paint-Trade-HQ`.
-2. Project name **`pthq-website`** (it must match `name` in `website/wrangler.toml`, which Cloudflare reads for the project's settings). Build settings: framework preset **Astro**; **root directory `website`**; build command `npm run build`; output directory `dist`.
-3. Under **Environment variables** add `NODE_VERSION` = `22` and `PUBLIC_SITE_URL` = `https://painttradehq.com`.
-4. Save and deploy. The first build gives a `*.pages.dev` preview link you can click straight away. From then on every push to the production branch redeploys, and every other branch gets its own preview link.
+**Already done from Claude's side:** the storage the form and chat use for their spam limits (a KV namespace called `pthq-website-rate-limits`, created 5 Nov 2026) is wired into `website/wrangler.toml`; the Rate Limiting bindings are declared there too. On 13 Dec Claude's Cloudflare connector confirmed it is in your account (software@joshsano.com.au), which had no Workers, Pages projects or domains yet, and no `workers.dev` address.
+
+Pick one way to deploy (both give the same site):
+
+**A. Workers Builds, deploys on every push (recommended for Adam and Jay).** Cloudflare dashboard → **Workers & Pages → Create → Import a repository** → connect GitHub and pick `painttradehq/Claude-code-Paint-Trade-HQ`. Then:
+
+1. Project name **`pthq-website`** (it must match `name` in `website/wrangler.toml`).
+2. **Root directory `website`**, build command `npm run build`, deploy command `npx wrangler deploy`.
+3. Production branch: see step 0. Other branches get their own preview links.
+4. **Build variables:** `NODE_VERSION` = `22`, `PUBLIC_CHAT_ENABLED` = `0`, and the link settings: `PUBLIC_APP_URL` = `https://painttradehq.co`, `PUBLIC_APP_OPEN` = `same-tab` (or `new-tab` / `embed`), `PUBLIC_TRIAL_TARGET` = `form` (or `app`). See `website/README.md` → Links into the app.
+5. Save and deploy. The site answers on `pthq-website.<your-subdomain>.workers.dev` (Cloudflare asks you to choose the subdomain the first time), kept out of search results by `website/public/_headers`.
+
+**B. Deploy from a Claude session or a computer.** Claude (or Adam or Jay) runs `npm run deploy` in `website/`. It needs a Cloudflare API token for your account ("Edit Cloudflare Workers" template; My Profile → API Tokens → Create Token). In a Claude session it goes into the secure credential form, never into the chat.
 
 ## 2. Secrets (10 min)
 
-In the Pages project, **Settings → Variables and secrets**, add these as **secrets** (encrypted), for Production and Preview:
+On the Worker: dashboard → **Workers & Pages → pthq-website → Settings → Variables and secrets** (or `npx wrangler secret put NAME`). Add these as **secrets** (encrypted):
 
 | Name | Value | Where it comes from |
 |---|---|---|
@@ -38,15 +47,17 @@ In the Pages project, **Settings → Variables and secrets**, add these as **sec
 | `INVITE_FROM` | `Paint Trade HQ website <website@painttradehq.co>` | the domain is already verified in Resend |
 | `INVITE_TO` | `software@joshsano.com.au` | optional; this is the default anyway |
 
-Leave `APP_LEADS_URL` unset for now. **Set up Turnstile before launch** (free, 5 minutes): Cloudflare dashboard → **Turnstile → Add site** (domain `painttradehq.com`, widget mode Managed) → copy the **site key** into a plain variable `PUBLIC_TURNSTILE_SITE_KEY` and the **secret key** into the secret `TURNSTILE_SECRET`, then redeploy. Since 1 Nov 2026 the form emails a confirmation to whatever address a visitor types, and Turnstile is what stops a script using that to send strangers mail from your domain (the function also allows one confirmation per address a day). Redeploy once after adding secrets (Deployments → Retry) so the functions pick them up. Add the plain variable `PUBLIC_CHAT_ENABLED` = `0` now and leave it there until step 5 is done; the chat box then stays off the pages. (The chat function carries a dated overrides block with the new prices and trial, so it would not contradict the pages, but the rest of its answers still come from the old file.)
+A secret takes effect when the Worker's next version is deployed (the dashboard deploys it when you save). The `PUBLIC_*` settings are different: Astro reads them while building, so they are **build variables** (step 1), and changing one needs a rebuild (push a commit, or Deployments → Retry build).
 
-Test on the preview link: fill in the free-trial form with your own email and check it arrives (and, once the knowledge file is updated and the chat is on, ask the chat box "What does it cost?"). Set `PUBLIC_SHOW_SAMPLES` = `0` for the live site unless you want the sample feedback cards and sample painter listings showing.
+Leave `APP_LEADS_URL` unset for now. **Set up Turnstile before launch** (free, 5 minutes): Cloudflare dashboard → **Turnstile → Add site** (the site's domain once it is decided, plus the `workers.dev` address for testing; widget mode Managed) → copy the **site key** into the build variable `PUBLIC_TURNSTILE_SITE_KEY` and the **secret key** into the secret `TURNSTILE_SECRET`, then rebuild. Since 1 Nov 2026 the form emails a confirmation to whatever address a visitor types, and Turnstile is what stops a script using that to send strangers mail from your domain (the function also allows one confirmation per address a day). Keep `PUBLIC_CHAT_ENABLED` = `0` until step 5 is done; the chat box then stays off the pages. (The chat function carries a dated overrides block with the new prices and trial, so it would not contradict the pages, but the rest of its answers still come from the old file.)
+
+Test on the `workers.dev` link: fill in the free-trial form with your own email and check it arrives (and, once the knowledge file is updated and the chat is on, ask the chat box "What does it cost?"). Set `PUBLIC_SHOW_SAMPLES` = `0` for the live site unless you want the sample feedback cards and sample painter listings showing.
 
 ## 3. Domain (5 min, then wait on DNS)
 
 > **Changed on 5 Nov 2026 (Josh):** the website and the app both go on **painttradehq.co**, the app's sign-in is reached through the website, and **painttradehq.com and painttradehq.com.au redirect to the website**. All three domains are registered at **GoDaddy** (none is in Cloudflare yet). The steps below were written for the old plan (site on .com) and get rewritten once the layout is confirmed: website on painttradehq.co with the app on a subdomain such as app.painttradehq.co is the recommendation. Do not follow them as they stand.
 
-1. In the Pages project, **Custom domains → Set up a custom domain**: add `painttradehq.com`, then add `www.painttradehq.com`. Cloudflare writes the DNS records if the `.com` zone is on Cloudflare; if the domain is registered elsewhere, move its nameservers to Cloudflare first (the registrar shows where).
+1. On the Worker, **Settings → Domains & Routes → Add → Custom domain**: add `painttradehq.com`, then add `www.painttradehq.com`. Cloudflare writes the DNS records if the `.com` zone is on Cloudflare; if the domain is registered elsewhere, move its nameservers to Cloudflare first (the registrar shows where).
 2. For `painttradehq.com.au`: add the zone to Cloudflare and create a **Redirect Rule** sending everything to `https://painttradehq.com` (status 301).
 3. The app stays on `painttradehq.co`; nothing changes there.
 

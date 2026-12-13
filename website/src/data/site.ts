@@ -29,6 +29,95 @@ export const site = {
   trialDays: 30,
 };
 
+/**
+ * The app itself, where "Log in" goes and, when switched on, "Start free trial" (13 Dec 2026).
+ * Three build-time settings (Cloudflare → the Worker → Settings → Build → Build variables, or a local .env):
+ *
+ *   PUBLIC_APP_URL       The app's address. Default https://painttradehq.co, the live app.
+ *   PUBLIC_APP_OPEN      How the app opens from the site:
+ *                          same-tab (default)  the visitor leaves the site for the app, the usual way;
+ *                          new-tab             the app opens in a new tab and the site stays open;
+ *                          embed               the app shows inside the site at /app, under the site's header.
+ *                                              Works only if the app lets the site frame it (see src/pages/app.astro).
+ *   PUBLIC_TRIAL_TARGET  Where "Start free trial" goes:
+ *                          form (default)      the site's /trial form: the request is emailed and the owner sets the
+ *                                              account up by hand;
+ *                          app                 the app's own sign-up page. Switch only once that page is open to the
+ *                                              public on the terms the site states (30 days, every plan, no card); while
+ *                                              the app's sign-up asks for an invite code, visitors stop there.
+ *
+ * The app's doors, from its routes: /admin/login (owners and office staff), /signup, /crew (crew).
+ */
+const APP_OPEN_MODES = ['same-tab', 'new-tab', 'embed'] as const;
+export type AppOpen = (typeof APP_OPEN_MODES)[number];
+export type AppDoor = 'login' | 'signup' | 'crew';
+export interface LinkAttrs {
+  href: string;
+  target?: '_blank';
+  rel?: string;
+}
+
+function appBase(raw: unknown): string {
+  try {
+    const u = new URL(String(raw ?? '').trim());
+    if (u.protocol === 'https:' || (u.protocol === 'http:' && /^(localhost|127\.0\.0\.1)$/.test(u.hostname))) {
+      return u.origin + u.pathname.replace(/\/+$/, '');
+    }
+  } catch {
+    /* not a URL: use the default */
+  }
+  return site.appUrl;
+}
+
+const openSetting = String(import.meta.env.PUBLIC_APP_OPEN ?? '').trim();
+export const app = {
+  url: appBase(import.meta.env.PUBLIC_APP_URL || site.appUrl),
+  open: ((APP_OPEN_MODES as readonly string[]).includes(openSetting) ? openSetting : 'same-tab') as AppOpen,
+  trial: (String(import.meta.env.PUBLIC_TRIAL_TARGET ?? '').trim() === 'app' ? 'app' : 'form') as 'app' | 'form',
+  doors: { login: '/admin/login', signup: '/signup', crew: '/crew' } as Record<AppDoor, string>,
+};
+
+/** The full address of one of the app's doors. */
+export const appDoorUrl = (door: AppDoor) => `${app.url}${app.doors[door]}`;
+
+/** A link into the app, opened the way PUBLIC_APP_OPEN says. */
+export function appLink(door: AppDoor): LinkAttrs {
+  if (app.open === 'embed') return { href: `/app?go=${door}` };
+  const href = appDoorUrl(door);
+  return app.open === 'new-tab' ? { href, target: '_blank', rel: 'noopener' } : { href };
+}
+
+/** Where "Start free trial" goes. On the site's own form, a plan id pre-picks that plan's card. */
+export function trialLink(plan?: string): LinkAttrs {
+  if (app.trial === 'app') return appLink('signup');
+  return { href: plan ? `/trial?plan=${encodeURIComponent(plan)}` : '/trial' };
+}
+
+export const trial = trialLink();
+export const login = appLink('login');
+export const crewLogin = appLink('crew');
+site.status.ctaHref = trial.href;
+
+/** The words around "Start free trial" that describe what happens next, for each PUBLIC_TRIAL_TARGET. */
+export const trialFlow =
+  app.trial === 'app'
+    ? {
+        ctaLine: 'Every plan starts with a 30-day free trial, no card needed. Create your account in the app.',
+        steps: [
+          'Create your account on the sign-up page. No card needed.',
+          'Add your prices and your clients, and bring your crew on.',
+          'Use your plan free for 30 days. Then keep going, monthly or yearly, or walk away with your data.',
+        ],
+      }
+    : {
+        ctaLine: 'Every plan starts with a 30-day free trial, no card needed. Leave your details and your login arrives by email.',
+        steps: [
+          'Leave your details and pick a plan. No card needed.',
+          'We set up your account and email you the login.',
+          'Use your plan free for 30 days. Then keep going, monthly or yearly, or walk away with your data.',
+        ],
+      };
+
 /** PUBLIC_CHAT_ENABLED=0 at build time leaves the chat box off every page. */
 export const chatEnabled = import.meta.env.PUBLIC_CHAT_ENABLED !== '0';
 
@@ -486,6 +575,18 @@ export const faqs: { q: string; a: string }[] = [
     a: 'Start your free trial from any page: leave your details and your login arrives by email, usually the same business day.',
   },
 ];
+
+// With PUBLIC_TRIAL_TARGET=app the trial starts on the app's sign-up page, so the answers that describe the form change too.
+if (app.trial === 'app') {
+  const inApp: Record<string, string> = {
+    'What happens when I press Start free trial?':
+      'It opens the sign-up page in the app, where you create your account. No card, and nothing to pay during the 30 days.',
+    "What's involved in setting up?":
+      "Once you're in, you add your prices and your clients. The Help hub in the app has quick-start guides. Small business includes an hour of training for one person, Enterprise an hour for each person. On Enterprise we move your data across from your old software for free.",
+    'How do I start?': 'Press Start free trial on any page and create your account in the app.',
+  };
+  for (const f of faqs) if (inApp[f.q]) f.a = inApp[f.q];
+}
 
 /** §10 — what the free-trial form collects, plus the plan and billing choice (Josh, 1 Nov 2026). Never passwords, card numbers or an ABN. */
 export const inviteFields = [

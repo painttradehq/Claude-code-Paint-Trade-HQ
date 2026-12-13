@@ -14,7 +14,7 @@ import Viewer from '../components/Viewer.astro';
 import Reveal from '../components/Reveal.astro';
 import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { site, modules, chatEnabled } from '../data/site';
+import { site, modules, chatEnabled, trial, trialFlow } from '../data/site';
 import { screens } from '../data/screens';
 
 const planLabel = (p: string) => (p === 'Starter' ? 'All plans' : p === 'Enterprise' ? 'Enterprise' : `${p} and up`);
@@ -195,8 +195,8 @@ const src = (id: string) => {
 
   <section class="section section--ink cta">
     <div class="container center">
-      <h2 class="tone cta__h"><span class="cta__dark">See it on your own jobs.</span> <span class="cta__light">Every plan starts with a 30-day free trial, no card needed. Leave your details and your login arrives by email.</span></h2>
-      <Button href={site.status.ctaHref} variant="on-ink" size="lg">{site.status.cta}</Button>
+      <h2 class="tone cta__h"><span class="cta__dark">See it on your own jobs.</span> <span class="cta__light">{trialFlow.ctaLine}</span></h2>
+      <Button {...trial} variant="on-ink" size="lg">{site.status.cta}</Button>
     </div>
   </section>
 

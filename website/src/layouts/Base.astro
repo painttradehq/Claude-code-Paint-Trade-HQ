@@ -11,8 +11,10 @@ interface Props {
   /** Full page title override (default "<title> · Paint Trade HQ"). */
   fullTitle?: string;
   noindex?: boolean;
+  /** The /app page: the app fills the window under the header, so no footer and no chat bubble over it. */
+  appFrame?: boolean;
 }
-const { title, description = site.description, fullTitle, noindex = false } = Astro.props;
+const { title, description = site.description, fullTitle, noindex = false, appFrame = false } = Astro.props;
 const pageTitle = fullTitle ?? `${title} · ${site.name}`;
 const path = Astro.url.pathname.replace(/\.html$/, '').replace(/\/index$/, '').replace(/\/$/, '') || '/';
 const canonical = new URL(path, Astro.site).toString().replace(/\/$/, '') || Astro.site?.toString();
@@ -61,8 +63,8 @@ const ogImage = new URL('/brand/logo-1024.png', Astro.site).toString();
     <main id="main">
       <slot />
     </main>
-    <Footer />
-    {chatEnabled && <ChatBox />}
+    {!appFrame && <Footer />}
+    {chatEnabled && !appFrame && <ChatBox />}
   </body>
 </html>
 

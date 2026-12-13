@@ -1,5 +1,5 @@
 ---
-import { site, nav } from '../data/site';
+import { site, nav, trial, login, crewLogin } from '../data/site';
 ---
 <footer class="ftr">
   <div class="container">
@@ -17,7 +17,14 @@ import { site, nav } from '../data/site';
           <h4>Product</h4>
           <ul>
             {nav.map((n) => <li><a href={n.href}>{n.label}</a></li>)}
-            <li><a href={site.status.ctaHref}>{site.status.cta}</a></li>
+            <li><a {...trial}>{site.status.cta}{trial.target && <span class="visually-hidden"> (opens in a new tab)</span>}</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Account</h4>
+          <ul>
+            <li><a {...login}>Log in{login.target && <span class="visually-hidden"> (opens in a new tab)</span>}</a></li>
+            <li><a {...crewLogin}>Crew log in{crewLogin.target && <span class="visually-hidden"> (opens in a new tab)</span>}</a></li>
           </ul>
         </div>
         <div>
@@ -69,7 +76,7 @@ import { site, nav } from '../data/site';
   .ftr__blurb { max-width: 36ch; margin: 12px 0 10px; }
   .ftr__cols {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr)) max-content;
     gap: 24px;
   }
   .ftr__cols h4 {
@@ -93,8 +100,14 @@ import { site, nav } from '../data/site';
     padding-top: 20px;
     color: var(--text-2);
   }
+  /* Four columns need room for the email address on one line; below that, two by two. */
+  @media (max-width: 1180px) {
+    .ftr__cols { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
   @media (max-width: 860px) {
     .ftr__top { grid-template-columns: minmax(0, 1fr); gap: 28px; }
-    .ftr__cols { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 480px) {
+    .ftr__cols > div:last-child { grid-column: 1 / -1; }
   }
 </style>
