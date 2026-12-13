@@ -1197,6 +1197,21 @@ None is already fixed. Each was read in the code; B-118 was also run on the conn
 - **Seen in Emergent's own thread, not acted on:** Josh asked it about moving the app from `painttradehq.co` to `app.painttradehq.com`; it answered and changed nothing. Its warning stands for him: only one domain can be linked, so quote, invoice and variation links already sent to clients would stop opening.
 - **Still with Josh:** Save to GitHub then "check" (round 4, and round 5 when built); Publish (rounds 1–3b are on GitHub, not on the live app); the stage invoice wording; the PDF link of a Draft quote; the second test run; the phone check of an extra's tick; the bookkeeper question; the live Updates page.
 
+### 13 Dec 07:13 UTC — check-in: round 5 is BUILT at Emergent (finished about 06:52 UTC), not on GitHub yet
+
+- **Emergent's own account:** commits `f9d7524b` and `e7d23e6e` (Part 1 — the bar and the right-hand menu, the same `Sidebar`), `8b3c5852` (Part 2 — the Dashboard at phone size; Josh's uploaded prototype saved as `memory/specs/admin/dashboard-phone.html`), `b35fd49b` (report, pictures, scripts). Front end only; it says no server change and nothing under `app/employee/*` or `components/crew/*`.
+- **Its checks:** the testing agent's runs held at 390 × 844 and 360 × 640 for the Dashboard and the burger walk; at 768, 1024 and 1440 the before / after Dashboard pictures differ only in the "x minutes ago" times; a team member with limited access saw only their own pages; the menu closed by the X, a tap on the dimmed page, Esc and by picking an item. One gap it names: tile taps were tried at 390 only.
+- **Reported, not changed:**
+  1. No menu row is highlighted on an open invoice or a job page — the desktop sidebar's own rule (`/admin/invoice/…` and `/admin/project/…` do not match `/admin/invoices` and `/admin/projects`), so it is the same on a computer today.
+  2. Two bars stacked (the page's own header straight under the new bar) on Calendar, Employees, Settings, the quote builder, an open invoice and AI chat. Nothing is hidden by the bar.
+  3. Header buttons run past the right edge at 390 on Invoices, CRM, Daily reports, Timesheets, Equipment and Performance — those pages as they already were.
+  4. At 360 wide the weather pill's one line ends in "…" and it is the suburb's name that gets cut.
+- **To look at when the code is on GitHub:** during the build its own run printed a weather-area row 369 px wide on a 360 screen; the final message does not say how that ended. Whether crossing the breakpoint both ways is in the report.
+- **What's new:** Draft card "The office on your phone" in draft #47 (49 cards) — the pod's database only.
+- **Clean-up (its account):** TS_ data removed; the dry-run server stopped.
+- **GitHub `main` is still `c48ffb0`** — rounds 4 and 5 are not saved yet. No check-in pending.
+- **Waits for Josh:** Save to GitHub then "check" (rounds 4 and 5); Publish; his word on the three phone leftovers (two bars, header buttons, the suburb cut at 360).
+
 ## On hold by your call (specs exist)
 
 - **Round 77 — Dashboard home diet** (`dashboard-diet-notes.md`): superseded — Rounds 85 and 86 took the dashboard's server time on production from 10,094 ms to 270 ms (25 Oct).
