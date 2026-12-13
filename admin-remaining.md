@@ -1250,6 +1250,12 @@ None is already fixed. Each was read in the code; B-118 was also run on the conn
 - **Not office pages:** the client's quote and invoice links (checked at 390 in round 3); the crew app is the crew chat's.
 - Nothing sent; suggested order told to Josh.
 
+### 13 Dec 09:40 UTC — Josh: "do Estimates and Live Projects next" — prototype made, round 7 drafted, NOT sent (waits for "send" and for round 6 to finish)
+
+- **Prototype: `estimates-projects-phone.html`** — round 6's look; Estimates (tiles two + one, tabs scrolling, rows of four lines with the variations line as today); Live Projects with its own Board / List switch working (board columns stacked, cards full width; list rows of five short lines with the next-step arrow); the Business performance chart drawn without squeezed words; a Today flip with Emergent's round-5 pictures. Checked in a browser at 390 and 360 — nothing past the edge, nothing cut, no console error; works in a locked-down frame.
+- **Draft: `round-7-estimates-projects-phone-message.md`** — front end only, one commit per page, nothing at 768 and wider changes; Josh's parked "one total for variations" stays out.
+- **Seen in Emergent's thread:** Josh uploaded `six-pages-phone.html` to it ("here", 09:33 UTC) and it saved it as `memory/specs/admin/six-pages-phone.html`. Round 6 running (made `components/phone/phoneKit.tsx` for shared phone pieces).
+
 ## On hold by your call (specs exist)
 
 - **Round 77 — Dashboard home diet** (`dashboard-diet-notes.md`): superseded — Rounds 85 and 86 took the dashboard's server time on production from 10,094 ms to 270 ms (25 Oct).
