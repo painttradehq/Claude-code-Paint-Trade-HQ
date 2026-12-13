@@ -1275,6 +1275,15 @@ From the code at `b35fd49` and Emergent's round-5 pictures at 390 (top of each p
 - **Found while checking, for Josh:** the old phone calendar marks national public holidays (`components/Calendar.tsx`, `getAustralianHolidays`); the computer calendar has none, so the real calendar on a phone will not show them. Not carried over — his call.
 - **Found:** the old phone Settings' "Briefing Details" writes an older setting; the Today briefing's time is in Lucy's setup. Nothing current is lost by removing it.
 
+### 13 Dec 10:17 UTC — Josh: "what about other pages?" — every office page listed with where it stands; a test-only picture sweep drafted, NOT sent
+
+- **Done:** Dashboard and the burger menu (round 5). **Building:** the six (round 6). **Drafted, waiting for "send":** Estimates and Live Projects (round 7); Settings, Calendar, Employees, the old AI chat page (round 8).
+- **Known bad, seen only at the top:** the quote builder, an open invoice, the job page, the client page. Not seen: New quote, New invoice, a crew member's page (`employee-detail`).
+- **Minor:** Contracts (title squeezed), Training videos (names cut), Help (cards past the edge — kept for Adam).
+- **Never seen at phone size:** Library (5 pages), Archive, Messages setup (`crm/setup`), AI audit log, Settings › Feedback and Tester invites, the plans page, billing-success, sign in / sign up / forgot / reset password.
+- **Outside the office:** the client's quote, invoice and variation links (quote page checked at 390 in round 3); the crew app (the crew chat's).
+- **Draft, not sent: `phone-pictures-sweep-message.md`** — test only, no app change: pictures at 390 and 360 of every page above, whole page, one line each on what does not fit.
+
 ## On hold by your call (specs exist)
 
 - **Round 77 — Dashboard home diet** (`dashboard-diet-notes.md`): superseded — Rounds 85 and 86 took the dashboard's server time on production from 10,094 ms to 270 ms (25 Oct).
