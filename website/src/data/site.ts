@@ -43,8 +43,10 @@ export const site = {
  *                          form (default)      the site's /trial form: the request is emailed and the owner sets the
  *                                              account up by hand;
  *                          app                 the app's own sign-up page. Switch only once that page is open to the
- *                                              public on the terms the site states (30 days, every plan, no card); while
- *                                              the app's sign-up asks for an invite code, visitors stop there.
+ *                                              public on the terms the site states (30 days on every plan, no card,
+ *                                              the plan chosen in the app), and the chat box's trial line in
+ *                                              functions/api/chat.js matches; while the app's sign-up asks for an
+ *                                              invite code, visitors stop there.
  *
  * The app's doors, from its routes: /admin/login (owners and office staff), /signup, /crew (crew).
  */
@@ -70,12 +72,18 @@ function appBase(raw: unknown): string {
 }
 
 const openSetting = String(import.meta.env.PUBLIC_APP_OPEN ?? '').trim();
+const trialSetting = String(import.meta.env.PUBLIC_TRIAL_TARGET ?? '').trim();
+const urlSetting = String(import.meta.env.PUBLIC_APP_URL ?? '').trim();
 export const app = {
-  url: appBase(import.meta.env.PUBLIC_APP_URL || site.appUrl),
+  url: appBase(urlSetting || site.appUrl),
   open: ((APP_OPEN_MODES as readonly string[]).includes(openSetting) ? openSetting : 'same-tab') as AppOpen,
-  trial: (String(import.meta.env.PUBLIC_TRIAL_TARGET ?? '').trim() === 'app' ? 'app' : 'form') as 'app' | 'form',
+  trial: (trialSetting === 'app' ? 'app' : 'form') as 'app' | 'form',
   doors: { login: '/admin/login', signup: '/signup', crew: '/crew' } as Record<AppDoor, string>,
 };
+// A typo should not pass silently: say at build time when a setting was not understood.
+if (urlSetting && app.url !== urlSetting.replace(/\/+$/, '')) console.warn(`[site] PUBLIC_APP_URL "${urlSetting}" is not an https address; using ${app.url}`);
+if (openSetting && openSetting !== app.open) console.warn(`[site] PUBLIC_APP_OPEN "${openSetting}" is not same-tab, new-tab or embed; using ${app.open}`);
+if (trialSetting && trialSetting !== app.trial) console.warn(`[site] PUBLIC_TRIAL_TARGET "${trialSetting}" is not form or app; using ${app.trial}`);
 
 /** The full address of one of the app's doors. */
 export const appDoorUrl = (door: AppDoor) => `${app.url}${app.doors[door]}`;
@@ -93,9 +101,10 @@ export function trialLink(plan?: string): LinkAttrs {
   return { href: plan ? `/trial?plan=${encodeURIComponent(plan)}` : '/trial' };
 }
 
-export const trial = trialLink();
-export const login = appLink('login');
-export const crewLogin = appLink('crew');
+// Frozen: Astro adds its scoped class to an object spread onto a plain element, so pages pass copies or the fields.
+export const trial = Object.freeze(trialLink());
+export const login = Object.freeze(appLink('login'));
+export const crewLogin = Object.freeze(appLink('crew'));
 site.status.ctaHref = trial.href;
 
 /** The words around "Start free trial" that describe what happens next, for each PUBLIC_TRIAL_TARGET. */
@@ -208,7 +217,9 @@ export const plans: Plan[] = [
 
 export const pricingNotes = [
   'Prices are AUD, ex-GST; 10% GST is added. Pay monthly, or a year up front for 10% off the plan price; extra seats stay monthly.',
-  'Free trial: 30 days on the plan you pick, no card needed. Then keep going, or walk away.',
+  app.trial === 'app'
+    ? 'Free trial: 30 days, no card needed. Choose your plan in the app; then keep going, or walk away.'
+    : 'Free trial: 30 days on the plan you pick, no card needed. Then keep going, or walk away.',
   'On monthly billing, upgrades apply at once, pro-rated; downgrades at the end of the month.',
   'Seats: admins are the people on the Team admins list including the owner; employees are the people on the Employees page who have not been removed. Going over the included number adds a seat at the prices above, and the app asks before it adds one.',
   'Data migration from old software: free on Enterprise, quoted on the other two.',

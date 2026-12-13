@@ -1,16 +1,19 @@
 /**
- * POST /api/invite — the "Start free trial" form (Cloudflare Pages Function). The path is internal.
+ * POST /api/invite — the "Start free trial" form. The path is internal. Served by the Cloudflare Worker in
+ * worker/index.js, which calls these Pages-style handlers (13 Dec 2026; the site was built for Cloudflare Pages).
  *
  * Takes the trial form (or the chat box's mini lead form), checks the honeypot and, if configured,
  * Cloudflare Turnstile, then emails Josh through Resend and sends the requester a fixed-text confirmation
  * (Josh, 1 Nov 2026: "they immediately get an email"). Optionally also posts the lead into the app's
  * Signup leads inbox. Works for both fetch/JSON and a plain HTML form POST (redirects back).
  *
- * Env (Cloudflare Pages → Settings → Variables and secrets):
+ * Env: Worker secrets (dashboard → the Worker → Settings → Variables and secrets, or `npx wrangler secret put NAME`).
+ * Add every value as a secret: a deploy removes plain-text variables set in the dashboard. Bindings are in wrangler.toml.
  *   RESEND_API_KEY      required to send email
  *   INVITE_FROM         required: a sender on a domain verified in Resend, e.g. "Paint Trade HQ <website@painttradehq.co>"
  *   INVITE_TO           optional, default software@joshsano.com.au
- *   INVITE_CONFIRM_LIMIT optional Rate Limiting binding for the requester's confirmation (one per address a day)
+ *   (the requester's confirmation is limited to one per address a day through RATE_KV; INVITE_CONFIRM_LIMIT must NOT be
+ *    added as a Rate Limiting binding: a binding's window is 10 or 60 seconds, and guard.js skips bindings for longer ones)
  *   TURNSTILE_SECRET    set it before launch: the function emails the address a visitor types, and Turnstile is what
  *                       keeps a script from using that to mail strangers. When set, the full form needs a token. The chat's mini form is exempt
  *                       and gets its own tighter budget (2 a minute per IP) instead.

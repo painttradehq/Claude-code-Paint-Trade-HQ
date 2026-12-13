@@ -43,7 +43,7 @@ import { site, trial } from '../data/site';
       <input type="text" name="website" class="visually-hidden" tabindex="-1" autocomplete="off" aria-hidden="true" />
       <div class="row">
         <button class="btn btn--primary btn--sm" type="submit">Send</button>
-        <a class="small" {...trial}>Or start your free trial{trial.target && <span class="visually-hidden"> (opens in a new tab)</span>}</a>
+        <a class="small" href={trial.href} target={trial.target} rel={trial.rel}>Or start your free trial{trial.target && <span class="visually-hidden"> (opens in a new tab)</span>}</a>
       </div>
     </form>
 

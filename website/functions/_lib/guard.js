@@ -1,5 +1,5 @@
 /**
- * Shared request guards for the two Pages Functions.
+ * Shared request guards for the two route handlers (functions/api/*.js, served by worker/index.js).
  *
  * - sameOrigin(): the request must come from a page on this site. Browsers send an Origin header on
  *   every POST made by fetch() or a form; when it is absent or "null" (a no-referrer policy, a browser
@@ -65,7 +65,8 @@ const MEMORY_MAX_KEYS = 5000;
 
 export async function rateLimit(env, { binding, key, limit, period }) {
   const b = env[binding];
-  if (b && typeof b.limit === 'function') {
+  // A Rate Limiting binding's window is 10 or 60 seconds: a longer limit (one a day) always uses KV.
+  if (b && typeof b.limit === 'function' && period <= 60) {
     try {
       const { success } = await b.limit({ key });
       return !!success;

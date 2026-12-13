@@ -44,7 +44,7 @@ There's an email thread for you, Jay, Bobby and Josh: **"Adam and Jay - Paint Tr
 - `docs/website/chat-knowledge.md`: Josh's knowledge file, the source of truth for what the app does. The site may only claim what's in it, plus Josh's later decisions (recorded in `CLAUDE.md`). It's Josh's file: don't edit it for him.
 - `docs/website/launch-checklist.md`: click-by-click go-live steps (written for Josh and Jay).
 - `docs/website/handover-nforceit-2026-11-01.md`: the hosting handover sent to Jay and Bobby on 1 Nov. Its domain section is out of date (see section 6).
-- `docs/parking-lot.md`: ideas parked for later (a payment page after sign-up, a GoHighLevel CRM for leads, sign-in through the website).
+- `docs/parking-lot.md`: ideas parked for later (a payment page after sign-up, a GoHighLevel CRM for leads, moving the app onto the website's domain).
 - `CLAUDE.md`: the project memory.
 
 ## 5. How to work on it
@@ -60,11 +60,12 @@ npm run dev              # the site at http://localhost:4321
 npm run build
 npm run qa               # page checks at four screen widths
 npm run test:functions   # 49 checks for the form and chat programs, no keys needed
+npm run test:worker      # the Worker's routing (also run by every build)
 ```
 
 Before the first `npm run qa`, run `npx playwright install chromium` once.
 
-Work on the branch `claude/sleepy-meitner-rg5ugj`, or on your own branch with a pull request. Since 13 Dec the site runs as a Cloudflare Worker (`website/wrangler.toml`, `website/worker/index.js`). Once it is connected to GitHub (Workers Builds), every push to the live branch goes live, and every other branch gets its own preview link; until then it is deployed with `npm run deploy`. Until then, the preview link above is published from Josh's Claude workspace.
+Work on the branch `claude/sleepy-meitner-rg5ugj`, or on your own branch with a pull request. Since 13 Dec the site runs as a Cloudflare Worker (`website/wrangler.toml`, `website/worker/index.js`). Josh chose Workers Builds: once he has connected the repo in Cloudflare (launch checklist step 1), every push to the live branch deploys painttradehq.com by itself, so push there only what is ready to be public, and use your own branch plus a pull request for anything else. Branch preview links are off for now. The claude.ai preview link above is a separate copy that Claude republishes by hand.
 
 ## 6. Hosting and domain: where it stands
 

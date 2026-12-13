@@ -3,12 +3,13 @@
   "private": true,
   "type": "module",
   "version": "0.1.0",
-  "description": "Paint Trade HQ marketing website — static Astro site with Cloudflare Pages Functions for the chat box and the invite form",
+  "description": "Paint Trade HQ marketing website: a static Astro site served by a Cloudflare Worker, with two routes for the chat box and the trial form",
   "scripts": {
     "prebuild": "node scripts/sync-knowledge.mjs",
     "sync": "node scripts/sync-knowledge.mjs",
     "dev": "astro dev",
     "build": "astro build",
+    "postbuild": "npm run test:functions --silent && npm run test:worker --silent",
     "preview": "astro preview",
     "check": "astro check",
     "qa": "node scripts/qa.mjs",
@@ -24,5 +25,8 @@
   "devDependencies": {
     "playwright": "^1.56.1",
     "wrangler": "4.173.1"
+  },
+  "engines": {
+    "node": ">=22.19.0"
   }
 }

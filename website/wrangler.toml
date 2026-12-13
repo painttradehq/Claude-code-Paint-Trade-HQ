@@ -8,10 +8,15 @@
 # Build-time settings (PUBLIC_*) are read by Astro while it builds, so they go in the build's environment
 # (Workers Builds → Build variables, or a local .env), not in [vars] below. Secrets (API keys) are Worker
 # secrets: npx wrangler secret put NAME, or the dashboard → the Worker → Settings → Variables and secrets.
+# Josh's Cloudflare account (software@joshsano.com.au); pinned so a token that reaches several accounts deploys here.
+account_id = "51260ed4ed1fee3fe5569c23a28ab487"
 name = "pthq-website"
 main = "worker/index.js"
 compatibility_date = "2026-12-01"
 compatibility_flags = ["nodejs_compat"]
+# Runtime values go in as Worker secrets. keep_vars also keeps any plain-text variable added in the dashboard,
+# which a deploy would otherwise remove.
+keep_vars = true
 
 # No temporary workers.dev address (Josh, 13 Dec 2026): the site lives on painttradehq.com only.
 # The domain is attached in the dashboard (the Worker → Settings → Domains & Routes → Add → Custom domain), not

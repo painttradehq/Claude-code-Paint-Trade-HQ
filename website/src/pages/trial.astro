@@ -8,7 +8,11 @@
 import Base from '../layouts/Base.astro';
 import InviteForm from '../components/InviteForm.astro';
 import Reveal from '../components/Reveal.astro';
-import { site } from '../data/site';
+import { site, app, trial } from '../data/site';
+
+// With PUBLIC_TRIAL_TARGET=app every Start free trial button opens the app's sign-up, so this form is only reached by
+// an old link: keep it working, out of search results, and point to the sign-up.
+const inApp = app.trial === 'app';
 
 const steps = [
   { t: 'Leave your details', w: 'Name, business, where you are, how many on the crew, and the plan you want. No card, no password, no ABN.' },
@@ -16,11 +20,12 @@ const steps = [
   { t: 'Use your plan for 30 days', w: 'Then keep going, monthly or yearly, or walk away with your data.' },
 ];
 ---
-<Base title="Start your free trial" description="Try Paint Trade HQ free for 30 days on the plan you pick, no card needed. Leave your details and your login arrives by email.">
+<Base title="Start your free trial" description="Try Paint Trade HQ free for 30 days on the plan you pick, no card needed. Leave your details and your login arrives by email." noindex={inApp}>
   <section class="thero">
     <div class="container trial">
       <div class="trial__copy">
         <h1 class="tone tone--h1 trial__h"><span class="tone__dark">Start your free trial.</span> <span class="tone__light">30 days, every plan, no card. Your login arrives by email.</span></h1>
+        {inApp && <p class="lead">Quicker: <a href={trial.href} target={trial.target} rel={trial.rel}>create your account on the sign-up page{trial.target && <span class="visually-hidden"> (opens in a new tab)</span>}</a>. Or leave your details below and we set it up for you.</p>}
 
         <ol class="path reveal" aria-label="What happens next">
           {steps.map((s, i) => (

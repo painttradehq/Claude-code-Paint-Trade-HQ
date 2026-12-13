@@ -30,16 +30,16 @@ Pick one way to deploy (both give the same site):
 
 1. Cloudflare dashboard → **Workers & Pages → Create application → Continue with GitHub** (import a repository). Let Cloudflare's GitHub app see the `painttradehq` account (only the repo `Claude-code-Paint-Trade-HQ` is enough) and pick that repo.
 2. **Project name `pthq-website`** (it must match `name` in `website/wrangler.toml`). Build command `npm run build`. Deploy command `npx wrangler deploy`.
-3. **Advanced settings → Path: `website`.** Build variables: `NODE_VERSION` = `22`. Nothing else is needed: the live settings (painttradehq.com as the address, chat off, samples hidden, Log in in the same tab, Start free trial to the site's form) are in `website/.env.production`, and a build variable with the same name overrides a line there.
+3. **Advanced settings → Path: `website`.** No build variables are needed: the Node version comes from `website/.node-version` (22.23.5; Wrangler needs 22.19 or later), and the live settings (painttradehq.com as the address, chat off, samples hidden, Log in in the same tab, Start free trial to the site's form) are in `website/.env.production`. A build variable with the same name overrides a line there. Every build also runs the form and Worker tests (`postbuild`) and stops before deploying if one fails.
 4. **Deploy.** The first build runs on the repo's default branch, `main`, which does not hold the website yet, so it fails. That is expected.
-5. The new Worker → **Settings → Build → Branch control**: set the production branch to `claude/sleepy-meitner-rg5ugj` (or `main` once the website is merged there), and turn off builds for non-production branches (Josh's other Claude chats push to other branches of the same repo many times a day). **Build watch paths**: include `website/*`. Then start a build again (Deployments → the failed build → Retry, or push any change).
+5. The new Worker → **Settings → Build → Branch control**: set the production branch to `claude/sleepy-meitner-rg5ugj` (or `main` once the website is merged there), and turn off builds for non-production branches (preview links are off too: `preview_urls = false`, and a preview would not get the form's secrets or limits anyway) (Josh's other Claude chats push to other branches of the same repo many times a day). **Build watch paths**: include `website/*`. Then start a build again (Deployments → the failed build → Retry, or push any change).
 6. The site has no `workers.dev` address (`workers_dev = false`, Josh: no temporary address). It appears on painttradehq.com in step 3.
 
-**B. Deploy from a Claude session or a computer.** Claude (or Adam or Jay) runs `npm run deploy` in `website/`. It needs a Cloudflare API token for your account ("Edit Cloudflare Workers" template; My Profile → API Tokens → Create Token). In a Claude session it goes into the secure credential form, never into the chat.
+**B. Deploy from a Claude session or a computer.** Whoever holds a Cloudflare API token for your account ("Edit Cloudflare Workers" template; My Profile → API Tokens → Create Token) runs `npm run deploy` in `website/`; it builds with the same `.env.production`, so it gives the same site as A. Adam does not need one. In a Claude session the token goes into the secure credential form, never into the chat. `website/wrangler.toml` pins your account id, so a token that reaches several accounts (for example Bobby's) still deploys to yours.
 
 ## 2. Secrets (10 min)
 
-On the Worker: dashboard → **Workers & Pages → pthq-website → Settings → Variables and secrets** (or `npx wrangler secret put NAME`). Add these as **secrets** (encrypted):
+On the Worker: dashboard → **Workers & Pages → pthq-website → Settings → Variables and secrets** (or `npx wrangler secret put NAME`). Add these, and any other runtime value such as `APP_LEADS_URL` or `CHAT_MODEL`, as **secrets** (encrypted), never as plain text:
 
 | Name | Value | Where it comes from |
 |---|---|---|
@@ -52,7 +52,7 @@ A secret takes effect when the Worker's next version is deployed (the dashboard 
 
 Leave `APP_LEADS_URL` unset for now. **Set up Turnstile before launch** (free, 5 minutes): Cloudflare dashboard → **Turnstile → Add site** (the site's domain once it is decided, plus the `workers.dev` address for testing; widget mode Managed) → copy the **site key** into the build variable `PUBLIC_TURNSTILE_SITE_KEY` and the **secret key** into the secret `TURNSTILE_SECRET`, then rebuild. Since 1 Nov 2026 the form emails a confirmation to whatever address a visitor types, and Turnstile is what stops a script using that to send strangers mail from your domain (the function also allows one confirmation per address a day). Keep `PUBLIC_CHAT_ENABLED` = `0` until step 5 is done; the chat box then stays off the pages. (The chat function carries a dated overrides block with the new prices and trial, so it would not contradict the pages, but the rest of its answers still come from the old file.)
 
-Test on the `workers.dev` link: fill in the free-trial form with your own email and check it arrives (and, once the knowledge file is updated and the chat is on, ask the chat box "What does it cost?"). Set `PUBLIC_SHOW_SAMPLES` = `0` for the live site unless you want the sample feedback cards and sample painter listings showing.
+Test on painttradehq.com once step 3 is done (there is no `workers.dev` address), or locally with `npm run dev:worker`: fill in the free-trial form with your own email and check it arrives (and, once the knowledge file is updated and the chat is on, ask the chat box "What does it cost?"). Samples are already hidden on the live build (`PUBLIC_SHOW_SAMPLES=0` in `website/.env.production`).
 
 ## 3. Domain (5 min)
 

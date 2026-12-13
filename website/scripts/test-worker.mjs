@@ -4,7 +4,9 @@
  * fall through to the static assets. Run: npm run test:worker (after npm run build, which writes _lib/knowledge.js).
  */
 import assert from 'node:assert/strict';
+import { readdirSync } from 'node:fs';
 import worker from '../worker/index.js';
+import { rateLimit } from '../functions/_lib/guard.js';
 
 const SITE = 'https://pthq-website.example.workers.dev';
 let passed = 0;
@@ -66,6 +68,20 @@ console.log('worker/index.js');
 
   r = await call('/api/invite-extra', { method: 'POST', body: 'x' });
   assert.equal(r.headers.get('x-from'), 'assets'); ok('a route name is matched whole, not by prefix');
+  // On Pages a new file in functions/api/ became a route by itself; on the Worker it needs an entry in ROUTES.
+  for (const f of readdirSync(new URL('../functions/api/', import.meta.url)).filter((n) => n.endsWith('.js'))) {
+    assetCalls.length = 0;
+    await call(`/api/${f.replace(/\.js$/, '')}`);
+    assert.equal(assetCalls.length, 0, `functions/api/${f} has no route in worker/index.js`);
+  }
+  ok('every handler in functions/api/ has a route in the Worker');
+
+  // A Rate Limiting binding's window is 10 or 60 s; a one-a-day limit must not be answered by it.
+  const always = { limit: async () => ({ success: true }) };
+  const day = { binding: 'INVITE_CONFIRM_LIMIT', key: 'a@example.com', limit: 1, period: 86400 };
+  assert.equal(await rateLimit({ INVITE_CONFIRM_LIMIT: always }, day), true);
+  assert.equal(await rateLimit({ INVITE_CONFIRM_LIMIT: always }, day), false);
+  ok('a one-a-day limit ignores a Rate Limiting binding and holds');
 }
 
 console.log(`\n${passed} checks passed`);

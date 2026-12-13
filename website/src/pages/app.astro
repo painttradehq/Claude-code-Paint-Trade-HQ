@@ -6,8 +6,8 @@
  * This only works if the app lets this site frame it. The app has to send a Content-Security-Policy
  * frame-ancestors that names the site's address (and no X-Frame-Options: DENY or SAMEORIGIN); otherwise the
  * browser shows an empty frame, which is why the bar above it always offers the app in its own tab.
- * Inside a frame, signing in with Google, Microsoft or Xero (the Connections pages) is refused by those
- * services, and when the site and the app sit on different domains some browsers keep the app's sign-in
+ * Inside a frame, signing in with Google, Microsoft or Xero (the Connections pages) and the subscription checkout
+ * and billing portal are refused by those services, and when the site and the app sit on different domains some browsers keep the app's sign-in
  * separate from a visit to the app itself. The page exists in every mode but is only linked in embed mode.
  */
 import Base from '../layouts/Base.astro';
@@ -26,7 +26,7 @@ const first = appDoorUrl('login');
       src={first}
       data-base={app.url}
       data-doors={JSON.stringify(app.doors)}
-      allow="geolocation; camera; microphone; clipboard-read; clipboard-write; fullscreen"
+      allow="geolocation; camera; clipboard-write; fullscreen"
       referrerpolicy="strict-origin-when-cross-origin"
     ></iframe>
     <script is:inline>
@@ -50,8 +50,9 @@ const first = appDoorUrl('login');
   .appframe {
     display: flex;
     flex-direction: column;
-    height: calc(100dvh - var(--header-h));
-    min-height: 420px;
+    /* The header is --header-h plus its 1px border. */
+    height: calc(100dvh - var(--header-h) - 1px);
+    min-height: 280px;
   }
   .appframe__bar { padding-top: 6px; padding-bottom: 6px; }
   .appframe__bar p { margin: 0; color: var(--text-2); }

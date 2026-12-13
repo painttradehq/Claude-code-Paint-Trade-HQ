@@ -1,10 +1,12 @@
 /**
- * POST /api/chat — the website chat box (Cloudflare Pages Function).
+ * POST /api/chat — the website chat box. Served by the Cloudflare Worker in worker/index.js (13 Dec 2026).
  *
  * Answers ONLY from docs/website/chat-knowledge.md (synced into _lib/knowledge.js at build), in the
  * voice and under the rules of that file's §0. Streams plain text back to the browser.
  *
- * Env (Cloudflare Pages → Settings → Variables and secrets):
+ * Env: Worker secrets (dashboard → the Worker → Settings → Variables and secrets, or `npx wrangler secret put NAME`);
+ * a deploy removes plain-text dashboard variables, so CHAT_MODEL goes in as a secret too.
+ * If the site's PUBLIC_TRIAL_TARGET is switched to "app", change the trial line in SITE OVERRIDES below to match first.
  *   ANTHROPIC_API_KEY   required
  *   CHAT_MODEL          optional, default claude-opus-5-5
  *   CHAT_RATE_LIMIT     optional Rate Limiting binding; RATE_KV optional KV namespace (see wrangler.toml)

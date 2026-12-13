@@ -95,7 +95,8 @@ const path = Astro.url.pathname.replace(/\.html$/, '').replace(/\/index$/, '').r
   }
   .hdr__burger-bar { width: 18px; height: 2px; background: var(--text); border-radius: 2px; }
 
-  @media (max-width: 860px) {
+  /* The full row (links, Log in, Start free trial) needs about 875px; the menu takes over below 920px. */
+  @media (max-width: 919px) {
     .hdr__burger { display: flex; }
     .hdr__nav {
       display: none;

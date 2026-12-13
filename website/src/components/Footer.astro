@@ -17,14 +17,14 @@ import { site, nav, trial, login, crewLogin } from '../data/site';
           <h4>Product</h4>
           <ul>
             {nav.map((n) => <li><a href={n.href}>{n.label}</a></li>)}
-            <li><a {...trial}>{site.status.cta}{trial.target && <span class="visually-hidden"> (opens in a new tab)</span>}</a></li>
+            <li><a href={trial.href} target={trial.target} rel={trial.rel}>{site.status.cta}{trial.target && <span class="visually-hidden"> (opens in a new tab)</span>}</a></li>
           </ul>
         </div>
         <div>
           <h4>Account</h4>
           <ul>
-            <li><a {...login}>Log in{login.target && <span class="visually-hidden"> (opens in a new tab)</span>}</a></li>
-            <li><a {...crewLogin}>Crew log in{crewLogin.target && <span class="visually-hidden"> (opens in a new tab)</span>}</a></li>
+            <li><a href={login.href} target={login.target} rel={login.rel}>Log in{login.target && <span class="visually-hidden"> (opens in a new tab)</span>}</a></li>
+            <li><a href={crewLogin.href} target={crewLogin.target} rel={crewLogin.rel}>Crew log in{crewLogin.target && <span class="visually-hidden"> (opens in a new tab)</span>}</a></li>
           </ul>
         </div>
         <div>
