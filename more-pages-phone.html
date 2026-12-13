@@ -1,0 +1,949 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Nineteen more office pages on a phone — Paint Trade HQ</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500..700&family=Inter:wght@400..700&family=IBM+Plex+Mono:wght@400;500;700&display=swap');
+
+:root{
+  --accent:#4B3E86; --accent-bg:#F1EEFA; --accent-ink:#34295E;
+  --success:#1C8A4B; --success-bg:#E7F6ED; --warning:#B45309; --warning-bg:#FCF0E1; --danger:#C6382E; --danger-bg:#FBEAEA; --info-bg:#E8F0FB; --info:#1D4ED8;
+  --bg:#FAF9F6; --surface:#FFFFFF; --sunken:#F4F2EE; --border:#E7E3DA; --border-strong:#D8D3C7;
+  --text:#1E1C1A; --text2:#6B675F; --muted:#9B968A;
+  --display:'Fraunces', Georgia, serif; --body:'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; --mono:'IBM Plex Mono', SFMono-Regular, Consolas, monospace;
+}
+*{ box-sizing:border-box; }
+html,body{ height:100%; margin:0; }
+body{ background:#ECE9E2; color:var(--text); font-family:var(--body); font-size:14px; line-height:1.45; -webkit-font-smoothing:antialiased; }
+button, select, input{ font-family:inherit; color:inherit; }
+button{ cursor:pointer; -webkit-tap-highlight-color:transparent; }
+button:focus-visible, select:focus-visible, input:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
+svg{ display:block; flex:none; }
+
+/* ---------- prototype frame (not part of the app) ---------- */
+.stage{ min-height:100%; display:flex; flex-direction:column; align-items:center; gap:12px; padding:16px 16px 24px; }
+.proto{ display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:8px 10px; max-width:640px; font-size:12.5px; color:var(--text2); }
+.seg{ display:inline-flex; flex-wrap:wrap; background:#fff; border:1px solid var(--border-strong); border-radius:14px; padding:3px; gap:2px; }
+.seg button{ border:0; background:transparent; padding:6px 11px; border-radius:11px; font-size:12.5px; font-weight:600; color:var(--text2); }
+.seg button.on{ background:var(--accent); color:#fff; }
+.phone{ width:390px; max-width:calc(100% - 20px); box-sizing:content-box; border:10px solid #1F1B2E; border-radius:44px; background:var(--bg); box-shadow:0 24px 60px rgba(20,16,10,.28); overflow:hidden; }
+.screen{ position:relative; height:780px; height:min(780px, calc(100vh - 150px)); min-height:480px; background:var(--bg); overflow:hidden; }
+@media (max-width:480px){
+  body{ background:var(--bg); }
+  .stage{ padding:0; gap:0; height:100vh; height:100dvh; min-height:0; align-items:stretch; }
+  .proto{ max-width:none; justify-content:flex-start; padding:6px 8px; background:#1F1B2E; color:#D9D4EA; font-size:11.5px; gap:6px; }
+  .proto .lbl{ display:none; }
+  .seg{ border-color:transparent; }
+  .seg button{ padding:5px 8px; font-size:11.5px; }
+  .phone{ flex:1; min-height:0; width:auto; max-width:none; border:0; border-radius:0; box-shadow:none; display:flex; }
+  .screen{ flex:1; height:auto; min-height:0; }
+}
+
+/* ---------- the app, phone size ---------- */
+.scroll{ height:100%; overflow-y:auto; overflow-x:hidden; overscroll-behavior:contain; -webkit-overflow-scrolling:touch; }
+.top{ position:sticky; top:0; z-index:5; display:flex; align-items:center; gap:10px; height:56px; padding:0 10px 0 16px; background:rgba(250,249,246,.94); -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px); border-bottom:1px solid var(--border); }
+.mark{ width:30px; height:30px; border-radius:8px; background:var(--accent); color:#fff; display:grid; place-items:center; flex:none; font-family:var(--display); font-weight:700; font-size:17px; }
+.brand{ flex:1; min-width:0; line-height:1.15; }
+.brand b{ display:block; font-family:var(--display); font-weight:600; font-size:15px; }
+.brand span{ display:block; font-size:11.5px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.iconbtn{ width:44px; height:44px; border-radius:12px; border:1px solid var(--border); background:var(--surface); display:grid; place-items:center; flex:none; }
+.iconbtn.bare{ border-color:transparent; background:transparent; }
+
+.page{ padding:18px 16px 96px; }
+.before{ display:block; width:100%; height:auto; }
+
+/* page head */
+.ph{ display:flex; align-items:center; gap:12px; }
+.ph h1{ flex:1; min-width:0; margin:0; font-family:var(--display); font-weight:700; font-size:26px; line-height:32px; letter-spacing:-.26px; }
+.sub{ margin:4px 0 0; font-size:13px; line-height:19px; color:var(--text2); }
+.acts{ display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
+.btn{ display:inline-flex; align-items:center; justify-content:center; gap:6px; height:40px; padding:0 14px; border-radius:10px; border:1px solid var(--border); background:#fff; font-size:13.5px; font-weight:600; white-space:nowrap; }
+.btn.pri{ background:var(--accent); border-color:var(--accent); color:#fff; flex:none; }
+.btn.sq{ width:40px; padding:0; }
+.btn.full{ width:100%; }
+.btn[disabled]{ opacity:.45; cursor:default; }
+
+/* tabs row: one line, scrolls sideways inside itself */
+.trow{ display:flex; gap:4px; margin:16px -16px 0; padding:0 16px 2px; overflow-x:auto; scrollbar-width:none; }
+.trow::-webkit-scrollbar{ display:none; }
+.tab{ flex:none; display:inline-flex; align-items:center; gap:6px; height:36px; padding:0 13px; border-radius:999px; border:0; background:transparent; font-size:13.5px; font-weight:600; color:var(--text2); white-space:nowrap; }
+.tab.on{ background:var(--accent-bg); color:var(--accent-ink); }
+.tab i{ font-style:normal; font-family:var(--mono); font-weight:500; font-size:11px; padding:0 6px; border-radius:999px; background:var(--sunken); color:var(--text2); }
+.tab.on i{ background:#fff; color:var(--accent); }
+.tab.att{ border:1px solid #F3D9B5; background:#FFF8EE; color:var(--warning); }
+.tab.att.on{ background:var(--warning-bg); border-color:var(--warning); }
+.tsep{ flex:none; width:1px; height:20px; align-self:center; background:var(--border); margin:0 4px; }
+.vseg{ display:flex; margin-top:16px; background:var(--sunken); border-radius:10px; padding:3px; gap:2px; }
+.vseg button{ flex:1; min-width:0; display:inline-flex; align-items:center; justify-content:center; gap:6px; height:38px; border:0; border-radius:8px; background:transparent; font-size:13.5px; font-weight:600; color:var(--text2); white-space:nowrap; }
+.vseg button.on{ background:#fff; color:var(--text); box-shadow:0 1px 3px rgba(0,0,0,.12); }
+.vseg i{ font-style:normal; font-family:var(--mono); font-size:11px; padding:0 6px; border-radius:999px; background:#fff; color:var(--text2); }
+.vseg button.on i{ background:var(--accent-bg); color:var(--accent); }
+.vseg i.red{ background:var(--danger); color:#fff; }
+.pseg{ display:flex; margin-top:10px; border:1px solid var(--border-strong); border-radius:10px; overflow:hidden; background:#fff; }
+.pseg button{ flex:1; min-width:0; height:38px; border:0; border-left:1px solid var(--border-strong); background:transparent; font-size:12px; font-weight:600; color:var(--text2); padding:0 4px; line-height:1.15; }
+.pseg button:first-child{ border-left:0; }
+.pseg button.on{ background:var(--accent-bg); color:var(--accent-ink); }
+
+/* summary tiles: two across, an odd last one full width */
+.tiles{ display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:10px; margin-top:16px; }
+.tile{ display:flex; flex-direction:column; gap:2px; min-width:0; padding:12px 13px; text-align:left; background:var(--surface); border:1px solid var(--border); border-radius:14px; box-shadow:0 1px 2px rgba(30,28,26,.03); }
+.tile.wide{ grid-column:1 / -1; }
+.tile.on{ border-color:var(--accent); box-shadow:0 0 0 1px var(--accent) inset; }
+.tile .k{ display:flex; align-items:center; gap:5px; font-size:10.5px; font-weight:600; letter-spacing:.7px; text-transform:uppercase; color:var(--muted); }
+.tile .k.red{ color:var(--danger); } .tile .k.green{ color:var(--success); } .tile .k.amber{ color:var(--warning); }
+.tile .v{ font-family:var(--mono); font-weight:700; font-size:20px; line-height:26px; letter-spacing:-.2px; white-space:nowrap; font-variant-numeric:tabular-nums; }
+.tile .v.red{ color:var(--danger); }
+.tile .s{ font-size:12px; line-height:16px; color:var(--text2); }
+
+/* filters */
+.search{ position:relative; margin-top:14px; }
+.search svg{ position:absolute; left:12px; top:13px; color:var(--muted); }
+.search input{ width:100%; height:44px; padding:0 12px 0 36px; border:1px solid var(--border); border-radius:10px; background:#fff; font-size:14px; }
+.fgrid{ display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:8px; margin-top:8px; }
+.fgrid select, .sel{ width:100%; min-width:0; height:44px; padding:0 10px; border:1px solid var(--border); border-radius:10px; background:#fff; font-size:13.5px; }
+.toggles{ display:flex; flex-wrap:wrap; gap:8px; margin-top:8px; align-items:center; }
+.tog{ height:40px; padding:0 13px; border-radius:10px; border:1px solid var(--border); background:#fff; font-size:13px; font-weight:500; }
+.tog[aria-pressed="true"]{ border-color:var(--accent); background:var(--accent-bg); color:var(--accent-ink); }
+.chk{ display:inline-flex; align-items:center; gap:8px; min-height:40px; font-size:13px; color:var(--text2); }
+.chk input{ width:18px; height:18px; accent-color:var(--accent); margin:0; }
+.count{ display:flex; flex-wrap:wrap; gap:2px 6px; margin:12px 0 10px; font-size:12.5px; line-height:18px; color:var(--text2); }
+.count b{ color:var(--text); font-weight:600; }
+.count .m{ font-family:var(--mono); }
+.count .amber{ color:var(--warning); font-weight:600; }
+
+/* lists: one card, each table row a stacked row */
+.list{ background:var(--surface); border:1px solid var(--border); border-radius:14px; overflow:hidden; margin-top:12px; box-shadow:0 1px 2px rgba(30,28,26,.03); }
+.count + .list{ margin-top:0; }
+.row{ position:relative; display:flex; gap:10px; align-items:flex-start; width:100%; padding:12px 6px 12px 14px; border:0; border-top:1px solid var(--border); background:#fff; text-align:left; }
+.row:first-child{ border-top:0; }
+.row:active{ background:var(--sunken); }
+.row.stripe-red{ box-shadow:inset 3px 0 0 var(--danger); } .row.stripe-amber{ box-shadow:inset 3px 0 0 #D98E04; }
+.rb{ flex:1; min-width:0; display:flex; flex-direction:column; gap:3px; }
+.l1{ display:flex; align-items:baseline; gap:8px; min-width:0; }
+.l1 .nm{ flex:1; min-width:0; font-weight:600; font-size:14px; line-height:20px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.l1 .amt{ flex:none; font-family:var(--mono); font-weight:700; font-size:14px; font-variant-numeric:tabular-nums; }
+.amt.red{ color:var(--danger); } .amt.mut{ color:var(--muted); font-weight:500; }
+.l2{ display:flex; align-items:center; gap:6px; flex-wrap:wrap; min-width:0; font-size:12.5px; line-height:18px; color:var(--text2); }
+.l2.cut{ flex-wrap:nowrap; } .l2.cut span.t{ min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.l2 .r{ margin-left:auto; flex:none; color:var(--muted); font-family:var(--mono); font-size:12px; }
+.mono{ font-family:var(--mono); }
+.red{ color:var(--danger); } .amberT{ color:var(--warning); } .green{ color:var(--success); } .mutT{ color:var(--muted); }
+.b{ font-weight:600; }
+.more{ flex:none; width:36px; height:36px; margin:-6px 0 -6px; border:0; border-radius:8px; background:transparent; color:var(--text2); display:grid; place-items:center; }
+.pill{ display:inline-flex; align-items:center; gap:4px; padding:1px 8px; border-radius:999px; font-size:11px; font-weight:600; line-height:17px; white-space:nowrap; background:var(--sunken); color:var(--text2); }
+.pill.red{ background:var(--danger-bg); color:var(--danger); } .pill.green{ background:var(--success-bg); color:var(--success); } .pill.amber{ background:var(--warning-bg); color:var(--warning); } .pill.info{ background:var(--accent-bg); color:var(--accent); } .pill.blue{ background:var(--info-bg); color:var(--info); }
+.pill.mono{ font-family:var(--mono); font-weight:500; }
+.pill .d{ width:6px; height:6px; border-radius:3px; background:currentColor; }
+.av{ flex:none; width:30px; height:30px; border-radius:15px; background:var(--accent-bg); color:var(--accent); display:grid; place-items:center; font-size:11px; font-weight:600; }
+.av.sm{ width:22px; height:22px; font-size:9.5px; }
+.av.red{ background:var(--danger-bg); color:var(--danger); } .av.amber{ background:var(--warning-bg); color:var(--warning); }
+.wi{ flex:none; width:22px; height:22px; border-radius:6px; background:var(--sunken); color:var(--text2); display:grid; place-items:center; font-size:11px; }
+.wi.job{ background:var(--success-bg); color:var(--success); }
+.band{ display:flex; align-items:baseline; gap:8px; padding:8px 14px; background:var(--sunken); border-top:1px solid var(--border); border-bottom:1px solid var(--border); font-size:13px; }
+.band:first-child{ border-top:0; }
+.band b{ font-weight:600; } .band span{ font-size:12px; color:var(--muted); }
+.band.today b{ color:var(--accent); }
+.month{ display:flex; align-items:baseline; gap:10px; padding:12px 14px 6px; }
+.month b{ font-family:var(--display); font-weight:600; font-size:17px; } .month span{ font-family:var(--mono); font-size:11.5px; color:var(--muted); }
+.pager{ display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 14px; border-top:1px solid var(--border); font-size:12.5px; color:var(--muted); }
+.pager .btn{ height:36px; font-size:13px; }
+
+/* timesheets week cards */
+.wk{ display:flex; align-items:stretch; margin-top:14px; border:1px solid var(--border-strong); border-radius:10px; overflow:hidden; background:#fff; }
+.wk button{ width:44px; border:0; background:transparent; font-size:16px; }
+.wk button[disabled]{ color:var(--border-strong); cursor:default; }
+.wk span{ flex:1; display:grid; place-items:center; height:44px; border-left:1px solid var(--border); border-right:1px solid var(--border); font-size:13.5px; font-weight:600; }
+.wkrow{ display:flex; align-items:center; gap:8px; margin-top:8px; }
+.wkrow .btn{ height:36px; }
+.tsc{ display:block; width:100%; padding:12px 12px 12px 14px; border:0; border-top:1px solid var(--border); background:#fff; text-align:left; }
+.tsc:first-child{ border-top:0; }
+.tsc.foot{ background:var(--sunken); cursor:default; }
+.tsh{ display:flex; align-items:center; gap:10px; }
+.tsh .nm{ flex:1; min-width:0; } .tsh .nm b{ display:block; font-size:14px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } .tsh .nm span{ display:block; font-size:12px; color:var(--muted); }
+.days{ display:grid; grid-template-columns:repeat(7, minmax(0,1fr)); gap:3px; margin-top:10px; }
+.day{ display:flex; flex-direction:column; align-items:center; gap:2px; padding:5px 1px 6px; border-radius:8px; background:var(--sunken); min-width:0; }
+.tsc.foot .day{ background:#fff; }
+.day .dn{ white-space:nowrap; font-size:10px; font-weight:600; letter-spacing:.4px; color:var(--muted); text-transform:uppercase; }
+.day.today .dn{ color:var(--accent); }
+.day .h{ font-family:var(--mono); font-size:12.5px; font-weight:500; }
+.day .h.z{ color:var(--muted); opacity:.6; }
+.mk{ display:block; max-width:100%; font-style:normal; font-size:9px; font-weight:600; line-height:11px; padding:0 3px; border-radius:3px; text-align:center; overflow-wrap:anywhere; }
+.mk.red{ background:var(--danger-bg); color:var(--danger); } .mk.blue{ background:var(--info-bg); color:var(--info); } .mk.amber{ background:var(--warning-bg); color:var(--warning); } .mk.grey{ background:#fff; color:var(--text2); }
+.tst{ display:flex; flex-wrap:wrap; gap:2px 12px; margin-top:8px; font-size:12.5px; color:var(--text2); }
+.tst b{ font-family:var(--mono); color:var(--text); }
+.tst .ot b{ color:var(--warning); }
+
+/* perf */
+.score{ flex:none; display:flex; align-items:center; gap:6px; }
+.score .n{ font-family:var(--mono); font-size:16px; } .score .n small{ font-size:11px; color:var(--muted); }
+.rate{ flex:none; height:32px; padding:0 12px; border-radius:8px; border:1px solid var(--border); background:#fff; font-size:12.5px; font-weight:600; }
+
+/* drawer-ish toast */
+.lucy{ position:absolute; right:14px; bottom:16px; z-index:6; width:52px; height:52px; border-radius:26px; border:0; background:var(--accent); color:#fff; display:grid; place-items:center; box-shadow:0 8px 22px rgba(0,0,0,.22); }
+.toast{ position:absolute; left:50%; bottom:84px; z-index:30; max-width:82%; padding:9px 14px; border-radius:999px; background:#1E1C1A; color:#fff; font-size:13px; text-align:center; opacity:0; transform:translate(-50%, 8px); transition:opacity .18s ease, transform .18s ease; pointer-events:none; }
+.toast.on{ opacity:1; transform:translate(-50%, 0); }
+
+/* burger menu — as built in round 5 */
+.scrim{ position:absolute; inset:0; z-index:20; background:rgba(30,28,26,.42); opacity:0; pointer-events:none; transition:opacity .2s ease; border:0; padding:0; width:100%; }
+.menu{ position:absolute; top:0; right:0; bottom:0; z-index:21; width:min(86%, 320px); display:flex; flex-direction:column; background:var(--surface); border-left:1px solid var(--border); box-shadow:-18px 0 50px rgba(20,16,10,.16); transform:translateX(102%); visibility:hidden; transition:transform .22s ease, visibility 0s linear .22s; }
+.screen.menu-open .scrim{ opacity:1; pointer-events:auto; }
+.screen.menu-open .menu{ transform:none; visibility:visible; transition:transform .22s ease, visibility 0s; }
+.mhead{ display:flex; align-items:center; gap:10px; height:56px; padding:0 6px 0 16px; border-bottom:1px solid var(--border); flex:none; }
+.mbody{ flex:1; overflow-y:auto; padding:12px 10px 8px; overscroll-behavior:contain; }
+.mgroup{ margin-bottom:14px; }
+.mgroup .gt{ font-size:12px; font-weight:500; color:var(--muted); padding:0 8px; margin-bottom:4px; }
+.mitem{ display:flex; align-items:center; gap:12px; width:100%; min-height:46px; padding:0 10px; border:0; border-radius:10px; background:transparent; text-align:left; font-size:15px; font-weight:500; color:var(--text2); }
+.mitem.on{ background:var(--accent-bg); color:var(--accent); font-weight:600; }
+.micons{ display:flex; gap:6px; padding:8px 10px; border-top:1px solid var(--border); flex:none; }
+.micons button{ width:44px; height:44px; border:0; border-radius:10px; background:transparent; color:var(--text2); display:grid; place-items:center; }
+.mfoot{ flex:none; border-top:1px solid var(--border); padding:10px 14px; display:flex; align-items:center; gap:10px; }
+.mfoot .av{ width:36px; height:36px; border-radius:18px; font-size:13px; }
+.mfoot .who{ flex:1; min-width:0; line-height:1.2; } .mfoot .who b{ display:block; font-weight:600; font-size:13.5px; } .mfoot .who span{ font-size:11.5px; color:var(--muted); }
+
+@media (prefers-reduced-motion: reduce){ .menu, .scrim, .toast{ transition:none; } }
+.h1{ margin:0; font-family:var(--display); font-weight:700; font-size:26px; line-height:32px; letter-spacing:-.26px; }
+.hg{ margin:20px 2px 8px; font-size:11px; font-weight:600; letter-spacing:.8px; text-transform:uppercase; color:var(--muted); }
+.list.hub{ margin-top:0; }
+.hrow{ display:flex; align-items:center; gap:12px; width:100%; min-height:52px; padding:0 12px 0 14px; border:0; border-top:1px solid var(--border); background:#fff; text-align:left; font-size:15px; font-weight:500; }
+.hrow:first-child{ border-top:0; } .hrow:active{ background:var(--sunken); }
+.hi{ width:32px; height:32px; border-radius:9px; background:var(--accent-bg); color:var(--accent); display:grid; place-items:center; flex:none; }
+.hl{ flex:1; } .hrow > svg:last-child{ color:var(--muted); }
+.josh{ font-size:10px; letter-spacing:.8px; font-weight:600; color:var(--muted); background:var(--sunken); border-radius:999px; padding:2px 8px; }
+.back{ display:inline-flex; align-items:center; gap:4px; min-height:36px; margin:-6px 0 6px -6px; padding:0 8px 0 4px; border:0; background:transparent; color:var(--accent); font-size:14px; font-weight:600; }
+.ss{ margin-top:22px; padding-top:18px; border-top:1px solid var(--border); }
+.ss h3{ margin:0; font-family:var(--display); font-weight:600; font-size:17px; } .ss > p{ margin:4px 0 0; font-size:13px; line-height:19px; color:var(--text2); }
+.sb{ display:flex; flex-direction:column; gap:14px; margin-top:14px; }
+.fr{ display:flex; flex-direction:column; gap:5px; min-width:0; }
+.fl{ font-size:11.5px; letter-spacing:.6px; text-transform:uppercase; font-weight:600; color:var(--muted); }
+.fi{ width:100%; height:44px; padding:0 12px; border:1px solid var(--border-strong); border-radius:10px; background:#fff; font-size:15px; }
+.two{ display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:10px; }
+.up{ display:flex; align-items:center; gap:12px; } .logo{ width:56px; height:56px; border-radius:12px; background:var(--accent); color:#fff; display:grid; place-items:center; font-family:var(--display); font-weight:700; font-size:26px; }
+.savebar{ position:sticky; bottom:0; margin:22px -16px 0; padding:12px 16px; background:rgba(250,249,246,.96); border-top:1px solid var(--border); }
+.dev{ display:flex; flex-direction:column; padding:10px 0; border-top:1px solid var(--border); font-size:13.5px; } .dev b{ font-weight:600; } .dev span{ font-size:12.5px; color:var(--muted); }
+.ctool{ display:flex; align-items:center; gap:6px; margin-top:16px; } .ctitle{ margin-left:4px; font-family:var(--display); font-size:19px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } .ctitle small{ font-family:var(--mono); font-size:11.5px; color:var(--muted); }
+.ctool .btn{ height:40px; }
+.tog.red{ border-color:var(--danger); background:var(--danger-bg); color:var(--danger); font-weight:600; }
+.cal{ padding:8px 6px 6px; }
+.mh, .mg{ display:grid; grid-template-columns:repeat(7, minmax(0,1fr)); }
+.mh span{ text-align:center; font-size:11px; font-weight:600; color:var(--muted); padding:4px 0 6px; }
+.mc{ display:flex; flex-direction:column; align-items:center; gap:3px; height:50px; padding:6px 0 0; border:0; border-radius:10px; background:transparent; }
+.mc.out{ opacity:.35; } .mc .mn{ font-size:14px; font-weight:500; width:28px; height:28px; display:grid; place-items:center; border-radius:14px; }
+.mc.today .mn{ background:var(--accent); color:#fff; font-weight:700; } .mc.sel{ background:var(--accent-bg); }
+.dots{ display:flex; gap:3px; align-items:center; height:6px; } .dots i{ width:6px; height:6px; border-radius:3px; } .dots em{ font-style:normal; font-size:9px; color:var(--muted); }
+.agenda{ margin-top:12px; }
+.dh{ display:flex; align-items:baseline; gap:8px; padding:10px 14px 6px; border-top:1px solid var(--border); background:var(--sunken); }
+.dh:first-child{ border-top:0; } .dh b{ flex:1; font-size:13.5px; font-weight:600; } .dh.today b{ color:var(--accent); } .dh span{ font-size:12px; color:var(--muted); }
+.crow{ display:flex; align-items:flex-start; gap:10px; width:100%; padding:11px 14px; border:0; border-top:1px solid var(--border); background:#fff; text-align:left; }
+.cb{ flex:none; width:4px; align-self:stretch; border-radius:2px; } .ct{ flex:none; width:62px; font-size:12px; color:var(--text2); padding-top:1px; }
+.cx{ flex:1; min-width:0; display:flex; flex-direction:column; } .cx b{ font-size:14px; font-weight:600; line-height:20px; } .cx span{ font-size:12.5px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.none{ padding:10px 14px; border-top:1px solid var(--border); color:var(--muted); background:#fff; }
+.dock{ margin-top:16px; padding:12px 14px 4px; }
+.dkh{ display:flex; align-items:center; gap:8px; color:var(--danger); } .dkh b{ flex:1; font-family:var(--display); font-weight:600; font-size:17px; color:var(--text); }
+.dks{ font-size:12px; color:var(--muted); margin:2px 0 6px; }
+.dk{ display:flex; align-items:center; gap:10px; padding:10px 0; border-top:1px solid var(--border); }
+.dt{ flex:1; min-width:0; display:flex; flex-direction:column; } .dt b{ font-size:13.5px; font-weight:600; } .dt span{ font-size:12.5px; line-height:17px; }
+.act{ flex:none; min-height:34px; padding:0 11px; border-radius:9px; border:1px solid var(--border); background:#fff; font-size:12.5px; font-weight:600; }
+.egh{ display:flex; align-items:baseline; gap:8px; margin:20px 2px 10px; } .egh i{ width:8px; height:8px; border-radius:4px; align-self:center; } .egh b{ font-family:var(--display); font-weight:600; font-size:17px; } .egh span{ font-size:12px; color:var(--muted); }
+.ecard{ background:#fff; border:1px solid var(--border); border-radius:14px; padding:14px; margin-bottom:10px; display:flex; flex-direction:column; gap:9px; }
+.ecard:active{ background:var(--sunken); }
+.eh{ display:flex; align-items:center; gap:10px; } .eav{ width:40px; height:40px; border-radius:20px; border:2px solid; display:grid; place-items:center; font-family:var(--display); font-size:15px; color:var(--accent); background:var(--accent-bg); flex:none; }
+.en{ flex:1; min-width:0; display:flex; flex-direction:column; } .en b{ font-size:15px; font-weight:600; } .en span{ font-size:12.5px; color:var(--muted); }
+.est{ display:flex; align-items:center; gap:6px; font-size:12.5px; } .est b{ color:var(--text); }
+.eflag{ display:flex; align-items:center; gap:6px; border-radius:8px; padding:6px 9px; font-size:12.5px; font-weight:600; background:var(--sunken); color:var(--muted); }
+.eflag.amber{ background:#FCEFD9; color:var(--warning); } .eflag.red{ background:var(--danger-bg); color:var(--danger); }
+.ef{ display:flex; align-items:center; gap:8px; border-top:1px solid var(--border); padding-top:8px; font-size:12.5px; color:var(--muted); }
+.wkc{ margin-top:16px; padding:14px; } .wkt{ font-family:var(--display); font-weight:600; font-size:17px; display:block; margin-bottom:6px; }
+.wkr{ display:flex; justify-content:space-between; padding:5px 0; font-size:13px; color:var(--muted); } .wkr b{ color:var(--text); }
+.lnk{ border:0; background:transparent; padding:8px 0 0; color:var(--accent); font-weight:600; font-size:13px; }
+.amberT{ color:var(--warning); }
+
+/* ---------- round 9 prototype additions ---------- */
+.psel{ height:34px; max-width:240px; padding:0 8px; border:1px solid var(--border-strong); border-radius:10px; background:#fff; font-size:12.5px; font-weight:600; color:var(--text); }
+@media (max-width:480px){ .psel{ height:30px; max-width:190px; font-size:11.5px; } }
+.crumb{ font-size:12.5px; color:var(--muted); margin:0 0 6px; }
+.crumb b{ color:var(--text2); font-weight:600; }
+.back2{ display:inline-flex; align-items:center; gap:4px; min-height:40px; margin:-10px 0 4px -8px; padding:0 10px 0 4px; border:0; background:transparent; color:var(--accent); font-size:14px; font-weight:600; }
+.h2{ margin:22px 0 8px; font-family:var(--display); font-weight:600; font-size:18px; line-height:24px; }
+.h2 small{ font-family:var(--body, inherit); font-size:12.5px; font-weight:500; color:var(--muted); margin-left:6px; }
+.gk{ margin:18px 2px 8px; font-size:11px; font-weight:600; letter-spacing:.8px; text-transform:uppercase; color:var(--muted); }
+.card{ background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:14px; margin-top:12px; box-shadow:0 1px 2px rgba(30,28,26,.03); }
+.card > h3{ margin:0; font-family:var(--display); font-weight:600; font-size:16px; line-height:22px; display:flex; align-items:center; gap:8px; }
+.card > h3 .r{ margin-left:auto; }
+.card > p.sub:first-of-type{ margin-top:2px; }
+.lk{ display:inline-flex; align-items:center; min-height:40px; padding:0 8px; margin:-8px -8px -8px 0; border:0; background:transparent; color:var(--accent); font-size:13.5px; font-weight:600; }
+.tag2{ font-size:10px; letter-spacing:.8px; font-weight:600; color:var(--muted); background:var(--sunken); border-radius:999px; padding:2px 8px; vertical-align:middle; }
+.stack{ display:flex; flex-direction:column; gap:12px; margin-top:12px; }
+.two{ display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:10px; }
+.three{ display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:8px; }
+.fr{ display:flex; flex-direction:column; gap:5px; min-width:0; }
+.fl{ font-size:11.5px; letter-spacing:.6px; text-transform:uppercase; font-weight:600; color:var(--muted); }
+.fi{ width:100%; min-width:0; height:44px; padding:0 12px; border:1px solid var(--border-strong); border-radius:10px; background:#fff; font-size:15px; }
+textarea.fi{ height:auto; min-height:88px; padding:10px 12px; line-height:20px; resize:vertical; font-family:inherit; }
+.hint{ font-size:12px; line-height:17px; color:var(--muted); }
+.kv{ display:flex; flex-direction:column; gap:1px; padding:10px 0; border-top:1px solid var(--border); font-size:14px; }
+.kv:first-of-type{ border-top:0; }
+.kv span{ font-size:11.5px; letter-spacing:.5px; text-transform:uppercase; font-weight:600; color:var(--muted); }
+.btns{ display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
+.btns .btn{ flex:1 1 auto; }
+.eq3{ display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:8px; margin-top:14px; }
+.eq3 .btn{ padding:0 6px; }
+.dash{ display:flex; align-items:center; justify-content:center; gap:6px; width:100%; min-height:48px; margin-top:12px; border:1.5px dashed var(--border-strong); border-radius:12px; background:transparent; color:var(--accent); font-size:14px; font-weight:600; }
+.btn.dng{ color:var(--danger); border-color:#F0C9C5; }
+.btn.ghost{ border-color:transparent; background:transparent; color:var(--accent); }
+.mt0{ margin-top:0 !important; }
+.chiprow{ display:flex; gap:6px; margin:10px -16px 0; padding:0 16px 2px; overflow-x:auto; scrollbar-width:none; }
+.chiprow::-webkit-scrollbar{ display:none; }
+.chip{ flex:none; display:inline-flex; align-items:center; gap:6px; height:36px; padding:0 12px; border-radius:999px; border:1px solid var(--border); background:#fff; font-size:13px; font-weight:500; color:var(--text2); white-space:nowrap; }
+.chip.on{ border-color:var(--accent); background:var(--accent-bg); color:var(--accent-ink); font-weight:600; }
+.chip.amber{ border-color:#F3D9B5; color:var(--warning); }
+.chip i{ font-style:normal; font-family:var(--mono); font-size:11px; color:var(--muted); }
+.chip.on i{ color:var(--accent); }
+/* switches */
+.swr{ display:flex; align-items:center; gap:12px; min-height:52px; padding:6px 0; border-top:1px solid var(--border); }
+.swr:first-child{ border-top:0; }
+.swl{ flex:1; min-width:0; display:flex; flex-direction:column; gap:1px; font-size:14px; }
+.swl b{ font-weight:600; } .swl span{ font-size:12.5px; line-height:17px; color:var(--text2); }
+.switch{ flex:none; position:relative; width:54px; height:44px; margin:0 -4px 0 0; border:0; background:transparent; padding:0; }
+.switch::before{ content:''; position:absolute; left:4px; top:8px; width:46px; height:28px; border-radius:14px; background:var(--border-strong); transition:background .15s; }
+.switch::after{ content:''; position:absolute; top:11px; left:7px; width:22px; height:22px; border-radius:11px; background:#fff; box-shadow:0 1px 2px rgba(0,0,0,.2); transition:left .15s; }
+.switch[aria-checked="true"]::before{ background:var(--accent); }
+.switch[aria-checked="true"]::after{ left:25px; }
+/* steps / choice cards */
+.steps{ display:flex; align-items:center; gap:8px; margin-top:4px; font-size:12.5px; color:var(--muted); }
+.steps b{ color:var(--accent); font-weight:600; }
+.dots{ display:flex; gap:4px; } .dots i{ width:22px; height:4px; border-radius:2px; background:var(--border-strong); } .dots i.on{ background:var(--accent); }
+.choice{ display:flex; align-items:center; gap:12px; width:100%; min-height:76px; margin-top:10px; padding:14px; border:1px solid var(--border); border-radius:14px; background:#fff; text-align:left; }
+.choice:active{ background:var(--sunken); }
+.choice .ct{ flex:1; min-width:0; } .choice .ct b{ display:block; font-family:var(--display); font-weight:600; font-size:17px; line-height:22px; } .choice .ct span{ display:block; margin-top:2px; font-size:13px; line-height:18px; color:var(--text2); }
+.choice > svg{ color:var(--muted); flex:none; }
+.choice.dashc{ border-style:dashed; border-width:1.5px; border-color:var(--border-strong); }
+.tplr{ display:flex; align-items:center; gap:8px; min-height:60px; padding:8px 0; border-top:1px solid var(--border); }
+.tplr .ct{ flex:1; min-width:0; } .tplr .ct b{ display:block; font-weight:600; font-size:14px; } .tplr .ct span{ font-size:12.5px; color:var(--muted); }
+/* invoice builder bar */
+.tbar{ position:sticky; top:56px; z-index:4; margin:-18px -16px 0; padding:8px 16px 10px; background:rgba(250,249,246,.96); border-bottom:1px solid var(--border); }
+.tb1{ display:flex; align-items:center; gap:6px; }
+.tb1 .num{ flex:1; min-width:0; display:flex; align-items:center; gap:8px; font-family:var(--mono); font-weight:700; font-size:15px; }
+.tb2{ display:flex; align-items:center; gap:8px; margin-top:8px; }
+.tb2 .vseg{ flex:1; margin-top:0; }
+.paper{ margin-top:16px; }
+.ttl{ margin:0; font-family:var(--display); font-weight:700; font-size:24px; line-height:30px; }
+.bigtot{ display:flex; align-items:baseline; justify-content:space-between; gap:10px; margin-top:4px; }
+.bigtot b{ font-family:var(--display); font-weight:600; font-size:16px; }
+.bigtot .mono{ font-weight:700; font-size:22px; }
+.trow2{ display:flex; justify-content:space-between; gap:10px; padding:6px 0; font-size:13.5px; color:var(--text2); }
+.trow2 .mono{ color:var(--text); }
+/* crew member page */
+.fileh{ display:flex; gap:14px; align-items:center; }
+.fileh .bigav{ width:64px; height:64px; border-radius:32px; background:var(--accent-bg); color:var(--accent); display:grid; place-items:center; font-family:var(--display); font-weight:700; font-size:22px; flex:none; }
+.fileh .who{ flex:1; min-width:0; } .fileh .who b{ display:block; font-family:var(--display); font-weight:700; font-size:21px; line-height:26px; } .fileh .who span{ display:block; font-size:13px; color:var(--text2); }
+.attn{ display:flex; align-items:center; gap:10px; min-height:52px; padding:6px 0; border-top:1px solid #F3D9B5; font-size:13.5px; }
+.attn:first-of-type{ border-top:0; }
+.attn .t{ flex:1; min-width:0; }
+.card.att{ background:#FFF8EE; border-color:#F3D9B5; }
+.card.att > h3{ color:var(--warning); }
+.bars{ display:grid; grid-template-columns:repeat(7, minmax(0,1fr)); gap:6px; align-items:end; height:110px; margin-top:12px; padding-bottom:2px; border-bottom:1px solid var(--border); }
+.bars .b1{ display:flex; flex-direction:column; justify-content:flex-end; align-items:center; height:100%; gap:3px; }
+.bars .b1 i{ display:block; width:100%; border-radius:5px 5px 2px 2px; background:var(--accent); opacity:.85; }
+.bars .b1 i.ot{ background:var(--warning); }
+.bars .b1 small{ font-family:var(--mono); font-size:10px; color:var(--muted); }
+.blab{ display:grid; grid-template-columns:repeat(7, minmax(0,1fr)); gap:6px; margin-top:4px; text-align:center; font-size:10.5px; font-weight:600; color:var(--muted); white-space:nowrap; }
+.legend{ display:flex; flex-wrap:wrap; gap:4px 14px; margin-top:8px; font-size:12px; color:var(--text2); }
+.legend i{ display:inline-block; width:10px; height:10px; border-radius:3px; margin-right:5px; vertical-align:-1px; background:var(--accent); } .legend i.ot{ background:var(--warning); }
+.tgrid{ display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:8px; margin-top:12px; }
+.tgrid div{ padding:9px 11px; border-radius:10px; background:var(--sunken); } .tgrid span{ display:block; font-size:11px; font-weight:600; letter-spacing:.5px; text-transform:uppercase; color:var(--muted); } .tgrid b{ font-family:var(--mono); font-size:15px; }
+.typeg{ display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:8px; }
+.typec{ min-height:64px; padding:10px; border:1px solid var(--border); border-radius:12px; background:#fff; text-align:left; font-size:13px; }
+.typec b{ display:block; font-size:14px; } .typec span{ font-size:12px; line-height:16px; color:var(--text2); }
+.typec.on{ border-color:var(--accent); background:var(--accent-bg); }
+.note1{ padding:10px 0; border-top:1px solid var(--border); font-size:13.5px; line-height:19px; }
+.note1:first-of-type{ border-top:0; }
+.note1 .m{ display:flex; gap:8px; align-items:center; font-size:12px; color:var(--muted); margin-bottom:3px; }
+/* library */
+.thumb{ flex:none; width:56px; height:56px; border-radius:10px; background:linear-gradient(135deg,#E9E4F6,#F6F1E8); display:grid; place-items:center; color:var(--accent); }
+.thumb.v{ width:96px; height:54px; border-radius:8px; background:linear-gradient(135deg,#2D2650,#6A5BA8); color:#fff; }
+.pr{ flex:none; text-align:right; display:flex; flex-direction:column; gap:1px; font-size:12px; color:var(--muted); }
+.pr b{ font-family:var(--mono); font-size:14px; color:var(--text); }
+.pr b.amberT{ color:var(--warning); font-family:inherit; font-size:12.5px; }
+.nm2{ font-weight:600; font-size:14px; line-height:19px; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; overflow-wrap:anywhere; }
+.btiles{ display:flex; gap:8px; margin:10px -16px 0; padding:0 16px 2px; overflow-x:auto; scrollbar-width:none; }
+.btiles::-webkit-scrollbar{ display:none; }
+.btile{ flex:none; width:128px; min-height:64px; padding:10px 12px; border:1px solid var(--border); border-radius:12px; background:#fff; text-align:left; }
+.btile b{ display:block; font-size:13.5px; font-weight:600; } .btile span{ font-size:12px; color:var(--muted); }
+.btile.on{ border-color:var(--accent); box-shadow:0 0 0 1px var(--accent) inset; }
+.pcard{ background:#fff; border:1px solid var(--border); border-radius:14px; overflow:hidden; margin-top:12px; }
+.pch{ padding:12px 14px; background:var(--accent-bg); }
+.pch span{ font-size:11.5px; font-weight:600; letter-spacing:.6px; text-transform:uppercase; color:var(--accent); } .pch b{ display:block; font-family:var(--display); font-weight:600; font-size:16px; line-height:21px; }
+.pcb{ padding:12px 14px; display:flex; flex-direction:column; gap:10px; font-size:13px; color:var(--text2); }
+.sizes{ display:flex; flex-wrap:wrap; gap:6px; }
+.sizes button{ height:36px; min-width:52px; padding:0 10px; border:1px solid var(--border); border-radius:8px; background:#fff; font-family:var(--mono); font-size:12.5px; }
+.sizes button.on{ border-color:var(--accent); background:var(--accent-bg); color:var(--accent-ink); }
+.verify{ display:flex; align-items:center; gap:6px; min-height:40px; padding:0; border:0; background:transparent; font-size:12.5px; color:var(--success); text-align:left; }
+.sizeblk{ padding:12px 0; border-top:1px solid var(--border); display:flex; flex-direction:column; gap:10px; }
+/* archive / contracts */
+.tl{ position:relative; margin:6px 0 0 6px; padding-left:18px; border-left:2px solid var(--border); }
+.tl div{ position:relative; padding:6px 0 10px; font-size:13.5px; }
+.tl div::before{ content:''; position:absolute; left:-25px; top:9px; width:12px; height:12px; border-radius:6px; background:var(--border-strong); border:2px solid var(--bg); }
+.tl div.on::before{ background:var(--success); }
+.tl div span{ display:block; font-size:12px; color:var(--muted); }
+.sigbox{ height:72px; border:1px dashed var(--border-strong); border-radius:10px; display:grid; place-items:center; font-family:var(--display); font-style:italic; font-size:20px; color:var(--text2); background:#fff; }
+.doc{ padding:14px; border:1px solid var(--border); border-radius:12px; background:#fff; font-size:13.5px; line-height:21px; white-space:pre-wrap; min-height:200px; }
+.doc mark{ background:var(--accent-bg); color:var(--accent-ink); border-radius:4px; padding:0 3px; }
+.notice2{ padding:10px 12px; border-radius:10px; background:var(--sunken); font-size:12.5px; line-height:18px; color:var(--text2); }
+/* training */
+.player{ position:relative; aspect-ratio:16/9; border-radius:12px; background:linear-gradient(135deg,#2D2650,#6A5BA8); display:grid; place-items:center; color:#fff; }
+.player .pl{ width:56px; height:56px; border-radius:28px; background:rgba(255,255,255,.18); display:grid; place-items:center; }
+/* messages setup */
+.jump{ position:sticky; top:56px; z-index:4; margin:14px -16px 0; padding:8px 16px; background:rgba(250,249,246,.96); border-bottom:1px solid var(--border); display:flex; gap:6px; overflow-x:auto; scrollbar-width:none; }
+.jump::-webkit-scrollbar{ display:none; }
+.jump .chip{ height:34px; }
+.codebox{ display:flex; gap:8px; align-items:center; padding:10px 12px; border-radius:10px; background:var(--sunken); font-family:var(--mono); font-size:12px; line-height:17px; overflow-wrap:anywhere; word-break:break-all; }
+.codebox span{ flex:1; min-width:0; }
+.prov{ display:flex; align-items:center; gap:12px; min-height:60px; padding:10px 0; border-top:1px solid var(--border); }
+.prov:first-child{ border-top:0; }
+.prov .ct{ flex:1; min-width:0; } .prov .ct b{ display:block; font-size:14px; font-weight:600; } .prov .ct span{ font-size:12.5px; color:var(--text2); }
+.rule{ display:flex; align-items:center; gap:12px; width:100%; min-height:64px; padding:10px 0; border:0; border-top:1px solid var(--border); background:transparent; text-align:left; }
+.rule:first-child{ border-top:0; }
+.rule .ct{ flex:1; min-width:0; } .rule .ct b{ display:block; font-size:14px; font-weight:600; } .rule .ct span{ font-size:12.5px; color:var(--text2); }
+.mtags{ display:flex; flex-wrap:wrap; gap:6px; }
+.mtags button{ height:34px; padding:0 10px; border:1px solid var(--border); border-radius:8px; background:#fff; font-family:var(--mono); font-size:12px; }
+/* audit log */
+.alog{ display:flex; flex-direction:column; gap:2px; padding:12px 14px; border-top:1px solid var(--border); }
+.alog:first-child{ border-top:0; }
+.alog .l1 .d{ width:8px; height:8px; border-radius:4px; background:var(--success); flex:none; align-self:center; } .alog .l1 .d.red{ background:var(--danger); } .alog .l1 .d.amber{ background:#D98E04; }
+.big{ font-family:var(--mono); font-weight:700; font-size:30px; line-height:36px; }
+/* plans */
+.plan{ margin-top:12px; padding:16px; border:1px solid var(--border); border-radius:14px; background:#fff; }
+.plan.cur{ border-color:var(--accent); box-shadow:0 0 0 1px var(--accent) inset; }
+.plan h4{ margin:0; font-family:var(--display); font-weight:600; font-size:18px; }
+.plan .price{ margin-top:4px; font-size:13px; color:var(--text2); } .plan .price b{ font-family:var(--mono); font-size:24px; color:var(--text); margin-right:4px; }
+.plan ul{ margin:10px 0 0; padding:0; list-style:none; display:flex; flex-direction:column; gap:6px; font-size:13px; line-height:18px; }
+.plan li{ display:flex; gap:8px; } .plan li svg{ flex:none; color:var(--success); margin-top:1px; }
+.seats{ margin-top:10px; padding:9px 11px; border-radius:10px; background:var(--sunken); font-size:12.5px; line-height:18px; color:var(--text2); }
+.cmpw{ margin:12px -16px 0; padding:0 16px; overflow-x:auto; }
+.cmp{ border-collapse:separate; border-spacing:0; min-width:560px; font-size:12.5px; background:#fff; border:1px solid var(--border); border-radius:12px; }
+.cmp th, .cmp td{ padding:9px 10px; border-top:1px solid var(--border); text-align:left; white-space:nowrap; }
+.cmp tr:first-child th{ border-top:0; }
+.cmp th:first-child, .cmp td:first-child{ position:sticky; left:0; background:#fff; z-index:1; border-right:1px solid var(--border); }
+/* sign in pages */
+.auth{ min-height:100%; padding:28px 16px 40px; display:flex; flex-direction:column; align-items:center; background:var(--bg); }
+.alogo{ display:flex; align-items:center; gap:10px; margin:8px 0 22px; }
+.alogo .mark{ width:36px; height:36px; font-size:20px; } .alogo b{ font-family:var(--display); font-weight:600; font-size:18px; }
+.acard{ width:100%; max-width:380px; background:#fff; border:1px solid var(--border); border-radius:18px; padding:24px 20px; box-shadow:0 8px 24px rgba(30,28,26,.06); }
+.acard h2{ margin:0; font-family:var(--display); font-weight:700; font-size:24px; line-height:30px; } .acard > p{ margin:4px 0 18px; font-size:13.5px; color:var(--text2); }
+.pw{ position:relative; } .pw .fi{ padding-right:48px; } .pw button{ position:absolute; right:2px; top:2px; width:44px; height:40px; border:0; background:transparent; color:var(--muted); display:grid; place-items:center; }
+.alink{ display:inline-flex; align-items:center; min-height:44px; padding:0 4px; border:0; background:transparent; color:var(--accent); font-size:13.5px; font-weight:600; }
+.afoot{ margin-top:22px; max-width:380px; text-align:center; font-size:11.5px; line-height:17px; color:var(--muted); }
+.strength{ display:grid; grid-template-columns:repeat(4,1fr); gap:4px; margin-top:6px; } .strength i{ height:4px; border-radius:2px; background:var(--border); } .strength i.on{ background:var(--success); }
+.risk{ padding:12px; border-radius:12px; background:var(--warning-bg); font-size:12.5px; line-height:18px; color:#7A3E06; }
+.risk b{ display:block; font-size:13.5px; margin-bottom:2px; }
+.agree{ display:flex; gap:10px; align-items:flex-start; padding:8px 0; font-size:13px; line-height:18px; }
+.agree input{ width:22px; height:22px; margin:0; flex:none; accent-color:var(--accent); }
+.done{ display:flex; flex-direction:column; align-items:center; text-align:center; padding-top:36px; }
+.done .tick{ width:88px; height:88px; border-radius:44px; background:var(--success-bg); color:var(--success); display:grid; place-items:center; }
+/* pop-up sheet (full screen on a phone) */
+.sheet{ position:absolute; inset:0; z-index:25; display:none; flex-direction:column; background:var(--bg); }
+.sheet.on{ display:flex; }
+.shd{ flex:none; display:flex; align-items:center; gap:8px; min-height:56px; padding:6px 6px 6px 16px; border-bottom:1px solid var(--border); background:#fff; }
+.shd b{ flex:1; min-width:0; font-family:var(--display); font-weight:600; font-size:17px; line-height:22px; }
+.shb{ flex:1; overflow-y:auto; padding:16px 16px 24px; }
+.shf{ flex:none; display:flex; gap:8px; padding:10px 16px calc(10px + env(safe-area-inset-bottom)); border-top:1px solid var(--border); background:#fff; }
+.shf .btn{ flex:1; height:44px; }
+/* notes view */
+.notes h2{ margin:0 0 4px; font-family:var(--display); font-weight:700; font-size:22px; }
+.notes h3{ margin:18px 0 6px; font-size:12px; font-weight:600; letter-spacing:.8px; text-transform:uppercase; color:var(--muted); }
+.notes ul{ margin:0; padding-left:18px; display:flex; flex-direction:column; gap:6px; font-size:13.5px; line-height:19px; }
+.notes .fit{ display:inline-block; margin-top:8px; }
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="proto">
+    <span class="lbl">Prototype ·</span>
+    <select id="pageSel" class="psel" aria-label="Page"></select>
+    <div class="seg" role="group" aria-label="Today or the phone layout" id="modeSeg"><button type="button" data-mode="new" class="on">Phone layout</button><button type="button" data-mode="notes">What changes</button></div>
+  </div>
+
+  <div class="phone"><div class="screen" id="screen">
+    <div class="scroll" id="scroll">
+      <header class="top">
+        <div class="mark" aria-hidden="true">P</div>
+        <div class="brand"><b>Paint Trade HQ</b><span>My Business</span></div>
+        <button type="button" class="iconbtn" id="burger" aria-label="Open menu" aria-expanded="false" aria-controls="menu"></button>
+      </header>
+      <main id="page"></main>
+    </div>
+
+    <button type="button" class="lucy" aria-label="Open Lucy" data-go="Lucy"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="9" cy="10" r="1.2" fill="currentColor"/><circle cx="15" cy="10" r="1.2" fill="currentColor"/><path d="M8.4 14.2c1 1.3 2.2 1.9 3.6 1.9s2.6-.6 3.6-1.9"/></svg></button>
+
+    <button type="button" class="scrim" id="scrim" aria-label="Close menu" tabindex="-1"></button>
+    <aside class="menu" id="menu" aria-label="Menu">
+      <div class="mhead">
+        <div class="mark" aria-hidden="true">P</div>
+        <div class="brand"><b>Paint Trade HQ</b><span>My Business</span></div>
+        <button type="button" class="iconbtn bare" id="menuClose" aria-label="Close menu"></button>
+      </div>
+      <nav class="mbody" id="menuBody"></nav>
+      <div class="micons" id="menuIcons"></div>
+      <div class="mfoot"><div class="av" aria-hidden="true">JS</div><div class="who"><b>Josh Sano</b><span>Owner · Admin</span></div><button type="button" class="more" data-go="Account / Sign out" aria-label="Account menu" id="whoMore"></button></div>
+    </aside>
+
+    <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="Pop-up"></div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </div></div>
+</div>
+
+<script>
+(function(){
+  var $ = function(s, r){ return (r || document).querySelector(s); };
+  var $$ = function(s, r){ return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  var P = {
+    menu:'<path d="M4 7h16M4 12h16M4 17h16"/>', close:'<path d="M6 6l12 12M18 6L6 18"/>', dots:'<circle cx="5" cy="12" r="1.4" fill="currentColor"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/><circle cx="19" cy="12" r="1.4" fill="currentColor"/>',
+    plus:'<path d="M12 5v14M5 12h14"/>', cog:'<circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="7.6" stroke-dasharray="3.4 2.57"/>', search:'<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4-4"/>',
+    cube:'<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9zM12 12l8-4.5M12 12v9M12 12L4 7.5"/>', down:'<path d="M12 4v12M6 11l6 6 6-6M5 20h14"/>', bell:'<path d="M6 16V11a6 6 0 1112 0v5l1.5 2h-15zM10 20h4"/>',
+    tray:'<path d="M4 13l2-8h12l2 8v6H4zM4 13h5l1 2h4l1-2h5"/>', warn:'<path d="M12 4l9 16H3zM12 10v4M12 17h.01"/>', up:'<path d="M3 17l6-6 4 4 8-8M15 7h6v6"/>', cal:'<path d="M4 6h16v14H4zM4 10h16M8 3v5M16 3v5"/>',
+    check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>', send:'<path d="M4 12l16-8-6 16-2-6z"/>', eye:'<path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="2.6"/>', card:'<path d="M3 6h18v12H3zM3 10h18"/>', phone:'<path d="M6 3h4l1.5 5-2 1.5a11 11 0 005 5l1.5-2 5 1.5v4a2 2 0 01-2 2A17 17 0 014 5a2 2 0 012-2z"/>', mail:'<path d="M3 6h18v12H3zM3 7l9 6 9-6"/>',
+    grid:'<path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/>', doc:'<path d="M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6"/>', receipt:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/>', briefcase:'<path d="M3 8h18v11H3zM9 8V5h6v3M3 13h18"/>',
+    people:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6M16 4.7a3.5 3.5 0 010 6.6M18 14.4c2.1.8 3.5 2.7 3.5 5.6"/>', today:'<path d="M4 6h16v14H4zM4 10h16M8 3v5M16 3v5M10 13h4v4h-4z"/>', clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>',
+    wrench:'<path d="M14.5 5.5a4 4 0 00-5.2 5.2L3 17l4 4 6.3-6.3a4 4 0 005.2-5.2l-2.7 2.7-2.3-.7-.7-2.3z"/>', person:'<circle cx="12" cy="7.5" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/>', reader:'<path d="M6 3h12v18H6zM9 8h6M9 12h6M9 16h4"/>', video:'<path d="M3 7h12v10H3zM15 10.5l6-3.5v10l-6-3.5z"/>', help:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 114 2c-.9.6-1.5 1.1-1.5 2.2M12 17h.01"/>', users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/>', inbox:'<path d="M4 13l2-8h12l2 8v6H4zM4 13h5l1 2h4l1-2h5"/>', env:'<path d="M3 6h18v12H3zM3 7l9 6 9-6"/>'
+  };
+  var ic = function(n, size, sw){ return '<svg viewBox="0 0 24 24" width="' + (size || 18) + '" height="' + (size || 18) + '" fill="none" stroke="currentColor" stroke-width="' + (sw || 1.8) + '" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + P[n] + '</svg>'; };
+  var ini = function(n){ return n.split(/\s+/).map(function(w){ return w[0]; }).slice(0, 2).join('').toUpperCase(); };
+  var more = function(label){ return '<span class="more" role="button" tabindex="0" aria-label="More" data-go="' + label + '">' + ic('dots', 18) + '</span>'; };
+
+
+  /* ---------- round 9 prototype: the pages never seen on a phone (sample data, made up) ---------- */
+  P.chev = '<path d="M15 5l-7 7 7 7"/>'; P.right = '<path d="M9 5l7 7-7 7"/>'; P.refresh = '<path d="M20 11a8 8 0 10-2.3 5.7M20 5v6h-6"/>';
+  P.lock = '<path d="M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 017 0v3"/>'; P.copy = '<path d="M8 8h11v12H8zM5 16V4h11"/>'; P.play = '<path d="M8 5l11 7-11 7z"/>';
+  P.restore = '<path d="M4 12a8 8 0 108-8M4 4v6h6"/>'; P.trash = '<path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/>'; P.img = '<path d="M4 5h16v14H4zM4 15l4-4 4 4 3-3 5 5"/>';
+  P.book = '<path d="M5 4h9a4 4 0 014 4v12H9a4 4 0 01-4-4zM5 16a4 4 0 014-4h9"/>'; P.x = '<path d="M6 6l12 12M18 6L6 18"/>'; P.sms = '<path d="M4 5h16v11H9l-5 4z"/>';
+  P.pen = '<path d="M4 20l4-1 11-11-3-3L5 16zM14 6l3 3"/>'; P.tick = '<path d="M5 12.5l4.5 4.5L19 7.5"/>';
+
+  var S = { qStep:1, qKind:'', qScope:'', tdel:-1, inv:[], invForm:false, kind:'Labour', coach:false, ctype:'Well done', shift:'This week', ctTab:'templates', ctTpl:-1, tvTab:'library', tvCol:'All videos', plat:'Feedback', size:{} };
+  var esc = function(s){ return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'); };
+  var money = function(n){ return '$' + n.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ','); };
+  var head = function(title, pri, sub, acts, extra){
+    return '<div class="ph"><h1>' + title + '</h1>' + (extra || '') + (pri ? '<button type="button" class="btn pri" ' + (pri[2] ? 'data-sheet="' + pri[2] + '"' : 'data-go="' + pri[1] + '"') + '>' + (pri[3] === false ? '' : ic(pri[3] || 'plus', 16, 2.2)) + pri[0] + '</button>' : '') + '</div>' +
+      (sub ? '<p class="sub">' + sub + '</p>' : '') + (acts ? '<div class="acts">' + acts + '</div>' : '');
+  };
+  var crumb = function(a, b){ return '<div class="crumb">' + a + ' › <b>' + b + '</b></div>'; };
+  var back = function(label, act, v){ return '<button type="button" class="back2" ' + (act ? 'data-act="' + act + '" data-v="' + (v || '') + '"' : 'data-go="' + label + '"') + '>' + ic('chev', 18, 2) + label + '</button>'; };
+  var searchBox = function(ph){ return '<div class="search">' + ic('search', 16) + '<input type="search" placeholder="' + ph + '" aria-label="Search"></div>'; };
+  var chips = function(list, on, act){ return '<div class="chiprow">' + list.map(function(x){ var k = x[0]; return '<button type="button" class="chip' + (k === on ? ' on' : '') + (x[3] ? ' ' + x[3] : '') + '" ' + (act ? 'data-act="' + act + '" data-v="' + esc(k) + '"' : 'data-tab="' + esc(k) + '"') + '>' + (x[1] || k) + (x[2] !== undefined && x[2] !== '' ? ' <i>' + x[2] + '</i>' : '') + '</button>'; }).join('') + '</div>'; };
+  var tabsRow = function(list, on, act){ return '<div class="trow" role="tablist">' + list.map(function(x){ return '<button type="button" class="tab' + (x[0] === on ? ' on' : '') + '" ' + (act ? 'data-act="' + act + '" data-v="' + esc(x[0]) + '"' : 'data-tab="' + esc(x[0]) + '"') + '>' + x[0] + (x[1] !== undefined && x[1] !== '' ? ' <i>' + x[1] + '</i>' : '') + '</button>'; }).join('') + '</div>'; };
+  var vseg = function(list, on, act){ return '<div class="vseg">' + list.map(function(x){ return '<button type="button" class="' + (x[0] === on ? 'on' : '') + '" data-act="' + act + '" data-v="' + esc(x[0]) + '">' + (x[1] || x[0]) + (x[2] !== undefined ? ' <i' + (x[3] ? ' class="red"' : '') + '>' + x[2] + '</i>' : '') + '</button>'; }).join('') + '</div>'; };
+  var field = function(l, v, ph, type){ return '<label class="fr"><span class="fl">' + l + '</span><input class="fi" type="' + (type || 'text') + '" value="' + esc(v || '') + '" placeholder="' + esc(ph || '') + '"></label>'; };
+  var area = function(l, v, ph){ return '<label class="fr"><span class="fl">' + l + '</span><textarea class="fi" placeholder="' + esc(ph || '') + '">' + esc(v || '') + '</textarea></label>'; };
+  var selF = function(l, opts){ return '<label class="fr"><span class="fl">' + l + '</span><select class="sel">' + opts.map(function(o){ return '<option>' + o + '</option>'; }).join('') + '</select></label>'; };
+  var sw = function(label, sub, on){ return '<div class="swr"><span class="swl"><b>' + label + '</b>' + (sub ? '<span>' + sub + '</span>' : '') + '</span><button type="button" class="switch" role="switch" aria-label="' + esc(label) + '" aria-checked="' + (on ? 'true' : 'false') + '" data-sw></button></div>'; };
+  var pw = function(l, ph){ return '<label class="fr"><span class="fl">' + l + '</span><span class="pw"><input class="fi" type="password" placeholder="' + ph + '"><button type="button" aria-label="Show password" data-go="Show password">' + ic('eye', 18) + '</button></span></label>'; };
+
+  /* ---------- New quote ---------- */
+  var choice = function(t, d, act, v, dash){ return '<button type="button" class="choice' + (dash ? ' dashc' : '') + '" data-act="' + act + '" data-v="' + esc(v) + '"><span class="ct"><b>' + t + '</b><span>' + d + '</span></span>' + ic('right', 18, 2) + '</button>'; };
+  var TPL = [['3-bed house — full interior', '9 areas · 41 lines · saved template'], ['Unit repaint — 2 bed', '6 areas · 22 lines · saved template'], ['Weatherboard front and sides', '4 zones · 18 lines · saved template']];
+
+  /* ---------- New invoice ---------- */
+  var INV_SAMPLE = [['Interior repaint — labour', 3, 'day', 480, 'Labour'], ['Paint and sundries', 1, 'lot', 386.4, 'Material'], ['Scaffold hire — one week', 1, 'week', 260, 'Equipment'], ['Make-good after plumber', 1, 'item', 150, 'Other']];
+
+  var PAGES = {
+    'New quote': function(){
+      var t, body = '';
+      if (S.qStep === 1) { t = 'New estimate'; body = '<p class="sub">Start with the kind of job.</p>' + choice('Residential', 'Houses, units, townhouses. Living spaces and the people in them.', 'qkind', 'Residential') + choice('Commercial', 'Offices, retail, strata, schools. After-hours access and site rules.', 'qkind', 'Commercial'); }
+      else if (S.qStep === 2) { t = S.qKind + ': what are we painting?'; body = choice('Interior', 'Walls, ceilings, trims, doors and joinery.', 'qscope', 'Interior') + choice('Exterior', 'Faces, eaves, fascia, gutters, fences.', 'qscope', 'Exterior') + choice('Full repaint', 'Inside and out.', 'qscope', 'Full repaint'); }
+      else {
+        t = 'Start from'; body = '<p class="sub">' + S.qKind + ' ' + S.qScope + '</p>' + '<button type="button" class="choice dashc" data-go="the quote builder with a blank estimate"><span class="ct"><b>Blank estimate</b><span>Add areas and work as you go.</span></span>' + ic('right', 18, 2) + '</button>' +
+          '<div class="gk">Saved templates</div><div class="card mt0" style="padding:0 14px">' + TPL.map(function(x, i){
+            return '<div class="tplr"><button type="button" class="ct" style="border:0;background:transparent;text-align:left;padding:0;min-height:44px" data-go="the quote builder from “' + esc(x[0]) + '”"><b>' + x[0] + '</b><span>' + x[1] + '</span></button>' +
+              (S.tdel === i ? '<span class="b red" style="font-size:13px">Delete?</span><button type="button" class="btn dng" style="height:40px" data-act="tdelyes" data-v="' + i + '">Yes</button><button type="button" class="btn" style="height:40px" data-act="tdel" data-v="-1">No</button>' : '<button type="button" class="btn ghost" style="height:40px;color:var(--danger)" data-act="tdel" data-v="' + i + '">Delete</button>') + '</div>';
+          }).join('') + '</div>';
+      }
+      return '<div class="ph"><h1>' + t + '</h1><button type="button" class="iconbtn" aria-label="Close" data-go="Estimates (closes the chooser)">' + ic('x', 20, 2) + '</button></div>' +
+        '<div class="steps" style="margin-top:8px"><span class="dots"><i class="on"></i><i class="' + (S.qStep > 1 ? 'on' : '') + '"></i><i class="' + (S.qStep > 2 ? 'on' : '') + '"></i></span><span>Step <b>' + S.qStep + '</b> of 3 · ' + ['Job type', 'Scope', 'Start from'][S.qStep - 1] + '</span></div>' +
+        body + (S.qStep > 1 ? '<button type="button" class="btn full" style="margin-top:18px;height:44px" data-act="qback">' + ic('chev', 16, 2) + 'Back</button>' : '');
+    },
+
+    'New invoice': function(){
+      var sub = S.inv.reduce(function(a, l){ return a + l[1] * l[3]; }, 0), gst = sub * 0.1;
+      var lines = S.inv.length ? '<div class="list">' + S.inv.map(function(l){ return '<div class="row"><div class="rb"><div class="l1"><span class="nm">' + l[0] + '</span><span class="amt">' + money(l[1] * l[3]) + '</span></div><div class="l2"><span class="pill">' + l[4] + '</span><span class="mono">' + l[1] + ' ' + l[2] + ' × ' + money(l[3]) + '</span><span>· GST 10%</span></div></div>' + more('Line details') + '</div>'; }).join('') + '</div>' : '';
+      var form = S.invForm ? '<div class="card"><h3>Add a line</h3>' + chips([['Labour'], ['Material'], ['Equipment'], ['Other']], S.kind, 'kind') +
+        '<div class="stack">' + field('Description', '', 'What was done or supplied') + '<div class="two">' + field('Qty', '1', '', 'number') + field('Unit', S.kind === 'Labour' ? 'day' : 'item') + '</div>' + field('Rate $', '', '0.00', 'number') +
+        '<div class="btns" style="margin-top:0"><button type="button" class="btn pri" data-act="addline">' + ic('plus', 16, 2.2) + 'Add line</button><button type="button" class="btn" data-act="invform" data-v="0">Cancel</button></div></div></div>'
+        : '<button type="button" class="dash" data-act="invform" data-v="1">' + ic('plus', 16, 2.2) + (S.inv.length ? 'Add line' : 'Add line to get started') + '</button>';
+      return '<div class="tbar"><div class="tb1"><button type="button" class="iconbtn bare" aria-label="Back to invoices" data-go="Invoices">' + ic('chev', 20, 2) + '</button><span class="num">INV-0041 <span class="pill">Draft</span></span><span class="hint">Saved</span>' + more('Invoice menu') + '</div>' +
+        '<div class="tb2">' + vseg([['Builder'], ['Client view']], 'Builder', 'noop') + '<button type="button" class="btn pri" data-go="Review & send">' + ic('send', 15, 2) + 'Review & send</button></div></div>' +
+        '<div class="paper"><h1 class="ttl">New invoice</h1><p class="sub">INV-0041 · Stand-alone invoice</p>' +
+        '<div class="list"><div class="row" style="padding-right:10px"><div class="rb"><b class="fl">Bill to</b><span style="font-size:14px">Choose or create a client</span></div><button type="button" class="btn" data-sheet="client">Add</button></div>' +
+        '<div class="row" style="padding-right:10px"><div class="rb"><b class="fl">Job</b><span style="font-size:14px">Add the job address</span><span class="hint">Optional. Printed under the client.</span></div><button type="button" class="btn" data-sheet="jobaddr">Edit</button></div>' +
+        '<div class="row" style="padding-right:10px"><div class="rb"><b class="fl">Invoice details</b><span style="font-size:14px">Issued 14 Dec 2026</span><span class="hint">14 days from sending · GST 10% added on top</span></div><button type="button" class="btn" data-go="Invoice details">Edit</button></div></div>' +
+        '<div class="h2">Charges <small>' + S.inv.length + ' line' + (S.inv.length === 1 ? '' : 's') + ' · ' + money(sub) + '</small></div>' + lines + form +
+        '<div class="card"><div class="trow2"><span>Subtotal</span><span class="mono">' + money(sub) + '</span></div><div class="trow2"><span>GST 10%</span><span class="mono">' + money(gst) + '</span></div><div class="bigtot" style="border-top:1px solid var(--border);padding-top:8px"><b>Invoice total</b><span class="mono">' + money(sub + gst) + '</span></div><p class="hint" style="margin:4px 0 0">Due 11 Jan 2027 once sent (14 days)</p></div>' +
+        '<button type="button" class="dash" data-go="Add a message for the client">' + ic('plus', 16, 2.2) + 'Add a message for the client</button>' +
+        '<div class="h2">Payments</div><div class="card mt0"><p class="sub" style="margin:0">No payments yet. Record bank transfers and cash here as they arrive.</p></div></div>';
+    },
+
+    'Crew member': function(){
+      var bars = [[8.5, 0], [8.3, 0], [9, 1], [8.7, 0], [6, 0], [0, 0], [0, 0]], lab = ['Mon 8', 'Tue 9', 'Wed 10', 'Thu 11', 'Fri 12', 'Sat 13', 'Sun 14'];
+      var week = '<div class="bars">' + bars.map(function(b){ return '<div class="b1"><small>' + (b[0] ? b[0] + 'h' : '') + '</small>' + (b[1] ? '<i class="ot" style="height:' + (b[1] * 9) + 'px"></i>' : '') + '<i style="height:' + Math.max(2, (b[0] - b[1]) * 9) + 'px;' + (b[0] ? '' : 'opacity:.2') + '"></i></div>'; }).join('') + '</div><div class="blab">' + lab.map(function(l){ return '<span>' + l.split(' ')[0] + '</span>'; }).join('') + '</div>' +
+        '<div class="legend"><span><i></i>Regular</span><span><i class="ot"></i>Overtime</span></div><div class="tgrid"><div><span>Hours</span><b>40h 30m</b></div><div><span>Days</span><b>5</b></div><div><span>Overtime</span><b class="amberT">1h 00m</b></div><div><span>Reports</span><b>4</b></div><div style="grid-column:1/-1"><span>Labour</span><b>$1,944.00</b></div></div>';
+      var TYPES = [['Well done', 'Something done right.'], ['Reminder', 'A small thing to fix.'], ['Check-in', 'A talk about how it is going.'], ['Formal notice', 'On the record.']];
+      var coach = S.coach ? '<div class="stack"><div class="typeg">' + TYPES.map(function(x){ return '<button type="button" class="typec' + (S.ctype === x[0] ? ' on' : '') + '" data-act="ctype" data-v="' + x[0] + '"><b>' + x[0] + '</b><span>' + x[1] + '</span></button>'; }).join('') + '</div>' +
+        field('Topic', '', 'e.g. Cutting in at ceilings') + selF('Attach a training video', ['None', 'Cutting in like a pro', 'Ladder and height safety']) + area('What happened', '', '') + area('What good looks like', '', '') +
+        '<label class="chk"><input type="checkbox"> We talked about it</label><label class="chk"><input type="checkbox" checked> Share with Sam in the app</label><div class="btns" style="margin-top:0"><button type="button" class="btn" data-act="coach" data-v="0">Cancel</button><button type="button" class="btn pri" data-act="coach" data-v="0">Save note</button></div></div>'
+        : '<button type="button" class="dash" data-act="coach" data-v="1">' + ic('plus', 16, 2.2) + 'Add a note for Sam…</button>';
+      var shifts = [['Mon 8', '14 Hope St, Northcote', '7:02 am – 3:31 pm', '8h 29m'], ['Tue 9', '14 Hope St, Northcote', '7:05 am – 3:22 pm', '8h 17m'], ['Wed 10', '22 Arthur St, Brunswick', '6:58 am – 4:01 pm', '9h 03m'], ['Thu 11', '22 Arthur St, Brunswick', '7:01 am – 3:44 pm', '8h 43m'], ['Fri 12', '22 Arthur St, Brunswick', '7:00 am – 1:00 pm', '6h 00m']];
+      return back('Employees') +
+        '<div class="card mt0"><div class="fileh"><span class="bigav">SC</span><span class="who"><b>Sam Carter</b><span>Painter · Full-time</span></span></div>' +
+        '<div style="display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin-top:10px;font-size:12.5px;color:var(--text2)"><span class="pill green"><span class="d"></span>On site</span><span>since 7:02 am · 22 Arthur St</span></div>' +
+        '<div class="eq3"><button type="button" class="btn" data-go="Call Sam">' + ic('phone', 16) + 'Call</button><button type="button" class="btn" data-go="Email Sam">' + ic('mail', 16) + 'Email</button><button type="button" class="btn" data-sheet="editDetails">' + ic('pen', 16) + 'Edit</button></div></div>' +
+        '<div class="chiprow" style="margin-top:12px">' + ['This week', 'Coaching · 3', 'Shifts', 'Activity', 'Details', 'Documents'].map(function(x){ return '<button type="button" class="chip" data-go="jump to ' + x + '">' + x + '</button>'; }).join('') + '</div>' +
+        '<div class="card att"><h3>' + ic('warn', 16) + 'Needs attention · 2</h3><div class="attn"><span class="t">White card expires in 9 days</span><button type="button" class="btn" data-go="Remind Sam">Remind</button></div><div class="attn"><span class="t">Changed their phone number in the app</span><button type="button" class="btn" data-go="Review the change">Review</button></div></div>' +
+        '<div class="card"><h3>This week<span class="r hint">8 – 14 Dec</span></h3>' + week + '</div>' +
+        '<div class="card"><h3>Coaching<span class="r hint">' + ic('lock', 13) + ' only you see this tally</span></h3><p class="sub">3 well done · 1 reminder · 0 notices</p>' + coach +
+        '<div class="note1" style="margin-top:8px"><div class="m"><span class="pill green">Well done</span>2 Dec · Josh</div>Left the Northcote site spotless — client called to say thanks.</div><div class="note1"><div class="m"><span class="pill amber">Reminder</span>18 Nov · Josh</div>Drop sheets down before opening tins inside.</div></div>' +
+        '<div class="card"><h3>Shifts</h3><p class="sub">From the GPS time clock. Edits are logged with a reason.</p><div class="pseg">' + ['This week', 'Last week', '2 weeks ago'].map(function(x){ return '<button type="button" class="' + (S.shift === x ? 'on' : '') + '" data-act="shift" data-v="' + x + '">' + x + '</button>'; }).join('') + '</div>' +
+        '<div style="margin-top:6px">' + shifts.map(function(s){ return '<div class="kv" style="flex-direction:row;align-items:center;gap:10px"><div style="flex:1;min-width:0"><b style="font-weight:600">' + s[0] + '</b> <span style="text-transform:none;letter-spacing:0;font-weight:400;color:var(--text2);font-size:12.5px">· ' + s[1] + '</span><div class="mono" style="font-size:12.5px;color:var(--text2)">' + s[2] + '</div></div><b class="mono">' + s[3] + '</b><button type="button" class="more" aria-label="Edit shift" data-go="Edit shift">' + ic('pen', 16) + '</button></div>'; }).join('') + '</div>' +
+        '<div class="btns"><span class="pill mono">39h 30m regular</span><span class="pill amber mono">1h 00m overtime</span></div></div>' +
+        '<div class="card"><h3>Activity</h3>' + [['2:14 pm', 'Clocked in at 22 Arthur St'], ['Yesterday', 'Filed a daily report — 22 Arthur St'], ['10 Dec', 'Watched “Ladder and height safety”']].map(function(a){ return '<div class="kv" style="flex-direction:row;gap:10px"><span style="width:70px;flex:none;text-transform:none;letter-spacing:0;font-weight:500">' + a[0] + '</span><span>' + a[1] + '</span></div>'; }).join('') + '<button type="button" class="lk" style="margin:4px 0 -8px -8px" data-go="all activity">Show all 24</button></div>' +
+        '<div class="card"><h3>Contact<button type="button" class="lk r" data-sheet="editDetails">Edit</button></h3>' + [['Phone', '0412 345 678'], ['Email', 'sam@example.com'], ['Address', '8 Union St, Brunswick VIC 3056'], ['Emergency', 'Kate Carter · 0400 111 222'], ['Born', '4 Mar 1996']].map(function(k){ return '<div class="kv"><span>' + k[0] + '</span>' + k[1] + '</div>'; }).join('') + '</div>' +
+        '<div class="card"><h3>Employment</h3><div class="kv"><span>Started</span>3 Feb 2025</div><div class="kv"><span>Onboarding</span>Done</div><div class="kv" style="flex-direction:row;align-items:center"><div style="flex:1"><span style="display:block">Access</span><span class="pill green" style="text-transform:none;letter-spacing:0">Active</span></div><button type="button" class="lk" data-go="Access for Sam">Change</button></div></div>' +
+        '<div class="card"><h3>Documents<span class="r pill mono">4/5</span></h3>' + [['White card', 'Expires 23 Dec', 'amber'], ['Driver licence', 'Expires 2029', 'green'], ['Working at heights', 'Expires 2027', 'green'], ['Police check', 'Missing', 'red'], ['Tax file declaration', 'On file', 'green']].map(function(d){ return '<button type="button" class="kv" style="flex-direction:row;align-items:center;width:100%;border-left:0;border-right:0;border-bottom:0;background:transparent;text-align:left;min-height:48px" data-go="' + d[0] + '"><span style="flex:1;text-transform:none;letter-spacing:0;font-size:14px;font-weight:500;color:var(--text)">' + d[0] + '</span><span class="pill ' + d[2] + '">' + d[1] + '</span></button>'; }).join('') + '<button type="button" class="lk" style="margin:4px 0 -8px -8px" data-go="Add a document type">+ Add a document type</button></div>' +
+        '<div class="card"><h3>Pay rates<span class="r tag2">ADMIN ONLY</span></h3><div class="three" style="margin-top:10px">' + field('Hourly $/h', '38.00') + field('Daily $/day', '304.00') + field('Overtime $/h', '57.00') + '</div><div class="btns"><button type="button" class="btn" data-go="Save pay rates">Save</button></div></div>' +
+        '<div class="card"><h3>Private notes<span class="r tag2">ADMINS ONLY</span></h3><textarea class="fi" style="margin-top:10px" placeholder="Only admins see this"></textarea></div>' +
+        '<button type="button" class="btn dng full" style="margin-top:16px;height:44px" data-go="Remove Sam from the team">Remove from team</button>';
+    },
+
+    'Price list': function(){ return libPage('Items', 'Add an item', 'The surfaces and elements you paint. Every item carries a photo, unit, per-coat rate, labour time and process — add one to an estimate and it brings all of that with it.', 'Search items by name or category…', 'Scope', [['All items', 64], ['Interior', 38], ['Exterior', 26]], [['All', '', 64], ['Walls', '', 12], ['Ceilings', '', 8], ['Doors', '', 9], ['Windows', '', 7], ['Trims', '', 11], ['Weatherboards', '', 6], ['Fences', '', 5]],
+      [['Walls — 12 items · 2 without a rate', [['Plasterboard walls — standard', 'per m²', '3 of 3 coat rates set · primer', '$7.20 / m²', '6 min / m²'], ['Rendered masonry wall, exterior, textured finish', 'per m²', '2 of 3 coat rates set', '$9.80 / m²', '8 min / m²'], ['Feature wall — two colours with a cut-in line', 'per m²', '0 of 3 coat rates set', '', '']]],
+       ['Doors — 9 items · 1 without a rate', [['Flush door — both sides, frame and architrave', 'per door', '3 of 3 coat rates set', '$96.00 / door', '55 min / door'], ['French door pair with glazing bars', 'per pair', '0 of 3 coat rates set', '', '']]]]); },
+
+    'Tasks': function(){ return libPage('Tasks', 'Add a task', 'Repairs and prep that happen before the paint. Attach a task to an item or an area on an estimate — it adds its cost and time on top.', 'Search tasks by name or what they fix…', 'Attaches to', [['All tasks', 31], ['On an item', 19], ['On an area', 12]], [['All', '', 31], ['Repairs', '', 11], ['Prep', '', 14], ['Hazard flags', '', 6, 'amber']],
+      [['Repairs — 11 tasks · 1 without a rate', [['Fill and sand hairline cracks', 'per m', 'Attaches to item', '$4.50 / m', '3 min / m'], ['Replace rotten weatherboard section (up to 1.2 m)', 'per item', 'Item or area', '$85.00 / item', '45 min / item']]],
+       ['Hazard flags — 6 tasks · these stop work instead of pricing it', [['Lead paint suspected — test before sanding', 'Hazard flag', 'Item or area', 'stop', ''], ['Asbestos sheeting — do not sand or drill', 'Hazard flag', 'Attaches to area', 'stop', '']]]]); },
+
+    'Products': function(){
+      var PR = [['Dulux', 'Wash&Wear Low Sheen', 'Paints', 'Interior walls in living areas and hallways.', 'Low sheen · Water-based · 16 m²/L', { '1 L':[29.9, 34.5], '4 L':[19.6, 24.2], '10 L':[18.4, 22.9], '15 L':[17.2, 21.6] }, 'Verified 3d ago'],
+                ['Taubmans', 'All Weather Exterior Gloss — Weatherboards, trims and fascia', 'Paints', 'Exterior timber and fibre cement in full sun.', 'Gloss · Water-based · 14 m²/L', { '4 L':[26.1, 31.0], '10 L':[24.5, 29.9] }, 'Never verified']];
+      var card = function(p, i){ var sz = S.size[i] || Object.keys(p[5])[Object.keys(p[5]).length > 2 ? 2 : 0], v = p[5][sz], under = Math.round((1 - v[0] / v[1]) * 100);
+        return '<div class="pcard"><div class="pch"><span>' + p[0] + '</span><b>' + p[1] + '</b></div><div class="pcb"><div><span class="pill">' + p[2] + '</span></div><div>' + p[3] + '</div><div class="hint">' + p[4] + '</div>' +
+          '<div class="sizes">' + Object.keys(p[5]).map(function(k){ return '<button type="button" class="' + (k === sz ? 'on' : '') + '" data-act="size" data-v="' + i + '|' + k + '">' + k + '</button>'; }).join('') + '</div>' +
+          '<div style="color:var(--text)"><b class="mono" style="font-size:16px">$' + v[0].toFixed(2) + '/L</b> <span class="hint">· retail $' + v[1].toFixed(2) + ' · ' + under + '% under retail</span></div>' +
+          '<button type="button" class="verify' + (p[6] === 'Never verified' ? ' amberT' : '') + '" style="' + (p[6] === 'Never verified' ? 'color:var(--warning)' : '') + '" data-go="Stamped verified today">' + ic('check', 15, 2) + p[6] + ' · tap to stamp today</button>' +
+          '<div class="btns" style="margin-top:0"><button type="button" class="btn" data-sheet="product">' + ic('pen', 15) + 'Edit</button><button type="button" class="btn" data-sheet="archiveProduct">Archive</button></div></div></div>'; };
+      return crumb('Library', 'Products') + head('Products', ['Add product', '', 'product'], 'Products you use on the job. Pick a size on the card to see its cost.', '', '<button type="button" class="btn sq" style="width:44px;height:40px" aria-label="Products setup" data-sheet="prodSetup">' + ic('cog', 18) + '</button>') +
+        searchBox('Search by product or what it’s for…') + '<div class="gk">Brand</div><div class="btiles" style="margin-top:0">' + [['All brands', '48 products', 1], ['Dulux', '21 products'], ['Taubmans', '14 products'], ['Haymes', '9 products · New'], ['Wattyl', '4 products']].map(function(b){ return '<button type="button" class="btile' + (b[2] ? ' on' : '') + '" data-tile><b>' + b[0] + '</b><span>' + b[1] + '</span></button>'; }).join('') + '</div>' +
+        '<div class="gk">Category</div>' + chips([['All'], ['Paints'], ['Primers'], ['Sealers'], ['Trim'], ['Protective'], ['Stain'], ['Specialty'], ['Consumable']], 'All').replace('margin:10px', 'margin:0') +
+        '<div class="band" style="margin-top:16px;border-radius:10px;border:1px solid var(--border)"><b>● Dulux</b><span>21 products</span></div>' + card(PR[0], 0) + '<div class="band" style="margin-top:16px;border-radius:10px;border:1px solid var(--border)"><b>● Taubmans</b><span>14 products</span></div>' + card(PR[1], 1);
+    },
+
+    'Archive': function(){
+      var R = [['Estimate', 'EST-0027 · 5 Clarke St interior', 'Priya Nair · $4,260', 'Archived 2 Dec · by Josh', '', ''], ['Invoice', 'INV-0029', 'Tom Becker · $2,700', 'Archived 30 Nov · by Josh', '', 'Linked to EST-0024'], ['Daily report', '14 Hope St · 3 Dec', 'Sam Carter', 'Deleted 9 Dec · by Josh', '26 days left', ''], ['Rating', 'Jai Patel · 4.2', 'Rated by Josh', 'Deleted 14 Nov · by Josh', 'Removed tonight', ''], ['Client', 'Olivia Grant', '3 jobs · $18,900', 'Archived 28 Nov · by Josh', '', '']];
+      return head('Archive', null, '6 estimates · 3 invoices · 2 projects · 4 clients · 2 items of equipment · 6 deleted items. Restore to bring one back, or delete it forever.', '', '<button type="button" class="btn sq" style="width:44px;height:40px" aria-label="Archive settings" data-sheet="archSettings">' + ic('cog', 18) + '</button>') +
+        tabsRow([['All', 23], ['Estimates', 6], ['Invoices', 3], ['Projects', 2], ['Clients', 4], ['Equipment', 2], ['Daily reports', 4], ['Ratings', 2]], 'All') + searchBox('Search the archive…') +
+        '<p class="hint" style="margin:12px 0 0">Deleted daily reports and ratings are removed for good after 30 days. <b class="red">1 due tonight.</b></p><button type="button" class="lk" style="margin:0 0 0 -8px" data-sheet="archSettings">Archive settings</button>' +
+        '<div class="list">' + R.map(function(r){ var linked = !!r[5];
+          return '<div class="row" style="padding-right:14px"><div class="rb"><div class="l1"><span class="pill">' + r[0] + '</span><span class="nm">' + r[1] + '</span></div><div class="l2"><span>' + r[2] + '</span></div><div class="l2"><span>' + r[3] + '</span>' + (r[4] ? '<span class="' + (r[4] === 'Removed tonight' ? 'red b' : 'amberT b') + '">· ' + r[4] + '</span>' : '') + '</div>' + (linked ? '<div class="l2"><span>🔗 ' + r[5] + '</span></div>' : '') +
+            '<div class="two" style="margin-top:8px"><button type="button" class="btn" data-go="Restored">' + ic('restore', 15) + 'Restore</button><button type="button" class="btn dng" ' + (linked ? 'disabled title="Linked — it stays while ' + r[5].replace('Linked to ', '') + ' is kept"' : 'data-sheet="delForever"') + '>' + ic('trash', 15) + 'Delete forever</button></div></div></div>'; }).join('') + '</div>';
+    },
+
+    'Contracts': function(){
+      var T = [['Employment agreement', 'v3 · updated 2 Dec', 1], ['Confidentiality', 'v1 · updated 14 Oct', 1], ['Code of conduct', 'v2 · updated 30 Oct', 1], ['Safety agreement', 'v1 · updated 14 Oct', 1], ['Social media & photo consent', 'v1 · updated 21 Nov', 1], ['Other', 'Not set up', 0]];
+      if (S.ctTab === 'templates' && S.ctTpl >= 0) { var tp = T[S.ctTpl];
+        return back('Templates', 'cttpl', '-1') + '<div class="ph"><h1 style="font-size:22px;line-height:28px">' + tp[0] + '</h1></div><div class="l2" style="margin-top:6px"><span class="pill ' + (tp[2] ? 'green' : '') + '">' + (tp[2] ? 'Ready' : 'Not set up') + '</span><span>' + tp[1] + '</span></div>' +
+          vseg([['Wording'], ['Preview with Sam']], 'Wording', 'noop') + '<div class="btns"><button type="button" class="btn" data-go="Edit the template">' + ic('pen', 15) + 'Edit</button></div>' +
+          '<p class="notice2" style="margin-top:12px">Your document, your responsibility. The app fills in the details and collects the signatures; the wording is yours.</p><div class="gk">Insert a field</div>' + chips([['Crew name'], ['Start date'], ['Role'], ['Hourly rate'], ['Business name'], ['ABN']], '').replace('margin:10px', 'margin:0') +
+          '<div class="doc" style="margin-top:12px">This agreement is between <mark>Business name</mark> (ABN <mark>ABN</mark>) and <mark>Crew name</mark>.\n\n1. Role. You are employed as a <mark>Role</mark>, starting on <mark>Start date</mark>.\n\n2. Pay. Your hourly rate is <mark>Hourly rate</mark> …</div>'; }
+      var body = S.ctTab === 'templates' ? '<div class="list">' + T.map(function(t, i){ return '<button type="button" class="row" data-act="cttpl" data-v="' + i + '"><div class="rb"><div style="font-weight:600;font-size:14px;line-height:20px">' + t[0] + '</div><div class="l2"><span>' + t[1] + '</span></div></div><span class="pill ' + (t[2] ? 'green' : '') + '" style="align-self:center">' + (t[2] ? 'Ready' : 'Not set up') + '</span><span style="align-self:center;color:var(--muted);padding-right:6px">' + ic('right', 16, 2) + '</span></button>'; }).join('') + '</div>'
+        : chips([['All', '', 7], ['Awaiting signature', '', 2], ['Signed', '', 4], ['Ended', '', 1], ['Superseded', '', 0]], 'All') + '<div class="fgrid"><select aria-label="Document"><option>Every document</option></select><select aria-label="Crew member"><option>Every crew member</option></select></div>' + searchBox('Search crew or document') +
+          '<div class="list">' + [['Sam Carter', 'Employment agreement v3', 'Signed', 'green', 'Sent 2 Dec · signed 3 Dec'], ['Jai Patel', 'Safety agreement v1', 'Awaiting signature', 'amber', 'Sent 9 Dec · not signed yet'], ['Lena Brooks', 'Social media & photo consent v1', 'Awaiting signature', 'amber', 'Sent 21 Nov · reminded 28 Nov'], ['Marcus Lee', 'Employment agreement v2', 'Superseded', '', 'Sent 3 Aug · signed 4 Aug']].map(function(r){ return '<div class="row"><div class="rb"><div class="l1"><span class="nm">' + r[0] + '</span><span class="pill ' + r[3] + '">' + r[2] + '</span></div><div class="l2"><span>' + r[1] + '</span></div><div class="l2"><span class="mutT">' + r[4] + '</span></div></div><button type="button" class="more" aria-label="More" data-sheet="issued">' + ic('dots', 18) + '</button></div>'; }).join('') + '</div>';
+      return head('Contracts', ['Issue documents', '', 'issueWiz', 'send'], 'Employment agreements and the other documents your crew sign. You write the wording; the app fills in the details, collects signatures and keeps the record.') +
+        vseg([['templates', 'Templates', '5 of 6'], ['issued', 'Issued', '7']], S.ctTab, 'cttab') + body;
+    },
+
+    'Training Videos': function(){
+      if (S.tvTab === 'progress') return head('Training videos', ['Add video', '', 'video'], 'Short YouTube videos for the crew, grouped into collections. Mark the ones every new starter must watch and see who has watched what.') +
+        vseg([['library', 'Library', '14'], ['progress', 'Crew progress', '2', 1]], 'progress', 'tvtab') +
+        '<div class="tiles"><div class="tile"><span class="k">Required videos</span><span class="v">5</span></div><div class="tile"><span class="k green">Crew up to date</span><span class="v">4 <small style="font-size:13px;color:var(--muted)">of 6</small></span></div><div class="tile wide"><span class="k amber">Still to watch</span><span class="v">3</span><span class="s">videos across 2 crew</span></div></div>' +
+        '<div class="list">' + [['Sam Carter', '5 of 5', '9 of 14', '10 Dec', ''], ['Jai Patel', '3 of 5', '3 of 14', '28 Nov', 'Ladder and height safety · Spraying basics — Graco setup and clean-down'], ['Lena Brooks', '4 of 5', '6 of 14', '6 Dec', 'Customer manners on site']].map(function(c){ return '<button type="button" class="row" data-go="' + c[0] + '’s videos"><span class="av">' + ini(c[0]) + '</span><div class="rb"><div class="l1"><span class="nm">' + c[0] + '</span><span class="pill ' + (c[4] ? 'amber' : 'green') + '">' + (c[4] ? 'Behind' : 'Up to date') + '</span></div><div class="l2"><span>Required ' + c[1] + ' · All ' + c[2] + ' · Last watched ' + c[3] + '</span></div>' + (c[4] ? '<div class="l2"><span class="amberT">Still to watch: ' + c[4] + '</span></div>' : '') + '</div></button>'; }).join('') + '</div>';
+      var COLS = [['All videos', 14], ['Required for new starters', 5], ['My saved', 2], ['Ladder and height safety', 3], ['Spraying basics — Graco setup and clean-down', 4], ['Cutting in like a pro', 2], ['Customer manners on site', 3]];
+      var V = [['Graco 395 — priming the pump and first spray', 'Spraying basics — Graco setup and clean-down · #1', '4 of 6 watched · 1 saved', 1], ['Cleaning down the gun at the end of the day', 'Spraying basics — Graco setup and clean-down · #2', '2 of 6 watched', 0], ['Three points of contact on a ladder', 'Ladder and height safety · #1', '6 of 6 watched', 1], ['Cutting in a ceiling line without tape', 'Cutting in like a pro · #1', '3 of 6 watched · 2 saved', 0]];
+      return head('Training videos', ['Add video', '', 'video'], 'Short YouTube videos for the crew, grouped into collections. Mark the ones every new starter must watch and see who has watched what.') +
+        vseg([['library', 'Library', '14'], ['progress', 'Crew progress', '2', 1]], 'library', 'tvtab') +
+        '<div style="display:flex;align-items:center;margin-top:16px"><span class="gk" style="margin:0;flex:1">Collections</span><button type="button" class="lk" data-sheet="manageCols">Manage</button></div>' +
+        chips(COLS.map(function(c){ return [c[0], '', c[1]]; }), S.tvCol, 'tvcol').replace('margin:10px', 'margin:6px') + searchBox('Search title or description') + chips([['Collection order'], ['Newest'], ['Least watched']], 'Collection order') +
+        '<div class="count"><b>' + S.tvCol + '</b><span>· 14 videos · 5 required</span></div><div class="list">' + V.map(function(v){ return '<button type="button" class="row" data-sheet="player"><span class="thumb v">' + ic('play', 18, 2) + '</span><div class="rb"><div class="nm2">' + v[0] + '</div><div class="l2"><span>' + v[1] + '</span></div><div class="l2"><span class="mutT">' + v[2] + '</span>' + (v[3] ? '<span class="pill">Required</span>' : '') + '</div></div></button>'; }).join('') + '</div>';
+    },
+
+    'Messages setup': function(){
+      return crumb('CRM', 'Messages setup') + head('Messages setup', ['Save', 'Saved', '', false], 'Your connected inbox, SMS number, automations, templates and AI assistant.', '<button type="button" class="btn" data-nav="CRM">' + ic('chev', 15, 2) + 'Back to CRM</button><button type="button" class="btn" data-go="the Inbox">' + ic('inbox', 16) + 'Open inbox</button>') +
+        '<div class="jump">' + ['Inbox · Sending domain', 'SMS', 'Automations', 'Templates', 'AI assistant', 'Links & signature'].map(function(x, i){ return '<button type="button" class="chip' + (i ? '' : ' on') + '" data-tab="' + x + '">' + x + '</button>'; }).join('') + '</div>' +
+        '<div class="h2">Connected inbox</div><div class="card mt0"><div class="prov"><span class="thumb" style="width:40px;height:40px">' + ic('mail', 18) + '</span><span class="ct"><b>Google Workspace / Gmail</b><span>office@mybusiness.com.au · synced 4 min ago</span></span><span class="pill green">Connected</span></div>' +
+        '<div class="tgrid"><div><span>Client threads synced</span><b>182</b></div><div><span>Unmatched</span><b>7</b></div></div><div class="stack">' + selF('Send as', ['office@mybusiness.com.au', 'josh@mybusiness.com.au']) + field('Fallback sender', 'quotes@mybusiness.com.au') + '</div></div>' +
+        '<div class="h2">Sending domain</div><div class="card mt0"><div class="stack mt0">' + field('Send a test to', '', 'you@example.com', 'email') + '<button type="button" class="btn" data-go="Test email sent">Send test email</button></div></div>' +
+        '<div class="h2">SMS</div><div class="card mt0">' + field('Your number', '+61 480 000 123') + '<div style="margin-top:8px">' + sw('Two-way replies', 'Client replies land in the Inbox.', true) + sw('STOP handling', 'Anyone who texts STOP is not texted again.', true) + '</div>' + selF('Quiet hours', ['8 pm – 8 am', '9 pm – 7 am', 'Off']) +
+        '<div class="gk">Reply address for your SMS provider</div><div class="codebox"><span>https://painttradehq.co/api/sms/inbound/3f9a2c71b8e4</span><button type="button" class="more" aria-label="Copy" data-go="Copied">' + ic('copy', 16) + '</button></div>' +
+        '<div class="stack">' + field('Account SID', '', 'AC…') + field('Auth token', '', '••••••••', 'password') + field('From number', '', '+61 4…') + '</div>' +
+        '<div class="gk">Send a test SMS</div><div class="stack mt0">' + field('To', '', '04…', 'tel') + '<button type="button" class="btn" data-go="Test SMS sent">' + ic('sms', 16) + 'Send test</button></div></div>' +
+        '<div class="h2" style="display:flex;align-items:center">Automations<button type="button" class="btn" style="margin-left:auto;height:36px;font-size:13px" data-sheet="rule">' + ic('plus', 15, 2.2) + 'New rule</button></div><div class="card mt0" style="padding:0 14px">' +
+        [['Quote follow-up after 3 days', 'Email · SMS', '12 sent · 30d', true], ['Invoice reminder 2 days before due', 'Email', '31 sent · 30d', true], ['Thank-you after the job is done', 'Email', '0 sent · 30d', false]].map(function(r){ return '<div class="rule"><button type="button" class="switch" role="switch" aria-label="' + r[0] + '" aria-checked="' + r[3] + '" data-sw></button><button type="button" class="ct" style="border:0;background:transparent;text-align:left;padding:0;min-height:44px" data-sheet="rule"><b>' + r[0] + '</b><span>' + r[1] + ' · ' + r[2] + '</span></button><span style="color:var(--muted)">' + ic('right', 16, 2) + '</span></div>'; }).join('') + '</div>' +
+        '<div class="h2">Templates</div>' + vseg([['Email', 'Email', '6'], ['SMS', 'SMS', '3']], 'Email', 'noop').replace('margin-top:16px', '') + '<div class="list">' + ['Quote sent', 'Quote follow-up', 'Invoice sent', 'Invoice reminder', 'Job booked', 'Thank you'].map(function(t){ return '<button type="button" class="row" data-sheet="tpl"><div class="rb"><div class="l1"><span class="nm">' + t + '</span></div><div class="l2"><span>Email</span></div></div><span style="align-self:center;color:var(--muted);padding-right:6px">' + ic('right', 16, 2) + '</span></button>'; }).join('') + '</div>' +
+        '<div class="h2">AI assistant</div><div class="card mt0"><div class="stack mt0">' + field('Sign-off', 'Cheers, Josh') + area('What it reads', 'Client emails and SMS in the Inbox, the quote and the job.') + area('What it never does', 'Send anything without you pressing Send.') + '</div></div>' +
+        '<div class="h2">Links & signature</div><div class="card mt0"><div class="stack mt0">' + field('Google review link', 'https://g.page/r/…') + field('Booking link', '') + area('Signature', 'Josh Sano\nMy Business · 0400 000 000') + '</div></div>';
+    },
+
+    'AI audit log': function(){
+      return '<div class="ph"><button type="button" class="iconbtn bare" aria-label="Back" data-go="back">' + ic('chev', 20, 2) + '</button><h1 style="font-size:22px">AI Audit Log</h1><button type="button" class="iconbtn" aria-label="Refresh" data-go="Refreshed">' + ic('refresh', 18) + '</button></div>' +
+        '<div class="card"><span class="fl">Last 7 days</span><div class="big">182</div><p class="sub" style="margin:0">tool invocations</p><div class="toggles" style="margin-top:10px">' + [['find_client', 44], ['list_jobs', 31], ['draft_email', 22], ['create_reminder', 18], ['read_invoice', 15]].map(function(c){ return '<button type="button" class="chip" style="height:36px" data-go="Filtering: ' + c[0] + '">' + c[0] + ' · ' + c[1] + '</button>'; }).join('') + '</div></div>' +
+        '<div class="toggles" style="margin-top:12px">' + ['ALL', 'OK', 'ERROR', 'FORBIDDEN'].map(function(c, i){ return '<button type="button" class="chip' + (i ? '' : ' on') + '" style="height:36px" data-tab="' + c + '">' + c + '</button>'; }).join('') + '</div>' +
+        '<div class="list">' + [['find_client', '212ms', 'Josh Sano (owner) · 2:14 pm', ''], ['draft_email', '1,840ms', 'Josh Sano (owner) · 1:02 pm', ''], ['create_reminder', '96ms', 'Sarah Wells (admin) · 11:40 am', 'amber'], ['read_invoice', '—', 'Sarah Wells (admin) · 9:12 am', 'red']].map(function(r, i){ return '<div class="alog"><div class="l1"><span class="d ' + r[3] + '"></span><span class="nm mono" style="font-weight:600">' + r[0] + '</span><span class="mono hint">' + r[1] + '</span></div><div class="l2"><span>by ' + r[2] + '</span></div>' + (i === 0 ? '<div class="gk" style="margin:8px 0 4px">Args</div><div class="codebox"><span>{ "query": "Priya" }</span></div><div class="gk" style="margin:8px 0 4px">Result preview</div><div class="codebox"><span>1 client — Priya Nair, 5 Clarke St, Fitzroy</span></div>' : '') + '</div>'; }).join('') + '</div>';
+    },
+
+    'Feedback': function(){ return platform('Feedback'); },
+    'Tester invites': function(){ return platform('Tester invites'); },
+
+    'Plans': function(){
+      var plan = function(k, name, price, who, seats, incl, list, cur){ return '<div class="plan' + (cur ? ' cur' : '') + '"><h4>' + name + '</h4><div class="price"><b>$' + price + '</b>a month · AUD · + GST</div><p class="sub">' + who + '</p><div class="seats">' + seats + '</div><div class="gk" style="margin:12px 0 4px">' + incl + '</div><ul>' + list.map(function(x){ return '<li>' + ic('tick', 15, 2.4) + '<span>' + x + '</span></li>'; }).join('') + '</ul>' +
+        (cur ? '<button type="button" class="btn full" style="margin-top:14px;height:44px" disabled>' + ic('check', 16, 2) + 'Your plan</button>' : '<button type="button" class="btn full ' + (k === 'enterprise' ? 'pri' : '') + '" style="margin-top:14px;height:44px" data-sheet="switchPlan">Switch to ' + name + '</button>') + '</div>'; };
+      var CMP = [['Estimating and quoting', '✓', '✓', '✓'], ['Invoicing and payments', '✓', '✓', '✓'], ['Timesheets', '—', '✓', '✓'], ['Lucy', '—', '✓', '✓'], ['SMS', '—', '✓', '✓'], ['Contracts with e-sign', '—', '—', '✓'], ['Daily reports', '—', '—', '✓'], ['Training videos', '—', '—', '✓'], ['Admins included', '1', '2', '3'], ['Employees included', '3', '5', '15']];
+      return back('Settings') + head('Billing', null, 'Your plan, your seats and your invoices in one place.') +
+        '<div class="card"><div style="display:flex;align-items:center;gap:8px"><span class="fl" style="flex:1">Your plan</span><span class="pill green"><span class="d"></span>Active</span></div><h3 style="margin-top:6px;font-size:20px">Small business</h3>' +
+        '<p class="sub">$179 a month · AUD · + GST</p><p class="sub" style="margin-top:2px">Renews 1 Jan 2027 · Visa ending 4242</p><div class="btns"><button type="button" class="btn" data-go="Update card">Update card</button><button type="button" class="btn" data-go="Invoices">Invoices</button><button type="button" class="btn dng" data-sheet="cancelPlan">Cancel plan</button></div>' +
+        '<div class="tgrid"><div><span>Admins</span><b>2 of 2</b></div><div><span>Employees</span><b>5 of 5</b></div><div style="grid-column:1/-1"><span>Next invoice</span><b>$196.90 · 1 Jan</b></div></div></div>' +
+        '<div class="h2">Plans</div>' +
+        plan('starter', 'Starter', 59, 'A sole trader or a two-person outfit: quote, invoice, get paid and run the jobs.', '1 admin and 3 employees included · extra admin $25 · extra employee $15', 'Includes', ['Dashboard', 'Estimating and quoting with the full library', 'Payments and invoicing', 'CRM, calendar and the Employees page', 'Project management: live project page and project details']) +
+        plan('small', 'Small business', 179, 'A growing team with someone in the office: timesheets, presentation pages, Lucy and SMS on top.', '2 admins and 5 employees included · extra admin $25 · extra employee $15', 'Everything in Starter, plus', ['Presentation pages', 'Automatic invoicing', 'Lucy', 'SMS', 'Timesheets', 'Project stats', 'AI summaries'], true) +
+        plan('enterprise', 'Enterprise', 249, 'Several crews and proper HR: contracts with e-sign, daily reports, equipment, performance and training.', '3 admins and 15 employees included · extra admin $42 · extra employee $25', 'Everything in Small business, plus', ['Performance', 'Training videos', 'Contracts with e-sign', 'Daily reports', 'Equipment']) +
+        '<div class="h2">Compare the plans</div><div class="cmpw"><table class="cmp"><tr><th></th><th>Starter</th><th>Small business</th><th>Enterprise</th></tr>' + CMP.map(function(r){ return '<tr><td>' + r[0] + '</td><td>' + r[1] + '</td><td>' + r[2] + '</td><td>' + r[3] + '</td></tr>'; }).join('') + '</table></div>' +
+        '<div class="h2">Good to know</div><div class="card mt0"><p class="sub" style="margin:0">The six notes as today, one under another.</p></div>';
+    },
+
+    'Payment done': function(){
+      return '<div class="done"><span class="tick">' + ic('check', 44, 2.4) + '</span><h1 class="ttl" style="margin-top:18px">You’re in! 🎉</h1><p class="sub" style="max-width:300px">Your 14-day free trial has started. We’ve sent a receipt to your email.</p>' +
+        '<div class="card" style="width:100%;max-width:340px;text-align:left"><div class="kv"><span>Plan</span>Small business</div><div class="kv"><span>Status</span>Trialing</div><div class="kv"><span>Trial ends</span>28 Dec 2026</div></div>' +
+        '<button type="button" class="btn pri full" style="max-width:340px;margin-top:16px;height:44px" data-nav="Dashboard">Go to dashboard →</button><p class="hint mono" style="margin-top:12px">Session: cs_test_a1B2c3…</p></div>';
+    },
+
+    'Sign in': function(){
+      return authShell('<h2>Welcome back</h2><p>Sign in to your admin dashboard</p><div class="stack mt0">' + field('Username', '', 'Enter your username') + pw('Password', 'Enter your password') + '</div>' +
+        '<div style="text-align:right;margin-top:2px"><button type="button" class="alink" data-page="Forgot password">Forgot password?</button></div><button type="button" class="btn pri full" style="height:44px" data-nav="Dashboard">Login</button>' +
+        '<p class="sub" style="text-align:center;margin-top:12px">New here? <button type="button" class="alink" data-page="Sign up">Create an account</button></p><p class="hint" style="text-align:center;margin:0">Crew member? Sign in at /crew</p>');
+    },
+    'Sign up': function(){
+      return authShell('<h2>Create your account</h2><p>Free trial for the tester program · no card needed</p><div class="stack mt0">' + field('Business name', '', 'e.g. Carter Painting') + field('Your name', '', 'First and last name') + field('Mobile (optional)', '', '04…', 'tel') +
+        '<div class="fr">' + field('Email', '', 'you@example.com', 'email').replace('<label class="fr">', '').replace('</label>', '') + '<span class="hint">This is your sign-in name. We send the welcome note and password resets here.</span></div>' +
+        '<div class="fr">' + pw('Password', 'At least 8 characters').replace('<label class="fr">', '').replace('</label>', '') + '<div class="strength"><i class="on"></i><i class="on"></i><i></i><i></i></div><div class="toggles" style="margin-top:6px;gap:4px 10px;font-size:12px;color:var(--text2)"><span class="green">✓ 8+ characters</span><span class="green">✓ A letter</span><span>A number</span><span>12+ is better</span></div></div>' +
+        '<div class="risk"><b>Testing at your own risk</b>Paint Trade HQ is in testing. Keep a copy of anything important. <button type="button" class="alink" style="min-height:36px;padding:0" data-go="the Terms of Service">Read the full Terms of Service</button></div>' +
+        '<label class="agree"><input type="checkbox"> <span>I agree to the Terms of Service, and I understand this is a test program: keep a copy of anything important.</span></label>' +
+        '<button type="button" class="btn pri full" style="height:44px" data-go="Creating your workspace…">Create account</button></div><p class="sub" style="text-align:center;margin-top:12px">Already have an account? <button type="button" class="alink" data-page="Sign in">Sign in</button></p>');
+    },
+    'Forgot password': function(){
+      return authShell('<h2>Reset your password</h2><p>We’ll email you a link to set a new one</p><p class="hint" style="margin:-8px 0 14px">Type the email on your account. The link expires in 60 minutes.</p><div class="stack mt0">' + field('Email', '', 'Enter your email', 'email') +
+        '<button type="button" class="btn pri full" style="height:44px" data-go="Reset link sent">Send reset link</button><button type="button" class="btn full" style="height:44px" data-page="Sign in">Back to Login</button></div>');
+    },
+    'Reset password': function(){
+      return authShell('<h2>Set a new password</h2><p>Choose a new password for your admin account</p><div class="stack mt0">' + pw('New password', 'At least 8 characters') + pw('Confirm password', 'Re-enter new password') +
+        '<button type="button" class="btn pri full" style="height:44px" data-go="Password reset">Reset password</button><button type="button" class="btn full" style="height:44px" data-page="Sign in">Back to Login</button></div>');
+    }
+  };
+
+  function authShell(card){ return '<div class="auth"><div class="alogo"><span class="mark" aria-hidden="true">P</span><b>Paint Trade HQ</b></div><div class="acard">' + card + '</div><p class="afoot">Built in Australia · © 2026 Josh Sano Painting and Decorating, trading as Paint Trade HQ · <button type="button" class="alink" style="display:inline;min-height:0;font-size:11.5px;padding:0" data-go="Terms of Service">Terms of Service</button></p></div>'; }
+
+  function libPage(title, add, sub, ph, scopeK, scope, cats, groups){
+    return crumb('Library', title) + head(title, [add.replace(/^Add an? /, 'Add '), '', null], sub).replace('data-go=""', 'data-go="' + add + '"') +
+      searchBox(ph) + '<div class="toggles"><button type="button" class="tog" aria-pressed="false" data-tog>Only without a rate</button></div>' +
+      '<div class="gk">' + scopeK + '</div><div class="pseg" style="margin-top:0">' + scope.map(function(s, i){ return '<button type="button" class="' + (i ? '' : 'on') + '" data-per>' + s[0] + '<br><span class="mono" style="font-weight:500;font-size:11px">' + s[1] + '</span></button>'; }).join('') + '</div>' +
+      '<div class="gk">' + (title === 'Tasks' ? 'Group' : 'Category') + '</div>' + chips(cats, 'All').replace('margin:10px', 'margin:0') +
+      groups.map(function(g){ return '<div class="band" style="margin-top:16px;border-radius:10px;border:1px solid var(--border)"><b>● ' + g[0].split(' — ')[0] + '</b><span>' + g[0].split(' — ')[1] + '</span></div><div class="list">' + g[1].map(function(it){
+        var stop = it[3] === 'stop';
+        return '<div class="row" style="align-items:center"><span class="thumb">' + ic(stop ? 'warn' : 'img', 20) + '</span><div class="rb"><div class="nm2">' + it[0] + '</div><div class="l2"><span class="pill' + (stop ? ' amber' : '') + '">' + it[1] + '</span><span>' + it[2] + '</span></div></div>' +
+          '<div class="pr">' + (stop ? '<b class="amberT">Stops work —<br>not priced</b>' : it[3] ? '<b>' + it[3].split(' / ')[0] + '</b><span>/ ' + it[3].split(' / ')[1] + '</span><span>' + it[4] + '</span>' : '<b class="amberT">No rate yet</b>') + '</div>' + more(it[0]) + '</div>'; }).join('') + '</div>'; }).join('');
+  }
+
+  function platform(tab){
+    var top = back('Settings') + head('Platform', null, 'Paint Trade HQ itself — who signed up, who is testing, and what they said. Only you see this page.', '', '<span class="tag2">JOSH ONLY</span>') +
+      tabsRow([['Signup leads', 4], ['Tester invites', 8], ['Feedback', 9], ['Updates', 2], ['Start fresh', ''], ['Storage', '']], tab, 'plat');
+    if (tab === 'Feedback') return top + '<div style="display:flex;align-items:center;gap:8px;margin-top:14px"><span class="count" style="margin:0;flex:1"><b>3 new</b><span>· 4 replied · 2 parked</span></span><button type="button" class="btn" data-sheet="export">Export for Claude</button></div>' +
+      chips([['All', '', 9], ['New', '', 3], ['Replied', '', 4], ['Fixed', '', 0], ['Parked', '', 2]], 'All') + '<div class="fgrid"><select aria-label="Type"><option>Every type</option><option>Broken</option><option>Confusing</option><option>Ideas</option><option>Questions</option></select><select aria-label="Tester"><option>Every tester</option></select></div>' +
+      '<div class="list">' + [['Mia Tran', 'New', 'amber', 'The Review & send button disappears after I change the client on a quote — I have to reload.', 'Quote builder · Broken · 2h ago'], ['Ben Hall', 'Replied', 'acc', 'Could the crew see the colour name on the job page, not just the code?', 'Live project · Idea · 1d ago'], ['Ruth Ng', 'Parked', '', 'Timesheets export puts Sunday first — we run Monday to Sunday.', 'Timesheets · Confusing · 6d ago']].map(function(f){ return '<button type="button" class="row" data-sheet="fb"><div class="rb"><div class="l1"><span class="nm">' + f[0] + '</span><span class="pill ' + (f[2] === 'acc' ? '' : f[2]) + '">' + f[1] + '</span></div><div style="font-size:13.5px;line-height:19px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">' + f[3] + '</div><div class="l2"><span class="mutT">' + f[4] + '</span></div></div></button>'; }).join('') + '</div>';
+    if (tab === 'Tester invites') return top + '<div style="display:flex;align-items:center;gap:8px;margin-top:14px"><span class="count" style="margin:0;flex:1"><b>6 testing</b><span>· 2 pending</span></span><button type="button" class="btn pri" data-sheet="newInvite">' + ic('plus', 16, 2.2) + 'New invite</button></div>' +
+      chips([['All', '', 8], ['Pending', '', 2], ['Signed up', '', 5], ['Expired', '', 1], ['Revoked', '', 0]], 'All') + searchBox('Search name, business, email') +
+      '<div class="list">' + [['Mia Tran', 'Signed up', 'green', 'Brushstroke Co · mia@example.com', 'Sent 2 Nov · access until 2 Feb'], ['Dev Kumar', 'Pending', 'amber', 'Kumar Coatings · dev@example.com', 'Sent 10 Dec · code expires 17 Dec'], ['Ruth Ng', 'Expired', '', 'Ng & Daughters Painting · ruth@example.com', 'Sent 1 Nov · expired 8 Nov']].map(function(r){ return '<div class="row"><div class="rb"><div class="l1"><span class="nm">' + r[0] + '</span><span class="pill ' + r[2] + '">' + r[1] + '</span></div><div class="l2 cut"><span class="t">' + r[3] + '</span></div><div class="l2"><span class="mutT">' + r[4] + '</span></div></div><button type="button" class="more" aria-label="Actions for ' + r[0] + '" data-sheet="inviteActs">' + ic('dots', 18) + '</button></div>'; }).join('') + '</div>' +
+      '<p class="hint" style="margin-top:12px">A code works once, for the email it was sent to. Testers get full Pro until the access date, then the normal rules apply.</p>';
+    return top + '<div class="card"><p class="sub" style="margin:0">' + tab + ' — not in this prototype.</p></div>';
+  }
+
+  /* ---------- pop-ups: full screen on a phone ---------- */
+  var SHEETS = {
+    client: function(){ return ['Choose a client', searchBox('Search clients').replace('margin-top:14px', '') + '<div class="list">' + ['Priya Nair · Fitzroy', 'Tom Becker · Northcote', 'Olivia Grant · Brunswick'].map(function(c){ return '<button type="button" class="row" data-close>' + '<span class="av">' + ini(c) + '</span><div class="rb"><div class="l1"><span class="nm">' + c.split(' · ')[0] + '</span></div><div class="l2"><span>' + c.split(' · ')[1] + '</span></div></div></button>'; }).join('') + '</div><button type="button" class="dash" data-sheet="newClient">' + ic('plus', 16, 2.2) + 'New client</button>', '<button type="button" class="btn" data-close>Cancel</button>']; },
+    newClient: function(){ return ['New client', '<div class="stack mt0">' + field('Name', '') + field('Phone', '', '04…', 'tel') + field('Email', '', '', 'email') + field('Street', '') + field('Suburb', '') + '<div class="two">' + field('State', 'VIC') + field('Postcode', '', '', 'number') + '</div></div>', '<button type="button" class="btn" data-close>Cancel</button><button type="button" class="btn pri" data-close>Save client</button>']; },
+    jobaddr: function(){ return ['Job address', '<div class="stack mt0">' + field('Street', '', 'Start typing the address') + field('Suburb', '') + '<div class="two">' + field('State', 'VIC') + field('Postcode', '', '', 'number') + '</div><p class="hint">Optional. Printed under the client.</p></div>', '<button type="button" class="btn" data-close>Cancel</button><button type="button" class="btn pri" data-close>Save</button>']; },
+    editDetails: function(){ return ['Edit details', '<div class="stack mt0">' + field('Full name', 'Sam Carter') + selF('Role', ['Painter', 'Leading hand', 'Apprentice']) + selF('Employment', ['Full-time', 'Part-time', 'Casual', 'Contractor']) + field('Start date', '2025-02-03', '', 'date') + field('Email', 'sam@example.com', '', 'email') + field('Phone', '0412 345 678', '', 'tel') + field('Date of birth', '1996-03-04', '', 'date') + field('Street address', '8 Union St') + field('Suburb, state, postcode', 'Brunswick VIC 3056') + field('Emergency contact', 'Kate Carter · 0400 111 222') + '</div>', '<button type="button" class="btn" data-close>Cancel</button><button type="button" class="btn pri" data-close>Save</button>']; },
+    product: function(){ return ['Edit product', '<div class="stack mt0">' + selF('Brand', ['Dulux', 'Taubmans', 'Haymes']) + field('Name', 'Wash&Wear Low Sheen') + selF('Category', ['Paints', 'Primers', 'Sealers']) + field('What it’s for', 'Interior walls in living areas and hallways.') + '</div><div class="h2">Sizes</div>' +
+      [['10 L', '10', '229.00', '184.00'], ['4 L', '4', '96.80', '78.40']].map(function(s){ return '<div class="sizeblk"><div class="two">' + field('Size', s[0]) + field('Litres', s[1], '', 'number') + '</div><div class="two">' + field('Retail $', s[2], '', 'number') + field('Your price $', s[3], '', 'number') + '</div><div class="hint">You pay <b class="mono">$' + (s[3] / s[1]).toFixed(2) + ' / L</b> · ' + Math.round((1 - s[3] / s[2]) * 100) + '% under retail</div><button type="button" class="btn ghost" style="align-self:flex-start;color:var(--danger)" data-go="Size removed">Remove this size</button></div>'; }).join('') +
+      '<button type="button" class="dash" data-go="Size added">' + ic('plus', 16, 2.2) + 'Add a size</button>', '<button type="button" class="btn" data-close>Cancel</button><button type="button" class="btn pri" data-close>Save product</button>']; },
+    prodSetup: function(){ return ['Products setup', '<p class="sub" style="margin-top:0">The brands you buy. Tap a logo to change it.</p><div class="list">' + ['Dulux', 'Taubmans', 'Haymes', 'Wattyl', 'Solver'].map(function(b, i){ return '<div class="row" style="align-items:center;padding-right:10px"><button type="button" class="thumb" style="width:44px;height:44px;border:1px dashed var(--border-strong)" aria-label="Change the ' + b + ' logo" data-go="Choose a logo for ' + b + '">' + ic('img', 18) + '</button><div class="rb"><b style="font-weight:600">' + b + '</b></div><button type="button" class="switch" role="switch" aria-label="' + b + '" aria-checked="' + (i < 4) + '" data-sw></button></div>'; }).join('') + '</div>', '<button type="button" class="btn" data-close>Cancel</button><button type="button" class="btn pri" data-close>' + ic('check', 16, 2) + 'Save</button>']; },
+    archiveProduct: function(){ return ['Archive this material?', '<p class="sub" style="margin-top:0">Wash&Wear Low Sheen leaves the list. Quotes that already use it keep it. You can bring it back from the Archive.</p>', '<button type="button" class="btn" data-close>Keep it</button><button type="button" class="btn pri" data-close>Archive</button>']; },
+    delForever: function(){ return ['Delete estimate EST-0027 forever?', '<p class="sub" style="margin-top:0">It cannot be brought back.</p>', '<button type="button" class="btn" data-close>Cancel</button><button type="button" class="btn pri" style="background:var(--danger);border-color:var(--danger)" data-close>Delete forever</button>']; },
+    archSettings: function(){ return ['Archive settings', '<p class="sub" style="margin-top:0">Only for this page. What happens to things after they are archived or deleted.</p><div class="gk">Deleted items</div><div class="card mt0" style="padding:0 14px">' + sw('Remove deleted items for good after 30 days', 'Daily reports and ratings.', true) + '</div><div class="gk">Archived records</div><div class="card mt0"><p class="sub" style="margin:0">As today.</p></div>', '<button type="button" class="btn" data-close>Cancel</button><button type="button" class="btn pri" data-close>' + ic('check', 16, 2) + 'Save</button>']; },
+    issued: function(){ return ['Employment agreement v3', '<p class="sub" style="margin-top:0">Sam Carter</p><div class="tl" style="margin-top:12px">' + [['Sent', '2 Dec, 9:14 am', 1], ['Opened', '2 Dec, 6:40 pm', 1], ['Signed by Sam', '3 Dec, 7:02 am', 1], ['Countersigned', 'Waiting on you', 0], ['Copy emailed', '—', 0]].map(function(s){ return '<div class="' + (s[2] ? 'on' : '') + '"><b style="font-weight:600">' + s[0] + '</b><span>' + s[1] + '</span></div>'; }).join('') + '</div>' +
+      '<div class="gk">Signatures</div><div class="stack mt0"><div><span class="hint">Sam Carter</span><div class="sigbox">Sam Carter</div></div><div><span class="hint">For My Business</span><div class="sigbox" style="font-style:normal;font-size:13px;color:var(--muted)">Not countersigned yet</div></div></div>' +
+      '<div class="two" style="margin-top:16px"><button type="button" class="btn" data-go="Signed PDF">⤓ Signed PDF</button><button type="button" class="btn" data-go="Countersign">✍ Countersign</button><button type="button" class="btn" data-go="Record the end">Record the end</button><button type="button" class="btn" data-go="New version">New version</button></div>', '<button type="button" class="btn pri" data-close>Done</button>']; },
+    issueWiz: function(){ return ['Issue documents', '<div class="steps" style="margin-top:0"><span class="dots"><i class="on"></i><i></i><i></i></span><span>Step <b>1</b> of 3 · Who and what</span></div><div class="gk">Who</div><div class="card mt0" style="padding:0 14px">' + ['Sam Carter', 'Jai Patel', 'Lena Brooks'].map(function(n){ return '<label class="chk" style="width:100%;min-height:48px;border-top:1px solid var(--border)"><input type="checkbox"> ' + n + '</label>'; }).join('').replace('border-top:1px solid var(--border)', '') + '</div>' +
+      '<div class="gk">What</div><div class="card mt0" style="padding:0 14px">' + ['Employment agreement', 'Confidentiality', 'Code of conduct', 'Safety agreement', 'Social media & photo consent'].map(function(n, i){ return '<label class="chk" style="width:100%;min-height:48px;' + (i ? 'border-top:1px solid var(--border)' : '') + '"><input type="checkbox"> ' + n + '</label>'; }).join('') + '</div>', '<button type="button" class="btn" data-close>Cancel</button><button type="button" class="btn pri" data-go="Step 2 · Details">Next</button>']; },
+    video: function(){ return ['Add video', '<div class="stack mt0">' + field('YouTube link', '', 'https://youtu.be/…') + field('Title', '') + '<div class="fr"><span class="fl">Collection</span></div></div>' + chips([['Ladder and height safety'], ['Spraying basics — Graco setup and clean-down'], ['Cutting in like a pro'], ['Customer manners on site']], '').replace('margin:10px', 'margin:4px') + '<div class="stack">' + area('Why watch it (optional)', '') + '</div><div class="card" style="padding:0 14px">' + sw('Required for new starters', '', false) + '</div>', '<button type="button" class="btn" data-close>Cancel</button><button type="button" class="btn pri" data-close>Add to library</button>']; },
+    manageCols: function(){ return ['Collections', '<div class="list mt0">' + ['Ladder and height safety', 'Spraying basics — Graco setup and clean-down', 'Cutting in like a pro', 'Customer manners on site'].map(function(c){ return '<div class="row" style="flex-direction:column;gap:8px;padding-right:14px"><b style="font-weight:600;font-size:14px">' + c + '</b><div class="toggles" style="margin-top:0"><button type="button" class="btn" data-go="Rename">Rename</button><button type="button" class="btn sq" style="width:44px" aria-label="Move up" data-go="Moved up">↑</button><button type="button" class="btn sq" style="width:44px" aria-label="Move down" data-go="Moved down">↓</button><button type="button" class="btn dng" data-go="Delete collection">Delete</button></div></div>'; }).join('') + '</div><button type="button" class="dash" data-go="New collection">' + ic('plus', 16, 2.2) + 'New collection</button>', '<button type="button" class="btn pri" data-close>Done</button>']; },
+    player: function(){ return ['Graco 395 — priming the pump', '<div class="player"><span class="pl">' + ic('play', 26, 2) + '</span></div><h3 style="margin:12px 0 0;font-family:var(--display);font-size:17px">Graco 395 — priming the pump and first spray</h3><p class="hint" style="margin:2px 0 0">Spraying basics — Graco setup and clean-down · #1</p>' +
+      '<div class="btns"><button type="button" class="btn" data-go="Saved to your list">Save to my list</button><button type="button" class="btn" data-go="Opens YouTube">Open on YouTube</button><button type="button" class="btn" data-sheet="video">Edit</button><button type="button" class="btn sq" style="width:44px" aria-label="More" data-go="Move or remove">' + ic('dots', 18) + '</button></div>' +
+      '<p class="sub" style="margin-top:14px">Watch before your first day on the sprayer. Prime with the return hose in a bucket, never into the tin.</p><div class="card" style="padding:0 14px">' + sw('Required for new starters', '', true) + '</div><div class="gk">Watched by 4 of 6</div><div class="toggles" style="margin-top:0">' + ['Sam Carter', 'Lena Brooks', 'Marcus Lee', 'Ben Hall'].map(function(n){ return '<span class="pill" style="font-size:12px;padding:3px 10px">' + n + '</span>'; }).join('') + '</div>', '<button type="button" class="btn pri" data-close>Done</button>']; },
+    rule: function(){ return ['Quote follow-up after 3 days', '<div class="stack mt0">' + field('Name', 'Quote follow-up after 3 days') + selF('Channel', ['Email and SMS', 'Email', 'SMS']) + selF('Email template', ['Quote follow-up', 'Quote sent']) + selF('SMS template', ['Quote follow-up SMS']) + selF('Stop when', ['The client replies or accepts', 'The client accepts']) + '</div><div class="gk">Tell me when…</div><div class="card mt0" style="padding:0 14px">' + sw('It sends', '', false) + sw('The client replies', '', true) + '</div>', '<button type="button" class="btn" data-close>Cancel</button><button type="button" class="btn pri" data-close>Save rule</button>']; },
+    tpl: function(){ return ['Quote follow-up', '<div class="stack mt0">' + field('Subject', 'Following up on your quote {{quote_number}}') + area('Body', 'Hi {{client_first_name}},\n\nJust checking you got the quote for {{job_address}}. Happy to walk through it.\n\n{{signature}}') + '</div><div class="gk">Insert</div><div class="mtags">' + ['client_first_name', 'quote_number', 'job_address', 'quote_link', 'signature'].map(function(t){ return '<button type="button" data-go="Inserted">{{' + t + '}}</button>'; }).join('') + '</div>', '<button type="button" class="btn" data-close>Cancel</button><button type="button" class="btn pri" data-close>Save template</button>']; },
+    fb: function(){ return ['Mia Tran · Broken', '<div class="two">' + [['Type', 'Broken'], ['Page', 'Quote builder'], ['Started', '14 Dec, 9:02 am'], ['Tester', 'Mia Tran']].map(function(k){ return '<div class="kv" style="border:0;padding:4px 0"><span>' + k[0] + '</span>' + k[1] + '</div>'; }).join('') + '</div>' +
+      '<div class="thumb" style="width:100%;height:150px;margin-top:10px;border-radius:12px">' + ic('img', 28) + '</div><div class="note1" style="margin-top:10px"><div class="m">Mia · 9:02 am</div>The Review & send button disappears after I change the client on a quote — I have to reload.</div>' +
+      '<div class="stack">' + area('Reply', '', 'Reply to the tester… they see it in the app and by email') + '<p class="hint" style="margin:-4px 0 0">Sends as Josh · marks the thread Replied</p><button type="button" class="btn pri" data-close>' + ic('send', 15, 2) + 'Send reply</button></div>' +
+      '<div class="gk">Status</div><div class="two" style="margin-top:0"><button type="button" class="btn" data-go="New">New</button><button type="button" class="btn" data-go="Replied">Replied</button><button type="button" class="btn" data-go="Marked fixed">Mark fixed</button><button type="button" class="btn" data-go="Parked">Park for later</button></div>', '<button type="button" class="btn" data-close>Close</button>']; },
+    export: function(){ return ['Export for Claude', '<div class="card mt0" style="padding:0 14px">' + ['New since last export', 'All open (New + Replied)', 'Everything'].map(function(s, i){ return '<label class="chk" style="width:100%;min-height:48px;' + (i ? 'border-top:1px solid var(--border)' : '') + '"><input type="radio" name="sc"' + (i ? '' : ' checked') + '> ' + s + '</label>'; }).join('') + '</div><div class="codebox" style="margin-top:12px;min-height:120px;align-items:flex-start"><span># Feedback — 3 new\n\n## Mia Tran · Broken · Quote builder\nThe Review & send button disappears…</span></div>', '<button type="button" class="btn" data-go="Copied">' + ic('copy', 15) + 'Copy</button><button type="button" class="btn pri" data-go="Downloaded">Download .md</button>']; },
+    inviteActs: function(){ return ['Dev Kumar · Pending', '<div class="list mt0">' + ['Resend with a new code', 'Copy sign-up link', 'Revoke'].map(function(a, i){ return '<button type="button" class="row" style="min-height:52px;align-items:center;' + (i === 2 ? 'color:var(--danger)' : '') + '" data-close><b style="font-weight:600;font-size:14.5px">' + a + '</b></button>'; }).join('') + '</div><p class="hint" style="margin-top:12px">A signed-up tester shows: Open their feedback, Open their account record, Extend access 3 months, End access now.</p>', '<button type="button" class="btn" data-close>Cancel</button>']; },
+    newInvite: function(){ return ['New invite', '<div class="stack mt0">' + field('Name', '') + field('Business', '') + field('Email', '', '', 'email') + selF('Code expires in', ['7 days', '14 days', '30 days']) + selF('Full Pro for', ['3 months', '6 months', '12 months']) + field('Note to yourself', '') + '</div>', '<button type="button" class="btn" data-close>Cancel</button><button type="button" class="btn pri" data-close>Create and email</button>']; },
+    switchPlan: function(){ return ['Switch plan', '<p class="sub" style="margin-top:0">The change, its date and what it costs, as today — one column.</p>', '<button type="button" class="btn" data-close>Not now</button><button type="button" class="btn pri" data-close>Switch</button>']; },
+    cancelPlan: function(){ return ['Cancel your plan', '<p class="sub" style="margin-top:0">What stops and when, as today — one column.</p>', '<button type="button" class="btn" data-close>Keep my plan</button><button type="button" class="btn pri" style="background:var(--danger);border-color:var(--danger)" data-close>Cancel on 1 Jan</button>']; }
+  };
+
+  var ACT = {
+    qkind: function(v){ S.qKind = v; S.qStep = 2; }, qscope: function(v){ S.qScope = v; S.qStep = 3; }, qback: function(){ S.qStep = Math.max(1, S.qStep - 1); S.tdel = -1; },
+    tdel: function(v){ S.tdel = +v; }, tdelyes: function(v){ TPL.splice(+v, 1); S.tdel = -1; toast('Template deleted'); },
+    invform: function(v){ S.invForm = v === '1'; }, kind: function(v){ S.kind = v; },
+    addline: function(){ var l = INV_SAMPLE[S.inv.length % INV_SAMPLE.length]; S.inv.push(l); S.invForm = false; toast('Line added'); },
+    coach: function(v){ S.coach = v === '1'; }, ctype: function(v){ S.ctype = v; }, shift: function(v){ S.shift = v; },
+    cttab: function(v){ S.ctTab = v; S.ctTpl = -1; }, cttpl: function(v){ S.ctTpl = +v; },
+    tvtab: function(v){ S.tvTab = v; }, tvcol: function(v){ S.tvCol = v; },
+    plat: function(v){ if (v === 'Feedback' || v === 'Tester invites') { state.page = v; } else toast('Opens ' + v); },
+    size: function(v){ var p = v.split('|'); S.size[p[0]] = p[1]; }, noop: function(){}
+  };
+  var KEEP_SCROLL = { invform:1, kind:1, addline:1, coach:1, ctype:1, shift:1, tvcol:1, size:1, tdel:1, tdelyes:1, noop:1 };
+
+  var NOTES = {
+    'New quote': { today:['A pop-up up to 720 px wide over an empty page: about 306 px of room inside at 390.', 'Step 2’s three cards sit side by side — about 94 px each at 390, 84 at 360.', 'The step line (1 · Job type › 2 · Scope › 3 · Start from) does not wrap; the ✕ is about 25 px tall.'],
+      phone:['The chooser fills the screen: the title with a 44 px ✕, then “Step 1 of 3”.', 'The cards one per row, full width, at least 76 px tall.', 'Templates as rows; Delete → Yes / No at 40 px.', 'Back at the foot from step 2. “Esc to close” is not shown on a phone.', 'Blank or a template opens the quote builder — that page is its own round, not in this prototype.'] },
+    'New invoice': { today:['“New invoice” makes the invoice and opens the invoice page straight away — so on a phone this is the invoice page, empty.', 'Its top bar does not wrap: ←, number, status, Builder / Client view, ⋯, Review & send — about 550–600 px.', 'Bill to, Job and Invoice details three across (about 80 px each).', 'Charge lines are a 6-column grid that needs 458 px; the add-line form over 420 px.', 'The Job address pop-up is a fixed 480 px.'],
+      phone:['Top bar on two lines: ‹, number and status, ⋯; then Builder | Client view and Review & send.', 'The three cards stacked, each with its Add / Edit button.', 'Each charge a row: what it is and the amount; quantity × rate and GST under it; ⋯ for the rest.', 'Add a line: kind chips in one scrolling row, Description, Qty and Unit side by side, Rate, then Add line. Try it.', 'Totals, the message and Payments full width. Every pop-up full screen — Job address included.', 'The same layout carries the invoice once it has lines and payments (the payments and credit tables become rows the same way).'] },
+    'Crew member': { today:['One column under 1100 px but 48 px sides — 294 px of room at 390, 264 at 360.', '“This week” puts seven bars in about 90 px (about 6 px a bar).', 'Coaching’s four note types four across; Topic and Training video two across.', 'Shifts is a 560 px table that scrolls sideways.', 'Links like Edit and change about 18 px tall; Edit details is a two-column pop-up.', 'Order today when stacked: the person’s card and all its details first, then This week, Coaching, Shifts, Activity.'],
+      phone:['16 px sides. The person’s card: photo, name, role, status, where they are now; Call / Email / Edit as three equal buttons.', 'A jump row under it that scrolls sideways: This week, Coaching, Shifts, Activity, Details, Documents.', 'Order on a phone: the card, Needs attention, This week, Coaching, Shifts, Activity, then the details (Contact, Employment, Documents, Pay rates, Private notes, Remove). Your call — it can stay in today’s order.', 'This week: seven bars across the full width, totals two by two.', 'Coaching types two by two, fields one under another. Shifts as rows (day, job, in–out, hours).', 'Edit details full screen, one column.'] },
+    'Price list': { today:['The Items page. 48 px sides (294 px of room at 390).', 'Scope tiles 118 px each wrap two plus one; the category pills wrap into many rows.', 'The ⋯ on each card is 28 px.', 'The Library’s front page (Estimates › Library) has the same problems — not in this prototype; say if you want it in.'],
+      phone:['16 px sides; the title with Add on its line.', 'Search full width; “Only without a rate” under it.', 'Scope as one three-part switch; categories one row that scrolls sideways.', 'Each item a row: photo, name (two lines), unit and coat rates, price and time on the right, ⋯ 36 px.'] },
+    'Products': { today:['48 px sides; brand tiles 118 px wrap; the brand logo badge shows only on hover — touch cannot reach it.', 'Size chips about 23 px, Edit / Archive about 25 px, the Verified line about 14 px.', 'The product pop-up keeps a seven-column sizes table — inputs about 50 px wide.'],
+      phone:['Title with ⚙ and Add on its line.', 'Brands one row of tiles that scrolls sideways; categories one scrolling row.', 'Size chips 36 px, Edit and Archive 40 px, Verified a 40 px line. Tap a size to see its cost.', 'Logos are changed in Products setup (⚙), where each brand already has its logo button — made 44 px.', 'The product pop-up full screen; each size a block: Size and Litres, Retail and Your price, then “You pay / L · under retail”.'] },
+    'Tasks': { today:['As the Items page: 48 px sides, tiles wrap, pills wrap into many rows, ⋯ 28 px.'], phone:['As the price list. Hazard flags stay amber; their rows say “Stops work — not priced”.'] },
+    'Archive': { today:['Under 1100 px the table is 112 + 160 + 84 px plus gaps — 392 px. On a phone the Item column shrinks to nothing and the table clips the rest: Restore and Delete forever are cut off.', 'The head row is 276 px — past the edge at 360. Buttons 30 px tall.'],
+      phone:['Title with ⚙ on its line; the counts sentence under it.', 'Type tabs one scrolling row; search full width; the 30-day line with Archive settings.', 'Each archived thing a row: type and name, client and amount, when and by whom (days left amber, “Removed tonight” red), then Restore and Delete forever side by side, 40 px.', 'A linked one shows what it is linked to and Delete forever stays off, as today.', 'The confirm and Archive settings full screen.'] },
+    'Contracts': { today:['The title row does not wrap: “Contracts” is squeezed beside “➤ Issue documents” and the sentence wraps in a narrow column.', 'Templates: the editor’s buttons (about 300 px) crush the template name.', 'Issued: status pills about 410 px in one line; the table’s fixed columns leave about 20 px for names.', 'The issued drawer’s footer about 440 px; the Issue wizard’s fields three across.'],
+      phone:['Title with Issue documents on its line; the sentence full width under both.', 'Templates | Issued as one switch.', 'Templates as rows, names in full; tap one to open it on its own page: ‹ Templates, Wording | Preview, Edit, the field chips one scrolling row, the wording.', 'Issued: status chips one row; two filters side by side; search; each document a row (who, which, status, sent and signed) with ⋯.', 'The drawer, the wizard and the confirms full screen: the timeline top to bottom, signatures one under another, buttons two to a row.'] },
+    'Training Videos': { today:['The collections list is fixed at 196 px: each name gets about 140 px and is cut to one line — and on a phone that list sits alone on its row with about 130 px empty beside it.', 'The video list has a 320 px minimum (past the edge at 360); sort pills do not wrap.', 'Under 1240 px the player is a row with a 300 px video and the details squeezed to nothing.', 'A collection’s ⋯ is 20 × 18 px. Crew progress: three tiles in a row; a five-column table about 36–89 px a column.'],
+      phone:['Library | Crew progress as one switch.', 'Collections one row of chips that scrolls sideways — each chip as wide as its full name, with its count. Manage opens them full screen: Rename, ↑, ↓, Delete at 44 px.', 'Search, sort chips, the count, then videos as rows: picture, title (two lines), collection, watched.', 'Tap a video: the player full screen — video full width, buttons wrap under it, description, Required switch, who watched.', 'Crew progress: tiles two by two; one row per crew member.'] },
+    'Messages setup': { today:['32 px sides inside a box that hides what spills over.', 'Back to CRM / Open inbox / Save changes in a row that does not wrap (about 380 px); the jump bar about 620 px — the right end is cut off.', 'Inbox facts four across (about 60 px each); IMAP four fields in a row; the provider fields leave about 30–40 px for the first two.', 'Automation rows leave the rule name about 0 px; the rule editor four across; the Templates list beside the editor (60–90 px left for it).', 'Switches 38 × 22, tag chips about 20 px.'],
+      phone:['16 px sides. Title with Save on its line; Back to CRM and Open inbox under the sentence.', 'The jump bar sticks under the top bar and scrolls sideways.', 'Inbox facts two by two; every field full width, one under another.', 'SMS: switches as rows (46 × 28); the reply address wraps in its box with Copy; Send a test SMS: number, then Send test.', 'Automations: each rule a row — switch, name, channels and “12 sent · 30d”; tap to edit full screen.', 'Templates: Email | SMS, the list, tap one to edit full screen; tag chips 34 px.'] },
+    'AI audit log': { fit:1, today:['Already one column with 16 px sides — it fits a phone.', 'The filter chips are about 28 px tall and the clear button 18 px.', 'It keeps the app’s older colour set, not the office look.'],
+      phone:['Chips 36 px and the clear button 36 px. Nothing else.', 'Drawn here in the office look so it sits with the rest — its colours change only if you say.'] },
+    'Feedback': { today:['Feedback lives in Settings › Platform — and on a phone Settings shows only the old screen until round 8 lands (round 8 puts the real Settings on a phone).', 'The Platform tabs are about 730 px in one line; the table’s columns get about 33–52 px each; the reply hint and Send reply share a row that does not wrap.'],
+      phone:['‹ Settings, the title with JOSH ONLY, the tabs one scrolling row (try Tester invites).', 'Counts with Export for Claude; status chips one row; Every type and Every tester side by side.', 'Each piece of feedback a row: tester and status, two lines of what they said, page · type · when.', 'Tap one: full screen — the facts two by two, the screenshot, the thread, the reply box, Send reply full width, the four status buttons two by two.'] },
+    'Tester invites': { today:['Same Settings › Platform frame (round 8 first).', 'Search fixed at 220 px; the table’s columns about 17–24 px; ⋯ 30 px.', 'The invite pop-up puts six fields two across (about 135–150 px each); Copy code / Copy link about 28–30 px.'],
+      phone:['Counts with New invite; status chips one row; search full width.', 'Each invite a row: name and status; business and email; sent and expires; ⋯ opens its actions full screen as 52 px rows.', 'New invite full screen, one field under another; after creating, Copy code and Copy link 44 px.'] },
+    'Plans': { today:['Plans is the Billing page in Settings — reached on a phone only after round 8.', 'The Your plan card keeps a fixed 72 px on the right and a 220 px status block — past the edge on a phone.', 'The plan cards already stack when narrow; the compare table already scrolls sideways (640 px).'],
+      phone:['Your plan: status lines one under another; buttons wrap; Admins, Employees and Next invoice as tiles.', 'The three plans one under another, each button full width.', 'Compare the plans: the table scrolls sideways inside its own box, the first column held still.', 'Switch and Cancel open full screen.'] },
+    'Payment done': { fit:1, today:['A centred column with 24 px sides — it fits a phone.', 'Not about size: it says “Your 14-day free trial has started”, which no longer matches the plans. Not changed here — say if you want the words fixed.'], phone:['No change for the phone.'] },
+    'Sign in': { fit:1, today:['Not inside the office frame. Under 620 px it is one card up to 380 px wide — it fits a phone.', 'No logo at phone size (the logo lives in the picture panel, which is hidden).', '“Forgot password?” is about 25 px tall.', 'Between 620 and 767 px (a small tablet) the picture panel still shows and the card has about 183 px.'],
+      phone:['The logo and name above the card.', '“Forgot password?” 44 px tall.', 'The picture panel hidden below 768 px instead of 620, so small tablets get the single card too.'] },
+    'Sign up': { fit:1, today:['The same card as Sign in — it fits, except “Your name” and “Mobile” side by side (about 108 px each at 360). No logo.'], phone:['The logo above; Your name and Mobile one under another. Nothing else.'] },
+    'Forgot password': { fit:1, today:['One card, 44 px buttons — it fits. No logo.', 'Not about size: the email the sign-up page passes along is not filled in. Not changed here.'], phone:['The logo above. Nothing else.'] },
+    'Reset password': { fit:1, today:['It fits. No logo.'], phone:['The logo above. Nothing else.'] }
+  };
+
+  var GROUPS = [['Making work', ['New quote', 'New invoice', 'Crew member']], ['Library and records', ['Price list', 'Products', 'Tasks', 'Archive', 'Contracts', 'Training Videos']], ['Setup and Platform', ['Messages setup', 'AI audit log', 'Feedback', 'Tester invites', 'Plans']], ['Signing in and paying', ['Payment done', 'Sign in', 'Sign up', 'Forgot password', 'Reset password']]];
+  var ORDER = []; GROUPS.forEach(function(g){ ORDER = ORDER.concat(g[1]); });
+  var AUTH = { 'Sign in':1, 'Sign up':1, 'Forgot password':1, 'Reset password':1 };
+  var MENU_OF = { 'New quote':'Estimates', 'New invoice':'Invoices', 'Crew member':'Employees', 'Price list':'Estimates', 'Products':'Estimates', 'Tasks':'Estimates', 'Messages setup':'CRM', 'Training Videos':'Training Videos', 'Contracts':'Contracts' };
+  var NAV = [
+    { items:[['Dashboard','grid']] },
+    { title:'Pipeline', items:[['Estimates','doc'],['Invoices','receipt'],['Live Projects','briefcase'],['CRM','people']] },
+    { title:'Operations', items:[['Calendar','cal'],['Daily Reports','today'],['Timesheets','clock'],['Equipment','wrench']] },
+    { title:'HR', items:[['Employees','person'],['Performance','up'],['Contracts','reader'],['Training Videos','video']] }
+  ];
+
+  var state = { page:'New quote', mode:'new' };
+  var screen = $('#screen');
+  var toastT = null;
+  function toast(msg){ var t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(function(){ t.classList.remove('on'); }, 1800); }
+
+  function buildPicker(){
+    $('#pageSel').innerHTML = GROUPS.map(function(g){ return '<optgroup label="' + g[0] + '">' + g[1].map(function(p){ return '<option value="' + p + '">' + p + (NOTES[p] && NOTES[p].fit ? ' · fits' : '') + '</option>'; }).join('') + '</optgroup>'; }).join('');
+  }
+  function render(keep){
+    var sc = $('#scroll'), top = sc.scrollTop;
+    $('#pageSel').value = state.page;
+    $$('#modeSeg button').forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-mode') === state.mode); });
+    var auth = !!AUTH[state.page];
+    if (state.mode === 'notes') {
+      var n = NOTES[state.page] || { today:[], phone:[] };
+      $('.top').style.display = '';
+      $('#page').innerHTML = '<div class="page notes" data-testid="notes"><h2>' + state.page + '</h2>' + (n.fit ? '<span class="pill green fit">Fits a phone today</span>' : '') +
+        '<h3>Today on a phone (read from the code)</h3><ul>' + n.today.map(function(x){ return '<li>' + x + '</li>'; }).join('') + '</ul>' +
+        '<h3>In this prototype</h3><ul>' + n.phone.map(function(x){ return '<li>' + x + '</li>'; }).join('') + '</ul>' +
+        '<button type="button" class="btn pri full" style="margin-top:20px;height:44px" data-mode="new">See it</button></div>';
+      $('.lucy').style.display = 'none';
+    } else {
+      $('.top').style.display = auth ? 'none' : '';
+      $('.lucy').style.display = auth || state.page === 'Payment done' ? 'none' : '';
+      $('#page').innerHTML = auth ? '<div data-testid="page-' + state.page.toLowerCase().replace(/\s+/g, '-') + '">' + PAGES[state.page]() + '</div>' : '<div class="page" data-testid="page-' + state.page.toLowerCase().replace(/\s+/g, '-') + '">' + PAGES[state.page]() + '</div>';
+    }
+    renderMenu();
+    sc.scrollTop = keep ? top : 0;
+  }
+  function renderMenu(){
+    var cur = MENU_OF[state.page] || state.page;
+    $('#menuBody').innerHTML = NAV.map(function(g){
+      return '<div class="mgroup">' + (g.title ? '<div class="gt">' + g.title + '</div>' : '') + g.items.map(function(it){
+        var on = it[0] === cur;
+        return '<button type="button" class="mitem' + (on ? ' on' : '') + '" data-nav="' + it[0] + '"' + (on ? ' aria-current="page"' : '') + '>' + ic(it[1], 20) + '<span>' + it[0] + '</span></button>';
+      }).join('') + '</div>';
+    }).join('');
+  }
+  function openMenu(){ screen.classList.add('menu-open'); $('#burger').setAttribute('aria-expanded', 'true'); setTimeout(function(){ $('#menuClose').focus(); }, 30); }
+  function closeMenu(back){ if (!screen.classList.contains('menu-open')) return; screen.classList.remove('menu-open'); $('#burger').setAttribute('aria-expanded', 'false'); if (back !== false) $('#burger').focus(); }
+  function openSheet(k){ var s = SHEETS[k] && SHEETS[k](); if (!s) { toast('Opens ' + k); return; } var el = $('#sheet');
+    el.innerHTML = '<div class="shd"><b>' + s[0] + '</b><button type="button" class="iconbtn bare" aria-label="Close" data-close>' + ic('x', 20, 2) + '</button></div><div class="shb">' + s[1] + '</div>' + (s[2] ? '<div class="shf">' + s[2] + '</div>' : '');
+    el.classList.add('on'); el.setAttribute('aria-label', s[0]); }
+  function closeSheet(){ $('#sheet').classList.remove('on'); $('#sheet').innerHTML = ''; }
+
+  $('#burger').innerHTML = ic('menu', 22, 2);
+  $('#menuClose').innerHTML = ic('close', 22, 2);
+  $('#menuIcons').innerHTML = '<button type="button" aria-label="Settings" data-go="Settings">' + ic('cog', 20) + '</button><button type="button" aria-label="Help" data-go="Help">' + ic('help', 20) + '</button>';
+  $('#whoMore').innerHTML = ic('dots', 18);
+  buildPicker(); render();
+
+  $('#pageSel').addEventListener('change', function(e){ state.page = e.target.value; closeSheet(); closeMenu(false); render(); });
+  document.addEventListener('click', function(e){
+    var t = e.target, el;
+    if (t.closest('#pageSel')) return;
+    if ((el = t.closest('[data-close]'))) { closeSheet(); if (el.getAttribute('data-go')) toast(el.getAttribute('data-go')); return; }
+    if ((el = t.closest('[data-sheet]'))) { e.stopPropagation(); openSheet(el.getAttribute('data-sheet')); return; }
+    if ((el = t.closest('[data-act]'))) { var a = el.getAttribute('data-act'); if (ACT[a]) { ACT[a](el.getAttribute('data-v')); render(!!KEEP_SCROLL[a]); } return; }
+    if ((el = t.closest('[data-sw]'))) { el.setAttribute('aria-checked', el.getAttribute('aria-checked') === 'true' ? 'false' : 'true'); return; }
+    if ((el = t.closest('[data-page]'))) { state.page = el.getAttribute('data-page'); closeSheet(); render(); return; }
+    if ((el = t.closest('[data-mode]'))) { state.mode = el.getAttribute('data-mode'); closeMenu(false); closeSheet(); render(); return; }
+    if (t.closest('#burger')) { openMenu(); return; }
+    if (t.closest('#menuClose') || t.closest('#scrim')) { closeMenu(); return; }
+    if ((el = t.closest('[data-nav]'))) { var nm = el.getAttribute('data-nav'); closeMenu(false); if (ORDER.indexOf(nm) >= 0) { state.page = nm; render(); } else toast('Opens ' + nm); return; }
+    if ((el = t.closest('[data-tab]'))) { $$('[data-tab]', el.parentNode).forEach(function(b){ b.classList.toggle('on', b === el); }); return; }
+    if ((el = t.closest('[data-tile]'))) { $$('[data-tile]', el.parentNode).forEach(function(b){ b.classList.toggle('on', b === el); }); return; }
+    if ((el = t.closest('[data-tog]'))) { el.setAttribute('aria-pressed', el.getAttribute('aria-pressed') === 'true' ? 'false' : 'true'); return; }
+    if ((el = t.closest('[data-per]'))) { $$('[data-per]', el.parentNode).forEach(function(b){ b.classList.toggle('on', b === el); }); return; }
+    if ((el = t.closest('[data-go]'))) { e.stopPropagation(); toast(/^(Saved|Copied|Refreshed|Restored|Line added|Inserted|Moved|Size|Stamped|Test|Reset|Password|Downloaded|Marked|Parked|New$|Replied$)/.test(el.getAttribute('data-go')) ? el.getAttribute('data-go') : 'Opens ' + el.getAttribute('data-go')); return; }
+  }, true);
+  document.addEventListener('keydown', function(e){
+    if (e.key === 'Escape') { if ($('#sheet').classList.contains('on')) { closeSheet(); return; } closeMenu(); return; }
+    if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('[role="button"]')) { e.preventDefault(); e.target.click(); }
+  });
+})();
+</script>
+</body>
+</html>

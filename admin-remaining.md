@@ -1314,6 +1314,15 @@ Read at `b35fd49` (nothing run on his account):
 - **Gap 4 — the job's Files card saves elsewhere:** PDFs / images / Word files added on the job's (or quote's) Files card go to `Paint Trade HQ › Jobs › <job name>` (`services/attachments.py:63`, `routes/attachments.py:50`) — a second folder, not inside the job's folder.
 - Not checked on the live app from here. Nothing built; his word decides whether any gap is taken up.
 
+### 14 Dec 00:05 UTC — Josh listed the pages never seen on a phone and Contracts / Training videos ("we need to protyp these") — prototype `more-pages-phone.html`
+
+- **Nineteen pages**, read from the code at `b35fd49`: New quote (the type chooser pop-up — picking opens the quote builder, which is its own round), New invoice (opens the invoice page straight away, so this is the empty invoice page), a crew member's page (`employee-detail.tsx`), the price list (Library › Items), Products, Tasks, Archive, Contracts, Training videos, Messages setup (`crm/setup`), AI audit log, Feedback and Tester invites (Settings › Platform), Plans (Settings › Billing), Payment done (`billing-success`), Sign in, Sign up, Forgot password, Reset password.
+- **Already fit a phone** (small touches only): AI audit log (chips and the clear button bigger), Payment done (no change; its "14-day free trial" words are out of date — flagged, not changed), Sign in / Sign up / Forgot / Reset (logo above the card; Sign up's name and mobile one under another; "Forgot password?" 44 px; picture panel hidden below 768 instead of 620).
+- **Worst today:** Archive (on a phone the table clips Restore and Delete forever off entirely), Messages setup (`overflow: clip` hides the right end of the head buttons and the jump bar; several rows leave fields 0–40 px), Contracts (title row does not wrap; issued table names about 20 px), Training videos (collections rail fixed 196 px, names cut; player squeezed), the invoice page (top bar and line grid need 450–600 px; Job address pop-up fixed 480 px).
+- **Depends on round 8:** Feedback, Tester invites and Plans live in Settings, which on a phone shows only the old screen until round 8 lands.
+- **Three choices put to Josh:** the crew member page's order on a phone (proposed: card, Needs attention, This week, Coaching, Shifts, Activity, then the details — today's stacked order puts the details first); the AI audit log's older colours (drawn in the office look, changed only on his word); the Library's front page (same problems, not in the prototype — his word adds it).
+- Prototype checked at 390 × 844 and 360 × 640 (every page, every pop-up, the notes view, the interactions) and in the locked-down viewer: nothing past the edge, nothing cut off, no errors. No round message yet — waits for his look.
+
 ## On hold by your call (specs exist)
 
 - **Round 77 — Dashboard home diet** (`dashboard-diet-notes.md`): superseded — Rounds 85 and 86 took the dashboard's server time on production from 10,094 ms to 270 ms (25 Oct).
