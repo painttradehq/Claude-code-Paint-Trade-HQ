@@ -1186,6 +1186,17 @@ None is already fixed. Each was read in the code; B-118 was also run on the conn
 - **Checked here in a browser:** 390 × 844 and 360 × 640 — nothing past the edge, no clipped number, no console error; the menu opens and closes three ways; weather pick, ticks, both layouts, View all, pins; and inside a locked-down frame (scripts only) on a wide screen. Sample data is made up.
 - **Not decided, not sent:** whether the burger menu is for the Dashboard only or for every office page on a phone (it lives in the shell, so one build gives it to all). Waits for Josh's look and his "send".
 
+### 13 Dec 06:06 UTC — Josh: "first send the round 4 and build tiles, and burger menu on every page" — round 4 was already sent and built; round 5 SENT
+
+- **Round 4:** nothing to send again — it went on 12 Dec 02:49 UTC and Emergent finished it at 03:00 UTC (`b1c9db3`). GitHub `main` is still `c48ffb0`, so it has not been saved to GitHub yet. Told him.
+- **His two answers:** Tiles; the burger menu on every office page.
+- **SENT 13 Dec 06:06 UTC — the Emergent part of `round-5-office-on-a-phone-message.md`.** Emergent was idle; queued and accepted. Front end only, two parts: (1) under the shell's breakpoint every office page gets a 56 px top bar with the brand and a burger; the menu opens on the right and is the office menu itself (`Sidebar`, full form — one list, same pills, badge, access, Account / Sign out), closed by X, a tap outside, Esc, or picking an item; nothing changes at 768 px and wider; (2) the Dashboard at phone size — 16 px padding, the weather pill under the date, six tiles two across (label, number, the status line or the helper line), then Today briefing, Recent Activity, the map at 260 px with a tap-a-pin row and "Open job".
+- **One difference from the prototype, on purpose:** the menu's foot is the sidebar's own person row (Account / Sign out) rather than a separate Sign out button — one list, the same as on a computer. Told him.
+- **Not in the round, said to him:** the other office pages get the menu but are not re-laid for a phone; Emergent is to report any page where two bars stack or the bar hides something.
+- **What's new:** one Draft card, "The office on your phone".
+- **Seen in Emergent's own thread, not acted on:** Josh asked it about moving the app from `painttradehq.co` to `app.painttradehq.com`; it answered and changed nothing. Its warning stands for him: only one domain can be linked, so quote, invoice and variation links already sent to clients would stop opening.
+- **Still with Josh:** Save to GitHub then "check" (round 4, and round 5 when built); Publish (rounds 1–3b are on GitHub, not on the live app); the stage invoice wording; the PDF link of a Draft quote; the second test run; the phone check of an extra's tick; the bookkeeper question; the live Updates page.
+
 ## On hold by your call (specs exist)
 
 - **Round 77 — Dashboard home diet** (`dashboard-diet-notes.md`): superseded — Rounds 85 and 86 took the dashboard's server time on production from 10,094 ms to 270 ms (25 Oct).
