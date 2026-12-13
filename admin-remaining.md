@@ -1212,6 +1212,18 @@ None is already fixed. Each was read in the code; B-118 was also run on the conn
 - **GitHub `main` is still `c48ffb0`** — rounds 4 and 5 are not saved yet. No check-in pending.
 - **Waits for Josh:** Save to GitHub then "check" (rounds 4 and 5); Publish; his word on the three phone leftovers (two bars, header buttons, the suburb cut at 360).
 
+### 13 Dec 08:28 UTC — Josh: "saved to git, check" — rounds 4 and 5 read against their briefs: both match
+
+- **GitHub `main` = `b35fd49`** — round 4 (`b1c9db3`, report `ebd152d`) and round 5 (`f9d7524`, `e7d23e6`, `8b3c585`, two checkpoints, report `b35fd49`). Eleven files under `backend/` and `frontend/`; **none under `app/employee/*` or `components/crew/*`**; round 5 touches no server file.
+- **Round 4 (B-151) — matches.** `routes/estimate_send.py`: `_updating` is now true for any quote in Draft, and the client's page, Accept and Decline already ask it — three places, nothing else calls it. `app/admin/estimates.tsx`: Copy link on a Draft gives the existing "Send the estimate first…" message. One new test file (4 tests). The PDF and attachment links are untouched, as briefed.
+- **Round 5, Part 1 (burger menu) — matches.** `AdminShell.tsx`: under the breakpoint a 56 px bar (brand mark, name, business, a 44 px burger) above the page; the menu is the same `Sidebar` with a `drawer` flag in a right-hand panel (86% up to 320 px, scrim, 220 ms, none with reduced motion), closed by the X, the dimmed page, Esc, a route change, and when the window widens. All hooks sit above the phone return. At desktop width the only differences in `Sidebar.tsx` are behind the `drawer` flag.
+- **Round 5, Part 2 (Dashboard) — matches.** The six cards are now one list drawn as `StatCard`s on a computer (each card's label, helper, note, status, colour, progress and link compared with the old code — the same) and as `PhoneTile`s under the breakpoint (label, number, the status line or the helper line). Phone order: tiles, Today briefing, Recent Activity, map. Weather pill full width, its list as wide as the pill; tick 22 px in a 36 px touch area; map 260 px with the tap-a-pin row and "Open job"; at desktop width a pin still opens the job.
+- **Seen in Emergent's pictures (390 wide):** the bar and tiles as the prototype; the menu opens on the right with the current page highlighted. **Two small differences from the prototype, both the desktop menu's own form:** Settings and Help are two icons at the foot of the menu, not named rows; the person's row opens Account / Sign out.
+- **Its report:** crossing 768 both ways on the Dashboard, Settings and the quote builder, menu open and closed — never blank; the 360-wide areas list fits (the row that measured 369 px was before the list was given the pill's width). Tile taps tried at 390 only.
+- **Not runnable here:** the screens themselves — the on-screen readings are Emergent's testing agent's.
+- **Left for Josh's word:** the other office pages on a phone (their own header under the new bar on six pages; header buttons past the edge on six pages; all keep 48 px side padding); the suburb cut on the weather pill at 360; no highlighted menu row on an open invoice or job page (same on a computer).
+- **Still with Josh:** Publish (rounds 1–5 are on GitHub, not on the live app); the stage invoice wording; the PDF link of a Draft quote; the second test run; the phone check of an extra's tick; the bookkeeper question; the live Updates page.
+
 ## On hold by your call (specs exist)
 
 - **Round 77 — Dashboard home diet** (`dashboard-diet-notes.md`): superseded — Rounds 85 and 86 took the dashboard's server time on production from 10,094 ms to 270 ms (25 Oct).
