@@ -29,7 +29,7 @@ Pick one way to deploy (both give the same site):
 **A. Workers Builds, deploys on every push (Josh's choice, 13 Dec 2026).**
 
 1. Cloudflare dashboard → **Workers & Pages → Create application → Continue with GitHub** (import a repository). Let Cloudflare's GitHub app see the `painttradehq` account (only the repo `Claude-code-Paint-Trade-HQ` is enough) and pick that repo.
-2. **Project name `pthq-website`** (it must match `name` in `website/wrangler.toml`). Build command `npm run build`. Deploy command `npx wrangler deploy`.
+2. **Project name:** Cloudflare filled in `claude-code-paint-trade-hq` from the repo name on 13 Dec, and `name` in `website/wrangler.toml` was changed to match (a build fails if they differ). Build command `npm run build`. Deploy command `npx wrangler deploy`.
 3. **Advanced settings → Path: `website`.** No build variables are needed: the Node version comes from `website/.node-version` (22.23.5; Wrangler needs 22.19 or later), and the live settings (painttradehq.com as the address, chat off, samples hidden, Log in in the same tab, Start free trial to the site's form) are in `website/.env.production`. A build variable with the same name overrides a line there. Every build also runs the form and Worker tests (`postbuild`) and stops before deploying if one fails.
 4. **Deploy.** The first build runs on the repo's default branch, `main`, which does not hold the website yet, so it fails. That is expected.
 5. The new Worker → **Settings → Build → Branch control**: set the production branch to `claude/sleepy-meitner-rg5ugj` (or `main` once the website is merged there), and turn off builds for non-production branches (preview links are off too: `preview_urls = false`, and a preview would not get the form's secrets or limits anyway) (Josh's other Claude chats push to other branches of the same repo many times a day). **Build watch paths**: include `website/*`. Then start a build again (Deployments → the failed build → Retry, or push any change).
@@ -39,7 +39,7 @@ Pick one way to deploy (both give the same site):
 
 ## 2. Secrets (10 min)
 
-On the Worker: dashboard → **Workers & Pages → pthq-website → Settings → Variables and secrets** (or `npx wrangler secret put NAME`). Add these, and any other runtime value such as `APP_LEADS_URL` or `CHAT_MODEL`, as **secrets** (encrypted), never as plain text:
+On the Worker: dashboard → **Workers & Pages → claude-code-paint-trade-hq → Settings → Variables and secrets** (or `npx wrangler secret put NAME`). Add these, and any other runtime value such as `APP_LEADS_URL` or `CHAT_MODEL`, as **secrets** (encrypted), never as plain text:
 
 | Name | Value | Where it comes from |
 |---|---|---|

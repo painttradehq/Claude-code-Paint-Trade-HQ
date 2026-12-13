@@ -1,7 +1,7 @@
 # Cloudflare Workers config for the Paint Trade HQ marketing site (13 Dec 2026; it was a Cloudflare Pages config).
 #
 # Build:  npm run build          → ./dist (the pages, pictures and clips)
-# Deploy: npx wrangler deploy    → the Worker "pthq-website" with ./dist as its static assets
+# Deploy: npx wrangler deploy    → the Worker "claude-code-paint-trade-hq" with ./dist as its static assets
 #         (or Workers Builds: connect the GitHub repo in the dashboard, root directory "website",
 #          build command "npm run build", deploy command "npx wrangler deploy"; see README → Deploy)
 #
@@ -10,7 +10,8 @@
 # secrets: npx wrangler secret put NAME, or the dashboard → the Worker → Settings → Variables and secrets.
 # Josh's Cloudflare account (software@joshsano.com.au); pinned so a token that reaches several accounts deploys here.
 account_id = "51260ed4ed1fee3fe5569c23a28ab487"
-name = "pthq-website"
+# The Worker's name, as Cloudflare created it from the repo (13 Dec 2026); a build fails if this differs.
+name = "claude-code-paint-trade-hq"
 main = "worker/index.js"
 compatibility_date = "2026-12-01"
 compatibility_flags = ["nodejs_compat"]
