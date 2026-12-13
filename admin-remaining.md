@@ -1314,7 +1314,7 @@ Read at `b35fd49` (nothing run on his account):
 - **Gap 4 — the job's Files card saves elsewhere:** PDFs / images / Word files added on the job's (or quote's) Files card go to `Paint Trade HQ › Jobs › <job name>` (`services/attachments.py:63`, `routes/attachments.py:50`) — a second folder, not inside the job's folder.
 - Not checked on the live app from here. Nothing built; his word decides whether any gap is taken up.
 
-### 14 Dec 00:05 UTC — Josh listed the pages never seen on a phone and Contracts / Training videos ("we need to protyp these") — prototype `more-pages-phone.html`
+### 13 Dec 23:55 UTC — Josh listed the pages never seen on a phone and Contracts / Training videos ("we need to protyp these") — prototype `more-pages-phone.html`
 
 - **Nineteen pages**, read from the code at `b35fd49`: New quote (the type chooser pop-up — picking opens the quote builder, which is its own round), New invoice (opens the invoice page straight away, so this is the empty invoice page), a crew member's page (`employee-detail.tsx`), the price list (Library › Items), Products, Tasks, Archive, Contracts, Training videos, Messages setup (`crm/setup`), AI audit log, Feedback and Tester invites (Settings › Platform), Plans (Settings › Billing), Payment done (`billing-success`), Sign in, Sign up, Forgot password, Reset password.
 - **Already fit a phone** (small touches only): AI audit log (chips and the clear button bigger), Payment done (no change; its "14-day free trial" words are out of date — flagged, not changed), Sign in / Sign up / Forgot / Reset (logo above the card; Sign up's name and mobile one under another; "Forgot password?" 44 px; picture panel hidden below 768 instead of 620).
