@@ -1268,6 +1268,13 @@ From the code at `b35fd49` and Emergent's round-5 pictures at 390 (top of each p
 - **Help:** the guide cards run past the right edge (words cut). Help is kept for Adam — not ours to change without Josh's word.
 - Nothing sent. Told Josh; suggested: show the real Settings, Calendar and Employees pages on a phone (laid out for it) in place of the old screens, prototype first; the old AI chat page to go to Lucy on a phone as on a computer.
 
+### 13 Dec 10:12 UTC — Josh: "yes make the prototype" — Settings, Calendar and Employees on a phone; round 8 drafted, NOT sent
+
+- **Prototype: `settings-calendar-employees-phone.html`** — Settings: a grouped list of the real settings pages (as the rail groups them) → a page full width with "‹ Settings", rows with the label above the field, Save at the foot; Calendar: the real calendar — title, Today ← →, Month / Week / Day, search, Show / Needs attention / gear; Month as a compact grid with category dots and the chosen day's list under it; Week and Day as lists; Employees: the real wall with "Needs a look" first, segments scrolling, cards full width, This week. Today flip shows the old phone screens. Checked in a browser at 390 and 360 — nothing past the edge or cut, no console error; works in a locked-down frame.
+- **Draft: `round-8-settings-calendar-employees-phone-message.md`** — four parts (Settings, Calendar, Employees, the old AI chat page → Lucy on a phone as on a computer); nothing at 768 and wider changes; `?filter=` on Employees left as it is (nothing links there now).
+- **Found while checking, for Josh:** the old phone calendar marks national public holidays (`components/Calendar.tsx`, `getAustralianHolidays`); the computer calendar has none, so the real calendar on a phone will not show them. Not carried over — his call.
+- **Found:** the old phone Settings' "Briefing Details" writes an older setting; the Today briefing's time is in Lucy's setup. Nothing current is lost by removing it.
+
 ## On hold by your call (specs exist)
 
 - **Round 77 — Dashboard home diet** (`dashboard-diet-notes.md`): superseded — Rounds 85 and 86 took the dashboard's server time on production from 10,094 ms to 270 ms (25 Oct).
