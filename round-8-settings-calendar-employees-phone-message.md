@@ -1,4 +1,4 @@
-# Round 8 — Settings, Calendar and Employees on a phone: the real pages in place of the old phone screens — DRAFT, not sent
+# Round 8 — Settings, Calendar and Employees on a phone: the real pages in place of the old phone screens — SENT 14 Dec 00:09 UTC (Josh: "send round 8")
 
 Josh, 13 Dec: "can you check the other pages that already has been done", then "yes make the prototype". Prototype: `settings-calendar-employees-phone.html` (Settings list → a page → back; Calendar Month / Week / Day with a day's list under the month; Employees; a Today flip with Emergent's round-5 pictures of the old phone screens). Goes after rounds 6 and 7, on Josh's "send".
 

@@ -1334,6 +1334,18 @@ Every parking-lot bullet (and each bug inside the bug-list bullets) checked agai
 - **Dropped by his word (29 Nov / 7 Dec):** connect your own AI, duplicate a quote (one exists anyway, `Builder.tsx:102-105`), B-066, pay by card / "I've paid" (came back as Stripe), B-057 (now the Lucy price-list item), B-087.
 - **Josh's answers, 14 Dec 00:05 UTC:** invoice Done → Invoices list — **yes**, added as Part 4 of the photo round; the Help page's "quote polishing" line — not chosen (left for Adam); photo tags — **"Keep stage deciding"** (no change; the 10 Dec idea closed).
 
+### 14 Dec 00:09 UTC — round 7 BUILT at Emergent; Josh: "send round 8" — round 8 SENT
+
+- **Round 7 (Estimates and Live Projects on a phone) finished** before 00:07 UTC: commits `e029ae0c` Estimates (with shared `components/phone/phoneRN.tsx`), `d10e5315` Live Projects (head, tiles, the chart drawn at the card's width), `a5503bf3` report, pictures, scripts. TypeScript 0 errors; the testing agent found no UI bug at 390 and 360. At 768 / 1024 / 1440 the before / after differ only in time words ("just now" / "44m ago") — except a 22 × 2 px strip on the sidebar avatar (Live Projects List at 1024 and 768) that went away when it photographed the old code again; cause not found.
+- **Its answer to the round-6 question:** Invoices 1440 / 1024 and CRM 1440 / 1024 / 768 — every difference was a time word. Invoices 768 had the same 22 × 2 px avatar strip, left out of round 6's report. `AttentionTab`, CRM `Tile` and the `TeamTab` wording all sit behind the phone test.
+- **Its notes:** the chart had no bars on the TS_ business ($0 income) — only guide lines and months; "Live Projects" fits at 360 with 4 px to spare (under 380 the "From an estimate" button's sides shrink); two desktop paths changed with no visual change (the invoice line from a shared function; a test name on the chart); the pager sits under the list card (the prototype drew it inside); "Done …" green in the phone List; after Mark done the toast is partly under the Lucy button, as before.
+- **Pop-ups at 360 (report only):** quick view, Quote setup and the From-an-estimate picker fit; **the New estimate chooser's Commercial card runs to the dialog's edge** (the round-9 prototype `more-pages-phone.html` stacks them); **Quote setup's "Pricing & payment" tab label wraps onto three lines.**
+- Draft card "The office on your phone" now ends "Estimates and Live Projects fit a phone screen too." Still Draft. TS_ rows removed; dry-run server stopped.
+- **Its "next action items"** (not ours unless Josh says): stack the chooser cards; a chart check with a business that has income; swipe between board columns.
+- **GitHub `main` read at 00:09 UTC** — see the line below; rounds 6 and 7 need Josh's Save to GitHub.
+- **SENT 14 Dec 00:09 UTC — round 8** (`round-8-settings-calendar-employees-phone-message.md`) on Josh's "send round 8", exactly as written; queued and accepted. Emergent already holds the prototype (it said `settings-calendar-employees-phone.html` is saved).
+- **Check-in moved** (`trig_01WYEKPdvkt6gbwAUsRLRg7R`, 00:55 UTC): round 8 built → send the photo round (`photo-upload-multiple-message.md`) as the file stands, unless its first line says HOLD.
+
 ## On hold by your call (specs exist)
 
 - **Round 77 — Dashboard home diet** (`dashboard-diet-notes.md`): superseded — Rounds 85 and 86 took the dashboard's server time on production from 10,094 ms to 270 ms (25 Oct).
