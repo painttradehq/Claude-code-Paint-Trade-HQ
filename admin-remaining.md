@@ -1342,7 +1342,7 @@ Every parking-lot bullet (and each bug inside the bug-list bullets) checked agai
 - **Pop-ups at 360 (report only):** quick view, Quote setup and the From-an-estimate picker fit; **the New estimate chooser's Commercial card runs to the dialog's edge** (the round-9 prototype `more-pages-phone.html` stacks them); **Quote setup's "Pricing & payment" tab label wraps onto three lines.**
 - Draft card "The office on your phone" now ends "Estimates and Live Projects fit a phone screen too." Still Draft. TS_ rows removed; dry-run server stopped.
 - **Its "next action items"** (not ours unless Josh says): stack the chooser cards; a chart check with a business that has income; swipe between board columns.
-- **GitHub `main` read at 00:09 UTC** — see the line below; rounds 6 and 7 need Josh's Save to GitHub.
+- **GitHub `main` read at 00:09 UTC: still `b35fd49` (round 5).** Rounds 6 and 7 are not on GitHub — they need Josh's Save to GitHub.
 - **SENT 14 Dec 00:09 UTC — round 8** (`round-8-settings-calendar-employees-phone-message.md`) on Josh's "send round 8", exactly as written; queued and accepted. Emergent already holds the prototype (it said `settings-calendar-employees-phone.html` is saved).
 - **Check-in moved** (`trig_01WYEKPdvkt6gbwAUsRLRg7R`, 00:55 UTC): round 8 built → send the photo round (`photo-upload-multiple-message.md`) as the file stands, unless its first line says HOLD.
 
