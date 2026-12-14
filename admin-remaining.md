@@ -1332,6 +1332,7 @@ Every parking-lot bullet (and each bug inside the bug-list bullets) checked agai
 - **Crew chat's:** the wrong screen for a second on opening (fix on `claude/crew-first-paint`, merged nowhere), "The work" on the crew job page, B-078, B-085c, B-089c, B-048 (who may backdate a daily report).
 - **Already built — the notes were behind:** Done after sending a quote → Estimates list (`Builder.tsx:174`); Lucy does the work, rounds L1–L5 (app `memory/reports/lucy-l1…l5-report.md`, 26–27 Nov); Terms in the builder; any Library item on any quote; reset to draft; variation approval on a phone; approved variations inside the accepted quote; B-129 – B-132; B-090 / B-080 / B-082; a job starts on its start date; crew add photos by stage (Round 100).
 - **Dropped by his word (29 Nov / 7 Dec):** connect your own AI, duplicate a quote (one exists anyway, `Builder.tsx:102-105`), B-066, pay by card / "I've paid" (came back as Stripe), B-057 (now the Lucy price-list item), B-087.
+- **Josh's answers, 14 Dec 00:05 UTC:** invoice Done → Invoices list — **yes**, added as Part 4 of the photo round; the Help page's "quote polishing" line — not chosen (left for Adam); photo tags — **"Keep stage deciding"** (no change; the 10 Dec idea closed).
 
 ## On hold by your call (specs exist)
 
