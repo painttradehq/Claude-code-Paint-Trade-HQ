@@ -1362,6 +1362,12 @@ Every parking-lot bullet (and each bug inside the bug-list bullets) checked agai
 - **What was off in round 8 (read from its work, 00:12–00:15 UTC):** its own before / after showed **desktop differences on Settings › Account at 1440 and 1024** (the brief: not one pixel at 768 and wider), and it was comparing Calendar Week and Employees at 1440 too; the phone layout for Settings and Employees was going in as a **growing block of `!important` CSS keyed on `data-testid`** in `SettingsShell.tsx` and `EmployeesWall.tsx` (`.set-phone [data-testid^="set-page-"]…`, `crew-video-card`, `alerts-card`, `set-savebar` with `padding-right:78px`), including **`:has()`** (ignored before iOS 15.4); it **stashed work in progress** to take its "before" pictures, then popped it. It kept the dry-run check on every run.
 - **SENT 00:41 UTC — `round-8-note-message.md`:** undo any real desktop change and explain each difference; build the phone layout into the components as rounds 6–7 did (list any CSS that must stay, with why); no `:has()`; no stash (use a separate checkout); one report line per point. Queued and accepted while round 8 was in its testing step.
 - **Check-in rewritten** (`trig_01WYEKPdvkt6gbwAUsRLRg7R`, 00:55 UTC): round 8 counts as finished only when the job has stopped and the report answers the note's five points; the photo round is not sent if a desktop change was left in.
+- **00:55 UTC check-in:** round 8 still running — it read the note at 00:45 and is moving the phone layout into the components (`useSettingsPhone` in the Settings pages; Calendar's injected style removed) and comparing the computer view against a separate checkout (`git worktree` at `8a028a83`, served on 3011). Check-in re-armed for 01:26 UTC.
+
+### 14 Dec ~01:05 UTC — Josh: "i have added a parking lot into emeregnt directly by mistake which i wanted to added in here"
+
+- His message was still in Emergent's queue (not in its conversation yet), so its words are not readable from here. **On his "Send the stop line", sent:** the parking-lot message was meant for the admin chat — do not act on it (no code, no notes, no PRD or `PARKING_LOT.md` change); finish round 8 and the note. Queued and accepted.
+- **Waiting on Josh:** the item's words, to record it here in the parking lot.
 
 ## On hold by your call (specs exist)
 
