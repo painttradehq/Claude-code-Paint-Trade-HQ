@@ -1,4 +1,4 @@
-# Photos — add up to 10 at once; and thirteen small fixes from the parking lots — DRAFT, not sent (goes after round 8 is built)
+# Photos — add up to 10 at once; and thirteen small fixes from the parking lots — SENT 14 Dec 02:30 UTC (round 8 built; Josh's send: "ok send this one after this round", "send out with the multiplephoto selection thing", "check and send the next work")
 
 Josh, 13 Dec: "parking lot: fixing the photo upload, i just relaise while uploading photo you can only upload one at the time, we need to be able to upload multipule maybe6 at the times or 10 i go with your recommodation for that", then **"ok send this one after this round"**. Order: round 7 (running) → round 8 → this one, one at a time. His "send" is given; it goes when round 8 is built.
 
