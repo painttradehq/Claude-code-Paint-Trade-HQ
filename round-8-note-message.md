@@ -1,4 +1,4 @@
-# Note on round 8 — while it is running — SENT on Josh's "yes" (14 Dec)
+# Note on round 8 — while it is running — SENT 14 Dec 00:41 UTC on Josh's "yes"; queued and accepted (round 8 was in its testing step)
 
 Josh, 14 Dec: "check emeregnt i think it making some wiered stuff" → read its recent work (00:12 UTC on): desktop before / after differences on Settings › Account (1440, 1024) and comparisons of Calendar Week and Employees at 1440; the phone layout for Settings and Employees done as a growing block of `!important` CSS keyed on `data-testid` (`SettingsShell.tsx`, `EmployeesWall.tsx`), including `:has()`; work in progress stashed to take the "before" pictures. Told Josh; he said "yes" to sending this note.
 
