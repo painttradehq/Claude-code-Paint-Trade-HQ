@@ -2,7 +2,7 @@
 
 Josh, 13 Dec: "parking lot: fixing the photo upload, i just relaise while uploading photo you can only upload one at the time, we need to be able to upload multipule maybe6 at the times or 10 i go with your recommodation for that", then **"ok send this one after this round"**. Order: round 7 (running) → round 8 → this one, one at a time. His "send" is given; it goes when round 8 is built.
 
-Josh, 13 Dec, later: **"can you also put all the other small itesm in the parking lots into one and send out with the multiplephoto selection thing please."** The parking lot was sorted against the code at `b35fd49` (notes, 13 Dec). Only one other item is small, clear and still open on the office side: **product search ignores the apostrophe** (Josh, 8 Dec: "check if we have the porters product list in the app as I can't find it" — the rows are there as "Porter's Paints"; typing "porters" finds nothing). It is Part 3. Josh was asked about three more (14 Dec 00:05 UTC) and answered: **"Invoice Done → Invoices list" — yes** (Part 4); the Help page's "quote polishing" line — not chosen (the Help page is Adam's); choosing Before / Process / After when adding photos — **"Keep stage deciding"** (no change). The rest are big, the crew chat's, already built, or dropped.
+Josh, 13 Dec, later: **"can you also put all the other small itesm in the parking lots into one and send out with the multiplephoto selection thing please."** and, when shown the result, **"im sure there are more parking lots we had?"** — he was right: the crew chat's 30-item list for this chat (`admin-chat-handover.md` on its branch, never gone through with him), his 9 Oct parking lot (`round11-results.md`) and two parked tester feedbacks were checked too (notes, 14 Dec). Eight more small office items from the crew chat's list are Parts 5–12. The parking lot was sorted against the code at `b35fd49` (notes, 13 Dec). Only one other item is small, clear and still open on the office side: **product search ignores the apostrophe** (Josh, 8 Dec: "check if we have the porters product list in the app as I can't find it" — the rows are there as "Porter's Paints"; typing "porters" finds nothing). It is Part 3. Josh was asked about three more (14 Dec 00:05 UTC) and answered: **"Invoice Done → Invoices list" — yes** (Part 4); the Help page's "quote polishing" line — not chosen (the Help page is Adam's); choosing Before / Process / After when adding photos — **"Keep stage deciding"** (no change). The rest are big, the crew chat's, already built, or dropped.
 
 Read from the code here at `b35fd49` (read-only; nothing run on his account):
 
@@ -26,7 +26,7 @@ What Josh sees change: the gallery / Upload lets you tick several; while they go
 
 **After the slip in the Material round:** every seed and every run starts by checking the dry-run address is set, and stops if it is not.
 
-From the admin chat, on Josh's word. Front end only — one commit per part, four parts. It is not an answer to any other open point of yours or to your "next action items". **Nothing under `app/employee/*` or `components/crew/*`, and the crew's Photos card does not change. No server change. No stored row is rewritten. `utils/photoPick.tsx` is not changed. Do not run the whole suite.** Restart the preview's front end before any on-screen check.
+From the admin chat, on Josh's word. One commit per part, twelve parts. Parts 1–8 and 10 are front end; Parts 9, 10 (one line), 11 and 12 are small server changes. It is not an answer to any other open point of yours or to your "next action items". **Nothing under `app/employee/*` or `components/crew/*`, and the crew's Photos card does not change. No server change beyond Parts 9–12. No stored row is rewritten. `utils/photoPick.tsx` is not changed. Do not run the whole suite.** Round 8 is built before this one — Part 10 touches `components/calendar/CalDrawer.tsx`, which round 8 may have changed: work from the file as round 8 left it. Restart the preview's front end before any on-screen check.
 
 **What is wrong today:** in the office you can add only one photo per go — on a job's Photos and in a quote's Photos pop-up. **After this round you can pick up to 10 at once from the gallery or files.** The camera stays one shot (a phone's camera takes one picture per open).
 
@@ -68,6 +68,65 @@ From the admin chat, on Josh's word. Front end only — one commit per part, fou
 1. Give the invoice's send window the same kind of `onDone` the quote has (`Builder.tsx:174`): close the window and go to `/admin/invoices`.
 2. Nothing else changes — the "sent" window's words, Copy, and closing it with ✕ (`onClose`) stay as today.
 
+## Part 5 — Settings › Crew app: the third sign-in choice, "Ask them first" (`components/settings/pages/CrewAppPage.tsx`)
+
+**Today:** the page offers Flag it and Refuse it only (`Settings.signin.rule` is typed `'flag' | 'block'`, ~line 12; the radios ~92). The server has accepted `ask` since Round D (`services/crew_app_settings.py` `RULES`) and the time clock uses it (`routes/timeclock.py` — a sign-in, and a sign-out, outside the distance answer 409 with the question until confirmed).
+
+1. A third radio, **"Ask them first"**: "Outside the distance the crew member is asked 'Sign in anyway?' and the answer is recorded. Signing out far away is asked the same way." It saves `{ signin: { rule: "ask" } }`; its toast "Outside the distance: they are asked first".
+2. Add to Refuse it's sentence: "Signing out is never refused — it is recorded and flagged."
+3. The type gains `'ask'`. Nothing else on the page moves.
+
+## Part 6 — Settings › Crew app: "Show planned hours to crew" (`CrewAppPage.tsx`)
+
+**Today:** the server stores `scope.planned_hours` (`crew_app_settings.py`, off by default) and the crew's scope shows "about N h planned" when it is on (`routes/projects.py` `_crew_scope`), but the page has no switch for it.
+
+1. A switch **"Show planned hours to crew"**, off by default, in the section where the crew's job scope is set (or the nearest section about what crew see): "Crew see the hours you planned for each area." It saves `{ scope: { planned_hours: true|false } }`. The `Settings` type gains `scope`.
+
+## Part 7 — Settings › Crew app: the notifications sentence (`CrewAppPage.tsx`, `backend/services/crew_app_settings.py` docstring)
+
+**Today:** the Crew notifications section still says push "arrives with the crew app's next round" (~line 101). Push shipped on 2 Nov.
+
+1. The sentence becomes: "What lands in the crew's Inbox and, for anyone who turned alerts on, on their phone."
+2. The docstring in `crew_app_settings.py` that says "Push notifications" says "Crew notifications". Words only.
+
+## Part 8 — Timesheets › a person's drawer: the sign-in and sign-out lines (`components/timesheets/PersonDrawer.tsx`, `components/timesheets/tsUtils.ts`)
+
+**Today:** `locationLine` (~lines 11–19) ignores three fields the server already sends on each session (`services/timesheets.py`): `confirmed`, `sign_out_outside_radius`, `sign_out_distance_from_site_m`. The `Sess` type lacks them.
+
+1. Add the three to `Sess`. Pass the person's first name into `locationLine`.
+2. An off-site sign-in that was confirmed reads "Off-site sign-in · {distance} from the job · confirmed by {first name}".
+3. A sign-out outside the distance adds the line "Signed out {distance} from the job" (same colour as the off-site line).
+4. A sign-in with no position that was confirmed reads "No position · confirmed by {first name}" (instead of "No GPS").
+5. Everything else in the line as today.
+
+## Part 9 — Training: the counts leave out removed crew and the owner (`backend/routes/training.py`)
+
+**Today:** the admin summary (~line 136) and `watched_count` (~line 312) read employees with `is_active` not false — which nothing sets — so removed crew and the owner's own bridge row are counted.
+
+1. Both reads add `"deleted": {"$ne": True}, "admin_id": {"$exists": False}` — the same filter `routes/employees.py` uses (~line 373). Nothing else.
+
+## Part 10 — Calendar: a "Show to crew" tick on an event (`components/calendar/CalDrawer.tsx`, one line in `backend/routes/calendar_feed.py`)
+
+**Today:** the server accepts `share_with_crew` on an event (`server.py` ~350 / ~370): a shared event lands on every crew member's Team events, and with nobody invited every crew member gets a notice (~645). Billing and reminder events never reach crew. Nothing in the office sets it, and the calendar feed does not carry the field (`calendar_feed.py` ~83–88), so the drawer cannot show it.
+
+1. In the event drawer's form, next to **Invite crew**, a tick **"Show to crew"**, off by default, saved as `share_with_crew`. Not offered for billing and reminder events.
+2. The event's view drawer shows a line "Shared with crew" when it is on.
+3. `calendar_feed.py` adds `"share_with_crew": bool(e.get("share_with_crew"))` to the event's fields. Nothing else in the feed.
+4. The quick add in a calendar cell stays as today (unshared).
+
+## Part 11 — Birthday notices stay inside each business (`backend/server.py`, the birthday check)
+
+**Today:** the daily birthday check (~line 95) reads `{"status": "active"}` across **every business** and tells every crew member it found about every birthday, with the full name, and the notice carries no `owner_admin_id`. It does nothing today only because the app never writes `status: "active"` — nothing stops it if a row ever carries it. **One business must never see another's people.**
+
+1. Group by business (`owner_admin_id`): a birthday is told only to the crew of the same business. Skip removed crew (`deleted`) and the owner's bridge row (`admin_id` present). First names only in the words. Stamp `owner_admin_id` on each notice.
+2. **Keep the `status: "active"` filter** — the job stays as quiet as it is today. Turning it on is Josh's call, separately.
+
+## Part 12 — The contract PDF's date: the month with its capital (`backend/routes/contracts.py`, `when()` in `_pdf_bytes`)
+
+**Today:** `when()` lower-cases the whole date: "29 nov 2026, 9:15 am".
+
+1. Lower-case only am / pm: `d.strftime("%-d %b %Y, %-I:%M ") + d.strftime("%p").lower()` → "29 Nov 2026, 9:15 am". PDFs made before stay as they are.
+
 ## Checks
 
 **On screen — testing agent, the TS_ business through the dry-run server, the front end restarted,** at 390 × 844 and 1440:
@@ -77,13 +136,16 @@ From the admin chat, on Josh's word. Front end only — one commit per part, fou
 - **Folder:** on a new TS_ quote with no photos yet, pick 5 → one folder, not two (read through the TS_ business's own filter).
 - **Product search (Part 3), on the TS_ business's own products:** type "porters", "porters eggshell", "Porter’s" (curly apostrophe) and "cabots" in Library › Products, a quote line's product search, the job page's Add paint and the task form → the Porter's / Cabot's rows show; "porter's" still works; "dulux wash" and "ceiling white" give the same rows as before. If the TS_ business has no Porter's or Cabot's product, add one as a TS_ row and remove it after.
 - **Done after sending an invoice (Part 4):** on a TS_ draft invoice to a TS_ client at a reserved test address, Review & send → Send → Done lands on the Invoices list; ✕ on the sent window still leaves you on the invoice; a quote's Done still goes to the Estimates list. (Sending goes through the dry-run server only — nothing leaves.)
+- **Settings › Crew app (Parts 5–7), on the TS_ business:** pick Ask them first → the settings read back `signin.rule: "ask"`; a TS_ crew sign-in far from the job gets the question, confirming signs in with `confirmed: true`; Flag it and Refuse it still save as before. The planned-hours switch saves and reads back; with it on, the TS_ crew scope shows "about N h planned". The notifications sentence reads as Part 7.
+- **Timesheets (Part 8):** with Ask on, a far TS_ sign-in confirmed, a far sign-out, and a confirmed sign-in with no position → the drawer shows the three lines; an ordinary on-site session reads as today.
+- **Calendar (Part 10):** a TS_ event with Show to crew ticked and nobody invited → every TS_ crew member sees it and gets a notice; unticked → nobody does; reopening the event shows the tick as saved; the view drawer shows "Shared with crew".
 - **768, 1024 and 1440:** the job page and the quote's pop-up before and after, no pick made — the same.
 
-**In-process:** none needed — no server change. The TypeScript check passes for the files touched. The harness worker runs no job.
+**In-process (through the dry-run server, TS_ rows only):** Part 9 — remove a TS_ crew member who had watched a video: they leave the progress list and the video's watched count drops; the owner's own row is never counted. Part 11 — two TS_ businesses, each with a crew row marked `status: "active"` whose birthday is in two days: run the birthday check once; each business's crew get only their own business's notice, first names only, each notice stamped with its business; nothing reaches the other business. Part 12 — `_pdf_bytes` on a TS_ contract: the date reads "29 Nov 2026, 9:15 am" style. The TypeScript check passes for the files touched. The harness worker runs no job.
 
 ## What's new
 
-Add a Draft card: **"Add up to 10 photos at once"** — "On a job's Photos and in a quote's Photos, pick up to 10 from your gallery or files and they upload one after another. The camera still takes one at a time." And two more lines on it: "Product search now finds Porter's when you type porters." and "After you send an invoice, Done takes you back to your invoices." Draft only.
+Add a Draft card: **"Add up to 10 photos at once"** — "On a job's Photos and in a quote's Photos, pick up to 10 from your gallery or files and they upload one after another. The camera still takes one at a time." And these lines on it: "Product search now finds Porter's when you type porters." · "After you send an invoice, Done takes you back to your invoices." · "Settings › Crew app: a third choice for sign-ins far from the job — Ask them first — and a switch to show crew the hours you planned." · "Events can be shown to the whole crew with one tick." Draft only.
 
 ## Rules
 
