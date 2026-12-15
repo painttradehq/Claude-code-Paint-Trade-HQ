@@ -1397,6 +1397,12 @@ Every parking-lot bullet (and each bug inside the bug-list bullets) checked agai
 - **Its "next action items"** (not ours unless Josh says): run the erase after Josh's OK; a phone layout for the job page; check the quick add at 1440; number the photos picked together.
 - **Waiting on Josh:** Save to GitHub (this round); Publish (rounds 1–8 and this round are not live); the erase on the live app after publishing; the Crew notice / Privacy Policy wording on emergency contacts.
 
+### 15 Dec 06:38 UTC — Josh: "send the 19 pages round and while that is being builded lets protyp simpler job money sextion and the estimate showing one total and the simpler paint section"
+
+- GitHub `main` at 06:31 UTC: `16a516f` — the photo round is on GitHub (Josh saved).
+- **SENT 06:38 UTC — `round-9-more-pages-phone-message.md`** (12 parts, front end only), from the prototype `more-pages-phone.html`; queued and accepted. The three open choices as the prototype shows them: the crew member's page puts Needs attention / This week / Coaching / Shifts / Activity before the details; the AI audit log keeps its colours (only its small buttons grow); the Library's front page not in it. Round 8's lessons written in from the start (layout inside components, no testid CSS / `!important` / `:has()`, before pictures from a separate checkout, one dev server at a time).
+- **Next here, while it builds:** three prototypes — the job page's Job money card simpler; the Estimates list showing one total (accepted variations inside it); the job page's Paint for this job card simpler.
+
 ## On hold by your call (specs exist)
 
 - **Round 77 — Dashboard home diet** (`dashboard-diet-notes.md`): superseded — Rounds 85 and 86 took the dashboard's server time on production from 10,094 ms to 270 ms (25 Oct).
