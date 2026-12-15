@@ -1434,6 +1434,12 @@ Every parking-lot bullet (and each bug inside the bug-list bullets) checked agai
 - **Checked** in a locked-down viewer at 390 and 360 and in the phone frame at 1440: nothing past the edge, nothing clipped, nothing under 40 px, no console errors; every pop-up opened. "Today" reproduces the sideways scroll (500 px of content in a 360–390 px screen).
 - **Job money:** his choice of direction still open. Nothing sent to Emergent.
 
+### 15 Dec 09:58 UTC — Josh: "dont know send them now" — round 10 SENT (the quote builder on a phone)
+
+- Read as: he does not know the answers to the two questions; send the builder round now. **Settled as the prototype shows them:** Qty and Rate stay as boxes on each line; Photos and Quote details into ⋯ on a phone.
+- **Josh had already uploaded the prototype to Emergent (09:56, "here")**; Emergent saved it and asked whether to wait for the written brief (its recommended answer) — the brief went with one line saying it is that written brief.
+- **SENT 09:58 UTC — `round-10-quote-builder-phone-message.md`** (six parts, front end only, base `d415d05`): top bar on two lines; the paper and the three cards; rooms and lines as blocks with Qty × Rate boxes; Quote total / Paint / Terms full width; every pop-up and sheet full screen (PhoneFullDialogs, Line details, Add work, room picker, variation, Quote details, Review & send with the preview under the form, Reset to draft); client view at phone width. Queued and accepted. Check-in set for 10:45 UTC (report only).
+
 ## On hold by your call (specs exist)
 
 - **Round 77 — Dashboard home diet** (`dashboard-diet-notes.md`): superseded — Rounds 85 and 86 took the dashboard's server time on production from 10,094 ms to 270 ms (25 Oct).
