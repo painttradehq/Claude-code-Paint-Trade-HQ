@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quote builder on a phone</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500..700&family=Inter:wght@400..700&family=IBM+Plex+Mono:wght@400..700&display=swap');
+:root{ --accent:#4B3E86; --accent-bg:#F1EEFA; --success:#1C8A4B; --warning:#B45309; --warning-bg:#FCF0E1; --danger:#C6382E; --danger-bg:#FBEAEA; --bg:#FAF9F6; --sunken:#F4F2EE; --border:#E7E3DA; --border-strong:#D8D3C7; --text:#1E1C1A; --text2:#6B675F; --muted:#9B968A; --fd:'Fraunces',Georgia,serif; --fb:'Inter',-apple-system,sans-serif; --fm:'IBM Plex Mono',Consolas,monospace; }
+*{ box-sizing:border-box; } html,body{ margin:0; background:var(--bg); color:var(--text); font-family:var(--fb); font-size:14px; }
+button{ font:inherit; cursor:pointer; color:inherit; } input,select{ font:inherit; color:inherit; }
+.mono{ font-family:var(--fm); }
+.pbar{ position:sticky; top:0; z-index:60; background:#1E1C1A; color:#fff; padding:8px 12px; display:flex; gap:8px 10px; align-items:center; flex-wrap:wrap; font-size:12.5px; }
+.pbar b{ font-weight:600; }
+.seg{ display:inline-flex; border:1px solid #55514a; border-radius:999px; overflow:hidden; }
+.seg button{ border:none; background:none; color:#d9d5cc; padding:0 12px; min-height:34px; font-size:12.5px; } .seg button.on{ background:#fff; color:#1E1C1A; font-weight:600; }
+.stage{ display:flex; justify-content:center; padding:18px 16px; }
+.frame{ position:relative; width:390px; height:min(820px, calc(100vh - 120px)); min-height:560px; border:10px solid #1E1C1A; border-radius:34px; overflow:hidden; background:var(--bg); }
+body.bare .stage{ padding:0; } body.bare .frame{ width:100%; height:calc(100vh - 52px); min-height:0; border:none; border-radius:0; }
+.scr{ position:absolute; inset:0; overflow-y:auto; overflow-x:hidden; display:flex; flex-direction:column; }
+.scr.sideways{ overflow-x:auto; }
+.notes{ max-width:860px; margin:4px auto 60px; padding:0 20px; font-size:13.5px; line-height:1.55; color:var(--text2); }
+.notes h4{ font-family:var(--fd); font-weight:600; font-size:17px; color:var(--text); margin:18px 0 6px; } .notes ul,.notes ol{ margin:0; padding-left:20px; } .notes li{ margin:3px 0; } .notes b{ color:var(--text); }
+/* the shell's phone bar (same on every office page) */
+.shell{ flex:0 0 auto; height:56px; display:flex; align-items:center; gap:10px; padding:0 6px 0 16px; background:#fff; border-bottom:1px solid var(--border); position:sticky; top:0; z-index:40; }
+.shell .nm{ flex:1; min-width:0; } .shell .nm b{ display:block; font-size:14px; } .shell .nm span{ font-size:11.5px; color:var(--muted); }
+.burger{ width:44px; height:44px; border:none; background:none; font-size:20px; }
+/* ---------- today (the computer layout at phone width — same sizes as the app) ---------- */
+.t-top{ position:sticky; top:56px; z-index:30; background:var(--bg); border-bottom:1px solid var(--border); padding:10px 20px; display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+.t-btn{ padding:6px 10px; border-radius:8px; font-size:12.5px; font-weight:600; border:1px solid var(--border); background:#fff; white-space:nowrap; }
+.t-btn.pri{ background:var(--accent); color:#fff; border-color:transparent; }
+.tag{ display:inline-flex; align-items:center; padding:2px 8px; border-radius:999px; font-size:11.5px; font-weight:600; white-space:nowrap; }
+.tag.acc{ background:var(--accent-bg); color:var(--accent); } .tag.out{ border:1px solid var(--border-strong); color:var(--text2); } .tag.mut{ background:var(--sunken); color:var(--text2); } .tag.red{ background:var(--danger-bg); color:var(--danger); }
+.t-wrap{ display:flex; justify-content:center; padding:22px 20px 110px; }
+.t-paper{ flex:1; min-width:0; max-width:1040px; background:#fff; border-radius:14px; border-left:6px solid var(--accent); padding:34px 40px 40px; box-shadow:0 2px 24px rgba(0,0,0,.06); }
+.t-cards{ display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:18px; }
+.t-card{ border:1px solid var(--border); border-radius:10px; padding:14px; min-width:0; font-size:13.5px; line-height:20px; }
+.t-card .h{ display:flex; justify-content:space-between; font-size:10.5px; letter-spacing:1px; text-transform:uppercase; color:var(--muted); font-weight:600; } .t-card .h a{ color:var(--accent); text-transform:none; letter-spacing:0; font-size:12px; }
+.t-area{ display:grid; grid-template-columns:44px minmax(0,1fr); gap:10px; margin-top:28px; }
+.t-num{ font-family:var(--fd); font-size:22px; color:var(--muted); text-align:center; }
+.t-ah{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; border-bottom:2px solid var(--text); padding-bottom:8px; }
+.t-ah .an{ font-family:var(--fd); font-size:22px; min-width:120px; }
+.t-meas{ display:flex; align-items:center; gap:4px; background:var(--sunken); border-radius:8px; padding:3px 6px; } .t-meas span{ font-size:10px; color:var(--muted); font-weight:600; } .t-meas i{ font-style:normal; display:inline-block; width:52px; border:1px solid var(--border); border-radius:6px; background:#fff; padding:4px 6px; text-align:right; font-family:var(--fm); font-size:13px; }
+.t-grid{ display:grid; grid-template-columns:minmax(0,1fr) 78px 58px 84px 92px 28px; gap:8px; align-items:start; }
+.t-gh{ padding:10px 0 4px; font-size:10.5px; letter-spacing:1px; text-transform:uppercase; color:var(--muted); font-weight:600; }
+.t-line{ padding:9px 0; border-bottom:1px solid var(--border); font-size:13.5px; }
+.t-line .ln{ font-weight:600; } .t-line .lm{ font-size:12px; color:var(--text2); margin-top:2px; line-height:16px; }
+.t-in{ border:1px solid var(--border); border-radius:6px; padding:5px 6px; text-align:right; font-family:var(--fm); font-size:13px; background:#fff; }
+.t-unit{ font-size:12.5px; color:var(--text2); } .t-unit small{ display:block; font-size:9.5px; letter-spacing:.6px; font-weight:600; color:var(--accent); }
+.t-amt{ font-family:var(--fm); font-size:13.5px; font-weight:700; text-align:right; }
+.t-add{ margin-top:10px; padding:6px 10px; border-radius:8px; font-size:12.5px; font-weight:600; border:1px solid var(--border); background:#fff; }
+.t-tot{ display:grid; grid-template-columns:44px minmax(0,1fr); gap:10px; margin-top:34px; }
+.t-totrow{ display:flex; justify-content:space-between; gap:24px; font-size:13px; padding:4px 0; } .t-totrow b{ font-family:var(--fm); }
+/* ---------- new (phone) ---------- */
+.n-top{ position:sticky; top:56px; z-index:30; background:var(--bg); border-bottom:1px solid var(--border); padding:4px 6px 8px 4px; }
+.tb1{ display:flex; align-items:center; gap:6px; min-height:44px; }
+.tb1 .num{ font-family:var(--fm); font-weight:700; font-size:15px; display:inline-flex; align-items:center; gap:8px; white-space:nowrap; }
+.tb1 .sv{ margin-left:auto; font-size:12px; color:var(--muted); white-space:nowrap; }
+.ib{ width:44px; height:44px; flex:0 0 44px; border:none; background:none; border-radius:10px; display:inline-flex; align-items:center; justify-content:center; font-size:20px; color:var(--text2); }
+.tb2{ display:flex; gap:8px; padding:4px 6px 0 10px; }
+.vseg{ flex:1; min-width:0; display:flex; background:var(--sunken); border-radius:10px; padding:3px; } .vseg button{ flex:1; min-width:0; min-height:40px; border:none; background:transparent; border-radius:8px; font-size:13px; font-weight:600; color:var(--text2); white-space:nowrap; } .vseg button.on{ background:#fff; color:var(--text); box-shadow:0 1px 3px rgba(0,0,0,.12); }
+.btn{ display:inline-flex; align-items:center; justify-content:center; gap:6px; min-height:44px; padding:0 14px; border-radius:10px; border:1px solid var(--border-strong); background:#fff; font-size:13.5px; font-weight:600; white-space:nowrap; }
+.btn.pri{ background:var(--accent); color:#fff; border-color:var(--accent); }
+.btn.dng{ background:var(--danger-bg); color:var(--danger); border-color:transparent; }
+.paper{ background:#fff; border-left:4px solid var(--accent); padding:18px 16px 28px; flex:1; }
+.cn{ font-family:var(--fd); font-size:25px; line-height:30px; } .csub{ color:var(--text2); font-size:13px; margin-top:3px; }
+.rows{ margin-top:14px; border:1px solid var(--border); border-radius:12px; }
+.irow{ display:flex; align-items:center; gap:10px; padding:10px 8px 10px 12px; border-top:1px solid var(--border); } .irow:first-child{ border-top:none; }
+.irow .rb{ flex:1; min-width:0; } .irow .k{ font-size:10.5px; letter-spacing:1px; text-transform:uppercase; color:var(--muted); font-weight:600; } .irow .v{ font-size:14px; font-weight:600; margin-top:2px; } .irow .s{ font-size:12.5px; color:var(--text2); }
+.irow .btn{ min-width:64px; }
+.area{ margin-top:26px; }
+.ah{ display:flex; align-items:center; gap:8px; border-bottom:2px solid var(--text); padding-bottom:4px; }
+.ah .no{ font-family:var(--fd); font-size:18px; color:var(--muted); width:18px; } .ah .an{ flex:1; min-width:0; font-family:var(--fd); font-size:21px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .ah .at{ font-family:var(--fm); font-weight:700; font-size:15px; white-space:nowrap; }
+.meas{ display:flex; align-items:center; gap:6px; margin-top:10px; flex-wrap:wrap; }
+.meas label{ display:inline-flex; align-items:center; gap:5px; font-size:11px; font-weight:600; color:var(--muted); }
+.nin{ color:var(--text); width:64px; min-height:44px; border:1px solid var(--border-strong); border-radius:10px; padding:0 8px; text-align:right; font-family:var(--fm); font-size:14px; background:#fff; }
+.nin.wide{ width:80px; }
+.der{ font-size:12.5px; color:var(--muted); margin-top:6px; }
+.line{ padding:12px 0; border-bottom:1px solid var(--border); }
+.l1{ display:flex; align-items:baseline; gap:10px; } .l1 .ln{ flex:1; min-width:0; border:none; background:none; padding:0; text-align:left; font-weight:600; font-size:14.5px; line-height:20px; } .l1 .la{ font-family:var(--fm); font-weight:700; white-space:nowrap; }
+.lm{ font-size:12.5px; color:var(--text2); margin-top:2px; line-height:17px; }
+.l3{ display:flex; align-items:center; gap:6px; margin-top:8px; } .l3 .u{ font-size:12.5px; color:var(--text2); white-space:nowrap; } .l3 .u small{ display:block; font-size:9.5px; letter-spacing:.6px; font-weight:700; color:var(--accent); } .l3 .x{ color:var(--muted); } .l3 .sp{ flex:1; }
+.dash{ width:100%; min-height:44px; border:1.5px dashed var(--border-strong); background:#fff; border-radius:10px; color:var(--accent); font-weight:600; font-size:13.5px; margin-top:12px; }
+.card{ border:1px solid var(--border); border-radius:12px; padding:14px; margin-top:22px; }
+.card h3{ margin:0; font-family:var(--fd); font-weight:600; font-size:20px; } .card .s{ font-size:12.5px; color:var(--text2); margin-top:2px; }
+.trow{ display:flex; justify-content:space-between; gap:12px; font-size:13.5px; padding:5px 0; } .trow b{ font-family:var(--fm); font-weight:600; } .trow.big{ border-top:1px solid var(--border); margin-top:4px; padding-top:9px; font-weight:700; } .trow.big b{ font-weight:700; font-size:16px; }
+.bigtot{ font-family:var(--fm); font-weight:700; font-size:26px; margin:6px 0 4px; }
+.prow{ display:flex; gap:10px; align-items:baseline; padding:8px 0; border-top:1px solid var(--border); font-size:13.5px; } .prow:first-of-type{ border-top:none; } .prow .pn{ flex:1; min-width:0; } .prow .pn span{ display:block; font-size:12px; color:var(--text2); } .prow b{ font-family:var(--fm); font-weight:600; }
+.minis{ display:flex; background:var(--sunken); border-radius:10px; padding:3px; margin-top:10px; } .minis button{ flex:1; min-height:40px; border:none; background:transparent; border-radius:8px; font-size:13px; font-weight:600; color:var(--text2); } .minis button.on{ background:#fff; color:var(--text); box-shadow:0 1px 3px rgba(0,0,0,.12); }
+.lnk{ border:none; background:none; color:var(--accent); font-weight:600; font-size:13.5px; padding:0; min-height:44px; }
+/* client view */
+.doc{ background:#fff; padding:20px 16px 30px; flex:1; } .doc .biz{ font-family:var(--fd); font-size:18px; } .doc h2{ font-family:var(--fd); font-weight:600; font-size:22px; margin:16px 0 2px; } .doc .dl{ display:flex; justify-content:space-between; gap:10px; padding:7px 0; border-bottom:1px solid var(--border); font-size:13.5px; } .doc .dl b{ font-family:var(--fm); font-weight:600; white-space:nowrap; } .doc h4{ margin:16px 0 4px; font-size:12px; letter-spacing:1px; text-transform:uppercase; color:var(--muted); }
+/* full-screen panels on a phone */
+.ov{ position:absolute; inset:0; z-index:90; background:#fff; display:flex; flex-direction:column; }
+.shd{ display:flex; align-items:center; gap:8px; padding:6px 4px 6px 16px; border-bottom:1px solid var(--border); min-height:56px; }
+.shd .t{ flex:1; min-width:0; } .shd h3{ margin:0; font-family:var(--fd); font-weight:600; font-size:20px; line-height:25px; } .shd .s{ font-size:12.5px; color:var(--text2); }
+.sbd{ flex:1; overflow-y:auto; padding:6px 16px 20px; }
+.sft{ display:flex; align-items:center; gap:8px; padding:10px 16px; border-top:1px solid var(--border); flex-wrap:wrap; } .sft .sp{ flex:1; min-width:0; }
+.fl{ display:block; font-size:12.5px; font-weight:600; margin:14px 0 6px; }
+.in{ width:100%; min-height:44px; border:1px solid var(--border-strong); border-radius:10px; padding:0 12px; background:#fff; font-size:14px; }
+.two{ display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+.step{ padding:10px 0; border-bottom:1px solid var(--border); } .step .sn{ font-size:13.5px; font-weight:600; } .step .sv2{ display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:6px; } .step label{ font-size:11px; color:var(--muted); font-weight:600; display:block; margin-bottom:3px; }
+.small{ font-size:12px; color:var(--muted); margin-top:6px; line-height:1.45; }
+.chips{ display:flex; gap:6px; overflow-x:auto; margin:10px -16px 0; padding:0 16px 2px; } .chips button{ flex:0 0 auto; min-height:40px; padding:0 14px; border-radius:999px; border:1px solid var(--border); background:#fff; font-size:13px; color:var(--text2); } .chips button.on{ background:var(--text); color:#fff; border-color:var(--text); }
+.item{ display:flex; align-items:center; gap:10px; padding:10px 0; border-bottom:1px solid var(--border); } .item .ic{ width:40px; height:40px; border-radius:10px; background:var(--accent-bg); color:var(--accent); display:inline-flex; align-items:center; justify-content:center; font-weight:700; font-size:12px; flex:0 0 40px; } .item .t{ flex:1; min-width:0; } .item .t b{ display:block; font-size:14px; } .item .t span{ font-size:12px; color:var(--text2); }
+.mi{ display:flex; align-items:center; gap:12px; width:100%; min-height:52px; border:none; border-bottom:1px solid var(--border); background:none; text-align:left; font-size:15px; padding:0 4px; } .mi span{ margin-left:auto; color:var(--muted); font-size:13px; }
+.mi.d{ color:var(--danger); }
+</style>
+</head>
+<body>
+<div class="pbar">
+  <b>Quote builder · phone</b>
+  <div class="seg" id="verSeg"><button data-v="today">Today</button><button data-v="new">New</button></div>
+</div>
+<div class="stage"><div class="frame" id="frame"><div class="scr" id="scr"></div></div></div>
+<div class="notes" id="notes"></div>
+<script>
+(function(){
+var narrow = window.innerWidth < 600;
+var S = { ver:'new', view:'builder', panel:null, line:null, chip:'All', area:'a1' };
+var $ = function(id){ return document.getElementById(id); };
+function fm(v){ return '$' + v.toLocaleString('en-AU', { minimumFractionDigits:2, maximumFractionDigits:2 }); }
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;'); }
+var Q = { num:'EST-0045', status:'Sent', client:'Kim', type:'Residential Interior', addr:'8 Mary St, Preston', phone:'0412 555 018', email:'kim@example.com', start:'Start Mon 11 Jan', dur:'About 3 days',
+  areas:[
+    { id:'a1', name:'Kitchen', w:3.6, l:4.2, h:2.7, der:'Walls 42.1 m² · ceiling 15.1 m²', lines:[
+      { id:'l1', name:'Walls — 2 coats', meta:'Wash&Wear Low Sheen · Natural White · 4h 13m', qty:42.1, unit:'m²', auto:true, rate:16.50 },
+      { id:'l2', name:'Ceiling — 2 coats', meta:'Ceiling Flat White · 1h 31m', qty:15.1, unit:'m²', auto:true, rate:14.00 },
+      { id:'l3', tag:'Prep', name:'Fill and sand cracks', meta:'1h 00m', qty:1, unit:'item', auto:false, rate:85.00 },
+      { id:'l4', name:'Doors and frames', meta:'Trimplus Semi Gloss · Vivid White · 2h 40m', qty:2, unit:'each', auto:false, rate:120.00 } ] },
+    { id:'a2', name:'Hallway', w:1.2, l:6.0, h:2.7, der:'Walls 38.9 m² · ceiling 7.2 m²', lines:[
+      { id:'l5', name:'Walls — 2 coats', meta:'Wash&Wear Low Sheen · Natural White · 3h 54m', qty:38.9, unit:'m²', auto:true, rate:16.50 },
+      { id:'l6', name:'Skirting', meta:'Trimplus Semi Gloss · Vivid White · 1h 26m', qty:14.4, unit:'m', auto:true, rate:6.50 } ] }
+  ],
+  job:[ { id:'l7', name:'Protection and clean-up', meta:'Drop sheets, masking, rubbish away', qty:1, unit:'item', auto:false, rate:150.00 } ] };
+function amt(l){ return Math.round(l.qty * l.rate * 100) / 100; }
+function areaTot(a){ return a.lines.reduce(function(t, l){ return t + amt(l); }, 0); }
+function totals(){ var sub = Q.areas.reduce(function(t, a){ return t + areaTot(a); }, 0) + Q.job.reduce(function(t, l){ return t + amt(l); }, 0); sub = Math.round(sub * 100) / 100; var g = Math.round(sub * 10) / 100; return { sub:sub, gst:g, total:Math.round((sub + g) * 100) / 100 }; }
+function allLines(){ var o = []; Q.areas.forEach(function(a){ a.lines.forEach(function(l){ o.push([l, a]); }); }); Q.job.forEach(function(l){ o.push([l, null]); }); return o; }
+function shell(){ return '<div class="shell"><div class="nm"><b>Paint Trade HQ</b><span>Sano Painting</span></div><button class="burger" aria-label="Open menu">☰</button></div>'; }
+
+/* ---------- today: the computer layout, same sizes, at phone width ---------- */
+function today(){
+  var t = totals();
+  var h = shell() + '<div class="t-top"><button class="t-btn">←</button><span class="mono" style="font-weight:700;font-size:14px;white-space:nowrap">' + Q.num + '</span><span class="tag acc">Sent</span><span class="tag out">' + Q.type + '</span><span style="flex:1"></span><span style="font-size:12px;color:var(--muted)">●</span>' +
+    '<span style="display:inline-flex;background:var(--sunken);border-radius:8px;padding:3px"><button class="t-btn" style="border:none">✎</button><button class="t-btn" style="border:none;background:transparent">◉</button></span><button class="t-btn">📷</button><button class="t-btn">☰</button><button class="t-btn">⋯</button><button class="t-btn pri">✈ Resend</button></div>';
+  h += '<div class="t-wrap"><div class="t-paper"><div style="font-family:var(--fd);font-size:32px">' + Q.client + '</div><div style="color:var(--text2);font-size:13.5px;margin-top:2px">' + Q.type + ' · ' + Q.addr + '</div>';
+  h += '<div class="t-cards"><div class="t-card"><div class="h">Client<a>Change</a></div><div style="margin-top:6px"><b>' + Q.client + '</b><div style="color:var(--text2)">' + Q.phone + '</div><div style="color:var(--text2)">' + Q.email + '</div></div></div>' +
+    '<div class="t-card"><div class="h">Job address<a>Edit</a></div><div style="margin-top:6px"><b>Same as client</b><div style="color:var(--text2)">8 Mary St</div><div style="color:var(--text2)">Preston VIC 3072</div></div></div>' +
+    '<div class="t-card"><div class="h">Job details<a>Edit</a></div><div style="margin-top:6px"><b>On the quote</b><div style="color:var(--text2)">' + Q.dur + '</div><div style="color:var(--text2)">' + Q.start + '</div></div></div></div>';
+  var group = function(a, i){
+    var lines = a ? a.lines : Q.job;
+    var g = '<div class="t-area"><div class="t-num">' + (a ? i + 1 : '◇') + '</div><div style="min-width:0"><div class="t-ah"><span class="an">' + (a ? a.name : 'Whole job') + '</span>' +
+      (a ? '<span class="t-meas"><span>W</span><i>' + a.w + '</i><span>L</span><i>' + a.l + '</i><span>H</span><i>' + a.h + '</i></span><span style="font-size:12px;color:var(--muted)">' + a.der + '</span>' : '') +
+      '<span style="flex:1"></span><span class="mono" style="font-weight:700;font-size:15px">' + fm(a ? areaTot(a) : Q.job.reduce(function(s, l){ return s + amt(l); }, 0)) + '</span><button class="t-btn" style="padding:2px 6px">⋯</button></div>';
+    g += '<div class="t-grid t-gh"><span>Description</span><span style="text-align:right">Qty</span><span>Unit</span><span style="text-align:right">Rate</span><span style="text-align:right">Amount</span><span></span></div>';
+    lines.forEach(function(l){ g += '<div class="t-grid t-line"><div style="min-width:0">' + (l.tag ? '<span class="tag red" style="margin-right:6px">' + l.tag + '</span>' : '') + '<span class="ln">' + l.name + '</span><div class="lm">' + l.meta + '</div></div><span class="t-in">' + l.qty + '</span><span class="t-unit">' + l.unit + (l.auto ? '<small>AUTO</small>' : '') + '</span><span class="t-in">' + l.rate.toFixed(2) + '</span><span class="t-amt">' + fm(amt(l)) + '</span><button class="t-btn" style="padding:2px 6px">⋯</button></div>'; });
+    return g + '<button class="t-add">+ Add work to ' + (a ? a.name : 'the whole job') + '</button></div></div>';
+  };
+  Q.areas.forEach(function(a, i){ h += group(a, i); }); h += group(null);
+  h += '<button class="t-add" style="width:100%;margin-top:26px;border-style:dashed;padding:9px">+ Add room</button>';
+  h += '<div class="t-tot"><div class="t-num">Σ</div><div><div style="display:flex;align-items:flex-end;gap:12px;border-bottom:2px solid var(--text);padding-bottom:8px"><div style="flex:1"><div style="font-family:var(--fd);font-size:22px">Quote total</div><div style="font-size:12.5px;color:var(--text2)">18.6 labour hours · about 2.5 days for one painter</div></div><div class="mono" style="font-size:26px;font-weight:700">' + fm(t.total) + '</div></div>' +
+    '<div style="display:flex;justify-content:flex-end;padding-top:10px"><div style="width:360px;max-width:100%"><div class="t-totrow"><span>Subtotal</span><b>' + fm(t.sub) + '</b></div><div class="t-totrow"><span style="color:var(--accent)">+ Add a discount for the client</span></div><div class="t-totrow"><span>GST 10%</span><b>' + fm(t.gst) + '</b></div><div class="t-totrow" style="font-weight:700"><span>Total incl. GST</span><b>' + fm(t.total) + '</b></div></div></div></div></div>';
+  h += '</div></div>';
+  return h;
+}
+
+/* ---------- new ---------- */
+function topbar(){
+  return '<div class="n-top"><div class="tb1"><button class="ib" aria-label="Back to estimates">‹</button><span class="num">' + Q.num + ' <span class="tag acc">' + Q.status + '</span></span><span class="sv">● Saved</span><button class="ib" data-act="menu" aria-label="Quote menu">⋯</button></div>' +
+    '<div class="tb2"><div class="vseg"><button class="' + (S.view === 'builder' ? 'on' : '') + '" data-act="view" data-v="builder">✎ Builder</button><button class="' + (S.view === 'client' ? 'on' : '') + '" data-act="view" data-v="client">◉ Client view</button></div><button class="btn pri" data-act="send">✈ Resend</button></div></div>';
+}
+function lineBlock(l){
+  return '<div class="line"><div class="l1">' + (l.tag ? '<span class="tag red">' + l.tag + '</span>' : '') + '<button class="ln" data-act="line" data-id="' + l.id + '">' + l.name + '</button><span class="la">' + fm(amt(l)) + '</span></div>' +
+    '<div class="lm">' + l.meta + '</div>' +
+    '<div class="l3"><input class="nin wide" value="' + l.qty + '" aria-label="Quantity" inputmode="decimal"><span class="u">' + l.unit + (l.auto ? '<small>AUTO</small>' : '') + '</span><span class="x">×</span><input class="nin wide" value="' + l.rate.toFixed(2) + '" aria-label="Rate" inputmode="decimal"><span class="sp"></span><button class="ib" data-act="line" data-id="' + l.id + '" aria-label="Line menu">⋯</button></div></div>';
+}
+function builderNew(){
+  var t = totals();
+  var h = '<div class="paper"><div class="cn">' + Q.client + '</div><div class="csub">' + Q.type + ' · ' + Q.addr + '</div>';
+  h += '<div class="rows"><div class="irow"><div class="rb"><div class="k">Client</div><div class="v">' + Q.client + '</div><div class="s">' + Q.phone + ' · ' + Q.email + '</div></div><button class="btn" data-act="client">Change</button></div>' +
+    '<div class="irow"><div class="rb"><div class="k">Job address</div><div class="v">Same as client</div><div class="s">8 Mary St, Preston VIC 3072</div></div><button class="btn" data-act="noop">Edit</button></div>' +
+    '<div class="irow"><div class="rb"><div class="k">Job details</div><div class="v">' + Q.dur + '</div><div class="s">' + Q.start + '</div></div><button class="btn" data-act="noop">Edit</button></div></div>';
+  Q.areas.forEach(function(a, i){
+    h += '<div class="area"><div class="ah"><span class="no">' + (i + 1) + '</span><span class="an">' + a.name + '</span><span class="at">' + fm(areaTot(a)) + '</span><button class="ib" aria-label="' + a.name + ' menu" data-act="noop">⋯</button></div>' +
+      '<div class="meas"><label>W <input class="nin" value="' + a.w + '" aria-label="Width"></label><label>L <input class="nin" value="' + a.l + '" aria-label="Length"></label><label>H <input class="nin" value="' + a.h + '" aria-label="Height"></label></div><div class="der">' + a.der + '</div>';
+    a.lines.forEach(function(l){ h += lineBlock(l); });
+    h += '<button class="dash" data-act="add" data-area="' + a.id + '">+ Add work to ' + a.name + '</button></div>';
+  });
+  h += '<div class="area"><div class="ah"><span class="no">◇</span><span class="an">Whole job</span><span class="at">' + fm(Q.job.reduce(function(s, l){ return s + amt(l); }, 0)) + '</span></div>';
+  Q.job.forEach(function(l){ h += lineBlock(l); });
+  h += '<button class="dash" data-act="add" data-area="job">+ Add work to the whole job</button></div>';
+  h += '<button class="dash" style="margin-top:22px">+ Add room</button>';
+  h += '<div class="card"><h3>Quote total</h3><div class="s">18.6 labour hours · about 2.5 days for one painter</div><div class="bigtot">' + fm(t.total) + '</div>' +
+    '<div class="trow"><span>Subtotal</span><b>' + fm(t.sub) + '</b></div><button class="lnk">+ Add a discount for the client</button><div class="trow"><span>GST 10%</span><b>' + fm(t.gst) + '</b></div><div class="trow big"><span>Total incl. GST</span><b>' + fm(t.total) + '</b></div></div>';
+  h += '<div class="card"><h3>Paint for this quote</h3><div class="s">Builds itself from the products and coats on your lines</div><div style="margin-top:8px">' +
+    '<div class="prow"><div class="pn">Wash&amp;Wear Low Sheen<span>Natural White · 11.6 L · 1 × 10L + 1 × 2L</span></div><b>$210.10</b></div>' +
+    '<div class="prow"><div class="pn">Ceiling Flat White<span>4.4 L · 1 × 4L + 1 × 1L</span></div><b>$58.40</b></div>' +
+    '<div class="prow"><div class="pn">Trimplus Semi Gloss<span>Vivid White · 2.1 L · 1 × 2L + 1 × 1L</span></div><b>$77.40</b></div></div>' +
+    '<div class="minis"><button class="on">In my rates</button><button>Charge on top</button></div></div>';
+  h += '<div class="card"><h3>Terms &amp; conditions</h3><div class="s">Your saved terms · payment schedule from Settings</div><button class="lnk">Edit for this quote</button></div>';
+  return h + '</div>';
+}
+function clientNew(){
+  var t = totals(), h = '<div class="doc"><div class="biz">Sano Painting</div><div style="font-size:12px;color:var(--muted)">Quote ' + Q.num + ' · sent 12 Dec</div><h2>' + Q.client + '</h2><div style="font-size:13px;color:var(--text2)">' + Q.addr + '</div>';
+  Q.areas.forEach(function(a){ h += '<h4>' + a.name + '</h4>'; a.lines.forEach(function(l){ h += '<div class="dl"><span>' + l.name + '</span><b>' + fm(amt(l)) + '</b></div>'; }); });
+  h += '<h4>Whole job</h4>'; Q.job.forEach(function(l){ h += '<div class="dl"><span>' + l.name + '</span><b>' + fm(amt(l)) + '</b></div>'; });
+  return h + '<div class="dl" style="border:none;margin-top:8px"><span>GST 10%</span><b>' + fm(t.gst) + '</b></div><div class="dl" style="border:none;font-weight:700;font-size:16px"><span>Total incl. GST</span><b>' + fm(t.total) + '</b></div></div>';
+}
+function panel(){
+  if (S.panel === 'line') {
+    var x = allLines().filter(function(p){ return p[0].id === S.line; })[0], l = x[0], a = x[1];
+    var b = '<label class="fl">Description</label><input class="in" value="' + esc(l.name) + '">' +
+      '<label class="fl">Room</label><select class="in"><option>' + (a ? a.name : 'Whole job') + '</option><option>Kitchen</option><option>Hallway</option><option>Whole job</option></select>' +
+      '<div class="two"><div><label class="fl">Quantity</label><input class="in mono" value="' + l.qty + '" style="' + (l.auto ? 'background:var(--sunken)' : '') + '"></div><div><label class="fl">Unit</label><select class="in"><option>' + l.unit + '</option></select></div></div>' +
+      (l.auto ? '<div class="small" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">Measured from the room automatically.<button class="lnk" style="min-height:40px;font-size:13px">Type my own</button></div>' : '') +
+      '<label class="fl">Rate and time · this line only</label>' +
+      '<div class="step"><div class="sn">Cut in and roll, 2 coats</div><div class="sv2"><div><label>$ per ' + l.unit + '</label><input class="in mono" value="' + l.rate.toFixed(2) + '"></div><div><label>min per ' + l.unit + '</label><input class="in mono" value="6"></div></div></div>' +
+      '<div class="step"><div class="sn">Light sand and spot prime</div><div class="sv2"><div><label>$ per ' + l.unit + '</label><input class="in mono" value="0.00"></div><div><label>min per ' + l.unit + '</label><input class="in mono" value="0"></div></div></div>' +
+      '<label class="fl">Paint</label><select class="in"><option>Wash&amp;Wear Low Sheen</option></select><div class="two" style="margin-top:8px"><input class="in" value="Natural White" aria-label="Colour"><input class="in" value="2 coats" aria-label="Coats"></div>' +
+      '<label class="fl">Note</label><input class="in" placeholder="For the crew, or tick to print it on the quote">';
+    return { t:'Line details', s:(a ? a.name : 'Whole job') + ' · from your Library', b:b,
+      f:'<div class="sp"><div style="font-size:12px;color:var(--text2)">' + l.qty + ' ' + l.unit + ' × ' + fm(l.rate) + '</div><div class="mono" style="font-weight:700;font-size:16px">' + fm(amt(l)) + '</div></div><button class="btn dng" data-act="close">Delete</button><button class="btn pri" data-act="close">Save</button>' };
+  }
+  if (S.panel === 'add') {
+    var an = S.area === 'job' ? 'the whole job' : Q.areas.filter(function(a){ return a.id === S.area; })[0].name;
+    var cats = ['All', 'Walls', 'Ceilings', 'Doors', 'Trim', 'Prep', 'Tasks', 'Custom line'];
+    var items = [['WA','Walls — 2 coats','per m² · $16.50 · from the room'],['WA','Walls — feature colour','per m² · $19.00'],['CE','Ceiling — 2 coats','per m² · $14.00 · from the room'],['DO','Door — both sides','each · $120.00'],['TR','Skirting','per m · $6.50 · from the room'],['PR','Fill and sand cracks','per item · $85.00']];
+    var b = '<input class="in" placeholder="Search walls, doors, cracks, mould, scaffold…" aria-label="Search" style="margin-top:10px"><div class="chips">' + cats.map(function(c){ return '<button class="' + (S.chip === c ? 'on' : '') + '" data-act="chip" data-v="' + c + '">' + c + '</button>'; }).join('') + '</div>' +
+      '<div class="small" style="margin-top:10px">On the paper: Walls — 2 coats · Ceiling — 2 coats · Doors and frames</div><div style="margin-top:6px">' +
+      items.map(function(i){ return '<div class="item"><span class="ic">' + i[0] + '</span><span class="t"><b>' + i[1] + '</b><span>' + i[2] + '</span></span><button class="btn" data-act="noop">+ Add</button></div>'; }).join('') + '</div>';
+    return { t:'Add work to', s:an, b:b, f:'<span class="sp" style="font-size:12.5px;color:var(--text2)">Quote total <b class="mono" style="color:var(--text)">' + fm(totals().total) + '</b></span><button class="btn" data-act="close">Done</button>' };
+  }
+  if (S.panel === 'menu') {
+    var b2 = ['📷 Photos<span>3</span>', '☰ Quote details<span>payments, pages, crew notes</span>', 'Download PDF', 'Duplicate estimate', 'Save as template'].map(function(x){ return '<button class="mi" data-act="close">' + x + '</button>'; }).join('');
+    return { t:Q.num, s:'Quote menu', b:b2, f:null };
+  }
+  if (S.panel === 'client') {
+    var b3 = '<label class="fl">Name</label><input class="in" value="' + Q.client + '"><label class="fl">Mobile</label><input class="in" value="' + Q.phone + '"><label class="fl">Email</label><input class="in" value="' + Q.email + '"><label class="fl">Address</label><input class="in" value="' + Q.addr + '"><div class="small">Saved to the CRM record too.</div>';
+    return { t:'Client', s:'On this quote', b:b3, f:'<span class="sp"></span><button class="btn" data-act="close">Cancel</button><button class="btn pri" data-act="close">Save</button>' };
+  }
+  if (S.panel === 'send') {
+    return { t:'Review & send', s:Q.num + ' · ' + Q.client, b:'<label class="fl">To</label><input class="in" value="' + Q.email + '"><label class="fl">Subject</label><input class="in" value="Your painting quote ' + Q.num + '"><label class="fl">Message</label><textarea class="in" rows="5" style="padding:10px 12px;min-height:120px">Hi Kim, here is the updated quote.</textarea>', f:'<span class="sp"></span><button class="btn" data-act="close">Cancel</button><button class="btn pri" data-act="close">✈ Send</button>' };
+  }
+  return null;
+}
+var NOTES = {
+  today:'<h4>Today, on a phone</h4><ul><li>The page is the computer layout squeezed: a 40 px margin and padding around the paper, and a 44 px number column beside every room. That leaves about 210 px for the lines.</li><li>The line table needs about 380 px (Description, Qty, Unit, Rate, Amount, ⋯), so <b>Qty, Rate and Amount run off the right edge</b> and the page scrolls sideways.</li><li>The top bar wraps onto three rows: ←, number, status, type, Builder / Client, 📷, ☰, ⋯, Resend.</li><li>Client, Job address and Job details sit two across, about 120 px each.</li><li>The room’s W / L / H boxes wrap under the name, and the buttons are 26–32 px tall.</li><li>Line details, Add work and Quote details already open full width, but their insides use computer widths.</li></ul>',
+  new:'<h4>What changes — below 768 px only (the computer view stays exactly as it is)</h4><ul><li><b>Two-line top bar, the same as the invoice page from round 9:</b> ‹, number and status, Saved, ⋯ on the first line, then Builder / Client view and Resend. Photos, Quote details, PDF, Duplicate and Save as template go into ⋯.</li><li><b>The paper fills the screen.</b> There’s no outer margin, just a thin purple edge and 16 px padding. Client, Job address and Job details are three rows, each with its Edit button.</li><li><b>A room:</b> number, name, total and ⋯ on one line, the W / L / H boxes under it, then the walls and ceiling m².</li><li><b>Each line is a block, not a table row:</b> the name and amount, the products and time under it, then Qty × Rate as boxes you can still type into, and ⋯. Tap the name for Line details.</li><li>Every button and box is at least 44 px, Add work buttons span the full width, and Quote total, Paint and Terms stack underneath.</li><li><b>Pop-ups fill the screen:</b> Line details (each step’s $ and minutes side by side), Add work (categories as a sliding row of chips, one item per row), Client, Review & send, and the ⋯ menu.</li><li>Accepted quotes get the same layout. Their variations are the separate “crowded accepted quote” item.</li></ul><h4>To settle</h4><ol><li>Qty and Rate stay as boxes on each line, so you can still change them without opening the line. OK, or tap into Line details only?</li><li>Photos and Quote details move into ⋯ on a phone (the top bar only has room for Back, number, ⋯ and Resend). OK?</li></ol>'
+};
+function render(){
+  document.body.className = narrow ? 'bare' : '';
+  $('frame').style.height = narrow ? (window.innerHeight - document.querySelector('.pbar').offsetHeight) + 'px' : '';
+  Array.prototype.forEach.call($('verSeg').children, function(b){ b.className = b.getAttribute('data-v') === S.ver ? 'on' : ''; });
+  var scr = $('scr'); scr.className = 'scr' + (S.ver === 'today' ? ' sideways' : '');
+  var h = S.ver === 'today' ? today() : shell() + topbar() + (S.view === 'client' ? clientNew() : builderNew());
+  scr.innerHTML = h;
+  var old = document.querySelector('#frame > .ov'); if (old) old.remove();
+  var P = S.ver === 'new' ? panel() : null;
+  if (P) { var d = document.createElement('div'); d.className = 'ov'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', P.t);
+    d.innerHTML = '<div class="shd"><div class="t"><h3>' + esc(P.t) + '</h3><div class="s">' + esc(P.s) + '</div></div><button class="ib" data-act="close" aria-label="Close">✕</button></div><div class="sbd">' + P.b + '</div>' + (P.f ? '<div class="sft">' + P.f + '</div>' : '');
+    $('frame').appendChild(d); }
+  $('notes').innerHTML = NOTES[S.ver];
+}
+$('verSeg').addEventListener('click', function(e){ var b = e.target.closest('button'); if (!b) return; S.ver = b.getAttribute('data-v'); S.panel = null; $('scr').scrollTop = 0; render(); });
+$('frame').addEventListener('click', function(e){
+  var t = e.target.closest('[data-act]'); if (!t) return; var a = t.getAttribute('data-act');
+  if (a === 'noop') return;
+  var keep = $('scr').scrollTop;
+  if (a === 'view') S.view = t.getAttribute('data-v');
+  else if (a === 'line') { S.panel = 'line'; S.line = t.getAttribute('data-id'); }
+  else if (a === 'add') { S.panel = 'add'; S.area = t.getAttribute('data-area'); S.chip = 'All'; }
+  else if (a === 'chip') S.chip = t.getAttribute('data-v');
+  else if (a === 'menu' || a === 'client' || a === 'send') S.panel = a;
+  else if (a === 'close') S.panel = null;
+  render(); $('scr').scrollTop = a === 'view' ? 0 : keep;
+});
+document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && S.panel) { S.panel = null; render(); } });
+window.addEventListener('resize', function(){ var n = window.innerWidth < 600; if (n !== narrow) { narrow = n; render(); } });
+render();
+})();
+</script>
+</body>
+</html>
