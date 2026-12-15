@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Simpler money, estimates and paint</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500..700&family=Inter:wght@400..700&family=IBM+Plex+Mono:wght@400..700&display=swap');
+:root{ --accent:#4B3E86; --accent-bg:#F1EEFA; --success:#1C8A4B; --success-bg:#E7F6ED; --warning:#B45309; --warning-bg:#FCF0E1; --danger:#C6382E; --danger-bg:#FBEAEA; --bg:#FAF9F6; --surface:#FFFFFF; --sunken:#F4F2EE; --border:#E7E3DA; --border-strong:#D8D3C7; --text:#1E1C1A; --text2:#6B675F; --muted:#9B968A; --fd:'Fraunces',Georgia,serif; --fb:'Inter',-apple-system,sans-serif; --fm:'IBM Plex Mono',Consolas,monospace; }
+*{ box-sizing:border-box; } html,body{ margin:0; background:var(--bg); color:var(--text); font-family:var(--fb); font-size:14px; }
+button{ font:inherit; cursor:pointer; color:inherit; } input{ font:inherit; }
+.mono{ font-family:var(--fm); }
+/* prototype bar */
+.pbar{ position:sticky; top:0; z-index:60; background:#1E1C1A; color:#fff; padding:8px 12px; display:flex; gap:8px 10px; align-items:center; flex-wrap:wrap; font-size:12.5px; }
+.pbar b{ font-weight:600; margin-right:2px; }
+.seg{ display:inline-flex; border:1px solid #55514a; border-radius:999px; overflow:hidden; flex-wrap:wrap; }
+.seg button{ border:none; background:none; color:#d9d5cc; padding:0 12px; min-height:34px; font-size:12.5px; }
+.seg button.on{ background:#fff; color:#1E1C1A; font-weight:600; }
+/* stage */
+.stage{ padding:20px 24px 24px; }
+.frame{ position:relative; }
+body.framed .stage{ display:flex; justify-content:center; }
+body.framed .frame{ width:390px; height:min(800px, calc(100vh - 150px)); min-height:520px; border:10px solid #1E1C1A; border-radius:34px; overflow:hidden; background:var(--bg); }
+body.framed .scr{ height:100%; overflow-y:auto; }
+body.bare .stage{ padding:12px 0 16px; }
+.scr{ background:var(--bg); }
+.pg{ padding:22px 26px 28px; max-width:1240px; }
+.ph .pg{ padding:14px 16px 24px; }
+.notes{ max-width:980px; margin:0 24px 60px; font-size:13.5px; line-height:1.55; color:var(--text2); }
+body.framed .notes{ margin:6px auto 60px; padding:0 24px; }
+body.bare .notes{ margin:0 16px 60px; }
+.notes h4{ font-family:var(--fd); font-weight:600; font-size:17px; color:var(--text); margin:18px 0 6px; }
+.notes ul,.notes ol{ margin:0; padding-left:20px; } .notes li{ margin:3px 0; } .notes b{ color:var(--text); }
+/* shared app bits */
+.ptitle{ font-family:var(--fd); font-weight:600; font-size:26px; margin:0; } .ph .ptitle{ font-size:22px; }
+.psub{ color:var(--text2); font-size:13.5px; margin-top:4px; }
+.card{ background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:20px 22px; margin-top:16px; }
+.ph .card{ padding:16px; border-radius:14px; }
+.chead{ display:flex; align-items:flex-start; gap:12px; }
+.chead h3{ margin:0; font-family:var(--fd); font-weight:600; font-size:19px; }
+.chead .sub{ color:var(--text2); font-size:12.5px; margin-top:3px; line-height:1.45; }
+.chip{ margin-left:auto; flex:0 0 auto; font-size:12px; font-weight:600; border-radius:999px; padding:3px 10px; white-space:nowrap; }
+.t-success{ background:var(--success-bg); color:var(--success); } .t-warning{ background:var(--warning-bg); color:var(--warning); } .t-danger{ background:var(--danger-bg); color:var(--danger); }
+.c-success{ color:var(--success); } .c-danger{ color:var(--danger); } .c-warning{ color:var(--warning); } .c-muted{ color:var(--muted); }
+.btn{ display:inline-flex; align-items:center; gap:6px; min-height:36px; padding:0 14px; border-radius:999px; border:1px solid var(--accent); background:var(--accent); color:#fff; font-size:13px; font-weight:600; }
+.btn.ghost{ background:#fff; color:var(--accent); border-color:var(--border-strong); }
+.ph .btn{ min-height:44px; justify-content:center; }
+.lnk{ border:none; background:none; color:var(--accent); font-weight:600; font-size:13px; padding:0; min-height:36px; }
+.ph .lnk{ min-height:44px; }
+/* job page head + strip */
+.strip{ display:flex; flex-wrap:wrap; gap:10px 28px; background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:12px 16px; margin-top:14px; }
+.strip .k{ font-size:11px; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); font-weight:600; } .strip .v{ font-size:13.5px; margin-top:3px; }
+.ph .strip{ display:grid; grid-template-columns:1fr 1fr; gap:10px 14px; }
+/* job money — today */
+.jm-top{ display:flex; align-items:center; gap:22px; flex-wrap:wrap; margin-top:14px; }
+.donut{ width:150px; height:150px; border-radius:50%; position:relative; flex:0 0 150px; }
+.donut::after{ content:''; position:absolute; inset:18px; border-radius:50%; background:#fff; }
+.donut .mid{ position:absolute; inset:0; z-index:1; display:flex; flex-direction:column; align-items:center; justify-content:center; }
+.donut .mid b{ font-family:var(--fm); font-size:24px; } .donut .mid span{ font-size:11px; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); font-weight:600; }
+.leg{ flex:1; min-width:240px; } .ph .leg{ min-width:0; width:100%; flex:1 1 100%; }
+.lr{ display:flex; align-items:center; gap:8px; padding:3px 0; font-size:13px; } .lr i{ width:10px; height:10px; border-radius:3px; flex:0 0 10px; } .lr span{ flex:1; } .lr .p{ flex:0 0 52px; text-align:right; font-family:var(--fm); font-size:12px; color:var(--muted); } .lr .v{ flex:0 0 auto; font-family:var(--fm); font-weight:600; min-width:80px; text-align:right; font-size:12.5px; }
+.lr.tot{ border-top:1px solid var(--border); margin-top:3px; padding-top:6px; font-weight:600; }
+.cols{ display:flex; gap:18px; border-top:1px solid var(--border); padding-top:14px; margin-top:14px; flex-wrap:wrap; }
+.col{ flex:1; min-width:220px; } .ph .col{ min-width:0; flex:1 1 100%; }
+.mk{ font-size:11px; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); font-weight:600; margin-bottom:4px; }
+.mv{ font-family:var(--fm); font-weight:700; font-size:22px; margin-bottom:6px; }
+.ml{ display:flex; justify-content:space-between; gap:8px; padding:4px 0; font-size:12.5px; color:var(--text2); } .ml b{ font-family:var(--fm); font-weight:600; color:var(--text); text-align:right; }
+.ml.tot{ border-top:1px solid var(--border); margin-top:4px; padding-top:8px; color:var(--text); font-weight:600; } .ml.tot b{ font-weight:700; }
+.ml b.c-success{ color:var(--success); } .ml b.c-danger{ color:var(--danger); } .ml b.c-muted{ color:var(--muted); font-family:var(--fb); }
+.btnrow{ display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; }
+.jm-foot{ border-top:1px solid var(--border); padding-top:12px; margin-top:14px; font-size:12.5px; color:var(--text2); }
+.thin{ height:6px; border-radius:3px; background:var(--sunken); overflow:hidden; margin-top:6px; } .thin > div{ height:6px; }
+/* job money — new */
+.tiles{ display:grid; grid-template-columns:repeat(3,1fr); gap:0; margin-top:14px; border:1px solid var(--border); border-radius:12px; overflow:hidden; }
+.tile{ padding:14px 16px; border-left:1px solid var(--border); min-width:0; } .tile:first-child{ border-left:none; }
+.ph .tiles{ grid-template-columns:1fr; } .ph .tile{ border-left:none; border-top:1px solid var(--border); } .ph .tile:first-child{ border-top:none; }
+.tile .k{ font-size:11px; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); font-weight:600; }
+.tile .big{ font-family:var(--fm); font-weight:700; font-size:24px; margin:4px 0 6px; }
+.tile .ln{ font-size:12.5px; color:var(--text2); padding:3px 0; } .tile .ln a{ color:var(--accent); font-weight:600; text-decoration:none; font-family:var(--fm); }
+.tile .r{ display:flex; justify-content:space-between; gap:10px; font-size:12.5px; color:var(--text2); padding:3px 0; } .tile .r b{ font-family:var(--fm); font-weight:600; color:var(--text); white-space:nowrap; }
+.tile .r b.c-danger{ color:var(--danger); } .tile .r .ok{ color:var(--success); font-weight:600; }
+.ph .tile .btnrow .btn{ flex:1 1 100%; }
+.pp{ margin-top:16px; }
+.pphead{ display:flex; align-items:baseline; justify-content:space-between; gap:10px; flex-wrap:wrap; }
+.pphead span{ font-size:13.5px; font-weight:600; } .pphead b{ font-family:var(--fm); font-size:18px; }
+.bar{ position:relative; display:flex; height:16px; border-radius:8px; overflow:hidden; background:var(--sunken); margin-top:8px; }
+.bar > i{ display:block; height:100%; }
+.bar .over{ position:absolute; top:0; bottom:0; right:0; background:repeating-linear-gradient(135deg, rgba(198,56,46,.85) 0 5px, rgba(198,56,46,.45) 5px 10px); }
+.bar .qmark{ position:absolute; top:-3px; bottom:-3px; width:2px; background:var(--text); }
+.legend{ display:flex; flex-wrap:wrap; gap:6px 16px; margin-top:8px; font-size:12.5px; color:var(--text2); }
+.legend span{ display:inline-flex; align-items:center; gap:6px; } .legend i{ width:10px; height:10px; border-radius:3px; display:inline-block; } .legend b{ font-family:var(--fm); font-weight:600; color:var(--text); }
+.hatch{ background:repeating-linear-gradient(135deg, #C9C0EA 0 4px, #E6E1F6 4px 8px); }
+.ppnote{ font-size:12px; color:var(--muted); margin-top:6px; }
+/* estimates */
+.stats{ display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-top:16px; }
+.ph .stats{ grid-template-columns:1fr 1fr; } .ph .stats .stat:last-child{ grid-column:1 / -1; }
+.stat{ background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:12px 14px; min-width:0; }
+.stat .k{ font-size:12px; color:var(--text2); font-weight:600; } .stat .v{ font-family:var(--fm); font-weight:700; font-size:20px; margin-top:4px; } .stat .s{ font-size:12px; color:var(--muted); margin-top:2px; }
+.stat.chg{ outline:2px solid var(--accent); outline-offset:-1px; }
+.tabs{ display:flex; gap:6px; margin-top:14px; overflow-x:auto; padding-bottom:2px; }
+.tab{ border:1px solid var(--border); background:#fff; border-radius:999px; padding:0 12px; min-height:34px; font-size:12.5px; color:var(--text2); white-space:nowrap; display:inline-flex; align-items:center; gap:6px; } .tab.on{ background:var(--text); color:#fff; border-color:var(--text); }
+.ph .tab{ min-height:44px; }
+.tcard{ background:var(--surface); border:1px solid var(--border); border-radius:14px; margin-top:12px; overflow:hidden; }
+.thead,.trow{ display:grid; grid-template-columns:92px minmax(0,1.3fr) 126px 228px 112px 36px; gap:10px; align-items:center; padding:10px 14px; }
+.thead{ font-size:11px; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); font-weight:600; border-bottom:1px solid var(--border); }
+.trow{ border-top:1px solid var(--border); font-size:13px; align-items:start; } .trow:first-of-type{ border-top:none; }
+.trow .l2,.prow .l2{ font-size:12px; color:var(--text2); margin-top:2px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.trow .cl{ color:var(--accent); font-weight:600; }
+.amt{ text-align:right; font-family:var(--fm); font-weight:700; }
+.vline{ font-family:var(--fm); font-size:11px; line-height:14px; color:var(--accent); text-align:right; } .vline2{ font-size:11px; line-height:14px; color:var(--text2); text-align:right; }
+.act{ font-size:12.5px; } .act .ago{ color:var(--muted); }
+.flag{ font-size:12px; color:var(--muted); margin-top:2px; } .flag.w{ color:var(--warning); font-weight:600; } .flag.d{ color:var(--danger); font-weight:600; }
+.chg-cell{ background:var(--accent-bg); box-shadow:0 0 0 4px var(--accent-bg); border-radius:3px; }
+.dots{ width:32px; height:32px; border:none; background:none; color:var(--text2); border-radius:8px; font-size:16px; }
+.prow{ display:flex; gap:8px; padding:12px 14px; border-top:1px solid var(--border); } .prow:first-child{ border-top:none; }
+.prow .rb{ flex:1; min-width:0; } .prow .l1{ display:flex; justify-content:space-between; gap:10px; align-items:baseline; } .prow .l1 > span{ min-width:0; }
+.prow .nm{ font-weight:600; font-size:14px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .prow .am{ font-family:var(--fm); font-weight:700; white-space:nowrap; }
+.prow .more{ width:44px; height:44px; flex:0 0 44px; border:none; background:none; color:var(--text2); font-size:18px; margin:-6px -8px 0 0; }
+.search{ margin-top:12px; border:1px solid var(--border); background:#fff; border-radius:10px; padding:0 12px; min-height:40px; display:flex; align-items:center; color:var(--muted); font-size:13px; }
+.ph .search{ min-height:44px; }
+/* paint — today */
+.ptable{ width:100%; border-collapse:collapse; table-layout:fixed; margin-top:6px; }
+.ptable th{ text-align:left; font-size:11px; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); font-weight:600; padding:8px 6px; border-bottom:1px solid var(--border); }
+.ptable td{ padding:9px 6px; border-bottom:1px solid var(--border); vertical-align:top; font-size:13px; }
+.ptable .sb{ display:block; font-size:11.5px; color:var(--muted); margin-top:2px; }
+.ptable .lk{ color:var(--accent); font-weight:600; }
+.cbox{ display:inline-block; border:1px solid var(--border); border-radius:7px; padding:3px 7px; font-size:12px; margin:0 4px 4px 0; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; vertical-align:top; }
+.ted{ background:#FBFAF7; }
+.ted .sz{ display:inline-flex; align-items:center; gap:5px; font-size:12.5px; color:var(--text2); margin:6px 16px 0 0; white-space:nowrap; }
+.ted .nb{ border:1px solid var(--border); border-radius:8px; padding:4px 6px; font-family:var(--fm); font-size:12.5px; text-align:right; background:#fff; }
+.hint{ font-size:12px; color:var(--muted); margin-top:8px; line-height:1.5; }
+.scrollx{ overflow-x:auto; }
+/* paint — new */
+.pl{ margin-top:10px; border-top:1px solid var(--border); }
+.plh,.plr{ display:grid; grid-template-columns:26px minmax(0,1fr) 76px 190px 104px 20px; gap:12px; align-items:center; padding:10px 6px; }
+.plh{ font-size:11px; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); font-weight:600; border-bottom:1px solid var(--border); }
+.plr{ width:100%; border:none; border-bottom:1px solid var(--border); background:none; text-align:left; font-size:13px; min-height:56px; }
+.plr:hover{ background:#FBFAF7; }
+.sw{ width:22px; height:22px; border-radius:50%; border:1px solid rgba(0,0,0,.14); display:inline-block; }
+.plr .nm,.plr .sub{ display:block; } .plr .nm{ font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .plr .sub{ font-size:12px; color:var(--text2); margin-top:2px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.plr .r{ text-align:right; font-family:var(--fm); } .plr .chev{ color:var(--muted); font-size:16px; }
+.tag{ display:inline-block; font-size:11px; font-weight:600; border-radius:999px; padding:1px 7px; margin-left:6px; background:var(--sunken); color:var(--text2); font-family:var(--fb); }
+.ph .plh{ display:none; }
+.ph .plr{ grid-template-columns:24px minmax(0,1fr) auto; gap:10px; padding:12px 2px; align-items:start; }
+.ph .plr .dl{ display:none; }
+.ph .plr .sub{ white-space:normal; }
+.ph .plr .nm{ white-space:normal; }
+.pcost{ display:none; } .ph .pcost{ display:block; font-family:var(--fm); font-weight:600; text-align:right; white-space:nowrap; }
+.ph .chev{ display:none; }
+/* right panel */
+.ov{ position:fixed; inset:0; z-index:80; background:rgba(30,28,26,.32); display:flex; justify-content:flex-end; }
+body.framed .ov{ position:absolute; }
+.sheet{ width:min(460px, 100%); height:100%; background:#fff; display:flex; flex-direction:column; box-shadow:-12px 0 32px rgba(0,0,0,.12); }
+.ph .sheet, body.framed .sheet, body.bare .sheet{ width:100%; }
+.shd{ display:flex; align-items:flex-start; gap:10px; padding:16px 18px; border-bottom:1px solid var(--border); }
+.shd h3{ margin:0; font-family:var(--fd); font-weight:600; font-size:19px; } .shd .sub{ font-size:12.5px; color:var(--text2); margin-top:2px; }
+.x{ margin-left:auto; width:44px; height:44px; flex:0 0 44px; border:none; background:none; font-size:20px; color:var(--text2); margin-top:-8px; margin-right:-8px; }
+.sbd{ flex:1; overflow-y:auto; padding:6px 18px 18px; }
+.sft{ display:flex; gap:8px; padding:12px 18px; border-top:1px solid var(--border); align-items:center; flex-wrap:wrap; }
+.sft .sp{ flex:1; }
+.sft .btn{ min-height:44px; }
+.sec{ margin-top:16px; } .sec h5{ margin:0 0 6px; font-size:11px; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); font-weight:600; }
+.fl{ display:block; font-size:12.5px; font-weight:600; color:var(--text); margin:14px 0 6px; }
+.in{ border:1px solid var(--border-strong); border-radius:10px; padding:0 12px; min-height:44px; width:100%; background:#fff; font-size:14px; }
+.two{ display:grid; grid-template-columns:1.4fr 1fr; gap:8px; }
+.radio{ display:flex; gap:10px; align-items:center; min-height:44px; padding:0 12px; border:1px solid var(--border); border-radius:10px; margin-top:6px; width:100%; background:#fff; text-align:left; font-size:13.5px; }
+.radio.on{ border-color:var(--accent); background:var(--accent-bg); }
+.radio i{ width:16px; height:16px; border-radius:50%; border:2px solid var(--border-strong); flex:0 0 16px; } .radio.on i{ border:5px solid var(--accent); }
+.sum{ font-family:var(--fm); font-size:13px; background:var(--sunken); border-radius:10px; padding:10px 12px; margin-top:8px; }
+.tinr{ display:grid; grid-template-columns:44px auto 1fr; gap:10px; align-items:center; padding:6px 0; border-bottom:1px solid var(--border); }
+.step{ display:inline-flex; align-items:center; border:1px solid var(--border-strong); border-radius:10px; overflow:hidden; }
+.step button{ width:44px; height:44px; border:none; background:#fff; font-size:18px; color:var(--accent); } .step span{ min-width:34px; text-align:center; font-family:var(--fm); font-weight:600; }
+.pr{ display:flex; align-items:center; gap:6px; justify-content:flex-end; font-size:12.5px; color:var(--text2); } .pr input{ width:88px; text-align:right; font-family:var(--fm); }
+.small{ font-size:12px; color:var(--muted); margin-top:6px; }
+.danger-lnk{ border:none; background:none; color:var(--danger); font-weight:600; min-height:44px; padding:0 4px; }
+.pick{ display:flex; align-items:center; gap:12px; width:100%; border:none; border-top:1px solid var(--border); background:none; text-align:left; padding:8px 2px; min-height:52px; }
+.pick .bd{ width:34px; height:34px; border-radius:8px; background:var(--accent-bg); color:var(--accent); font-weight:600; font-size:11px; display:inline-flex; align-items:center; justify-content:center; flex:0 0 34px; }
+.pick .t{ flex:1; min-width:0; } .pick .t b{ display:block; font-size:13px; } .pick .t span{ font-size:12px; color:var(--muted); } .pick .p{ font-family:var(--fm); font-size:12px; color:var(--text2); white-space:nowrap; }
+.wk{ display:flex; justify-content:space-between; gap:10px; padding:5px 0; font-size:13px; color:var(--text2); } .wk b{ font-family:var(--fm); font-weight:600; color:var(--text); white-space:nowrap; } .wk.tot{ border-top:1px solid var(--border); margin-top:4px; padding-top:8px; color:var(--text); font-weight:600; }
+</style>
+</head>
+<body>
+<div class="pbar" id="pbar">
+  <b>Prototype</b>
+  <div class="seg" id="tabSeg"><button data-v="money">Job money</button><button data-v="est">Estimates list</button><button data-v="paint">Paint for this job</button></div>
+  <div class="seg" id="verSeg"><button data-v="today">Today</button><button data-v="new">New</button></div>
+  <div class="seg" id="sizeSeg"><button data-v="wide">Computer</button><button data-v="phone">Phone</button></div>
+  <div class="seg" id="jobSeg"><button data-v="nobudget">Your job</button><button data-v="budget">Job with a budget</button><button data-v="finished">Finished job</button></div>
+</div>
+<div class="stage"><div class="frame" id="frame"><div class="scr" id="scr"></div></div></div>
+<div class="notes" id="notes"></div>
+
+<script>
+(function(){
+var S = { tab:'money', ver:'new', size:'wide', job:'nobudget', panel:null, paint:null };
+var narrow = window.innerWidth < 768;
+if (narrow) S.size = 'phone';
+var $ = function(id){ return document.getElementById(id); };
+function fm(v){ var s = Math.abs(v).toLocaleString('en-AU', { minimumFractionDigits:2, maximumFractionDigits:2 }); return (v < 0 ? '−' : '') + '$' + s; }
+function f0(v){ return (v < 0 ? '−' : '') + Math.abs(Math.round(v)) + '%'; }
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function r2(v){ return Math.round(v * 100) / 100; }
+
+/* ---------- Job money ---------- */
+var JOBS = {
+  nobudget: { title:'Harper — full repaint', est:'EST-0039', status:'In progress', quote:6479.95, approved:1909.50, estMat:0, estLab:0, estHours:0, rate:0, pct:20,
+    labour:5561.59, labourHrs:118.4, materials:202.75, equipment:0, expenses:0, invInc:1508.25, invEx:1371.14, gstInv:137.11, paid:1508.25, stillInc:5619.71, invCount:1, done:false, start:'17 Nov', finish:'19 Dec', sched:'On schedule' },
+  budget: { title:'O’Brien — inside and out', est:'EST-0042', status:'In progress', quote:13250, approved:850, estMat:1450, estLab:5400, estHours:120, rate:45, pct:20,
+    labour:2880, labourHrs:64, materials:1120, equipment:180, expenses:60, invInc:4372.50, invEx:3975, gstInv:397.50, paid:2186.25, stillInc:10202.50, invCount:2, done:false, start:'1 Dec', finish:'23 Dec', sched:'On schedule' },
+  finished: { title:'Chen — bedrooms', est:'EST-0040', status:'Completed', quote:4200, approved:0, estMat:450, estLab:1800, estHours:40, rate:45, pct:20,
+    labour:1890, labourHrs:42, materials:420, equipment:0, expenses:35, invInc:4620, invEx:4200, gstInv:420, paid:4620, stillInc:0, invCount:2, done:true, start:'24 Nov', finish:'5 Dec', sched:'Finished 5 Dec' }
+};
+function mo(j){
+  var estOverhead = r2(j.quote * j.pct / 100), estCost = r2(j.estMat + j.estLab + estOverhead);
+  var direct = r2(j.labour + j.materials + j.equipment + j.expenses);
+  var overheadSoFar = r2(j.invEx * j.pct / 100), actualCost = r2(direct + overheadSoFar);
+  var actualProfit = r2(j.invEx - actualCost), actualMargin = j.invEx ? actualProfit / j.invEx * 100 : 0;
+  var projected = r2(j.quote - Math.max(estCost, direct + estOverhead));
+  var noBudget = j.estMat <= 0 && j.estLab <= 0;
+  return { estOverhead:estOverhead, estCost:estCost, direct:direct, overheadSoFar:overheadSoFar, actualCost:actualCost, actualProfit:actualProfit, actualMargin:actualMargin,
+    projected:projected, projPct: j.quote ? projected / j.quote * 100 : 0, noBudget:noBudget, estMargin: j.quote ? (j.quote - estCost) / j.quote * 100 : 0,
+    outstanding: r2(Math.max(0, j.invInc - j.paid)), costPct: estCost ? actualCost / estCost * 100 : 0, stillBudget: r2(Math.max(0, j.estMat + j.estLab - direct)) };
+}
+function tone(p){ return p >= 40 ? 'success' : p >= 20 ? 'warning' : 'danger'; }
+function jobHead(j, m){
+  var pp = '<div><div class="k">Projected profit</div><div class="v mono ' + (m.projected < 0 ? 'c-danger' : '') + '" style="font-weight:700">' + fm(m.projected) + ' <span style="font-weight:400;color:var(--muted);font-size:12px">' + f0(m.projPct) + '</span></div></div>';
+  return '<h1 class="ptitle">' + esc(j.title) + '</h1><div class="psub">' + (S.size === 'phone' ? '' : 'Residential Full Repaint · ') + '<span class="mono">' + j.est + '</span> · Status: <b>' + j.status + '</b></div>' +
+    '<div class="strip"><div><div class="k">Start</div><div class="v">' + j.start + '</div></div><div><div class="k">Target finish</div><div class="v">' + j.finish + '</div></div><div><div class="k">Schedule</div><div class="v">' + j.sched + '</div></div>' + pp + '</div>';
+}
+function moneyToday(j, m){
+  var live = j.invEx > 0;
+  var segs = [['Materials', j.materials, '#5C4C9E'], ['Labour', j.labour, '#C1652E'], ['Equipment & expenses', j.equipment + j.expenses, '#1E9E82'], ['Overhead so far', m.overheadSoFar, '#9B968A'], [m.actualProfit >= 0 ? 'Profit so far' : 'Loss so far', Math.abs(m.actualProfit), m.actualProfit >= 0 ? '#D8D3C7' : '#C6382E']];
+  var tot = segs.reduce(function(a, s){ return a + s[1]; }, 0) || 1, acc = 0, stops = [];
+  segs.forEach(function(s){ var a = acc / tot * 360; acc += s[1]; var b = acc / tot * 360; stops.push(s[2] + ' ' + a.toFixed(2) + 'deg ' + b.toFixed(2) + 'deg'); });
+  var pct = m.actualMargin, over = !m.noBudget && m.actualCost > m.estCost;
+  var h = '<div class="card"><div class="chead"><div style="flex:1;min-width:0"><h3>Job money</h3><div class="sub">Budget breakdown, then quoted vs actual to date vs invoiced. Profit is worked out before GST, so enter costs before GST too. Overhead ' + j.pct + '% and the crew cost rate come from Settings › Quote setup › Pricing.</div></div><span class="chip t-' + tone(pct) + '">' + f0(pct) + ' margin so far</span></div>';
+  h += '<div class="jm-top"><div class="donut" style="background:conic-gradient(' + stops.join(',') + ')"><div class="mid"><b class="c-' + tone(pct) + '">' + f0(pct) + '</b><span>Margin</span></div></div><div class="leg">';
+  segs.forEach(function(s){ h += '<div class="lr"><i style="background:' + s[2] + '"></i><span>' + s[0] + '</span><span class="p">' + (j.invEx ? (s[1] / j.invEx * 100).toFixed(1) : 0) + '%</span><span class="v">' + fm(s[1]) + '</span></div>'; });
+  h += '<div class="lr tot"><i style="background:none"></i><span>Revenue invoiced so far · before GST</span><span class="v">' + fm(j.invEx) + '</span></div></div></div>';
+  h += '<div class="cols"><div class="col"><div class="mk">Quoted · before GST</div><div class="mv">' + fm(j.quote) + '</div>' +
+    '<div class="ml"><span>Estimate ' + j.est + '</span><b>' + fm(j.quote - j.approved) + '</b></div>' + (j.approved ? '<div class="ml"><span>Approved variations</span><b class="c-success">+' + fm(j.approved) + '</b></div>' : '') +
+    '<div class="ml"><span>Materials (est.)</span><b>' + fm(j.estMat) + '</b></div><div class="ml"><span>Labour ' + j.estHours + 'h × $' + j.rate + '</span><b>' + fm(j.estLab) + '</b></div><div class="ml"><span>Overhead ' + j.pct + '%</span><b>' + fm(m.estOverhead) + '</b></div>' +
+    '<div class="ml tot"><span>Budgeted cost</span><b>' + fm(m.estCost) + '</b></div><div class="ml"><span>Expected profit</span>' + (m.noBudget ? '<b class="c-muted">Not known · no cost budget</b>' : '<b class="c-' + (j.quote - m.estCost < 0 ? 'danger' : 'success') + '">' + fm(j.quote - m.estCost) + ' · ' + f0(m.estMargin) + '</b>') + '</div></div>';
+  h += '<div class="col"><div class="mk">Actual to date</div><div class="mv ' + (over ? 'c-danger' : '') + '">' + fm(m.actualCost) + '</div>' +
+    '<div class="ml"><span>Labour ' + j.labourHrs + 'h</span><b>' + fm(j.labour) + '</b></div><div class="ml"><span>Materials</span><b>' + fm(j.materials) + '</b></div><div class="ml"><span>Equipment hire</span><b>' + fm(j.equipment) + '</b></div><div class="ml"><span>Expenses</span><b>' + fm(j.expenses) + '</b></div><div class="ml"><span>Overhead ' + j.pct + '% on what\'s invoiced</span><b>' + fm(m.overheadSoFar) + '</b></div>' +
+    '<div class="ml tot"><span>Cost to date</span><b class="' + (over ? 'c-danger' : '') + '">' + fm(m.actualCost) + '</b></div><div class="ml"><span>Invoiced so far · before GST</span><b>' + fm(j.invEx) + '</b></div><div class="ml"><span>Profit so far</span><b class="c-' + (live ? (m.actualProfit < 0 ? 'danger' : 'success') : 'muted') + '">' + (live ? fm(m.actualProfit) + ' · ' + f0(m.actualMargin) : 'Nothing invoiced yet') + '</b></div></div>';
+  h += '<div class="col"><div class="mk">Invoiced · incl. GST</div><div class="mv ' + (m.outstanding > 0 ? 'c-warning' : 'c-success') + '">' + fm(j.invInc) + '</div>' +
+    '<div class="ml"><span>' + j.invCount + ' invoice' + (j.invCount === 1 ? '' : 's') + ' · see Linked records</span><b>' + fm(j.invInc) + '</b></div><div class="ml"><span>GST in these invoices</span><b>' + fm(j.gstInv) + '</b></div>' +
+    '<div class="ml tot"><span>Paid</span><b class="c-success">' + fm(j.paid) + '</b></div><div class="ml"><span>Outstanding</span><b class="' + (m.outstanding > 0 ? 'c-danger' : '') + '">' + fm(m.outstanding) + '</b></div><div class="ml"><span>Still to invoice</span><b>' + fm(j.stillInc) + '</b></div>' +
+    '<div class="btnrow"><button class="btn" data-act="noop">+ Create another invoice</button>' + (m.outstanding > 0 ? '<button class="btn ghost" data-act="noop">Chase payment</button>' : '') + '</div></div></div>';
+  if (m.noBudget) h += '<div class="jm-foot">No cost budget — this job’s quote carries no labour hours or material costs, so there is nothing to compare the cost with.</div>';
+  else h += '<div class="jm-foot"><div style="display:flex;justify-content:space-between;gap:8px"><span>Cost against budget</span><b style="color:' + (m.actualCost > m.estCost ? 'var(--danger)' : 'var(--text)') + '">' + m.costPct.toFixed(0) + '% used · ' + fm(Math.abs(m.estCost - m.actualCost)) + (m.actualCost > m.estCost ? ' over' : ' left') + '</b></div><div class="thin"><div style="width:' + Math.min(100, m.costPct) + '%;background:' + (m.costPct > 100 ? 'var(--danger)' : 'var(--accent)') + '"></div></div></div>';
+  return h + '</div>';
+}
+function moneyNew(j, m){
+  var h = '<div class="card"><div class="chead"><h3 style="flex:1">Job money</h3><button class="lnk" data-act="working">Show the working</button></div>';
+  h += '<div class="tiles">';
+  h += '<div class="tile"><div class="k">Quote · before GST</div><div class="big">' + fm(j.quote) + '</div><div class="ln"><a href="#" data-act="noop">' + j.est + '</a>' + (j.approved ? ' · with approved variations' : '') + '</div></div>';
+  h += '<div class="tile"><div class="k">Spent so far</div><div class="big">' + fm(m.direct) + '</div>' +
+    '<div class="r"><span>Labour · ' + j.labourHrs + ' h</span><b>' + fm(j.labour) + '</b></div><div class="r"><span>Paint &amp; materials</span><b>' + fm(j.materials) + '</b></div>' +
+    (j.equipment ? '<div class="r"><span>Equipment hire</span><b>' + fm(j.equipment) + '</b></div>' : '') + (j.expenses ? '<div class="r"><span>Expenses</span><b>' + fm(j.expenses) + '</b></div>' : '') + '</div>';
+  h += '<div class="tile"><div class="k">Invoiced · incl. GST</div><div class="big">' + (j.invInc ? fm(j.invInc) : 'Nothing yet') + '</div>' +
+    (j.invInc ? (m.outstanding > 0 ? '<div class="r"><span>Paid</span><b>' + fm(j.paid) + '</b></div><div class="r"><span>Owed</span><b class="c-danger">' + fm(m.outstanding) + '</b></div>' : '<div class="r"><span class="ok">✓ Paid in full</span></div>') : '') +
+    (j.stillInc > 0 ? '<div class="r"><span>Still to invoice</span><b>' + fm(j.stillInc) + '</b></div>' : '<div class="r"><span>Nothing left to invoice</span></div>') +
+    '<div class="btnrow">' + (j.stillInc > 0 ? '<button class="btn" data-act="noop">+ ' + (j.invInc ? 'Create another invoice' : 'Create invoice') + '</button>' : '') + (m.outstanding > 0 ? '<button class="btn ghost" data-act="noop">Chase payment</button>' : '') + '</div></div>';
+  h += '</div>';
+  // the one picture: the quote, split into where the money goes
+  var used = m.direct + m.stillBudget + m.estOverhead, T = Math.max(j.quote, used), w = function(v){ return (v / T * 100).toFixed(2) + '%'; };
+  var label = j.done ? 'Profit' : 'Projected profit';
+  h += '<div class="pp"><div class="pphead"><span>' + label + '</span><b class="' + (m.projected < 0 ? 'c-danger' : 'c-success') + '">' + fm(m.projected) + ' · ' + f0(m.projPct) + '</b></div>';
+  h += '<div class="bar"><i style="width:' + w(m.direct) + ';background:var(--accent)"></i>' + (m.stillBudget ? '<i class="hatch" style="width:' + w(m.stillBudget) + '"></i>' : '') + '<i style="width:' + w(m.estOverhead) + ';background:#9B968A"></i>' +
+    (m.projected > 0 ? '<i style="width:' + w(m.projected) + ';background:var(--success)"></i>' : '') +
+    (m.projected < 0 ? '<span class="over" style="width:' + w(-m.projected) + '"></span><span class="qmark" style="left:' + w(j.quote) + '"></span>' : '') + '</div>';
+  h += '<div class="legend"><span><i style="background:var(--accent)"></i>Spent</span>' + (m.stillBudget ? '<span><i class="hatch"></i>Still in the budget <b>' + fm(m.stillBudget) + '</b></span>' : '') +
+    '<span><i style="background:#9B968A"></i>Overhead ' + j.pct + '% <b>' + fm(m.estOverhead) + '</b></span>' +
+    (m.projected > 0 ? '<span><i style="background:var(--success)"></i>Profit</span>' : '') + (m.projected < 0 ? '<span><i style="background:var(--danger)"></i>Over the quote</span>' : '') + '</div>';
+  h += '<div class="ppnote">' + (j.done ? 'The quote less everything spent and overhead.' : m.noBudget ? 'The quote less what’s spent and overhead. It goes down as more is spent.' : 'The quote less the cost budget and overhead — or less what’s spent, once that is bigger.') + '</div></div>';
+  return h + '</div>';
+}
+function workingPanel(j, m){
+  var b = '<div class="sec"><h5>Quote · before GST</h5><div class="wk"><span>Estimate ' + j.est + '</span><b>' + fm(j.quote - j.approved) + '</b></div>' + (j.approved ? '<div class="wk"><span>Approved variations</span><b>+' + fm(j.approved) + '</b></div>' : '') + '<div class="wk tot"><span>Quote</span><b>' + fm(j.quote) + '</b></div></div>';
+  b += '<div class="sec"><h5>Cost budget, from the quote</h5>' + (m.noBudget ? '<div class="wk"><span>No cost budget — the quote has no labour hours or paint costs</span></div>' :
+    '<div class="wk"><span>Paint &amp; materials</span><b>' + fm(j.estMat) + '</b></div><div class="wk"><span>Labour ' + j.estHours + ' h × $' + j.rate + '</span><b>' + fm(j.estLab) + '</b></div>') +
+    '<div class="wk"><span>Overhead ' + j.pct + '% of the quote</span><b>' + fm(m.estOverhead) + '</b></div>' + (m.noBudget ? '' : '<div class="wk tot"><span>Budgeted cost</span><b>' + fm(m.estCost) + '</b></div>') + '</div>';
+  b += '<div class="sec"><h5>Spent so far</h5><div class="wk"><span>Labour ' + j.labourHrs + ' h</span><b>' + fm(j.labour) + '</b></div><div class="wk"><span>Paint &amp; materials</span><b>' + fm(j.materials) + '</b></div><div class="wk"><span>Equipment hire</span><b>' + fm(j.equipment) + '</b></div><div class="wk"><span>Expenses</span><b>' + fm(j.expenses) + '</b></div><div class="wk tot"><span>Spent</span><b>' + fm(m.direct) + '</b></div></div>';
+  b += '<div class="sec"><h5>Invoices</h5><div class="wk"><span>' + j.invCount + ' invoice' + (j.invCount === 1 ? '' : 's') + ' · incl. GST</span><b>' + fm(j.invInc) + '</b></div><div class="wk"><span>GST in these invoices</span><b>' + fm(j.gstInv) + '</b></div><div class="wk"><span>Before GST</span><b>' + fm(j.invEx) + '</b></div></div>';
+  b += '<div class="sec"><h5>' + (j.done ? 'Profit' : 'Projected profit') + '</h5><div class="wk"><span>Quote</span><b>' + fm(j.quote) + '</b></div><div class="wk"><span>Less ' + (m.estCost >= m.direct + m.estOverhead ? 'the budgeted cost' : 'what’s spent and overhead') + '</span><b>−' + fm(Math.max(m.estCost, m.direct + m.estOverhead)) + '</b></div><div class="wk tot"><span>' + (j.done ? 'Profit' : 'Projected profit') + '</span><b class="' + (m.projected < 0 ? 'c-danger' : 'c-success') + '">' + fm(m.projected) + '</b></div></div>';
+  b += '<div class="small" style="margin-top:14px">Enter costs before GST. Overhead and the crew cost rate come from Settings › Quote setup › Pricing.</div>';
+  return { title:'The working', sub:j.title + ' · before GST, except invoices', body:b, foot:'<span class="sp"></span><button class="btn" data-act="close">Close</button>' };
+}
+
+/* ---------- Estimates list ---------- */
+var EST = [
+  { n:'EST-0044', c:'Nguyen', tag:'Front of house', addr:'4 Lyons St, Coburg', type:'Res · Exterior', by:'Josh', st:'draft', act:'Draft', ago:'· edited 2h ago', amt:8940.00 },
+  { n:'EST-0043', c:'Patel', tag:'Kitchen and hall', addr:'21 Rose Ave, Preston', type:'Res · Interior', by:'Josh', st:'sent', act:'Sent', ago:'2 days ago', flag:['Not opened yet', ''], amt:3215.60 },
+  { n:'EST-0042', c:'Sullivan', tag:'Inside and out', addr:'9 Hope St, Northcote', type:'Res · Full', by:'Josh', st:'viewed', act:'Viewed 3×', ago:'· yesterday', amt:13860.00 },
+  { n:'EST-0041', c:'Morris', tag:'Weatherboards', addr:'77 Park Rd, Fairfield', type:'Res · Exterior', by:'Josh', st:'accepted', act:'Accepted', ago:'28 Nov', flag:['Signed by Kate Morris · not invoiced', ''], amt:9350.00, v:[935.00, 1] },
+  { n:'EST-0039', c:'Harper', tag:'Full repaint', addr:'12 Elm St, Brunswick', type:'Res · Full', by:'Josh', st:'accepted', act:'Accepted', ago:'3 Dec', flag:['Invoiced INV-0015, INV-0027', ''], amt:5027.51, v:[2100.45, 2] },
+  { n:'EST-0040', c:'Chen', tag:'Bedrooms', addr:'3 Gold St, Clifton Hill', type:'Res · Interior', by:'Josh', st:'accepted', act:'Accepted', ago:'25 Nov', flag:['Invoiced INV-0024', ''], rev:'Revision 2 · sent 24 Nov', amt:4620.00 },
+  { n:'EST-0038', c:'Rossi', tag:'Fence and pergola', addr:'50 Bell St, Thornbury', type:'Res · Exterior', by:'Josh', st:'sent', act:'Sent', ago:'9 days ago', flag:['No reply for 9 days', 'w'], amt:2640.00 },
+  { n:'EST-0037', c:'Walker', tag:'Shopfront', addr:'118 High St, Northcote', type:'Com · Exterior', by:'Josh', st:'declined', act:'Declined', ago:'1 Dec', flag:['“Went with a cheaper quote”', ''], amt:6120.00 }
+];
+function estAmount(e, ver){ return ver === 'new' && e.v ? r2(e.amt + e.v[0]) : e.amt; }
+function estTone(st){ return st === 'accepted' ? 'c-success' : st === 'viewed' ? '' : ''; }
+function actCell(e, ver){
+  var col = e.st === 'accepted' ? 'var(--success)' : e.st === 'viewed' ? 'var(--accent)' : 'var(--text2)';
+  var h = '<div class="act"><span style="color:' + col + ';font-weight:600">' + e.act + '</span> <span class="ago">' + e.ago + '</span></div>';
+  var acc = e.st === 'accepted';
+  if (e.flag && !(ver === 'new' && acc)) h += '<div class="flag ' + (e.flag[1] || '') + '">' + esc(e.flag[0]) + '</div>';
+  if (e.rev && !(ver === 'new' && acc)) h += '<div class="flag">' + e.rev + '</div>';
+  return h;
+}
+function estPage(ver, phone){
+  var open = EST.filter(function(e){ return e.st === 'draft' || e.st === 'sent' || e.st === 'viewed'; });
+  var aw = EST.filter(function(e){ return e.st === 'sent' || e.st === 'viewed'; });
+  var accM = EST.filter(function(e){ return e.n === 'EST-0039'; });
+  var sum = function(a){ return a.reduce(function(t, e){ return t + estAmount(e, ver); }, 0); };
+  var h = '<h1 class="ptitle">Estimates</h1><div class="psub">' + EST.length + ' estimates · ' + fm(sum(open)) + ' open pipeline across ' + open.length + '</div>';
+  h += '<div class="stats"><div class="stat"><div class="k">Open pipeline</div><div class="v">' + fm(sum(open)) + '</div><div class="s">' + open.length + ' estimates in draft, sent or viewed</div></div>' +
+    '<div class="stat"><div class="k">Awaiting reply</div><div class="v c-warning">' + fm(sum(aw)) + '</div><div class="s">' + aw.length + ' sent · 1 quiet for 3+ days</div></div>' +
+    '<div class="stat' + (ver === 'new' ? ' chg' : '') + '"><div class="k">Accepted in December</div><div class="v c-success">' + fm(sum(accM)) + '</div><div class="s">1 won · 0 not yet invoiced</div></div></div>';
+  var tabs = ['All', 'Draft', 'Sent', 'Viewed', 'Accepted', 'Declined', 'On hold', 'Archived'];
+  h += '<div class="tabs"><span class="tab" style="color:var(--danger);font-weight:600">Needs attention 1</span>' + tabs.map(function(t, i){ return '<span class="tab' + (i === 0 ? ' on' : '') + '">' + t + '</span>'; }).join('') + '</div>';
+  h += '<div class="search">Search number, client, address, job, type, estimator…</div>';
+  if (phone) {
+    h += '<div class="tcard">';
+    EST.forEach(function(e){
+      var vr = e.st === 'accepted' && e.v && ver === 'today';
+      var chg = ver === 'new' && e.st === 'accepted' && (e.v || e.flag || e.rev);
+      h += '<div class="prow"><div class="rb"><div class="l1"><span class="nm">' + e.c + '</span><span class="am' + (ver === 'new' && e.v ? ' chg-cell' : '') + '">' + fm(estAmount(e, ver)) + '</span></div>' +
+        '<div class="l1"><span class="l2"><span class="mono">' + e.n + '</span> · ' + e.type + ' · ' + esc(e.tag) + ' · ' + esc(e.addr) + '</span>' + (vr ? '<span class="l2" style="color:var(--accent);flex:0 0 auto">+ ' + fm(e.v[0]) + ' · ' + e.v[1] + ' variation' + (e.v[1] === 1 ? '' : 's') + '</span>' : '') + '</div>' +
+        '<div class="' + (chg ? 'chg-cell' : '') + '" style="margin-top:3px">' + actCell(e, ver) + '</div></div><button class="more" aria-label="More">⋯</button></div>';
+    });
+    return h + '</div>';
+  }
+  h += '<div class="tcard"><div class="thead"><span>Estimate #</span><span>Client · job</span><span>Type</span><span>Last activity</span><span style="text-align:right">Amount</span><span></span></div>';
+  EST.forEach(function(e){
+    var vr = e.st === 'accepted' && e.v && ver === 'today';
+    var chg = ver === 'new' && e.st === 'accepted' && (e.flag || e.rev);
+    h += '<div class="trow"><span class="mono">' + e.n + '</span><span style="min-width:0"><span class="cl">' + e.c + '</span><div class="l2">' + esc(e.tag) + ' · ' + esc(e.addr) + '</div></span><span>' + e.type + '<div class="l2">' + e.by + '</div></span>' +
+      '<span class="' + (chg ? 'chg-cell' : '') + '">' + actCell(e, ver) + '</span><span class="amt"><span class="' + (ver === 'new' && e.v ? 'chg-cell' : '') + '">' + fm(estAmount(e, ver)) + '</span>' + (vr ? '<div class="vline">+ ' + fm(e.v[0]) + '</div><div class="vline2">' + e.v[1] + ' variation' + (e.v[1] === 1 ? '' : 's') + '</div>' : '') + '</span><button class="dots" aria-label="More">⋯</button></div>';
+  });
+  return h + '</div>';
+}
+
+/* ---------- Paint for this job ---------- */
+var SIZES = { ww:[['2L',2,42.10],['4L',4,78.90],['10L',10,164.00],['15L',15,189.00]], cf:[['4L',4,36.50],['15L',15,118.00]], hy:[['1L',1,29.90],['2L',2,47.50],['4L',4,82.00],['10L',10,154.00]], ta:[['4L',4,null],['10L',10,null]] };
+var PAINT = [
+  { id:'p1', key:'ww', brand:'Dulux', name:'Wash&Wear Low Sheen', cov:16, col:'Natural White', code:'SW1F1', hex:'#EFEAE0', litres:109, tins:{ '15L':7, '4L':1 }, hand:true },
+  { id:'p2', key:'cf', brand:'Dulux', name:'Professional Ceiling Flat White', cov:null, col:'Ceiling White', code:'', hex:'#F7F6F2', litres:30, tins:{ '15L':2 }, hand:false },
+  { id:'p3', key:'hy', brand:'Haymes', name:'Ultra Premium Trimplus Semi Gloss', cov:null, col:'Vivid White', code:'', hex:'#F4F4F0', litres:12, tins:{ '10L':1, '2L':1 }, hand:false },
+  { id:'p4', key:'ta', brand:'Taubmans', name:'All Weather Satin', cov:14, col:'Monument', code:'', hex:'#4E4F50', litres:8, tins:{ '4L':2 }, hand:false }
+];
+function prices(p){ var o = {}; SIZES[p.key].forEach(function(s){ o[s[0]] = p.prices && p.prices[s[0]] != null ? p.prices[s[0]] : s[2]; }); return o; }
+function fitTins(p, litres){ // largest that fill whole, the rest from the sizes below, cheapest per litre first
+  var sz = SIZES[p.key].filter(function(s){ return s[2] != null; }); if (!sz.length) sz = SIZES[p.key];
+  sz = sz.slice().sort(function(a, b){ return b[1] - a[1]; }); var left = litres, out = {};
+  sz.forEach(function(s, i){ if (i === sz.length - 1) { var n = Math.ceil(left / s[1] - 1e-9); if (n > 0) out[s[0]] = (out[s[0]] || 0) + n; left = 0; } else { var k = Math.floor(left / s[1] + 1e-9); if (k > 0) { out[s[0]] = k; left = r2(left - k * s[1]); } } });
+  return out;
+}
+function tinsText(p, t){ return SIZES[p.key].slice().sort(function(a, b){ return b[1] - a[1]; }).filter(function(s){ return t[s[0]]; }).map(function(s){ return t[s[0]] + ' × ' + s[0]; }).join(' + ') || '—'; }
+function bought(p, t){ return SIZES[p.key].reduce(function(a, s){ return a + (t[s[0]] || 0) * s[1]; }, 0); }
+function tinCount(p, t){ return Object.keys(t).reduce(function(a, k){ return a + t[k]; }, 0); }
+function costOf(p, t){ var pr = prices(p), c = 0, none = false; Object.keys(t).forEach(function(k){ if (!t[k]) return; if (pr[k] == null) none = true; else c += t[k] * pr[k]; }); return none ? null : r2(c); }
+function paintSum(rows){ var L = 0, C = 0; rows.forEach(function(p){ L += p.litres; C += costOf(p, p.tins) || 0; }); return { L:L, C:r2(C) }; }
+function paintToday(){
+  // today: the same product on two rows (4 L and 105 L), the tins editor open under the second, the three-sentence hint
+  var rows = [
+    { p:PAINT[0], litres:4, tins:{ '4L':1 }, hand:false },
+    { p:PAINT[0], litres:105, tins:{ '15L':7 }, hand:true, editing:true },
+    { p:PAINT[1], litres:30, tins:PAINT[1].tins }, { p:PAINT[2], litres:12, tins:PAINT[2].tins }, { p:PAINT[3], litres:8, tins:PAINT[3].tins }
+  ];
+  var L = 0, C = 0; rows.forEach(function(r){ L += r.litres; C += costOf(r.p, r.tins) || 0; });
+  var h = '<div class="card"><div class="chead" style="flex-wrap:wrap"><div style="flex:1;min-width:200px"><h3>Paint for this job</h3><div class="sub">' + rows.length + ' products · ' + L + ' L · ' + fm(C) + ' at your cost prices</div></div><button class="btn ghost" data-act="noop">Bring from the quote</button><button class="btn ghost" data-act="noop">+ Add paint</button></div>';
+  h += '<div class="scrollx"><table class="ptable" style="min-width:640px"><thead><tr><th style="width:27%">Product</th><th style="width:11%;text-align:right">Litres</th><th style="width:20%">Tins</th><th style="width:26%">Colour</th><th style="width:12%;text-align:right">Cost</th><th style="width:28px"></th></tr></thead><tbody>';
+  rows.forEach(function(r){
+    var p = r.p, c = costOf(p, r.tins), b = bought(p, r.tins), n = tinCount(p, r.tins);
+    var small = r.hand ? 'set by hand · ' + b + ' L bought' : b + ' L bought · ' + n + ' tin' + (n === 1 ? '' : 's');
+    h += '<tr' + (r.editing ? ' class="ted"' : '') + '><td><b>' + p.brand + ' ' + p.name + '</b><span class="sb">' + (p.cov ? p.cov + ' m²/L' : 'no coverage') + '</span></td><td style="text-align:right" class="mono"><span style="border-bottom:1px dashed var(--muted)">' + r.litres + ' L</span></td>' +
+      '<td>' + tinsText(p, r.tins) + '<span class="sb">' + small + (r.editing ? '' : ' · <span class="lk">edit tins</span>') + '</span></td><td><span class="cbox">' + p.col + '</span><span class="cbox" style="color:var(--muted)">' + (p.code || 'code / hex') + '</span></td>' +
+      '<td style="text-align:right" class="mono">' + (c == null ? '—<span class="sb">no price · <span class="lk">set price</span></span>' : fm(c)) + '</td><td style="text-align:right;color:var(--muted);font-size:16px">×</td></tr>';
+    if (r.editing) {
+      h += '<tr class="ted"><td colspan="6" style="padding:12px 14px"><div style="font-size:12.5px;font-weight:600">Tins for ' + p.brand + ' ' + p.name + ' — how many of each size, and what each costs you</div><div>';
+      SIZES[p.key].forEach(function(s){ h += '<span class="sz"><span class="nb" style="width:54px;display:inline-block">' + (r.tins[s[0]] || 0) + '</span> × ' + s[0] + ' @ $<span class="nb" style="width:78px;display:inline-block">' + s[2].toFixed(2) + '</span></span>'; });
+      h += '</div><div style="display:flex;align-items:center;gap:14px;margin-top:10px;flex-wrap:wrap"><span class="mono" style="font-size:12.5px;flex:1;min-width:160px">' + tinsText(p, r.tins) + ' · ' + b + ' L · ' + fm(c) + '</span><span class="lk" style="font-size:13px">Back to auto</span><button class="btn" data-act="noop">Done</button></div>' +
+        '<div class="hint" style="margin-top:8px">A price typed here is for this job only — your Products keep their own prices.</div></td></tr>';
+    }
+  });
+  h += '</tbody></table></div><div class="hint">Tins are fitted the way the quote fits them — the largest that fill whole, the rest from the sizes below, cheapest first. A size with no price is left out while another size has one. Colour comes across from the estimate when it was chosen there; otherwise type it here so the crew know what to open. Click the litres to change them, or edit tins to choose the sizes and prices yourself.</div>';
+  return h + '</div>';
+}
+function paintNew(){
+  var s = paintSum(PAINT);
+  var h = '<div class="card"><div class="chead"><div style="flex:1;min-width:0"><h3>Paint for this job</h3><div class="sub">' + PAINT.length + ' products · ' + s.L + ' L · ' + fm(s.C) + ' at cost</div></div><button class="btn ghost" data-act="add">+ Add paint</button></div>';
+  h += '<div class="pl"><div class="plh"><span></span><span>Paint</span><span style="text-align:right">Litres</span><span>Tins</span><span style="text-align:right">Cost</span><span></span></div>';
+  PAINT.forEach(function(p){
+    var c = costOf(p, p.tins), b = bought(p, p.tins), short = b + 1e-9 < p.litres ? r2(p.litres - b) : 0;
+    var tinsLine = tinsText(p, p.tins) + (p.hand ? '<span class="tag">by hand</span>' : '') + (short ? ' <span class="c-warning" style="font-weight:600">' + short + ' L short</span>' : '');
+    var cost = c == null ? '<span class="c-warning" style="font-weight:600;font-family:var(--fb)">No price</span>' : fm(c);
+    h += '<button class="plr" data-act="edit" data-id="' + p.id + '"><span class="sw" style="background:' + p.hex + '"></span>' +
+      '<span style="min-width:0"><span class="nm">' + p.brand + ' ' + p.name + '</span><span class="sub">' + p.col + (p.code ? ' · ' + p.code : '') + '</span>' +
+      (S.size === 'phone' ? '<span class="sub">' + p.litres + ' L · ' + tinsLine + '</span>' : '') + '</span>' +
+      '<span class="r dl">' + p.litres + ' L</span><span class="dl" style="font-size:13px">' + tinsLine + '</span><span class="r dl">' + cost + '</span><span class="chev dl">›</span>' +
+      '<span class="pcost">' + cost + '</span></button>';
+  });
+  h += '</div><div style="margin-top:10px"><button class="lnk" data-act="noop">Bring from the quote</button></div>';
+  return h + '</div>';
+}
+function paintPanel(){
+  var d = S.paint, p = PAINT.filter(function(x){ return x.id === d.id; })[0];
+  var t = d.mode === 'auto' ? fitTins(p, Number(d.litres) || 0) : d.tins, c = costOf(Object.assign({}, p, { prices:d.prices }), t), b = bought(p, t);
+  var body = '<label class="fl">Colour</label><div class="two"><input class="in" value="' + esc(d.col) + '" data-f="col" aria-label="Colour name"><input class="in" value="' + esc(d.code) + '" placeholder="Code" data-f="code" aria-label="Colour code"></div>' +
+    '<label class="fl">Litres needed</label><input class="in mono" type="number" min="0" step="0.1" value="' + esc(d.litres) + '" data-f="litres" aria-label="Litres needed" style="max-width:160px">' +
+    '<label class="fl">Tins</label><button class="radio' + (d.mode === 'auto' ? ' on' : '') + '" data-act="mode" data-v="auto"><i></i>Work them out for me</button><button class="radio' + (d.mode === 'hand' ? ' on' : '') + '" data-act="mode" data-v="hand"><i></i>Choose them myself</button>';
+  if (d.mode === 'hand') {
+    body += '<div style="margin-top:8px">';
+    SIZES[p.key].slice().sort(function(a, b2){ return b2[1] - a[1]; }).forEach(function(s){
+      var pr = d.prices[s[0]] != null ? d.prices[s[0]] : s[2];
+      body += '<div class="tinr"><b class="mono">' + s[0] + '</b><span class="step"><button data-act="tin" data-s="' + s[0] + '" data-d="-1" aria-label="One fewer ' + s[0] + '">−</button><span>' + (d.tins[s[0]] || 0) + '</span><button data-act="tin" data-s="' + s[0] + '" data-d="1" aria-label="One more ' + s[0] + '">+</button></span>' +
+        '<span class="pr">$<input class="in" type="number" min="0" step="0.01" value="' + (pr == null ? '' : Number(pr).toFixed(2)) + '" placeholder="price" data-f="price" data-s="' + s[0] + '" aria-label="Price of a ' + s[0] + ' tin"' + (pr == null ? ' style="background:var(--warning-bg)"' : '') + '> each</span></div>';
+    });
+    body += '<div class="small">Prices here are for this job only.</div></div>';
+  }
+  var short = b + 1e-9 < (Number(d.litres) || 0) ? r2(Number(d.litres) - b) : 0;
+  body += '<div class="sum">' + tinsText(p, t) + ' · ' + b + ' L · ' + (c == null ? '<span class="c-warning">a size has no price</span>' : fm(c)) + (short ? ' · <span class="c-warning">' + short + ' L short</span>' : '') + '</div>';
+  return { title:p.brand + ' ' + p.name, sub:(p.cov ? p.cov + ' m² per litre per coat' : 'No coverage set') + ' · cost prices', body:body,
+    foot:'<button class="danger-lnk" data-act="close">Remove from job</button><span class="sp"></span><button class="btn ghost" data-act="close">Cancel</button><button class="btn" data-act="save">Save</button>' };
+}
+function addPanel(){
+  var list = [['DU','Wash&Wear Low Sheen','Dulux · 16 m² per litre per coat · 2L, 4L, 10L, 15L','from $12.60/L'],['DU','Weathershield Low Sheen','Dulux · 16 m² per litre per coat · 4L, 10L, 15L','from $13.90/L'],['HA','Ultra Premium Trimplus Semi Gloss','Haymes · 1L, 2L, 4L, 10L','from $15.40/L'],['TA','All Weather Satin','Taubmans · 14 m² per litre per coat · 4L, 10L','no price'],['DU','Professional Ceiling Flat White','Dulux · 4L, 15L','from $7.87/L']];
+  var b = '<input class="in" placeholder="Search products…" aria-label="Search products" style="margin-top:12px"><div style="margin-top:8px">' + list.map(function(x){ return '<button class="pick" data-act="close"><span class="bd">' + x[0] + '</span><span class="t"><b>' + x[1] + '</b><span>' + x[2] + '</span></span><span class="p">' + x[3] + '</span></button>'; }).join('') + '</div>' +
+    '<div class="small" style="margin-top:12px">Pick the paint, then type the litres and the colour. If it’s already on this job in the same colour, the litres are added to that row.</div>';
+  return { title:'Add paint', sub:'From your Products', body:b, foot:'<span class="sp"></span><button class="btn ghost" data-act="close">Cancel</button>' };
+}
+
+/* ---------- notes under the page ---------- */
+var NOTES = {
+  money: { today:'<h4>Today — what repeats</h4><ul><li>Each figure is printed two to four times: labour, materials, overhead, invoiced before GST, cost to date, the loss, <b>−340%</b> (chip, ring, legend, Profit so far), the invoiced total (heading, invoices row, Paid), overhead and budgeted cost, and “no cost budget” twice.</li><li>The <b>−340%</b> compares everything spent so far with only what’s been invoiced so far, so a job part-way through reads as a huge loss. The strip at the top of the same page says <b>Projected profit −$580.38 · −9%</b> — two different answers on one page.</li></ul>',
+    new:'<h4>What changes</h4><ul><li><b>Three figures, each once:</b> the quote, what’s been spent, and what’s been invoiced. The lines under each one show only what isn’t shown anywhere else.</li><li><b>One profit figure — the same as the strip at the top of the page</b> (the app already works it out: the quote less the cost budget and overhead, or less what’s spent and overhead once that is bigger). The −340% “margin so far”, the ring and its legend go.</li><li><b>One bar instead of the ring:</b> the quote, split into what’s been spent, what’s still in the budget, overhead and profit. When the job goes over, the part past the quote shows in red.</li><li>“Paid in full” replaces a Paid figure that just repeats the invoiced total. Owed shows only when something is owed.</li><li>The long sub-line goes. The full breakdown (budget lines, hours × rate, GST in the invoices) moves into <b>Show the working</b>, which opens on the right.</li><li>A finished job says <b>Profit</b> instead of Projected profit. On the server nothing changes, and neither does what Lucy, the Live Projects list or the connector read.</li></ul><h4>To settle</h4><ol><li>Spent so far leaves overhead out. Overhead shows as its own slice of the quote. Today’s “cost to date” adds overhead on what’s been invoiced. OK?</li><li>Keep the strip’s Projected profit at the top of the page as well, or show it only in the card?</li></ol>' },
+  est: { today:'<h4>Today</h4><ul><li>An accepted quote with variations shows the quote, then <b>“+ $2,100.45”</b> and <b>“2 variations”</b> under it (EST-0039, from your picture).</li><li>Under “Accepted” there’s a small line: “Invoiced INV-…”, “Signed by … · not invoiced”, or a revision line.</li></ul>',
+    new:'<h4>What changes</h4><ul><li><b>One amount:</b> the quote plus its approved variations — <b>$7,127.96</b> on EST-0039. No “+ …” line, no count. The shaded cells are the ones that change.</li><li><b>Accepted rows show only “Accepted” and the date.</b> The invoiced, signed-by, not-invoiced and revision lines go, because the job page already has them.</li><li>Rows that aren’t accepted keep their small lines: Not opened yet, No reply for 9 days, follow-ups, a decline reason, and “Revised · not sent again yet”, because each one asks you to do something.</li><li>On a phone it’s the same: one amount on the right, and nothing about variations on the second line.</li></ul><h4>To settle</h4><ol><li>The <b>Accepted in December</b> tile and the open-pipeline sums add up the same amount the rows show, so they agree with the list (shaded). Sorting by amount follows it too. OK?</li><li>The big figure in the quote builder of an accepted quote ($5,027.51 on your picture, where Total now is $7,127.96) is the separate “crowded accepted quote” parking-lot item. Leave it for that round?</li></ol>' },
+  paint: { today:'<h4>Today — what makes it busy</h4><ul><li>The same paint on two rows (4 L and 105 L). Each row has litres, tins, a second line (“4 L bought · 1 tin · edit tins”), two colour boxes, the cost and ✕.</li><li>The tins editor opens inside the table: four count boxes, four price boxes, a summary, Back to auto, Done and a sentence. A three-sentence hint sits at the foot.</li></ul>',
+    new:'<h4>What changes</h4><ul><li><b>One row per paint and colour:</b> a colour dot, the name with the colour under it, then litres, tins and cost. No second “bought” line, and no ✕ (Remove moves into the panel).</li><li><b>Tap a row</b> and the panel opens on the right, with colour, litres, then the tins as “Work them out for me” or “Choose them myself” (+/− per size, with the price per tin for this job). Save once.</li><li>“by hand” shows as a small tag. “8 L short” shows only when the tins don’t cover the litres. “No price” shows in amber.</li><li><b>+ Add paint</b> opens the same right-hand panel (search, pick, litres). If that paint is already on the job in the same colour, the litres join its row instead of making a second row.</li><li>The three-sentence hint goes. “Bring from the quote” becomes a small link under the list.</li><li>The tins are worked out by the same rule as today, and costs are unchanged.</li></ul><h4>To settle</h4><ol><li>Jobs that already have the same paint and colour on two rows: show them joined from now on (the two rows become one when you next save), or leave existing jobs as they are? Your no-backfill rule says leave them unless you say otherwise.</li><li>Same paint in two different colours stays as two rows (they’re different tins). OK?</li></ol>' }
+};
+
+/* ---------- render ---------- */
+function render(){
+  var phone = S.size === 'phone';
+  document.body.className = phone ? (narrow ? 'bare' : 'framed') : '';
+  $('frame').className = 'frame' + (phone ? ' ph' : '');
+  [['tabSeg', S.tab], ['verSeg', S.ver], ['sizeSeg', S.size], ['jobSeg', S.job]].forEach(function(x){
+    Array.prototype.forEach.call($(x[0]).children, function(b){ b.className = b.getAttribute('data-v') === x[1] ? 'on' : ''; });
+  });
+  $('jobSeg').style.display = S.tab === 'money' ? '' : 'none';
+  $('sizeSeg').style.display = narrow ? 'none' : '';
+  var h = '<div class="pg">';
+  if (S.tab === 'money') { var j = JOBS[S.job], m = mo(j); h += jobHead(j, m) + (S.ver === 'today' ? moneyToday(j, m) : moneyNew(j, m)); }
+  else if (S.tab === 'est') h += estPage(S.ver, phone);
+  else h += '<h1 class="ptitle">Harper — full repaint</h1><div class="psub"><span class="mono">EST-0039</span> · Status: <b>In progress</b></div>' + (S.ver === 'today' ? paintToday() : paintNew());
+  h += '</div>';
+  if (S.panel) {
+    var P = S.panel === 'working' ? workingPanel(JOBS[S.job], mo(JOBS[S.job])) : S.panel === 'edit' ? paintPanel() : addPanel();
+    h += '<div class="ov" data-act="close-ov"><div class="sheet" role="dialog" aria-label="' + esc(P.title) + '"><div class="shd"><div style="min-width:0"><h3>' + esc(P.title) + '</h3><div class="sub">' + esc(P.sub) + '</div></div><button class="x" data-act="close" aria-label="Close">×</button></div><div class="sbd">' + P.body + '</div><div class="sft">' + P.foot + '</div></div></div>';
+  }
+  var keep = S.keepScroll ? ($('scr').scrollTop) : 0;
+  $('scr').innerHTML = h;
+  if (S.keepScroll) { $('scr').scrollTop = keep; S.keepScroll = false; }
+  $('notes').innerHTML = NOTES[S.tab][S.ver];
+}
+function seg(id, key){ $(id).addEventListener('click', function(e){ var b = e.target.closest('button'); if (!b) return; S[key] = b.getAttribute('data-v'); S.panel = null; render(); }); }
+seg('tabSeg', 'tab'); seg('verSeg', 'ver'); seg('sizeSeg', 'size'); seg('jobSeg', 'job');
+$('scr').addEventListener('click', function(e){
+  var t = e.target.closest('[data-act]'); if (!t) return;
+  var a = t.getAttribute('data-act');
+  if (a === 'close-ov') { if (e.target !== t) return; S.panel = null; render(); return; }
+  if (t.tagName === 'A') e.preventDefault();
+  if (a === 'noop') return;
+  if (a === 'working') { S.panel = 'working'; render(); return; }
+  if (a === 'add') { S.panel = 'add'; render(); return; }
+  if (a === 'close') { S.panel = null; render(); return; }
+  if (a === 'edit') { var p = PAINT.filter(function(x){ return x.id === t.getAttribute('data-id'); })[0]; S.paint = { id:p.id, col:p.col, code:p.code, litres:String(p.litres), mode:p.hand ? 'hand' : 'auto', tins:Object.assign({}, p.tins), prices:Object.assign({}, p.prices || {}) }; S.panel = 'edit'; render(); return; }
+  if (a === 'mode') { var v = t.getAttribute('data-v'); if (v === 'hand' && S.paint.mode === 'auto') { var p2 = PAINT.filter(function(x){ return x.id === S.paint.id; })[0]; S.paint.tins = fitTins(p2, Number(S.paint.litres) || 0); } S.paint.mode = v; S.keepScroll = true; render(); return; }
+  if (a === 'tin') { var k = t.getAttribute('data-s'); S.paint.tins[k] = Math.max(0, (S.paint.tins[k] || 0) + Number(t.getAttribute('data-d'))); S.keepScroll = true; renderPanelOnly(); return; }
+  if (a === 'save') { var d = S.paint, p3 = PAINT.filter(function(x){ return x.id === d.id; })[0]; p3.col = d.col; p3.code = d.code; p3.litres = Number(d.litres) || 0; p3.hand = d.mode === 'hand'; p3.tins = d.mode === 'auto' ? fitTins(p3, p3.litres) : Object.assign({}, d.tins); p3.prices = Object.assign({}, d.prices); S.panel = null; render(); return; }
+});
+function renderPanelOnly(){ var sb = document.querySelector('.sbd'); var top = sb ? sb.scrollTop : 0; render(); var sb2 = document.querySelector('.sbd'); if (sb2) sb2.scrollTop = top; }
+$('scr').addEventListener('input', function(e){
+  var f = e.target.getAttribute('data-f'); if (!f || !S.paint) return;
+  if (f === 'price') { var v = e.target.value; S.paint.prices[e.target.getAttribute('data-s')] = v === '' ? null : Number(v); }
+  else S.paint[f] = e.target.value;
+  var sum = document.querySelector('.sum'); if (!sum) return;
+  var p = PAINT.filter(function(x){ return x.id === S.paint.id; })[0], d = S.paint, t = d.mode === 'auto' ? fitTins(p, Number(d.litres) || 0) : d.tins, c = costOf(Object.assign({}, p, { prices:d.prices }), t), b = bought(p, t);
+  var short = b + 1e-9 < (Number(d.litres) || 0) ? r2(Number(d.litres) - b) : 0;
+  sum.innerHTML = tinsText(p, t) + ' · ' + b + ' L · ' + (c == null ? '<span class="c-warning">a size has no price</span>' : fm(c)) + (short ? ' · <span class="c-warning">' + short + ' L short</span>' : '');
+});
+document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && S.panel) { S.panel = null; render(); } });
+window.addEventListener('resize', function(){ var n = window.innerWidth < 768; if (n !== narrow) { narrow = n; if (n) S.size = 'phone'; render(); } });
+render();
+})();
+</script>
+</body>
+</html>
