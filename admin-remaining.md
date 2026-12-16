@@ -1488,7 +1488,7 @@ Every parking-lot bullet (and each bug inside the bug-list bullets) checked agai
 - **"Task lines by id"** — a user message in Emergent's chat at 09:15 UTC, word for word its own suggestion ("Let the connector add a task line from a task id…"); **not sent from here** (read as Josh pressing the suggestion; to confirm with him). Built: `update_quote` makes a task line from `task_id` (name, unit, rate, minutes; qty 1 unless sent; a sent `rate` becomes the line's own price); refused for an unknown task id or `task_id` with `library_item_id`; a small change to the B-152 rule (no empty own-price key written when the rate equals the Library's). 23 connector tests pass. No report file, no What's new card.
 - **Waiting on Josh:** Save to GitHub (connector fixes, credit and re-issue, task lines by id); Publish; INV-0032 after publishing; whether any invoice already re-issued and stuck locked needs a one-off fix (his word).
 
-### 16 Dec 09:44 UTC — Josh: "saved to git, check" — GitHub `main` = `285fca8`; read clean
+### 16 Dec 09:42 UTC — Josh: "saved to git, check" — GitHub `main` = `285fca8`; read clean
 
 - **On GitHub:** the connector fixes (B-152 – B-155, committed as "B-144 – B-147", report `1dfa8e7`), credit and re-issue (B-156 – B-158, `31daefb` … `e552eb0`, report `c08c02a`), task lines by id (`0cbb1c0`, `285fca8`).
 - **Read here (`af81b09..285fca8`):** 8 files, +603 / −39 — `routes/invoices.py`, `services/connector_quote_keys.py`, `services/connector_tools.py`, two new test files, `InvDialogs.tsx`, `InvoiceBuilder.tsx`, `invModel.ts`. Nothing under `app/employee/*` or `components/crew/*`; no `!important`, `:has()` or CSS on `data-testid`; the only deletes are in the new tests, filtered to the TS_ owner.
