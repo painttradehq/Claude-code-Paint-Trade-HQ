@@ -1450,6 +1450,16 @@ Every parking-lot bullet (and each bug inside the bug-list bullets) checked agai
 - **Its "Next action items"** (not acted on): the remaining pop-ups at 360, the job page on a phone, a home for the briefing settings (the question already with Josh since round 8), swipe actions on quote lines.
 - **Waiting on Josh:** Save to GitHub (then the diff is read here for scope and forbidden CSS); Publish.
 
+### 16 Dec 06:54 UTC — Josh: "check this bugs if they legit fix them" — four connector bugs, all real; fix round SENT
+
+- **From another Claude session** building EST-0064 through the Claude connector ("PTHQ bugs – 15 Dec 2026", its B-137 – B-140). **Those numbers are taken here, so they are B-144 – B-147.** Checked from the code at `d415d05`; his account not read.
+- **B-144 — a Library line sent with `rate` shows it but adds $0. Real.** A Library line is priced from `rate_override` or the Library's coat rate (`services/estimate_lines.py` `library_rate`); the connector leaves the sent `rate` on the line, where nothing reads it.
+- **B-145 — `get_estimates` shows no price for Library lines. Real, and worse:** its `line_items` return the stored `rate` key only (null on Library / task lines), no own price, no Library id, no kind; `update_quote` replaces every line, and a line sent back without its Library id becomes a custom line (B-132) — **a read-and-save-back through the connector turns Library lines into $0 custom lines and drops builder prices.** `get_estimates` returns `line_id`; `update_quote` reads `id`.
+- **B-146 — wrong `jobAddressDetails` keys taken silently. Real:** the schema is any object, only area and line keys are checked, the street is `address`.
+- **B-147 — invoice lines can't be linked to variations. Real — double-billing risk:** the app links by `source_line_id: "variation:<id>"`; `update_invoice` stores `variation_id` and never reads it.
+- **On his live account (not touched):** INV-0032's four variation lines are unlinked; once the fix is live, one more connector save of its lines with `variation_id` links them; until then those variations should not go on another invoice.
+- **SENT 06:54 UTC — `connector-fixes-b144-b147-message.md`** (server only, four parts): a `rate` on a Library / task line becomes its own price unless it equals the Library's, with a warning; the one-quote read returns each line's real rate, own rate, where the rate comes from, total, kind and Library id; `update_quote` takes `line_id` / `own_rate`, and a line sent with its id keeps the stored keys not sent; `street` → `address`, other address keys warned, unsent address keys kept; `update_invoice` lines take `variation_id` (approved, this job, not on another live invoice — else refused) and link it as the app does; unknown invoice-line keys warned. What's new Draft card "The Claude connector keeps your prices". Queued and accepted. **Sent on his "fix them" — no separate "send" asked, as no screen changes.** Round 10 still waits for Save to GitHub; this round stacks on it in the same preview.
+
 ## On hold by your call (specs exist)
 
 - **Round 77 — Dashboard home diet** (`dashboard-diet-notes.md`): superseded — Rounds 85 and 86 took the dashboard's server time on production from 10,094 ms to 270 ms (25 Oct).
