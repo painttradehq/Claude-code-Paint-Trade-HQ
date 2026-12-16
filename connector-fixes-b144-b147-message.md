@@ -1,6 +1,6 @@
 # Connector fixes — B-144 to B-147 (the 15–16 Dec connector bugs) — SENT 16 Dec 06:54 UTC (Josh: "check this bugs if they legit fix them")
 
-**Numbering corrected 16 Dec ~07:50 UTC:** B-144 – B-151 were already used on 12 Dec (rounds 3, 3b and 4 — the earlier check here missed them), so these four are **B-152 – B-155** (B-144 → B-152, B-145 → B-153, B-146 → B-154, B-147 → B-155). The message went to Emergent as B-144 – B-147 and its commits carry those labels; nothing to change there. Next free: B-156.
+**Numbering corrected 16 Dec 08:25 UTC:** B-144 – B-151 were already used on 12 Dec (rounds 3, 3b and 4 — the earlier check here missed them), so these four are **B-152 – B-155** (B-144 → B-152, B-145 → B-153, B-146 → B-154, B-147 → B-155). The message went to Emergent as B-144 – B-147 and its commits carry those labels; nothing to change there. Next free: B-156.
 
 Josh, 16 Dec, pasted "PTHQ bugs – 15 Dec 2026" (found by another Claude session building EST-0064 through the Claude connector, numbered there B-137 – B-140): **"check this bugs if they legit fix them"**. Those numbers are already used here (B-137 credit notes … B-143 the Invoices list), so they are **B-144 – B-147** in these notes and in the message. All four checked from the code at `d415d05` (GitHub `main`; round 10, not yet on GitHub, changes only the builder's front end) — **all four are real.** His account was not read.
 
