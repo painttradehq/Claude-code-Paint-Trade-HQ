@@ -1,4 +1,4 @@
-# Credit and re-issue — the new invoice comes out locked (B-156 – B-158) — DRAFT, waits for Josh's "send"
+# Credit and re-issue — the new invoice comes out locked (B-156 – B-158) — SENT 16 Dec 08:49 UTC (Josh: "send it")
 
 Josh, 16 Dec: **"credit and reissuing ability in the invoice doesnt work please check"**. Checked from the code at `af81b09` (GitHub `main`, round 10 in; the invoice code is the same on the preview); his account not read. Bug numbers: the next free is B-156 (B-144 – B-151 were used on 12 Dec; the connector bugs of 16 Dec are B-152 – B-155).
 

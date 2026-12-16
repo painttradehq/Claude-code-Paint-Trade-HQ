@@ -1475,6 +1475,10 @@ Every parking-lot bullet (and each bug inside the bug-list bullets) checked agai
   - **B-158 — "Credit a line or amount…" is offered on a Draft**, which the server refuses ("send it before crediting").
 - **Draft: `credit-reissue-fix-message.md`** — three parts: carried payments marked `carried_from`; an unsent re-issued invoice is editable (locks once sent or when a payment is recorded on it); status stays `partial` so Owed / Paid don't move; it can't be sent for less than what was paid (a red send-checklist line + the server refuses Send; saving never refused); ledger row "· carried from INV-…"; accounts push on send, not at re-issue; the pop-up shows the server's sentence; "Credit a line or amount…" only on invoices that can be credited. No backfill. **Waits for Josh's "send".**
 
+### 16 Dec 08:49 UTC — Josh: "send it" — the credit and re-issue fix SENT
+
+- **SENT 08:49 UTC — `credit-reissue-fix-message.md`** (B-156 – B-158, three parts). Emergent was idle (the connector fixes finished ~07:06, still not saved to GitHub); queued and accepted. Check-in set for 09:35 UTC (report only).
+
 ## On hold by your call (specs exist)
 
 - **Round 77 — Dashboard home diet** (`dashboard-diet-notes.md`): superseded — Rounds 85 and 86 took the dashboard's server time on production from 10,094 ms to 270 ms (25 Oct).
