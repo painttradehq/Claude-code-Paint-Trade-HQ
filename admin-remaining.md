@@ -1550,6 +1550,13 @@ Every parking-lot bullet (and each bug inside the bug-list bullets) checked agai
 - **SENT 02:22 UTC — `calendar-names-quote-number-message.md`:** `job_title(p)` → "EST-0062 · Bryan Kenneally · Middle Park" (missing parts left out; no quote → "Client · Suburb"; none → job name); `feed.ics` "Job: EST-… · Client · Suburb"; `create_event`/`update_event` descriptions (and Lucy's line) give the same order; phone second line stays dates only; test updated; What's new "Calendar" card line updated, still draft. One commit on top of B-165. Accepted.
 - **Save to GitHub should wait until this is built** — then one save covers B-162, the job round, B-164, B-165 and this.
 
+### 17 Dec 02:55 UTC — check-in: quote-number change built; Emergent overwrote a What's new draft card
+
+- **Built (finished ~02:30 UTC), one commit on top of B-165:** `job_title(p)` = estimate_number · client · suburb (missing parts left out; none → job name); `feed.ics` "Job: EST-… · Client · Suburb"; `create_event`/`update_event` descriptions give the new order (Lucy's instructions had no event-title line). Test updated (2 passed with `test_r9_calendar.py`); on screen with the TS_ business: week/month 1440, phone list 390, drawer heading read "EST-9998 · TS_Bryan Test · Middle Park"; only that title differs from B-165's pictures. Testing agent not used; whole suite not run; clean-up done. Not on GitHub (`main` still `285fca8`).
+- **Slip:** changing draft #47's "Calendar" card, its write filtered on another card's title ("The office on your phone") and **replaced that card's whole text**. It restored only the sentences the round reports quote; the Round 5 opening and Round 9 sentence were lost. Draft only — never published. **The exact text of every sentence is in this repo's briefs (Rounds 5–10)** → drafted `whats-new-phone-card-restore-message.md` (one write to that card, by draft id + card position, read back before/after). **Not sent — needs Josh's "send".**
+- **Its suggestion list (not acted on):** restore phone card (covered by the draft above), calendar search by job name, older jobs follow quotes, card edit history.
+- **Waiting on Josh:** Save to GitHub (one save covers B-162, job round, B-164, B-165 + follow-up) → I read the diff → Publish; "send" for the card restore; INV-0035 one-off unlock.
+
 ## On hold by your call (specs exist)
 
 - **Round 77 — Dashboard home diet** (`dashboard-diet-notes.md`): superseded — Rounds 85 and 86 took the dashboard's server time on production from 10,094 ms to 270 ms (25 Oct).
