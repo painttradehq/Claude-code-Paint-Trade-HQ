@@ -1524,6 +1524,12 @@ Every parking-lot bullet (and each bug inside the bug-list bullets) checked agai
 - **New, checked at `285fca8`:** `credit_reissue` copies lines with the same ids (seen on INV-0030 / 0034 / 0035); no code looks lines up by id across invoices, so nothing is mis-linked now. **SENT 00:22 UTC — `reissue-line-ids-message.md` (B-164):** new line ids on the re-issued invoice, `source_line_id` kept; queued behind the job round. Next free: **B-165**.
 - **Queue at Emergent now:** B-162 (running) → job round B-159 – B-161, B-163 → B-164.
 
+### 17 Dec 00:27 UTC — Josh: "also mention to emergent that calender booking … needs to show the cleant name and the name of the area insted of the estimate number" — SENT (B-165)
+
+- **Checked at `285fca8`:** a job's calendar bar shows the job's name (`routes/calendar_feed.py` ~350); a job from a quote is named job tag → street + suburb → "Estimate EST-00xx" (`routes/projects.py` ~591). Lucy's events take whatever title she writes (the 18–23 Dec one: "Bryan Kenneally – interior painting (EST-0062)"). The phone subscription writes "Job: {name} — {client}". A suburb helper exists (`services/dashboard_home.py` `_suburb_of`).
+- **SENT 00:27 UTC — `calendar-booking-names-message.md` (B-165):** job bars read "Client · Suburb" (client alone / suburb alone / job name as fallbacks); the phone list's second line shows dates only (no repeated client); the phone subscription "Job: Client · Suburb"; `create_event` / `update_event` descriptions tell Lucy and the connector to title job/quote events "Client · Suburb", never the quote number. Job names, stored rows and other entries unchanged; no backfill (the EST-0062 event keeps its title — Josh can rename it with Edit). What's new draft line included. Queued after B-164. Next free: **B-166**.
+- **Queue at Emergent now:** B-162 (running) → job round B-159 – B-161, B-163 → B-164 → B-165.
+
 ## On hold by your call (specs exist)
 
 - **Round 77 — Dashboard home diet** (`dashboard-diet-notes.md`): superseded — Rounds 85 and 86 took the dashboard's server time on production from 10,094 ms to 270 ms (25 Oct).
