@@ -1,0 +1,68 @@
+# Parking lot — everything still open
+
+Updated 17 Dec 2026. Your word starts any of these. The date is when you parked it. The full notes for each item are in `admin-remaining.md`.
+
+## Quotes
+
+1. **Presentation as its own file.** The client gets two files: the quote, and the presentation on its own. A company line with your artwork and words goes at the bottom of the quote. You still see the presentation in the builder when it's turned on. The reason: the presentation can then be improved without making the quote look overwhelming. *(25 Nov, 29 Nov, 17 Dec — needs a picture first)*
+2. **Variations in their own section in the quote builder**, in this order: quoted items, variations (if any), paint for this job, total. *(14 Dec)*
+3. **Approved variations inside the accepted quote are crowded** — clean up and simplify. *(12 Dec)*
+4. **Estimates list shows one total**, with accepted variations added in, not on a separate line. *(12 and 14 Dec — the 15 Dec picture wasn't right)*
+5. **Adding to an accepted quote** (not a variation) — the original stays, new things can be added. *(3 Dec — "we will figure the way in later")*
+6. **Preview a variation before sending it.**
+7. **The client's signature on the accepted quote's PDF.**
+8. **A paint product change on a quote line came undone** after a later save through the connector (B-135). *(11 Dec)*
+9. **The colour visualiser** — where it lives in the app, how a client gets it, and on the website. *(25 Nov — waits for the other chat)*
+
+## Jobs
+
+10. **Job money card — simpler, no repeated numbers.** *(10 Dec — **on it now**; waiting for your pick of the four options from 15 Dec)*
+11. **"Paint for this job" card — much simpler.** *(11 Dec — the 15 Dec picture wasn't right)*
+12. **Job page full width.** *(3 Dec — needs your answer: stretch to the edge or stay centred; this page only or all pages)*
+13. **Job page and Settings on a tablet** (B-040, B-063).
+14. **Scaffold and lift hire from the quote carried into the job's equipment** when the quote is accepted (B-054, B-041).
+15. **A Materials expense with receipt photos**, and the variations picker made like the quote's (B-041).
+16. **Timesheets: done jobs stop showing for the crew.** *(14 Dec — needs your answer: the list crew pick from when signing in, or the office Timesheets page)*
+
+## Money
+
+17. **Know when an invoice is paid** — a Stripe pay link on the invoice, and an "I've paid" button for bank transfers. *(25 Nov, 7 Dec)*
+18. **Record a payment and "Mark as" inside the invoice editor**, drafts included (B-026, B-081).
+19. **Xero and MYOB.** *(29 Nov)*
+
+## Clients and calendar
+
+20. **The CRM — a major redo.** *(30 Nov)*
+21. **Mobile and landline on a client**, so "Text client" texts the mobile (B-036).
+22. **Two-way calendar sync** — events made in the app show in your Google, Outlook or Apple calendar. *(26 Nov)*
+
+## Lucy and AI
+
+23. **Lucy's setup moves into Settings**, under Crew app. *(28 Nov)*
+24. **AI credits** — see what you've used and buy more. *(28 Nov)*
+25. **AI pricing** — what each plan includes and what a top-up costs. *(28 Nov)*
+26. **Lucy reads a supplier's price list.**
+27. **Lucy more human** (beyond the tone setting), and **Lucy skills**.
+28. **Lucy's "Text polish" switch does nothing** — build Polish, or take the switch out.
+29. **Talk to Lucy by voice** — exploring only. *(17 Nov)*
+
+## Office parts that touch the crew app (planned with the crew chat)
+
+30. **Admin messages the crew** — one person, a job's crew or everyone (B-078).
+31. **Crew invites, office side** — send, approve, badge.
+32. **Equipment "Problem" alert.**
+33. **Crew messages** — unread count and threads.
+34. **Contracts** — tick boxes in a template (B-085c); attach files when issuing documents (B-089c).
+35. **Daily reports** — who may backdate and how far; hours per person (B-048).
+
+## Housekeeping
+
+36. **The whole test suite runs clean.** *(5 Dec)*
+37. **Photo links that last 7 days; 101 leftover private-file records** (removing them deletes records — your word).
+38. **The SMS sender name** (Twilio / ACMA) and **gaps in the privacy policy** (for the lawyer).
+
+## Not on this list, and why
+
+- **Already built:** terms editable in the quote builder; Done after sending a quote goes to the Estimates list; any Library item on any quote; a variation approved on a phone; approved variations shown inside the accepted quote; up to 10 photos at once; crew add photos by stage; a job starts on its start date (switched off by your pick, 12 Nov); Lucy does the work (rounds L1–L5).
+- **Dropped by your word:** connect your own AI account (29 Nov); duplicate a quote (it already exists); a reference number on a quote (B-066); bulk supplier price-list import (became item 26).
+- **Phone pages still to do** (a round, not a parked idea): the job page and the client page.

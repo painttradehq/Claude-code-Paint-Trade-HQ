@@ -1560,6 +1560,7 @@ Every parking-lot bullet (and each bug inside the bug-list bullets) checked agai
 ### 17 Dec ~03:00 UTC — Josh: "i think some parking lots you are forgetting: park this … separate the quote from presentation …"
 
 - **Already parked since 25 Nov** ("The presentation as its own file; a company line with artwork at the bottom of the quote", with his 29 Nov answer: still shown in the builder as today when turned on; the client gets it as a separate file in the quote email). His 17 Dec reason added to that item — so the presentation can be improved without the quote looking overwhelming. No duplicate made.
+- **Josh: "but when i asked whats in the parking lots this didnt come up."** Right — my 14 Dec answer to "what else that we havent done?" gave a shortened list of the bigger items and left out the presentation item (and the colour visualiser, Lucy's setup into Settings, AI pricing, job page full width, voice, approved variations crowded, B-135, B-133, variation preview, tablet pages, mobile/landline, access hire). My 03:00 reply also listed three items that were dropped (connect own AI, duplicate a quote, reference number) and one built (terms in the builder). **Fixed: `parking-lot.md` — one complete list of every open item, kept up to date; any "what's parked" answer comes from it in full.**
 
 ## On hold by your call (specs exist)
 
