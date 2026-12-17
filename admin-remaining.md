@@ -1545,6 +1545,11 @@ Every parking-lot bullet (and each bug inside the bug-list bullets) checked agai
 - **Its suggestion list (not acted on — Josh's word needed):** older jobs follow quotes; calendar search by quote; red "Delete forever" on Lucy's card; client · suburb on Live Projects.
 - **Waiting on Josh:** Save to GitHub (then I read the diff), Publish (B-162 for his 18 Dec job; B-161 lets the duplicate EST-0062 job be archived/deleted), INV-0035 one-off unlock.
 
+### 17 Dec 02:22 UTC — Josh: "quick update: … estimate number, client name and the suburb … instead of name and suburb" — SENT (B-165 follow-up)
+
+- **SENT 02:22 UTC — `calendar-names-quote-number-message.md`:** `job_title(p)` → "EST-0062 · Bryan Kenneally · Middle Park" (missing parts left out; no quote → "Client · Suburb"; none → job name); `feed.ics` "Job: EST-… · Client · Suburb"; `create_event`/`update_event` descriptions (and Lucy's line) give the same order; phone second line stays dates only; test updated; What's new "Calendar" card line updated, still draft. One commit on top of B-165. Accepted.
+- **Save to GitHub should wait until this is built** — then one save covers B-162, the job round, B-164, B-165 and this.
+
 ## On hold by your call (specs exist)
 
 - **Round 77 — Dashboard home diet** (`dashboard-diet-notes.md`): superseded — Rounds 85 and 86 took the dashboard's server time on production from 10,094 ms to 270 ms (25 Oct).
