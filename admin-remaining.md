@@ -1513,6 +1513,17 @@ Every parking-lot bullet (and each bug inside the bug-list bullets) checked agai
 - **SENT on his "please change the code so it is changeable" — `move-start-date-message.md`** (front end only, one commit): a new Start moves the Target finish by the same number of days (the job keeps its length), both in one save, on the job page and in the calendar drawer; the pop-up names both dates; a job with no finish moves only its start; changing the finish alone stays as today. Queued and accepted.
 - **Still waiting on Josh:** "send" for `jobs-events-fix-message.md` (B-159 – B-161); his answer on the calendar question (which quote; what its job's Start shows); the Show menu / live-app checks for the 18–23 Dec event.
 
+### 17 Dec 00:17 UTC — Josh: "send ll the fixes" — the job round SENT with a fourth part (B-163), queued behind B-162
+
+- **SENT 00:17 UTC — `jobs-events-fix-message.md`:** B-159 one job per quote; B-160 `update_event` saves crew; B-161 Lucy / connector archive, restore, delete a job (own approval cards; delete only archived); **B-163 (added on "all the fixes") — a job takes its quote's start date and duration at every acceptance** when the job has no start or hasn't been moved since it last took the quote's (a stamp on the job), and the connector's `start_date` takes only a date (DD/MM/YYYY and "12 Jan 2027" turned into YYYY-MM-DD) or "On acceptance", else a warning. No backfill. Told Emergent to start it after B-162. Josh's answer on which quote is still open (B-163 covers the re-acceptance and pre-made-job cases).
+
+### 17 Dec 00:22 UTC — Josh: "another fix" — the other session's updated list; one new item SENT (B-164), one one-off for his word
+
+- **Its B-137 – B-140 = B-152 – B-155** (connector fixes, on GitHub `285fca8`; its note: B-140 "fixed 16 Dec — lines now link", so that part looks live). **Its B-141** (17 Dec, 20 Convention Centre Place / EST-0043: INV-0030 part-paid $20,654.32 credited → INV-0034 credited too → INV-0035 an exact locked copy; the four balcony-cleaning variations can't come off) **= B-156, already fixed** (on GitHub, live only when published).
+- **INV-0035 was made before the fix** — its payment has no "carried" mark, so it stays locked even after publishing. **A one-off unlock (mark its payment as carried from INV-0034) needs Josh's explicit word** — it writes to his live data. Asked.
+- **New, checked at `285fca8`:** `credit_reissue` copies lines with the same ids (seen on INV-0030 / 0034 / 0035); no code looks lines up by id across invoices, so nothing is mis-linked now. **SENT 00:22 UTC — `reissue-line-ids-message.md` (B-164):** new line ids on the re-issued invoice, `source_line_id` kept; queued behind the job round. Next free: **B-165**.
+- **Queue at Emergent now:** B-162 (running) → job round B-159 – B-161, B-163 → B-164.
+
 ## On hold by your call (specs exist)
 
 - **Round 77 — Dashboard home diet** (`dashboard-diet-notes.md`): superseded — Rounds 85 and 86 took the dashboard's server time on production from 10,094 ms to 270 ms (25 Oct).

@@ -1,4 +1,6 @@
-# One job per quote, Lucy archives / deletes a job, event crew saves (B-159 – B-161) — DRAFT, waits for Josh's "send"
+# One job per quote, Lucy archives / deletes a job, event crew saves, a job takes its quote's date (B-159 – B-161, B-163) — SENT 17 Dec on Josh's "send ll the fixes"
+
+**17 Dec ~00:17 UTC — Josh: "send ll the fixes"** — sent with a fourth part (B-163, the job takes its quote's date at every acceptance — the fix proposed for his 16 Dec calendar question; his answer on which quote is still open), queued behind B-162.
 
 Josh, 16–17 Dec, pasted two feedback reports (from the live app, "Live Projects · /admin/projects", Chrome 1504 wide): **"two more bugs, check first"**. Checked from the code at `285fca8` (GitHub `main`); his account not read. Next free number was B-159.
 
@@ -16,13 +18,15 @@ Josh, 16–17 Dec, pasted two feedback reports (from the live app, "Live Project
 
 ## The message for Emergent
 
-# One job per quote, Lucy archives / deletes a job, event crew saves — B-159 to B-161
+# One job per quote, Lucy archives / deletes a job, event crew saves, a job takes its quote's date — B-159 to B-161 and B-163
+
+**Start this after B-162 (moving a job's start) is finished and reported.**
 
 **Josh's rules, first:** no test runs on his account — not signed in to, not read, not written; every database read carries the TS_ business's own filter; seed only through the dry-run server; TS_ rows only, removed after; nothing leaves. The app and his account are live.
 
 **After the slip in the Material round:** every seed and every run starts by checking the dry-run address is set, and stops if it is not.
 
-From the admin chat, on Josh's word, from two feedback reports on the live app. **Server only (plus the tool lists), one commit per part, three parts.** It is not an answer to any other open point of yours or to your "next action items". **No screen changes. Nothing under `app/employee/*` or `components/crew/*`. No stored row is rewritten — no backfill: jobs already duplicated stay as they are. Do not run the whole suite.**
+From the admin chat, on Josh's word, from two feedback reports on the live app and his question about accepted quotes missing from the calendar. **Server only (plus the tool lists), one commit per part, four parts.** It is not an answer to any other open point of yours or to your "next action items". **No screen changes. Nothing under `app/employee/*` or `components/crew/*`. No stored row is rewritten — no backfill: jobs already duplicated stay as they are. Do not run the whole suite.**
 
 ## Part 1 — B-159: one job per quote, however it is accepted
 
@@ -49,19 +53,28 @@ Today neither has a tool for it; the app has `POST /projects/{id}/archive`, `POS
 4. When two jobs have the same name, the tool asks for the id and lists both (name, created, crew count, status) instead of guessing.
 5. Lucy's list and the connector's both get the three; the connector marks them as writes like the others; Lucy's "can change" setup covers them under Jobs.
 
+## Part 4 — B-163: a job takes its quote's date at every acceptance
+
+Today the job takes the quote's start date (a picked date, or "On acceptance" → the acceptance date) and its duration → target finish **only when the job is first made** (`routes/projects.py` `_spawn_project_from_estimate` → `_start_from_estimate`, `_add_duration`). When the job already exists — re-acceptance after Reset to draft, or a job made before the quote was accepted — the job keeps its own dates (`services/quote_revise.on_reaccept` doesn't touch them). The calendar shows jobs, not quotes, so an accepted quote's date never reaches the calendar. Josh's words: "the accepted quote that has date on it doesn't come up in calendar". The connector's `update_quote` also takes any words as `start_date` (e.g. "12/01/2027"), which gives the job no date at all.
+1. **At every acceptance** (the client's Accept and Mark as › Accepted — the request that wins in Part 1), when the quote's start is a real date or "On acceptance", the job takes it, and its target finish from the quote's duration as `_add_duration` does — **when the job has no start date, or when the job's dates haven't been changed since it last took the quote's.** Keep a small stamp on the job (the quote start it took); a move on the job page or the calendar that also moves the quote's start updates the stamp. A job whose dates were set by hand while the quote's date didn't follow keeps its dates.
+2. When the quote has no duration but the job had a target finish, the finish moves by the same number of days as the start (the job keeps its length, as B-162 does on the job page).
+3. **The connector's `start_date`** on `update_quote`: `YYYY-MM-DD` or "On acceptance" as today; `DD/MM/YYYY` and "12 Jan 2027"-style dates are turned into `YYYY-MM-DD`; anything else is not saved and comes back under `extra.warnings` ("start_date: 'next week' — not a date; send YYYY-MM-DD or 'On acceptance'").
+4. **No backfill:** jobs missing dates today stay as they are until their quote is accepted again or their Start is set.
+
 ## Checks
 
 **In-process, through the dry-run server, TS_ only:**
 - B-159: a sent TS_ quote; **two client Accepts sent at the same moment** (two threads / `asyncio.gather`) → one accepted, **one job**, one deposit draft; the client's Accept and Mark as › Accepted at the same moment → one job; Create job after either → "a job already exists"; Reset to draft and accept again → the same job reused.
 - B-160: an event made with no crew; `update_event` with two TS_ crew ids → they read back; an id from another business → refused / dropped as `create_event` does; an unknown key → a warning.
 - B-161: a TS_ job → `archive_job` (approval card shown, then archived), `restore_job` (back to its status), `delete_job` on a live job → refused with the app's sentence; archived → deleted, its invoices unhooked; two jobs of one name → the tool asks which.
+- B-163: a TS_ quote starting 18 Dec, 5 days, accepted → job 18–23 Dec; Reset to draft, start changed to 18 Jan, accepted again → job 18–23 Jan, and the calendar feed shows it there; a job whose Start was set by hand while its quote's date didn't follow → re-acceptance keeps the job's dates; a job made by Create job before acceptance with no dates → takes the quote's at acceptance; connector `start_date: "12/01/2027"` → saved as `2027-01-12`; `"next week"` → warning, not saved.
 - The existing connector, Lucy and accept tests that touch these routes still pass.
 
 **On screen:** none needed — no screen changes. The harness worker runs no job.
 
 ## What's new
 
-Add one Draft card, "Lucy can archive a job, and one quote makes one job": "Ask Lucy to archive, restore or delete a job — each asks you first. A quote now makes exactly one job, even if it's accepted twice at once, and a calendar event's crew saves when Lucy changes it." Draft only.
+Add one Draft card, "Lucy can archive a job, and one quote makes one job": "Ask Lucy to archive, restore or delete a job — each asks you first. A quote now makes exactly one job, even if it's accepted twice at once; an accepted quote's start date reaches its job and the calendar every time it's accepted; and a calendar event's crew saves when Lucy changes it." Draft only.
 
 ## Rules
 
