@@ -1,6 +1,6 @@
 # Parking lot — everything still open
 
-Updated 17 Dec 2026. Your word starts any of these. The date is when you parked it. The full notes for each item are in `admin-remaining.md`.
+Updated 18 Dec 2026. Your word starts any of these. The date is when you parked it. The full notes for each item are in `admin-remaining.md`.
 
 ## Quotes
 
@@ -23,12 +23,16 @@ Updated 17 Dec 2026. Your word starts any of these. The date is when you parked 
 14. **Scaffold and lift hire from the quote carried into the job's equipment** when the quote is accepted (B-054, B-041).
 15. **A Materials expense with receipt photos**, and the variations picker made like the quote's (B-041).
 16. **Timesheets: done jobs stop showing for the crew.** *(14 Dec — needs your answer: the list crew pick from when signing in, or the office Timesheets page)*
+16a. **A started job whose start is moved into the future goes back to Not started** (B-168). Jobs start themselves on their start day (after 6 am). If the start is then moved later and no hours are logged, the job stays In progress. Choose: it goes back by itself, or the app asks. *(18 Dec — EST-0062 was put back by hand through the connector)*
 
 ## Money
 
 17. **Know when an invoice is paid** — a Stripe pay link on the invoice, and an "I've paid" button for bank transfers. *(25 Nov, 7 Dec)*
 18. **Record a payment and "Mark as" inside the invoice editor**, drafts included (B-026, B-081).
 19. **Xero and MYOB.** *(29 Nov)*
+19a. **Archiving an invoice that has a payment on it** (B-167). Archiving drops its payment out of the job's money card. The app's own Archive pop-up names the amount, but Lucy and the connector archive with no warning. Choose: block it until the payment is moved or credited, or keep warning everywhere. *(18 Dec, from the other Claude's list)*
+19b. **Variations pulled into the next invoice — a way to turn it off** for a job or an invoice, for clients who want variations billed separately. A milestone invoice took all 9 open variations, including one already charged another way. *(18 Dec — idea)*
+19c. **Connector: `get_invoices` with status "archived" returns nothing** (B-166). This is on purpose (archived items are in no connector list), but the tool still offers "archived" as a choice. Choose: list them, or take the choice out and say why. *(18 Dec)*
 
 ## Clients and calendar
 
