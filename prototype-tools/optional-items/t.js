@@ -1,0 +1,40 @@
+const { chromium } = require('playwright'); const fs = require('fs');
+const html = fs.readFileSync('/home/user/Claude-code-Paint-Trade-HQ/optional-items-quote.html', 'utf8');
+(async () => {
+  const b = await chromium.launch(); const out = [];
+  for (const w of [390, 360, 1440]) {
+    const p = await b.newPage({ viewport: { width: w, height: 900 } }); const errs = [];
+    p.on('console', (m) => { if (m.type() === 'error') errs.push(m.text()); }); p.on('pageerror', (e) => errs.push(String(e)));
+    await p.setContent(`<!doctype html><meta name=viewport content="width=device-width,initial-scale=1"><style>html,body{margin:0;height:100%}</style><iframe id=f sandbox="allow-scripts" style="border:0;width:100%;height:100%"></iframe>`);
+    await p.$eval('#f', (f, h) => { f.srcdoc = h; }, html);
+    await p.waitForTimeout(1500);
+    const f = p.frames()[1];
+    const r = {};
+    r.hscroll = await f.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth + 1);
+    await f.click('button[data-v="web-new"]');
+    r.newTotal0 = await f.evaluate(() => document.querySelector('#docNew .tot .g .R').textContent);
+    r.opt0 = await f.evaluate(() => [...document.querySelectorAll('#docNew .opts .R')].map((x) => x.textContent).join(' | '));
+    await f.click('#docNew input[data-n="o1"]');
+    r.newTotal1 = await f.evaluate(() => document.querySelector('#docNew .tot .g .R').textContent);
+    r.opt1 = await f.evaluate(() => [...document.querySelectorAll('#docNew .opts .R')].map((x) => x.textContent).join(' | '));
+    r.tag1 = await f.evaluate(() => document.querySelector('#docNew .tag.added')?.textContent);
+    r.bar1 = await f.evaluate(() => document.querySelector('#docNew .bar .t').textContent + ' / ' + document.querySelector('#docNew .bar .s').textContent);
+    await f.click('#docNew input[data-n="o2"]'); await f.click('#docNew input[data-n="o3"]');
+    r.optAll = await f.evaluate(() => !!document.querySelector('#docNew .opts'));
+    r.totalAll = await f.evaluate(() => document.querySelector('#docNew .tot .g .R').textContent);
+    r.hscrollWeb = await f.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth + 1);
+    await f.click('button[data-v="web-today"]');
+    await f.click('#docToday input[data-t="o2"]');
+    r.todayTotal = await f.evaluate(() => document.querySelector('#docToday .tot .g .R').textContent);
+    r.todayRemove = await f.evaluate(() => [...document.querySelectorAll('#docToday .rm')].map((x) => x.textContent).join(','));
+    r.minBtn = await f.evaluate(() => Math.min(...[...document.querySelectorAll('.seg button')].map((b) => b.getBoundingClientRect().height)));
+    await f.click('button[data-v="pdf-new"]');
+    r.imgW = await f.evaluate(() => { const i = document.querySelector('#pdf-new img'); return [i.naturalWidth, Math.round(i.getBoundingClientRect().width)]; });
+    await p.screenshot({ path: `t-${w}.png` });
+    await f.click('button[data-v="web-new"]'); await f.evaluate(() => window.scrollTo(0, 0));
+    await p.screenshot({ path: `t-${w}-web.png` });
+    r.errs = errs;
+    out.push([w, r]); await p.close();
+  }
+  console.log(JSON.stringify(out, null, 1)); await b.close();
+})();
