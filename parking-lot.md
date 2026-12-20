@@ -1,6 +1,6 @@
 # Parking lot — everything still open
 
-Updated 18 Dec 2026. Your word starts any of these. The date is when you parked it. The full notes for each item are in `admin-remaining.md`.
+Updated 20 Dec 2026. Your word starts any of these. The date is when you parked it. The full notes for each item are in `admin-remaining.md`.
 
 ## Quotes
 
@@ -9,6 +9,7 @@ Updated 18 Dec 2026. Your word starts any of these. The date is when you parked 
 3. **Approved variations inside the accepted quote are crowded** — clean up and simplify. *(12 Dec)*
 4. **Estimates list shows one total**, with accepted variations added in, not on a separate line. *(12 and 14 Dec — the 15 Dec picture wasn't right)*
 5. **Adding to an accepted quote** (not a variation) — the original stays, new things can be added. *(3 Dec — "we will figure the way in later")*
+5a. **Changing an accepted contract makes a new revision, and the original is kept** (B-169). Today "Reset to draft" edits the same quote: the revision number goes up, and only the original's signing record is kept (who signed, when, the signature, the total). The accepted PDF is also saved in the Drive folder when the quote has one. A sent or paid deposit stays, and no second deposit is raised. It stays the same job. What's missing: a read-only copy of the original on the job page with a "Revised" tag, and checking that the progress payments and balance come off the new total less what's paid. Goes with item 5. *(19 Dec, from the other Claude's list)*
 6. **Preview a variation before sending it.**
 7. **The client's signature on the accepted quote's PDF.**
 8. **A paint product change on a quote line came undone** after a later save through the connector (B-135). *(11 Dec)*
@@ -64,6 +65,12 @@ Updated 18 Dec 2026. Your word starts any of these. The date is when you parked 
 36. **The whole test suite runs clean.** *(5 Dec)*
 37. **Photo links that last 7 days; 101 leftover private-file records** (removing them deletes records — your word).
 38. **The SMS sender name** (Twilio / ACMA) and **gaps in the privacy policy** (for the lawyer).
+
+## Drive folders and the connector
+
+39. **Each quote's Drive folder: made when the quote is created, with the right name, one only** (B-171). Your rule (20 Dec): the folder is named "EST-0066 Sophie Ivanhoe East" (quote number, client's first name, suburb, leaving out any part that's missing). It's made the moment the quote is created, by the builder, the connector, Lucy or Duplicate. It has the agreed subfolders, and its link is in the quote page's Drive link straight away. Lucy files photos she's given there and can give the link back. **Checked in the code:** today the folder is made only on the quote's first photo, when it's sent, or when its job is made. It's named "EST-0066 Ivanhoe East" (with the client's full name instead when there's no job address). The app shows a second, made-up path, "Paint Trade HQ / Jobs / …", for the quote's attached files. Two uploads at the same moment can make two folders (EST-0064). The connector can't read or set the link. *(20 Dec — one round; existing quotes' folders would be a one-off clean-up, your word)*
+40. **Connector: an area's size shows as empty** (B-170). `get_estimates` reports `sqm: null` for areas saved with width and length (it reads a stored figure the connector never writes). Pricing is right; only the readout is wrong. *(19 Dec — small)*
+41. **Connector: upload a file to a quote** — today `set_quote_files` can only tick files already on the quote, so plans have to be uploaded by hand. *(19 Dec — idea)*
 
 ## Not on this list, and why
 
