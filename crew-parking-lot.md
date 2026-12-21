@@ -273,3 +273,11 @@ Everything above this line is history; most of it is built (push, invites, flagg
 - Change 1: take part 6 away (the areas with their tasks and ticks). Mocked up as a picture only.
 - Open: where the ticks go (into the daily report — option A of 5 Dec — or gone); what happens to a task's note and reference photos; whether the bar in part 5 stays.
 - C17 (the crew-notice gate) still unsent, held for "send".
+
+### 21 Dec — Round C18 sent (the task list off the crew's job page)
+- Sent 21 Dec 05:58 UTC; verdict only after `memory/reports/roundC18-report.md` is on main (Josh's Save to GitHub, then "check").
+- Raise with the verdict picture: a job with added work but no scope summary shows "THE WORK · n areas · m lines" directly above "ADDED WORK" (two labels in a row). Fix would be moving "Open the quote" above Added work — a look change Josh has not seen.
+- Told Josh: the owner's notes that are not on the quote, each task's paint and the per-area/task planned hours are no longer shown to the crew; reference photos stay (job page → Photos). If he wants the notes back: show them in the quote view (own round).
+- Prototype: take the demo's second page out before the next shell upload (the live build loses it in C18).
+- 5 Dec idea (ticks inside the daily report) is closed: Josh dropped the task process.
+- C17 (the crew-notice gate) still unsent, held for "send".

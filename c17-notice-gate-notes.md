@@ -1,16 +1,16 @@
 # C17 — The crew-notice gate: crew see a changed notice once and tick again (spec v1.1, 4 Dec 2026)
 
-Josh, 4 Dec: "the term gate (yes please fix it)". Crew agree to the **Crew notice** when they join (not the Terms — changed 2 Nov), so the gate is for the Crew notice. Prototype `c1-crew-shell.html` (272,152 bytes, md5 1561b67770a87e7cfa9ab0292cdaf139 — the file Round C16 saved as `memory/specs/crew/c1-crew-shell.html`; no new upload) at 390 × 844, then 360 × 800: `?screen=notice-update`. Live facts read from `main` at 3ffc723, checked by a second reader, unchanged at 3bb3f49.
+Josh, 4 Dec: "the term gate (yes please fix it)". Crew agree to the **Crew notice** when they join (not the Terms — changed 2 Nov), so the gate is for the Crew notice. Prototype `c1-crew-shell.html` (272,152 bytes, md5 1561b67770a87e7cfa9ab0292cdaf139 — the file Round C16 saved as `memory/specs/crew/c1-crew-shell.html`; no new upload) at 390 × 844, then 360 × 800: `?screen=notice-update`. Live facts read from `main` at 3ffc723, checked by a second reader, and re-checked at b5c09ff (20 Dec).
 
 ## 1. What this round builds
 
 When the Crew notice's version changes, a crew member who agreed to an older one (or has none on record) sees **one screen** the next time they open the app signed in: a title, one line with the notice's date, the same "I've read and agree to the Crew notice." tick row as the joining wizard, **Continue**, and a small **Sign out**. Nothing else in the app opens until they tick and continue. Their record then holds the new version with its own time and IP; the time and IP recorded the day they joined stay as they were.
 
-## 2. Live facts (main at 3ffc723)
+## 2. Live facts (main at b5c09ff)
 
-- **What is stored today:** `_terms_record` (`backend/routes/employees.py:93–98`) writes `notice_version` (the server's current version), `notice_version_shown`, `terms_accepted_at`, `terms_accepted_ip`, `agreed_to_terms` when a crew member registers (`:244`) or finishes the wizard (`:182`). Nothing reads `notice_version` afterwards, on either side.
+- **What is stored today:** `_terms_record` (`backend/routes/employees.py:93–98`) writes `notice_version` (the server's current version), `notice_version_shown`, `terms_accepted_at`, `terms_accepted_ip`, `agreed_to_terms` when a crew member registers (`:243`) or finishes the wizard (`:182`). Nothing reads `notice_version` afterwards, on either side.
 - **The notice:** `backend/content/legal/crew-notice.md`, header line `**For crew members · Version 1.0-draft · 25 October 2026**`; `load_doc("crew-notice")` (`backend/routes/legal.py:20–28`) re-reads the file on every call and returns `version` (`"unknown"` when the header cannot be read) and `updated` (free text, "25 October 2026"). The admin pair `/api/legal/status` and `/api/legal/accept` use the admins collection — not usable for crew.
-- **Crew routes:** `get_current_employee` (`backend/auth.py:133–140`) gives `{id, role, username, actor_name, jti, owner_admin_id}`. The crew routers are registered at `backend/server.py:1357–1360` (an import line and an `include_router` line each). No test enumerates routes.
+- **Crew routes:** `get_current_employee` (`backend/auth.py:133–140`) gives `{id, role, username, actor_name, jti, owner_admin_id}`. The crew routers are registered at `backend/server.py:1342–1343` (an import line and an `include_router` line each). No test enumerates routes.
 - **The business's name** as the must-reads route gives it (`routes/crew_app_settings.py:143–146`): `(await names_for(owner))[0]` from `services/crew_invite_email.py`, with "the team" turned into "your employer".
 - **Records with no `notice_version`:** crew the owner added who have not finished (`onboarding_complete: False`); older rows; the owner's own bridge row (`admin_id` set); the seeded test crew (`backend/tests/seed.py:87–96`, one `update_one` at `:95`).
 - **The login payload** is the whole record minus `PRIVATE` (`backend/services/crew_public.py:3–12`).
