@@ -1,4 +1,4 @@
-# Quote, job and calendar dates wired both ways — the same for the app, Lucy and the connector (B-173) — NOT SENT, needs Josh's "send"
+# Quote, job and calendar dates wired both ways — the same for the app, Lucy and the connector (B-173) — SENT 21 Dec on Josh's "send"
 
 Josh, 21 Dec: **"need to fix the quote. connector and lucy and the app itself should operate the same way. if the job has no starting date but accepted nothing happens in the calendar but if the quote has date and quote accepted it gets it in the calendar. or if the quote accepted and admin later on set the date and timeframe also calendar gets it. and even the estimate has the date but updated the calendar gets updated too as the estimate and the job details page. so it's all wired."**
 
