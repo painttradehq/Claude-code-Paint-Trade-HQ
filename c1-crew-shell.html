@@ -559,19 +559,19 @@ table.pitems tr.area td{font-weight:700;padding-top:10px}
 .cal-nav svg{width:17px;height:17px}
 #t-cal .seg{margin:10px 0 12px}
 .cal-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;overflow:hidden}
-.cal-grid{padding:6px 4px 8px}
+.cal-grid{padding:6px 2px 6px}
 .cal-wd,.cal-wk{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
-.cal-wd span{padding:6px 0;font-size:10.5px;letter-spacing:.06em;font-weight:600;color:var(--text-muted);text-align:center}
-.cal-d{display:flex;flex-direction:column;align-items:center;gap:3px;min-height:48px;padding:4px 0 5px;margin:1px 0;border-radius:10px;min-width:0}
+.cal-wd span{padding:8px 0 6px;font-size:12.5px;letter-spacing:.04em;font-weight:600;color:var(--text-muted);text-align:center}
+.cal-d{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:62px;padding:4px 0;margin:1px 0;border-radius:12px;min-width:0}
 .cal-d.other{opacity:.45}
 .cal-d.off{background:var(--warning-bg)}
 .cal-d.sel{background:var(--accent-bg)}
 .cal-d.off.sel{box-shadow:inset 0 0 0 1.5px var(--accent)}
 .cal-d.off.sel{background:var(--warning-bg)}
-.cal-d b{width:26px;height:26px;border-radius:13px;display:inline-flex;align-items:center;justify-content:center;font-family:var(--font-mono);font-size:13px;font-weight:600}
+.cal-d b{width:36px;height:36px;border-radius:18px;display:inline-flex;align-items:center;justify-content:center;font-family:var(--font-body);font-size:17px;font-weight:600}
 .cal-d.today b{background:var(--accent);color:#fff}
-.cal-dots{display:flex;align-items:center;justify-content:center;gap:2px;height:8px}
-.cal-dots i{width:5px;height:5px;border-radius:3px}
+.cal-dots{display:flex;align-items:center;justify-content:center;gap:3px;height:8px}
+.cal-dots i{width:7px;height:7px;border-radius:4px}
 .cal-list{margin-top:12px}
 .cal-band{display:flex;align-items:baseline;gap:8px;padding:8px 14px;background:var(--surface-sunken);border-bottom:1px solid var(--border);font-size:13px}
 .cal-day + .cal-day .cal-band{border-top:1px solid var(--border)}
@@ -1140,7 +1140,7 @@ button.cal-row:active{background:var(--surface-sunken)}
   <section id="s-going" class="hide" data-testid="crew-going" style="flex:1;display:flex;flex-direction:column;min-height:0">
     <div class="jobhdr">
       <div class="row2"><button class="back" id="goingBack" data-testid="crew-going-back"><svg><use href="#i-back"/></svg>Learn</button></div>
-      <div class="job-title">How I'm going</div>
+      <div class="job-title">My performance</div>
     </div>
     <div class="form-body" id="goingBody"></div>
   </section>
@@ -1148,7 +1148,7 @@ button.cal-row:active{background:var(--surface-sunken)}
   <!-- ================= C6: ONE RATING (stack) ================= -->
   <section id="s-rating" class="hide" data-testid="crew-rating" style="flex:1;display:flex;flex-direction:column;min-height:0">
     <div class="jobhdr">
-      <div class="row2"><button class="back" id="ratingBack" data-testid="crew-rating-back"><svg><use href="#i-back"/></svg>How I'm going</button></div>
+      <div class="row2"><button class="back" id="ratingBack" data-testid="crew-rating-back"><svg><use href="#i-back"/></svg>My performance</button></div>
       <div class="job-title" id="ratingTitle" data-testid="crew-rating-title"></div>
       <div class="meta" id="ratingMeta" data-testid="crew-rating-meta"></div>
     </div>
@@ -1421,7 +1421,7 @@ button.cal-row:active{background:var(--surface-sunken)}
     learnList: [
       { tid: 'crew-learn-training',    go: '/employee/training',       icon: 'i-play',  title: 'Training',       sub: 'Videos, required ones first, and your progress' },
       { tid: 'crew-learn-coaching',    go: '/employee/strike-system',  icon: 'i-coach', title: 'Coaching',       sub: 'Notes from your employer and what good looks like' },
-      { tid: 'crew-learn-validations', go: '/employee/my-validations', icon: 'i-check', title: 'How I\'m going', sub: 'Performance notes your employer recorded' },
+      { tid: 'crew-learn-validations', go: '/employee/my-validations', icon: 'i-check', title: 'My performance', sub: 'Ratings from your employer' },
     ],
     meList: [
       { tid: 'crew-me-contracts', go: '/employee/contracts',         icon: 'i-sign',  title: 'My documents', sub: 'Contracts and policies to read and sign', count: 1 },
@@ -2582,7 +2582,7 @@ button.cal-row:active{background:var(--surface-sunken)}
     { title: 'Jobs and Training have moved',
       body: 'Jobs is now in Operations, with your hours and your equipment. Training is now in Learn, with your coaching.',
       stage: `<div class="dm-phone" data-testid="crew-demo-pic-moved"><div class="dm-page"><div class="h">Operations</div><div class="dm-card" style="padding:2px 9px"><div class="r new">${dmI('jobs')}Jobs</div><div class="r">${dmI('clock')}My hours</div><div class="r">${dmI('gear')}My equipment</div></div></div>
-        <div class="dm-page pb"><div class="h">Learn</div><div class="dm-card" style="padding:2px 9px"><div class="r new">${dmI('play')}Training</div><div class="r">${dmI('coach')}Coaching</div><div class="r">${dmI('check')}How I'm going</div></div></div>
+        <div class="dm-page pb"><div class="h">Learn</div><div class="dm-card" style="padding:2px 9px"><div class="r new">${dmI('play')}Training</div><div class="r">${dmI('coach')}Coaching</div><div class="r">${dmI('check')}My performance</div></div></div>
         <div class="dm-tabs"><div>${dmI('dash')}Dashboard</div><div>${dmI('cal')}Calendar</div><div class="ta">${dmI('ops')}Operations</div><div class="tb">${dmI('learn')}Learn</div><div>${dmI('me')}Me</div></div></div>` },
   ];
   const demo = { i: 0, seen: false };

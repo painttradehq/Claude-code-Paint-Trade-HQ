@@ -153,7 +153,7 @@ async function run(b, W, H, tag) {
 
   // ---- Learn / Me ----
   await closeEdge(); await p.click(T('crew-tab-learn')); await p.waitForTimeout(120);
-  ok('Learn: Training (C19, was in Operations), Coaching, How I\'m going; never the word strike' + full, (await p.locator('#learnList .row').count()) === 3 && (await p.locator('#learnList .row-title').allTextContents()).join('|') === "Training|Coaching|How I'm going" && (await p.locator(T('crew-learn-training')).getAttribute('data-go')) === '/employee/training' && (await p.locator(T('crew-learn-coaching')).getAttribute('data-go')) === '/employee/strike-system' && !/strike/i.test(await txt('#t-learn')));
+  ok('Learn: Training (C19, was in Operations), Coaching, My performance; never the word strike' + full, (await p.locator('#learnList .row').count()) === 3 && (await p.locator('#learnList .row-title').allTextContents()).join('|') === "Training|Coaching|My performance" && (await p.locator(T('crew-learn-training')).getAttribute('data-go')) === '/employee/training' && (await p.locator(T('crew-learn-coaching')).getAttribute('data-go')) === '/employee/strike-system' && !/strike/i.test(await txt('#t-learn')));
   await p.screenshot({ path: OUT + `c1-learn-${tag}.png` });
   await closeEdge(); await p.click(T('crew-tab-me')); await p.waitForTimeout(120);
   ok('Me: profile row, My documents (1), Sign out — Team events is in the Calendar (C19) — hours and equipment moved to Operations' + full, await p.locator(T('crew-me-profile')).isVisible() && (await txt(T('crew-me-contracts') + ' .count')) === '1' && (await p.locator('#meList .row').count()) === 1 && (await p.locator(T('crew-me-events')).count()) === 0 && !/Team events/.test(await txt('#t-me')) && await p.locator(T('crew-me-signout')).isVisible());
@@ -385,13 +385,13 @@ async function run(b, W, H, tag) {
   ok('no notes: the empty line' + full, (await txt(T('crew-coaching-empty'))) === 'Nothing here yet. Notes your employer shares with you land here.');
   // how I'm going
   await p.goto(U + '?screen=going'); await p.waitForTimeout(300);
-  ok("How I'm going: the trend card and three ratings newest first with score badges" + full, await p.locator(T('crew-going')).isVisible() && /7\.6/.test(await txt(T('crew-going-trend'))) && /3 ratings · best 8\.4 · up 1\.5 since your first/.test(await txt(T('crew-going-trend'))) && (await p.locator(T('crew-going-row')).count()) === 3 && /8\.4/.test(await p.locator(T('crew-going-row')).nth(0).textContent()) && /Wattle St repaint/.test(await p.locator(T('crew-going-row')).nth(0).textContent()) && /General/.test(await p.locator(T('crew-going-row')).nth(2).textContent()));
+  ok("My performance: the trend card and three ratings newest first with score badges" + full, await p.locator(T('crew-going')).isVisible() && /7\.6/.test(await txt(T('crew-going-trend'))) && /3 ratings · best 8\.4 · up 1\.5 since your first/.test(await txt(T('crew-going-trend'))) && (await p.locator(T('crew-going-row')).count()) === 3 && /8\.4/.test(await p.locator(T('crew-going-row')).nth(0).textContent()) && /Wattle St repaint/.test(await p.locator(T('crew-going-row')).nth(0).textContent()) && /General/.test(await p.locator(T('crew-going-row')).nth(2).textContent()));
   await p.screenshot({ path: OUT + `c6-going-${tag}.png` });
   await p.locator(T('crew-going-row')).nth(0).click(); await p.waitForTimeout(150);
   ok("one rating: title, date · score · word, the owner's nine category words with scores, the note, two photos" + full, await p.locator(T('crew-rating')).isVisible() && (await txt(T('crew-rating-title'))) === 'Wattle St repaint' && (await txt(T('crew-rating-meta'))) === 'Fri 10 Oct · 8.4/10 · Strong' && (await p.locator(T('crew-rating-cat')).count()) === 9 && /Finish quality/.test(await p.locator(T('crew-rating-cat')).nth(0).textContent()) && /Great week/.test(await txt(T('crew-rating-note'))) && (await p.locator(T('crew-rating-photos') + ' .ph').count()) === 2);
   await p.screenshot({ path: OUT + `c6-rating-${tag}.png` });
   await p.click(T('crew-rating-back')); await p.waitForTimeout(150);
-  ok("back to How I'm going" + full, await p.locator(T('crew-going')).isVisible());
+  ok("back to My performance" + full, await p.locator(T('crew-going')).isVisible());
   await p.goto(U + '?screen=going&going=0'); await p.waitForTimeout(300);
   ok('no ratings: the empty line' + full, (await txt(T('crew-going-empty'))) === 'No ratings shared with you yet. When your employer shares one, it lands here.');
   // my equipment
@@ -439,7 +439,7 @@ async function run(b, W, H, tag) {
   await p.goto(U + '?screen=app&tab=learn'); await p.waitForTimeout(300); await p.click(T('crew-learn-coaching')); await p.waitForTimeout(150);
   ok('Learn › Coaching opens Coaching' + full, await p.locator(T('crew-coaching')).isVisible());
   await p.click(T('crew-coaching-back')); await p.waitForTimeout(100); await p.click(T('crew-learn-validations')); await p.waitForTimeout(150);
-  ok("Learn › How I'm going opens it; back returns to Learn" + full, await p.locator(T('crew-going')).isVisible());
+  ok("Learn › My performance opens it; back returns to Learn" + full, await p.locator(T('crew-going')).isVisible());
   await p.click(T('crew-going-back')); await p.waitForTimeout(100);
   ok('…back on Learn' + full, await p.locator(T('crew-pane-learn')).isVisible());
 
@@ -545,7 +545,7 @@ async function run(b, W, H, tag) {
   const rows = () => p.locator(T('crew-cal-list') + ' ' + T('crew-cal-row')).evaluateAll(els => els.map(e => e.dataset.cat + '|' + e.querySelector('.tm').textContent + '|' + e.querySelector('.tx').textContent));
   ok('Calendar: the month as on the owner\'s phone: title, Day off, "October 2025", Today and two arrows, Month · Week · Day, Monday first, five weeks, today ringed and chosen' + full, await p.locator(T('crew-pane-calendar')).isVisible() && (await txt(T('crew-cal-title'))) === 'October 2025' && (await txt(T('crew-cal-dayoff'))) === '+Day off' && (await p.locator('#calSeg button').allTextContents()).join('|') === 'Month|Week|Day' && (await p.locator('.cal-wd span').allTextContents()).join('') === 'MTWTFSS' && (await p.locator(T('crew-cal-cell')).count()) === 35 && (await p.locator('.cal-d.today').getAttribute('data-day')) === '2025-10-11' && (await p.locator('.cal-d.sel').getAttribute('data-day')) === '2025-10-11');
   ok('Calendar: none of the owner\'s tools: no search, no filter, no settings, no New event, no money' + full, (await p.locator('#t-cal input').count()) === 0 && !/search|show|settings|new event|owing|\$/i.test(await txt('#t-cal')) && (await p.locator('#t-cal .hdr button, #t-cal .cal-nav button, #calSeg button').count()) === 7);
-  ok('Calendar: every control is at least 40 px tall, every day 44 px or more; nothing scrolls sideways' + full, (await box(T('crew-cal-dayoff'))).height >= 40 && (await box(T('crew-cal-today'))).height >= 44 && (await box(T('crew-cal-prev'))).width >= 44 && (await box(T('crew-cal-cell'))).height >= 44 && (await box(T('crew-cal-cell'))).width >= 44 && await noHScroll());
+  ok('Calendar: every control is at least 40 px tall, every day at least 60 px tall and 44 px wide with a 17 px number; nothing scrolls sideways' + full, (await box(T('crew-cal-dayoff'))).height >= 40 && (await box(T('crew-cal-today'))).height >= 44 && (await box(T('crew-cal-prev'))).width >= 44 && (await box(T('crew-cal-cell'))).height >= 60 && (await p.evaluate(() => getComputedStyle(document.querySelector('.cal-d b')).fontSize)) === '17px' && (await box(T('crew-cal-cell'))).width >= 44 && await noHScroll());
   ok('Calendar: the dots: a job from its first to its last day, a team event, a birthday, my day off (shaded)' + full, (await cats('2025-10-06')) === 'job' && (await cats('2025-10-17')) === 'job' && (await cats('2025-10-18')) === '' && (await cats('2025-10-16')) === 'job,event' && (await cats('2025-10-23')) === 'job,bday' && (await cats('2025-10-31')) === 'off' && (await cell('2025-10-31').getAttribute('class')).includes(' off') && (await p.locator('.cal-d.off').count()) === 1);
   ok('Calendar: today\'s list says Today and shows the job on' + full, (await txt(T('crew-cal-band') + ' b')) === 'Sat 11 Oct · Today' && JSON.stringify(await rows()) === JSON.stringify(['job|All day|Wattle St repaintJob · 6–17 Oct']));
   await p.screenshot({ path: OUT + `c19-cal-month-${tag}.png` });
