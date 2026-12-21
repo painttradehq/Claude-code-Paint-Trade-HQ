@@ -294,3 +294,9 @@ Everything above this line is history; most of it is built (push, invites, flagg
 - For the admin chat: the leave label on his calendar ("Other Leave" → "Day off"); his app has no screen to add leave.
 - Look item from C18 still open (two labels in a row when there is added work but no summary).
 - C17 (the crew-notice gate) still unsent, held for "send".
+
+### 21 Dec 23:16 UTC — C19 mock-up, for the spec
+- **Hours need server work:** `employees.leave[]` holds dates only (type, from, to, note). A few hours needs a start and end time and a name for Other; the owner's calendar draws leave as whole-day bars, his Dashboard counts a person as away for the whole day (`dashboard_home.py:324`) — a two-hour appointment must not read as "away today". That side is the admin chat's: write him a note when the round goes.
+- The project wording also covers live strings the mock-up does not draw: the server's alerts to crew (sign-in and sign-out reminders, "Open the job for the details.", new-project alerts) and the invite mail. List them all in the spec before sending. Routes, ids and test ids keep their names.
+- "How I'm going" → "My performance" ("Ratings from your employer") — my suggestion; Josh has not objected or confirmed.
+- Still to ask: does time off need his OK first (mock-up: no).

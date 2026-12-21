@@ -596,6 +596,13 @@ button.cal-row:active{background:var(--surface-sunken)}
 .cal-pick svg{width:18px;height:18px;color:var(--text-muted);flex:none}
 .cal-pick input{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:16px;border:0;padding:0;margin:0;cursor:pointer}
 .cal-pick:focus-within{outline:2px solid var(--accent);outline-offset:-1px;border-color:var(--accent)}
+.cal-all{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:48px;padding:0 4px;font-size:16px;font-weight:600;margin:2px 0 6px}
+.cal-sw{width:50px;height:30px;border-radius:15px;background:var(--border-strong);position:relative;flex:none;transition:background .15s}
+.cal-sw::after{content:'';position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:12px;background:#fff;box-shadow:0 1px 3px rgba(30,28,26,.25);transition:transform .15s}
+.cal-all[aria-checked="true"] .cal-sw{background:var(--accent)}
+.cal-all[aria-checked="true"] .cal-sw::after{transform:translateX(20px)}
+#newSheet .seg{margin:0 0 10px}
+#newSheet .fld{margin-bottom:10px}
 .cal-sheet-when{font-size:15px;color:var(--text-secondary);line-height:1.45}
 .cal-sheet-note{font-size:15px;line-height:1.5;margin-top:10px}
 .btn-outline.remove{color:var(--danger)}
@@ -635,6 +642,7 @@ button.cal-row:active{background:var(--surface-sunken)}
 .dm-pill{height:16px;border-radius:5px;background:var(--accent);color:#fff;font-size:7px;font-weight:700;display:flex;align-items:center;padding:0 7px}
 .dm-sheet{position:absolute;left:0;right:0;bottom:0;background:var(--surface);border-top:1px solid var(--border);border-radius:12px 12px 0 0;padding:9px 12px 12px;transform:translateY(105%);animation:dmSheet 5.2s infinite;z-index:3}
 .dm-sheet .t{font-size:9px;font-weight:700;color:var(--text-primary);margin-bottom:6px}
+.dm-sheet .c{display:flex;gap:3px;background:var(--surface-sunken);border-radius:6px;padding:2px;margin-bottom:6px}.dm-sheet .c div{flex:1;height:14px;border-radius:4px;font-size:7px;font-weight:700;color:var(--text-secondary);display:flex;align-items:center;justify-content:center}.dm-sheet .c .on{background:var(--surface);color:var(--text-primary);box-shadow:var(--shadow-card)}
 .dm-sheet .f{display:flex;gap:6px}.dm-sheet .f div{flex:1;height:18px;border:1px solid var(--border-strong);border-radius:5px;font-size:7px;font-weight:600;color:var(--text-secondary);display:flex;align-items:center;padding-left:6px}
 .dm-dim{position:absolute;inset:0;background:rgba(31,27,46,.35);opacity:0;animation:dmDim 5.2s infinite;z-index:2}
 .dm-c1{left:86px;top:88px;animation:dmC1 5.2s infinite}
@@ -719,7 +727,7 @@ button.cal-row:active{background:var(--surface-sunken)}
       </div>
       <div class="login-name" data-testid="crew-login-name">Paint Trade HQ</div>
       <div class="login-sub">Crew</div>
-      <div class="login-hello">Sign in to clock on, see your jobs and send your report.</div>
+      <div class="login-hello">Sign in to clock on, see your projects and send your report.</div>
     </div>
     <div class="login-top hide" id="pinLogin" data-testid="crew-pin-login">
       <div class="mark" aria-hidden="true"></div>
@@ -773,7 +781,7 @@ button.cal-row:active{background:var(--surface-sunken)}
   <!-- ================= C7: THE QUOTE (the owner's paper, field by field, without the money) ================= -->
   <section id="s-quote" class="hide" data-testid="crew-quote" style="flex:1;display:flex;flex-direction:column;min-height:0">
     <div class="jobhdr">
-      <div class="row2"><button class="back" id="quoteBack" data-testid="crew-quote-back"><svg><use href="#i-back"/></svg><span id="quoteBackLbl">Job</span></button></div>
+      <div class="row2"><button class="back" id="quoteBack" data-testid="crew-quote-back"><svg><use href="#i-back"/></svg><span id="quoteBackLbl">Project</span></button></div>
       <div class="job-title" id="quoteTitle" data-testid="crew-quote-title">Quote</div>
       <div class="meta" id="quoteMeta" data-testid="crew-quote-meta"></div>
     </div>
@@ -817,11 +825,11 @@ button.cal-row:active{background:var(--surface-sunken)}
           </button>
         </div>
         <div class="card alerts" id="alertsCard" data-testid="crew-alerts-card">
-          <div class="alerts-h"><span class="ico"><svg><use href="#i-inbox"/></svg></span><div class="alerts-t" data-testid="crew-alerts-title">Get buzzed for new jobs</div><button class="edge-x" id="alertsX" data-testid="crew-alerts-dismiss" aria-label="Not now">×</button></div>
-          <div class="alerts-s">Jobs, start-time changes, messages and reminders reach your phone even when the app is closed.</div>
+          <div class="alerts-h"><span class="ico"><svg><use href="#i-inbox"/></svg></span><div class="alerts-t" data-testid="crew-alerts-title">Get buzzed for new projects</div><button class="edge-x" id="alertsX" data-testid="crew-alerts-dismiss" aria-label="Not now">×</button></div>
+          <div class="alerts-s">Projects, start-time changes, messages and reminders reach your phone even when the app is closed.</div>
           <button class="btn btn-primary btn-sm" id="alertsOn" data-testid="crew-alerts-on">Turn on alerts</button>
         </div>
-        <div class="sect">Today's job</div>
+        <div class="sect">Today's project</div>
         <div id="todayJob"></div>
 
         <div class="sect-row"><div class="sect" id="notifHead">Unread · 3</div><a href="#" data-testid="crew-today-notifs-all" id="notifAll">Inbox</a></div>
@@ -840,7 +848,7 @@ button.cal-row:active{background:var(--surface-sunken)}
 
     <!-- CALENDAR (C19) -->
     <div class="pane" id="t-cal" data-testid="crew-pane-calendar">
-      <div class="hdr"><div class="hdr-row"><h1>Calendar</h1><button class="cal-add" id="calAdd" data-testid="crew-cal-dayoff"><i>+</i>Day off</button></div></div>
+      <div class="hdr"><div class="hdr-row"><h1>Calendar</h1><button class="cal-add" id="calAdd" data-testid="crew-cal-new"><i>+</i>New event</button></div></div>
       <div class="body">
         <div class="cal-title" id="calTitle" data-testid="crew-cal-title"></div>
         <div class="cal-nav">
@@ -859,7 +867,7 @@ button.cal-row:active{background:var(--surface-sunken)}
 
     <!-- JOBS -->
     <div class="pane" id="t-jobs" data-testid="crew-pane-jobs">
-      <div class="hdr"><a href="#" class="hdr-link" id="jobsBack" data-testid="crew-jobs-back" style="margin-left:-4px">‹ Operations</a><h1 style="margin-top:2px">Jobs</h1></div>
+      <div class="hdr"><a href="#" class="hdr-link" id="jobsBack" data-testid="crew-jobs-back" style="margin-left:-4px">‹ Operations</a><h1 style="margin-top:2px">Projects</h1></div>
       <div class="body">
         <div class="seg" id="jobsSeg">
           <button class="on" data-seg="now" data-testid="crew-jobs-seg-now">Now</button>
@@ -964,7 +972,7 @@ button.cal-row:active{background:var(--surface-sunken)}
   <!-- ================= JOB (stack screen, no tab bar) ================= -->
   <section id="s-job" class="hide" data-testid="crew-job" style="flex:1;display:flex;flex-direction:column;min-height:0">
     <div class="jobhdr">
-      <button class="back" id="jobBack" data-testid="crew-job-back"><svg><use href="#i-back"/></svg><span id="jobBackTxt">Jobs</span></button>
+      <button class="back" id="jobBack" data-testid="crew-job-back"><svg><use href="#i-back"/></svg><span id="jobBackTxt">Projects</span></button>
       <div>
         <div class="job-title" id="jobTitle"></div>
         <div class="job-addr" id="jobAddr"></div>
@@ -1218,20 +1226,25 @@ button.cal-row:active{background:var(--surface-sunken)}
       <div style="display:flex;gap:10px;margin-top:12px"><button class="btn btn-outline" id="pwCancel" data-testid="crew-pw-cancel" style="flex:1">Cancel</button><button class="btn btn-primary" id="pwSave" data-testid="crew-pw-save" style="flex:1">Save</button></div>
     </div>
   </div>
-  <!-- C19 — a day off (new), and one thing on the calendar opened (a team event or my day off) -->
-  <div class="scrim hide" id="offSheet" data-testid="crew-dayoff-sheet">
-    <div class="sheet" role="dialog" aria-label="Day off">
+  <!-- C19 — New event (my own: a day off or something else, all day or a few hours), and one thing on the calendar opened -->
+  <div class="scrim hide" id="newSheet" data-testid="crew-new-sheet">
+    <div class="sheet" role="dialog" aria-label="New event" style="max-height:92%">
       <div class="sheet-grab"></div>
-      <h2>Day off</h2>
+      <h2>New event</h2>
       <div class="sheet-scroll">
+        <div class="seg" id="newType"><button data-type="off" data-testid="crew-new-type-off">Day off</button><button data-type="other" data-testid="crew-new-type-other">Other</button></div>
+        <div class="fld" id="newNameFld"><label for="newName">What is it?</label><input class="cal-in" type="text" id="newName" maxlength="60" placeholder="e.g. Dentist" data-testid="crew-new-name"></div>
+        <button class="cal-all" id="newAll" role="switch" data-testid="crew-new-allday"><span>All day</span><span class="cal-sw"></span></button>
         <div class="cal-dates">
-          <div class="fld"><label for="offFrom">First day</label><div class="cal-pick"><span id="offFromTxt" data-testid="crew-dayoff-from-text"></span><svg><use href="#i-cal"/></svg><input type="date" id="offFrom" data-testid="crew-dayoff-from"></div></div>
-          <div class="fld"><label for="offTo">Last day</label><div class="cal-pick"><span id="offToTxt" data-testid="crew-dayoff-to-text"></span><svg><use href="#i-cal"/></svg><input type="date" id="offTo" data-testid="crew-dayoff-to"></div></div>
+          <div class="fld"><label for="newFrom" id="newFromLbl"></label><div class="cal-pick"><span id="newFromTxt" data-testid="crew-new-from-text"></span><svg><use href="#i-cal"/></svg><input type="date" id="newFrom" data-testid="crew-new-from"></div></div>
+          <div class="fld" data-timed="1"><label for="newT1">Start time</label><div class="cal-pick"><span id="newT1Txt" data-testid="crew-new-start-text"></span><svg><use href="#i-clock"/></svg><input type="time" id="newT1" step="900" data-testid="crew-new-start"></div></div>
+          <div class="fld"><label for="newTo" id="newToLbl"></label><div class="cal-pick"><span id="newToTxt" data-testid="crew-new-to-text"></span><svg><use href="#i-cal"/></svg><input type="date" id="newTo" data-testid="crew-new-to"></div></div>
+          <div class="fld" data-timed="1"><label for="newT2">End time</label><div class="cal-pick"><span id="newT2Txt" data-testid="crew-new-end-text"></span><svg><use href="#i-clock"/></svg><input type="time" id="newT2" step="900" data-testid="crew-new-end"></div></div>
         </div>
-        <div class="fld" style="margin-top:8px"><label for="offNote">Note (optional)</label><input class="cal-in" type="text" id="offNote" maxlength="80" data-testid="crew-dayoff-note"></div>
-        <div class="fld"><div class="err hide" id="offErr" data-testid="crew-dayoff-error"></div></div>
+        <div class="fld"><label for="newNote">Note (optional)</label><input class="cal-in" type="text" id="newNote" maxlength="80" data-testid="crew-new-note"></div>
+        <div class="fld" style="margin:0"><div class="err hide" id="newErr" data-testid="crew-new-error"></div></div>
       </div>
-      <div style="display:flex;gap:10px;margin-top:12px"><button class="btn btn-outline" id="offCancel" data-testid="crew-dayoff-cancel" style="flex:1;margin:0">Cancel</button><button class="btn btn-primary" id="offSave" data-testid="crew-dayoff-save" style="flex:1;margin:0">Save</button></div>
+      <div style="display:flex;gap:10px;margin-top:12px"><button class="btn btn-outline" id="newCancel" data-testid="crew-new-cancel" style="flex:1;margin:0">Cancel</button><button class="btn btn-primary" id="newSave" data-testid="crew-new-save" style="flex:1;margin:0">Save</button></div>
     </div>
   </div>
   <div class="scrim hide" id="calSheet" data-testid="crew-cal-sheet">
@@ -1264,9 +1277,9 @@ button.cal-row:active{background:var(--surface-sunken)}
   </div>
 
   <div class="scrim hide" id="picker" data-testid="crew-clock-picker">
-    <div class="sheet" role="dialog" aria-label="Which job?">
+    <div class="sheet" role="dialog" aria-label="Which project?">
       <div class="sheet-grab"></div>
-      <h2>Which job?</h2>
+      <h2>Which project?</h2>
       <div class="list" id="pickerList"></div>
       <button class="btn btn-outline" id="pickerCancel" data-testid="crew-clock-picker-cancel">Cancel</button>
     </div>
@@ -1359,7 +1372,7 @@ button.cal-row:active{background:var(--surface-sunken)}
     notifs: q.get('notifs') === '0' ? [] : [
       ...(q.get('evalert') === '1' ? [{ id: 'nv', kind: 'cal', title: 'Team breakfast', sub: 'Thu 16 Oct · 6:30 – 7:30 am · The yard', when: '7:40 am', link: '/employee/calendar?event=e0', read: false }] : []),   // C19 — was /employee/team-events
       // C15 — the owner's two reminders (the live words). A tap opens the Dashboard with the time clock open, never My hours.
-      ...(q.get('remind') === 'in'  ? [{ id: 'nr', kind: 'bell', title: 'Time to sign in', sub: 'Sign in on the Wattle St repaint job when you reach the site.', when: '7:00 am', link: '/employee/dashboard?clock=1', read: false }] : []),
+      ...(q.get('remind') === 'in'  ? [{ id: 'nr', kind: 'bell', title: 'Time to sign in', sub: 'Sign in on the Wattle St repaint project when you reach the site.', when: '7:00 am', link: '/employee/dashboard?clock=1', read: false }] : []),
       ...(q.get('remind') === 'out' ? [{ id: 'nr', kind: 'bell', title: 'Don\'t forget to sign out', sub: 'It\'s 4:00 pm — sign out when you leave Wattle St repaint.', when: '4:00 pm', link: '/employee/dashboard?clock=1', read: false }] : []),
       { id: 'n1', kind: 'contract',  title: 'Your contract is ready to sign',   sub: 'Employment agreement · from Josh',      when: '8:12 am',   link: '/employee/contracts', read: false },
       { id: 'n2', kind: 'equipment', title: 'Equipment request approved',       sub: 'Extension pole · pick up at the shed',  when: 'Yesterday', link: '/employee/request-equipment', read: false },
@@ -1414,7 +1427,7 @@ button.cal-row:active{background:var(--surface-sunken)}
   function jobsSub(){ const n = jobs.filter(j => j.status === 'now').length, u = jobs.filter(j => j.status === 'up').length; const parts = []; if (n) parts.push(`${n} on the go`); if (u) parts.push(`${u} coming up`); return parts.length ? parts.join(' · ') : 'Now, coming up and done'; }
   const hubs = {
     opsList: [   // C7 — Operations: what the day runs on · C19 — Jobs first, Training gone to Learn
-      { tid: 'crew-ops-jobs',      go: '/employee/jobs',              icon: 'i-jobs',  title: 'Jobs',         sub: jobsSub() },
+      { tid: 'crew-ops-jobs',      go: '/employee/jobs',              icon: 'i-jobs',  title: 'Projects',     sub: jobsSub() },
       { tid: 'crew-ops-hours',     go: '/employee/time-clock',        icon: 'i-clock', title: 'My hours',     sub: 'This week 43 h 00 m · your sign-ins by day' },
       { tid: 'crew-ops-equipment', go: '/employee/request-equipment', icon: 'i-gear',  title: 'My equipment', sub: 'Your gear, and requests for more' },
     ],
@@ -1442,11 +1455,11 @@ button.cal-row:active{background:var(--surface-sunken)}
       $('#clockStatus').textContent = 'Signed in';
       $('#clockBig').textContent = state.elapsed + ' on the clock';
       $('#clockLine').textContent = 'Since ' + state.since + ' today';
-      $('#clockJobText').innerHTML = 'Job: <b>' + esc(jobName(state.job)) + '</b>';
+      $('#clockJobText').innerHTML = 'Project: <b>' + esc(jobName(state.job)) + '</b>';
       $('#clockJobChev').classList.toggle('hide', state.job === 'general');
       $('#clockJob').dataset.job = state.job === 'general' ? '' : state.job;
       // off-site: the backend's warning (sign-in) or status.session.outside_radius; wording as the owner's Timesheets
-      $('#clockOff').innerHTML = '<b>820 m off site</b>Further than ' + state.radius + ' m from the job. Your hours still count; your employer sees the distance.';
+      $('#clockOff').innerHTML = '<b>820 m off site</b>Further than ' + state.radius + ' m from the project. Your hours still count; your employer sees the distance.';
       $('#clockNoGps').textContent = 'No location from this phone. Your employer sees this sign-in without a position.';
       btn.textContent = state.busy ? 'Getting your location…' : 'Sign out';
       btn.className = 'btn btn-outline';
@@ -1474,7 +1487,7 @@ button.cal-row:active{background:var(--surface-sunken)}
       </button>`).join('') + `
       <button class="jobrow" data-testid="crew-clock-pick" data-pick="general">
         <div class="jobrow-top"><span class="jobrow-name">General</span></div>
-        <div class="jobrow-addr">Not on a job today</div>
+        <div class="jobrow-addr">Not on a project today</div>
       </button>`;
     $('#picker').classList.remove('hide');
   }
@@ -1505,9 +1518,9 @@ button.cal-row:active{background:var(--surface-sunken)}
     if (state.rule === 'block' && (kind === 'nogps' || action === 'out')) { finish(action, jobId, kind); return; }   // Round 79: recorded and flagged, never refused
     const block = state.rule === 'block';
     const verb = action === 'in' ? 'sign in' : 'sign out', noun = action === 'in' ? 'sign-in' : 'sign-out';
-    $('#askTitle').textContent = kind === 'far' ? "You're " + dist + ' from the job' : "We can't find your location";
+    $('#askTitle').textContent = kind === 'far' ? "You're " + dist + ' from the project' : "We can't find your location";
     $('#askSub').textContent = block
-      ? (kind === 'far' ? 'Your employer only allows sign-ins within ' + state.radius + ' m of the job. Get closer and try again.' : 'Your employer only allows sign-ins with a location. Check that location is on for this app and try again.')
+      ? (kind === 'far' ? 'Your employer only allows sign-ins within ' + state.radius + ' m of the project. Get closer and try again.' : 'Your employer only allows sign-ins with a location. Check that location is on for this app and try again.')
       : (kind === 'far' ? 'Your employer sees the distance if you ' + verb + ' from here.' : 'Check that location is on for this app. Your employer sees this ' + noun + ' without a position if you go on.');
     $('#askAnyway').textContent = action === 'in' ? 'Sign in anyway' : 'Sign out anyway';
     $('#askAnyway').classList.toggle('hide', block);
@@ -1601,15 +1614,15 @@ button.cal-row:active{background:var(--surface-sunken)}
     const siteBad = form.tried && !j && !form.site.trim();
     const linesHtml = (arr, key, ph) => `<div class="lines">${arr.map((v, i) => `<div class="line"><span class="n">${i + 1}.</span><input class="tin ${key === 'done' && doneBad ? 'bad' : ''}" data-key="${key}" data-i="${i}" value="${esc(v)}" placeholder="${ph}"></div>`).join('')}</div><button class="addline" data-add="${key}">+ Add a line</button>`;
     $('#rfBody').innerHTML = `
-      <div class="sect">Job</div>
-      <div class="list"><button class="row" id="rfJob" data-testid="crew-report-job"><span class="ico"><svg><use href="#i-pin"/></svg></span><span class="row-t"><span class="row-title">${esc(j ? j.name : 'General')}</span><span class="row-sub">${esc(j ? subOf(j) : 'Not on a job')}</span></span><svg class="chev"><use href="#i-chev"/></svg></button></div>
+      <div class="sect">Project</div>
+      <div class="list"><button class="row" id="rfJob" data-testid="crew-report-job"><span class="ico"><svg><use href="#i-pin"/></svg></span><span class="row-t"><span class="row-title">${esc(j ? j.name : 'General')}</span><span class="row-sub">${esc(j ? subOf(j) : 'Not on a project')}</span></span><svg class="chev"><use href="#i-chev"/></svg></button></div>
       ${j ? '' : `<div class="fld" style="margin-top:8px"><label for="rfSite">Where were you?</label><input id="rfSite" data-testid="crew-report-site" class="tin ${siteBad ? 'bad' : ''}" value="${esc(form.site)}" placeholder="e.g. the shed, 12 Smith St">${siteBad ? '<div class="err">Say where you were.</div>' : ''}</div>`}
       <div class="sect">Hours today</div>
       <div class="fld"><div class="hrs"><input id="rfHours" data-testid="crew-report-hours" class="tin" inputmode="decimal" value="${esc(form.hours)}"><span class="meta">hours</span></div><div class="hint">From your sign-ins today. Change it if it's wrong.</div></div>
       <div class="sect">What was done</div>
       <div class="fld" data-testid="crew-report-done">${linesHtml(form.done, 'done', 'e.g. Living room walls second coat')}${doneBad ? '<div class="err">Add at least one line.</div>' : ''}</div>
       <div class="sect">Photos</div>
-      <div class="fld"><div class="pgrid" data-testid="crew-report-photos">${Array.from({ length: form.photos }, (_, i) => `<div class="ph ${i % 2 ? 'after' : ''}"><button class="rm" data-rm="${i}" aria-label="Remove photo">×</button></div>`).join('')}<button class="ph add" id="rfAddPhoto" data-testid="crew-report-photo-add">+ Add</button></div>${form.photos < MIN_PHOTOS ? `<div class="hint">Add at least ${MIN_PHOTOS} photos of today's work. They go on the job's photo page too.</div>` : '<div class="hint">They go on the job\'s photo page too.</div>'}</div>
+      <div class="fld"><div class="pgrid" data-testid="crew-report-photos">${Array.from({ length: form.photos }, (_, i) => `<div class="ph ${i % 2 ? 'after' : ''}"><button class="rm" data-rm="${i}" aria-label="Remove photo">×</button></div>`).join('')}<button class="ph add" id="rfAddPhoto" data-testid="crew-report-photo-add">+ Add</button></div>${form.photos < MIN_PHOTOS ? `<div class="hint">Add at least ${MIN_PHOTOS} photos of today's work. They go on the project's photo page too.</div>` : '<div class="hint">They go on the project\'s photo page too.</div>'}</div>
       <div class="sect">Any problems on site?</div>
       <div class="fld"><div class="seg2" data-testid="crew-report-problem"><button class="${form.problem ? '' : 'on'}" data-problem="0">No</button><button class="${form.problem ? 'on yes' : ''}" data-problem="1">Yes</button></div>
         ${form.problem ? `<textarea id="rfProblem" data-testid="crew-report-problem-text" class="tin" style="margin-top:10px" placeholder="What happened?">${esc(form.problemText)}</textarea><div class="hint">Your employer sees this as a flag on the report.</div>` : ''}</div>
@@ -1668,14 +1681,14 @@ button.cal-row:active{background:var(--surface-sunken)}
     const el = $('#todayJob');
     const wx = $('#todayWx'); wx.classList.toggle('hide', !(j && j.weather));   // C7 — today's job's weather, by the date
     if (j && j.weather) wx.innerHTML = `<span class="wx">${j.weather.emoji}</span>${j.weather.temp}° · ${esc(j.weather.cond)}`;
-    if (!j) { el.innerHTML = '<div class="card"><div class="empty" data-testid="crew-today-nojob">No jobs assigned to you yet.</div></div>'; return; }
+    if (!j) { el.innerHTML = '<div class="card"><div class="empty" data-testid="crew-today-nojob">No projects assigned to you yet.</div></div>'; return; }
     const others = j.crew.filter(n => n !== 'Mia');
     el.innerHTML = `
       <button class="card jobcard" data-testid="crew-today-jobcard" data-job="${j.id}">
         <div class="jobcard-top"><div><div class="jobcard-name">${esc(j.name)}</div><div class="jobcard-addr">${esc(subOf(j))}</div></div><span class="pill ${j.status === 'now' ? 'live' : 'soon'}">${esc(j.pill)}</span></div>
-        <div class="jobcard-meta"><svg><use href="#i-people"/></svg><span>${others.length ? esc(others.join(', ')) + ' with you' : 'Just you on this job'}</span></div>
+        <div class="jobcard-meta"><svg><use href="#i-people"/></svg><span>${others.length ? esc(others.join(', ')) + ' with you' : 'Just you on this project'}</span></div>
         ${j.access ? `<div class="jobcard-meta"><svg><use href="#i-alert"/></svg><span>${esc(j.access)}</span></div>` : ''}
-        <div class="jobcard-acts"><span class="btn btn-outline btn-sm" data-testid="crew-today-directions">Directions</span><span class="btn btn-primary btn-sm">Open job</span></div>
+        <div class="jobcard-acts"><span class="btn btn-outline btn-sm" data-testid="crew-today-directions">Directions</span><span class="btn btn-primary btn-sm">Open project</span></div>
       </button>`;
   }
   const notifRow = (n) => `
@@ -1700,7 +1713,7 @@ button.cal-row:active{background:var(--surface-sunken)}
   function renderJobs(){
     document.querySelectorAll('#jobsSeg button').forEach(b => b.classList.toggle('on', b.dataset.seg === state.seg));
     const rows = jobs.filter(j => j.status === state.seg);
-    const empty = { now: 'No job on the go right now.', up: 'Nothing booked yet.', done: 'No finished jobs yet.' }[state.seg];
+    const empty = { now: 'No project on the go right now.', up: 'Nothing booked yet.', done: 'No finished projects yet.' }[state.seg];
     $('#jobsList').innerHTML = rows.length ? rows.map(j => `
       <button class="jobrow" data-testid="crew-job-row" data-job="${j.id}">
         <div class="jobrow-top"><span class="jobrow-name">${esc(j.name)}</span><span class="pill ${j.status === 'now' ? 'live' : j.status === 'up' ? 'soon' : 'done'}">${esc(j.pill)}</span></div>
@@ -1713,12 +1726,12 @@ button.cal-row:active{background:var(--surface-sunken)}
   function openJob(id){
     const j = jobs.find(x => x.id === id); if (!j) return; closeEdge();   // C7 — leaving the clock panel for a screen
     $('#jobTitle').textContent = j.name;
-    $('#jobBackTxt').textContent = $('#t-cal').classList.contains('on') ? 'Calendar' : 'Jobs';   // C19
+    $('#jobBackTxt').textContent = $('#t-cal').classList.contains('on') ? 'Calendar' : 'Projects';   // C19
     $('#jobAddr').textContent = subOf(j);
     const paints = j.paints.map(p => `<div class="row" style="min-height:60px"><span class="swatch" style="background:${p[0]}"></span><span class="row-t"><span class="row-title">${esc(p[2])}</span><span class="row-sub">${esc(p[1])}</span></span></div>`).join('');
-    const files = j.files.length ? j.files.map(f => `<button class="row" data-testid="crew-job-file"><span class="ico"><svg><use href="#i-file"/></svg></span><span class="row-t"><span class="row-title">${esc(f[0])}</span><span class="row-sub">${esc(f[1])}</span></span><svg class="chev"><use href="#i-chev"/></svg></button>`).join('') : '<div class="empty">No files shared for this job.</div>';
+    const files = j.files.length ? j.files.map(f => `<button class="row" data-testid="crew-job-file"><span class="ico"><svg><use href="#i-file"/></svg></span><span class="row-t"><span class="row-title">${esc(f[0])}</span><span class="row-sub">${esc(f[1])}</span></span><svg class="chev"><use href="#i-chev"/></svg></button>`).join('') : '<div class="empty">No files shared for this project.</div>';
     const photos = `<div class="grid" data-testid="crew-job-photos">${Array.from({ length: Math.min(j.photos, 5) }, (_, i) => `<div class="ph ${i % 2 ? 'after' : ''}"><span>${i % 2 ? 'After' : 'Before'}</span></div>`).join('')}<button class="ph add" data-testid="crew-job-photo-add">+ Add</button></div>`;
-    const reports = j.reports.length ? j.reports.map(r => `<div class="row" style="min-height:60px"><span class="ico ${r[2] ? 'ok' : ''}"><svg><use href="#i-report"/></svg></span><span class="row-t"><span class="row-title">${esc(r[0])}</span><span class="row-sub">${esc(r[1])}</span></span>${r[2] ? '<span class="pill done">Replied</span>' : ''}</div>`).join('') : '<div class="empty">No reports for this job yet.</div>';
+    const reports = j.reports.length ? j.reports.map(r => `<div class="row" style="min-height:60px"><span class="ico ${r[2] ? 'ok' : ''}"><svg><use href="#i-report"/></svg></span><span class="row-t"><span class="row-title">${esc(r[0])}</span><span class="row-sub">${esc(r[1])}</span></span>${r[2] ? '<span class="pill done">Replied</span>' : ''}</div>`).join('') : '<div class="empty">No reports for this project yet.</div>';
     $('#jobBody').innerHTML = `
       <div class="sect">Dates &amp; crew</div>
       <div class="card note" data-testid="crew-job-crew">${esc(j.dates)}<br><span style="color:var(--text-secondary)">${esc(j.crew.join(', '))}</span></div>
@@ -1819,7 +1832,7 @@ button.cal-row:active{background:var(--surface-sunken)}
   });
   $('#notifAll').addEventListener('click', (e) => { e.preventDefault(); showTab('inbox'); });
   $('#inboxBack').addEventListener('click', (e) => { e.preventDefault(); showTab('today'); });
-  $('#calAdd').addEventListener('click', () => openOff());
+  $('#calAdd').addEventListener('click', () => openNew());
   $('#jobsBack').addEventListener('click', (e) => { e.preventDefault(); showTab('ops'); });   // C19
   // ---- C7: the edge time clock — tap the handle or swipe in from the left edge; tap the scrim, the ×, or swipe left to close ----
   const edgeEl = $('#edge'), edgeBox = $('#edgeBox');
@@ -2060,7 +2073,7 @@ button.cal-row:active{background:var(--surface-sunken)}
       bar = `<button class="btn btn-primary" data-testid="crew-onb-next" data-onb="next">Continue</button>`;
     } else if (n === 5) {
       const bn = biz ? esc(biz.business_name) : 'your employer';
-      body = `<div class="sect">Before you ${onb.finish ? 'start' : 'join'}</div><div class="card facts"><div><span class="ico"><svg><use href="#i-people"/></svg></span><span><b>${bn} sees your details</b>Your name, contact details, documents, hours and reports go to ${bn}. Paint Trade HQ stores them for that business.</span></div><div><span class="ico"><svg><use href="#i-pin"/></svg></span><span><b>Location at sign-in and sign-out only</b>Your location is recorded when you sign in or out of a job, never in between.</span></div><div><span class="ico"><svg><use href="#i-file"/></svg></span><span><b>Your documents stay private</b>Your licences and signed documents are never shared by link. Only ${bn} and you can open them.</span></div><div><span class="ico"><svg><use href="#i-send"/></svg></span><span><b>Emails, texts and records</b>${bn} may email or text you about work: sign-in details, documents to sign, password codes. Your hours and sign-ins are kept on record.</span></div><div class="facts-more"><a href="#" data-testid="crew-onb-notice" data-legal="/crew-notice">Read the full crew notice</a></div></div>
+      body = `<div class="sect">Before you ${onb.finish ? 'start' : 'join'}</div><div class="card facts"><div><span class="ico"><svg><use href="#i-people"/></svg></span><span><b>${bn} sees your details</b>Your name, contact details, documents, hours and reports go to ${bn}. Paint Trade HQ stores them for that business.</span></div><div><span class="ico"><svg><use href="#i-pin"/></svg></span><span><b>Location at sign-in and sign-out only</b>Your location is recorded when you sign in or out of a project, never in between.</span></div><div><span class="ico"><svg><use href="#i-file"/></svg></span><span><b>Your documents stay private</b>Your licences and signed documents are never shared by link. Only ${bn} and you can open them.</span></div><div><span class="ico"><svg><use href="#i-send"/></svg></span><span><b>Emails, texts and records</b>${bn} may email or text you about work: sign-in details, documents to sign, password codes. Your hours and sign-ins are kept on record.</span></div><div class="facts-more"><a href="#" data-testid="crew-onb-notice" data-legal="/crew-notice">Read the full crew notice</a></div></div>
         <button class="agree ${onb.agree ? 'on' : ''} ${e.agree ? 'bad' : ''}" data-testid="crew-onb-agree" data-onb="agree" role="checkbox" aria-checked="${onb.agree}"><span class="box">${onb.agree ? '✓' : ''}</span><span class="at">I've read and agree to the <a href="#" data-testid="crew-onb-terms" data-legal="/crew-notice">Crew notice</a>.</span></button><div class="fld">${err('agree')}</div>${onb.dup ? `<div class="card" style="padding:14px 16px;margin-top:12px;border-color:var(--danger)" data-testid="crew-onb-dup"><div style="font-size:15px;font-weight:600;color:var(--danger)">That email is already on ${biz ? esc(biz.business_name) : 'the team'}.</div><div class="hint" style="margin:4px 0 10px">If ${biz ? esc(biz.owner_name.split(' ')[0]) : 'your employer'} added you, sign in with the password from your email and finish setting up there.</div><button class="btn btn-outline btn-sm" style="width:auto;padding:0 18px;display:inline-flex" data-testid="crew-onb-dup-signin" data-onb="signin">Sign in</button></div>` : ''}`;
       bar = `<button class="btn btn-primary" data-testid="crew-onb-join" data-onb="next">${onb.finish ? "I'm done" : 'Join the team'}</button>`;
     } else {
@@ -2447,8 +2460,8 @@ button.cal-row:active{background:var(--surface-sunken)}
   const JOB_DATES = { j1: ['2025-10-06', '2025-10-17'], j2: ['2025-10-20', '2025-10-29'], j3: ['2025-09-29', '2025-10-03'] };   // start_date, target_end_date (completed_date when done)
   const CAL_TODAY = '2025-10-11';
   const cal = { view: ['week', 'day'].includes(q.get('view')) ? q.get('view') : 'month', day: q.get('day') || CAL_TODAY, open: null,
-    off: q.get('off') === '0' ? [] : [{ id: 'd1', from: '2025-10-31', to: '2025-10-31', note: 'Long weekend' }] };
-  if (q.get('leave') === '1') cal.off.push({ id: 'lv', from: '2025-10-27', to: '2025-10-28', note: '', owner: true, type: 'annual' });   // one the owner put in: shown, never removable here
+    off: q.get('off') === '0' ? [] : [{ id: 'd1', kind: 'off', from: '2025-10-31', to: '2025-10-31', note: 'Long weekend' }, { id: 'd2', kind: 'other', name: 'Dentist', from: '2025-10-30', to: '2025-10-30', t1: '09:00', t2: '11:00', note: '' }] };
+  if (q.get('leave') === '1') cal.off.push({ id: 'lv', kind: 'off', from: '2025-10-27', to: '2025-10-28', note: '', owner: true, type: 'annual' });   // one the owner put in: shown, never removable here
   const WD = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], MO = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
   const pd = (k) => new Date(+k.slice(0, 4), +k.slice(5, 7) - 1, +k.slice(8, 10));
   const kd = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -2457,11 +2470,16 @@ button.cal-row:active{background:var(--surface-sunken)}
   const dayTxt = (k) => `${WD[pd(k).getDay()]} ${pd(k).getDate()} ${MO[pd(k).getMonth()]}`;
   const spanTxt = (a, b) => a === b ? dayTxt(a) : a.slice(0, 7) === b.slice(0, 7) ? `${pd(a).getDate()}–${pd(b).getDate()} ${MO[pd(b).getMonth()]}` : `${pd(a).getDate()} ${MO[pd(a).getMonth()]} – ${pd(b).getDate()} ${MO[pd(b).getMonth()]}`;
   const tmTxt = (t) => { if (!t) return 'All day'; const [h, m] = t.split(':').map(Number); return `${h % 12 || 12}${m ? ':' + String(m).padStart(2, '0') : ''}${h < 12 ? 'am' : 'pm'}`; };
+  // "9:00 am"; my own entry: "Day off" for whole days, "Time off" for a few hours, or the name typed for Other
+  const tmLong = (t) => { const [h, m] = t.split(':').map(Number); return `${h % 12 || 12}:${String(m).padStart(2, '0')} ${h < 12 ? 'am' : 'pm'}`; };
+  const mineName = (o) => o.owner ? 'Annual leave' : o.kind === 'other' ? o.name : o.t1 ? 'Time off' : 'Day off';
+  const mineSpan = (o) => o.t1 ? (o.from === o.to ? `Until ${tmTxt(o.t2)}` : `${dayTxt(o.from)} ${tmTxt(o.t1)} – ${dayTxt(o.to)} ${tmTxt(o.t2)}`) : o.from !== o.to ? spanTxt(o.from, o.to) : '';
+  const wholeDay = (o, k) => !o.t1 || (o.from < k && k < o.to);   // this day is off from morning to night → the square is shaded; a few hours → the dot only
   const CATC = { job: 'var(--cal-job)', event: 'var(--cal-event)', bday: 'var(--cal-bday)', off: 'var(--cal-off)' };
   function onDay(k){
     const out = [];
-    cal.off.filter(o => o.from <= k && o.to >= k).forEach(o => out.push({ cat: 'off', id: o.id, time: '', title: o.owner ? 'Annual leave' : 'Day off', sub: [o.from !== o.to ? spanTxt(o.from, o.to) : '', o.note].filter(Boolean).join(' · '), tap: !o.owner }));
-    jobs.forEach(j => { const d = JOB_DATES[j.id]; if (d && d[0] <= k && d[1] >= k) out.push({ cat: 'job', id: j.id, time: '', title: j.name, sub: 'Job · ' + spanTxt(d[0], d[1]), tap: true }); });
+    cal.off.filter(o => o.from <= k && o.to >= k).forEach(o => out.push({ cat: 'off', id: o.id, time: o.t1 && o.from === k ? o.t1 : '', whole: wholeDay(o, k), title: mineName(o), sub: [mineSpan(o), o.note].filter(Boolean).join(' · '), tap: !o.owner }));
+    jobs.forEach(j => { const d = JOB_DATES[j.id]; if (d && d[0] <= k && d[1] >= k) out.push({ cat: 'job', id: j.id, time: '', title: j.name, sub: 'Project · ' + spanTxt(d[0], d[1]), tap: true }); });
     if (ev.on) {
       ev.items.filter(e => e.from <= k && e.to >= k).forEach(e => out.push({ cat: 'event', id: e.id, time: e.time, title: e.title, sub: ['Team event', e.from !== e.to ? spanTxt(e.from, e.to) : e.where].filter(Boolean).join(' · '), tap: true }));
       ev.bdays.filter(b => b.md === k.slice(5)).forEach(b => out.push({ cat: 'bday', id: 'b-' + b.name, time: '', title: b.me ? 'Your birthday' : `${b.name}'s birthday`, sub: '', tap: false }));
@@ -2476,7 +2494,7 @@ button.cal-row:active{background:var(--surface-sunken)}
     $('#calTitle').textContent = cal.view === 'month' ? `${MONTHS[pd(a).getMonth()]} ${a.slice(0, 4)}` : cal.view === 'week' ? `${pd(w0).getDate()}${w0.slice(0, 7) !== w6.slice(0, 7) ? ' ' + MO[pd(w0).getMonth()] : ''} – ${pd(w6).getDate()} ${MO[pd(w6).getMonth()]} ${w6.slice(0, 4)}` : `${dayTxt(a)} ${a.slice(0, 4)}`;
     if (cal.view !== 'month') { $('#calView').innerHTML = `<div class="cal-card">${(cal.view === 'day' ? [a] : Array.from({ length: 7 }, (_, i) => addD(w0, i))).map(dayList).join('')}</div>`; return; }
     const mk = a.slice(0, 7), weeks = []; for (let w = monOf(mk + '-01'); w.slice(0, 7) <= mk && weeks.length < 6; w = addD(w, 7)) weeks.push(w);
-    $('#calView').innerHTML = `<div class="cal-card cal-grid" data-testid="crew-cal-grid"><div class="cal-wd">${['M', 'T', 'W', 'T', 'F', 'S', 'S'].map(d => `<span>${d}</span>`).join('')}</div>${weeks.map(w => `<div class="cal-wk">${Array.from({ length: 7 }, (_, i) => addD(w, i)).map(k => { const L = onDay(k), cats = [...new Set(L.map(e => e.cat))]; return `<button class="cal-d ${k.slice(0, 7) !== mk ? 'other' : ''} ${k === CAL_TODAY ? 'today' : ''} ${k === a ? 'sel' : ''} ${cats.includes('off') ? 'off' : ''}" data-day="${k}" data-testid="crew-cal-cell" aria-pressed="${k === a}" aria-label="${dayTxt(k)}, ${L.length ? L.length + ' on' : 'nothing on'}"><b>${pd(k).getDate()}</b><span class="cal-dots">${cats.map(c => `<i data-cat="${c}" style="background:${CATC[c]}"></i>`).join('')}</span></button>`; }).join('')}</div>`).join('')}</div><div class="cal-card cal-list" data-testid="crew-cal-list">${dayList(a)}</div>`;
+    $('#calView').innerHTML = `<div class="cal-card cal-grid" data-testid="crew-cal-grid"><div class="cal-wd">${['M', 'T', 'W', 'T', 'F', 'S', 'S'].map(d => `<span>${d}</span>`).join('')}</div>${weeks.map(w => `<div class="cal-wk">${Array.from({ length: 7 }, (_, i) => addD(w, i)).map(k => { const L = onDay(k), cats = [...new Set(L.map(e => e.cat))]; return `<button class="cal-d ${k.slice(0, 7) !== mk ? 'other' : ''} ${k === CAL_TODAY ? 'today' : ''} ${k === a ? 'sel' : ''} ${L.some(e => e.whole) ? 'off' : ''}" data-day="${k}" data-testid="crew-cal-cell" aria-pressed="${k === a}" aria-label="${dayTxt(k)}, ${L.length ? L.length + ' on' : 'nothing on'}"><b>${pd(k).getDate()}</b><span class="cal-dots">${cats.map(c => `<i data-cat="${c}" style="background:${CATC[c]}"></i>`).join('')}</span></button>`; }).join('')}</div>`).join('')}</div><div class="cal-card cal-list" data-testid="crew-cal-list">${dayList(a)}</div>`;
   }
   const calNav = (n) => { const d = pd(cal.day); cal.day = cal.view === 'month' ? kd(new Date(d.getFullYear(), d.getMonth() + n, 1)) : addD(cal.day, n * (cal.view === 'week' ? 7 : 1)); renderCal(); };
   $('#calToday').addEventListener('click', () => { cal.day = CAL_TODAY; renderCal(); });
@@ -2495,9 +2513,9 @@ button.cal-row:active{background:var(--surface-sunken)}
       $('#calSheetBody').innerHTML = `<div class="cal-sheet-when" data-testid="crew-event-when">${esc(x.when)}${x.where ? '<br>' + esc(x.where) : ''}</div>${x.note ? `<div class="cal-sheet-note" data-testid="crew-event-note">${esc(x.note)}</div>` : ''}${x.going === null ? '' : `<div class="ev-foot" style="margin-top:14px"><span class="ev-count" data-testid="crew-event-count">${x.count === 0 ? 'No one has said yet' : x.count === 1 ? '1 going' : x.count + ' going'}</span><button class="ev-btn ${x.going ? 'on' : ''}" data-testid="crew-event-rsvp" data-rsvp="${x.id}" aria-pressed="${x.going}">${x.going ? "I'm going ✓" : "I'm going"}</button></div>`}`;
       $('#calSheetFoot').innerHTML = foot('');
     } else { const o = cal.off.find(i => i.id === id); if (!o) return;
-      $('#calSheetTitle').textContent = 'Day off';
-      $('#calSheetBody').innerHTML = `<div class="cal-sheet-when" data-testid="crew-dayoff-when">${o.from === o.to ? dayTxt(o.from) : dayTxt(o.from) + ' – ' + dayTxt(o.to)}</div>${o.note ? `<div class="cal-sheet-note">${esc(o.note)}</div>` : ''}`;
-      $('#calSheetFoot').innerHTML = foot(o.to >= CAL_TODAY ? '<button class="btn btn-outline remove" data-remove="1" data-testid="crew-dayoff-remove" style="flex:1;margin:0">Remove</button>' : '');
+      $('#calSheetTitle').textContent = mineName(o);
+      $('#calSheetBody').innerHTML = `<div class="cal-sheet-when" data-testid="crew-mine-when">${o.t1 ? (o.from === o.to ? `${dayTxt(o.from)} · ${tmLong(o.t1)} – ${tmLong(o.t2)}` : `${dayTxt(o.from)}, ${tmLong(o.t1)} – ${dayTxt(o.to)}, ${tmLong(o.t2)}`) : o.from === o.to ? dayTxt(o.from) + ' · All day' : dayTxt(o.from) + ' – ' + dayTxt(o.to)}</div>${o.note ? `<div class="cal-sheet-note">${esc(o.note)}</div>` : ''}`;
+      $('#calSheetFoot').innerHTML = foot(o.to >= CAL_TODAY ? '<button class="btn btn-outline remove" data-remove="1" data-testid="crew-mine-remove" style="flex:1;margin:0">Remove</button>' : '');
     }
     $('#calSheet').classList.remove('hide');
   }
@@ -2505,22 +2523,38 @@ button.cal-row:active{background:var(--surface-sunken)}
   $('#calSheet').addEventListener('click', (e) => {
     if (e.target === $('#calSheet') || e.target.closest('[data-x]')) { closeCalSheet(); return; }
     const b = e.target.closest('[data-rsvp]'); if (b) { const x = ev.items.find(i => i.id === b.dataset.rsvp); x.going = !x.going; x.count += x.going ? 1 : -1; openCalSheet('event', x.id); document.body.dataset.lastGo = 'POST /events/' + x.id + '/rsvp'; return; }
-    if (e.target.closest('[data-remove]')) { const id = cal.open.id; cal.off = cal.off.filter(o => o.id !== id); closeCalSheet(); renderCal(); document.body.dataset.lastGo = 'DELETE /employees/me/days-off/' + id; }
+    if (e.target.closest('[data-remove]')) { const id = cal.open.id; cal.off = cal.off.filter(o => o.id !== id); closeCalSheet(); renderCal(); document.body.dataset.lastGo = 'DELETE /employees/me/time-off/' + id; }
   });
   function openCalEvent(id){ const x = ev.items.find(i => i.id === id); if (x) { cal.view = 'month'; cal.day = x.from; } showTab('cal'); if (x) openCalSheet('event', id); }
-  // a day off: today or later, one day or a run of days, saved straight away (no approval step); the owner's calendar shows it as this person away
-  const offTxt = () => ['#offFrom', '#offTo'].forEach(x => { $(x + 'Txt').textContent = $(x).value ? dayTxt($(x).value) : 'Choose'; });
-  function openOff(){ const k = cal.day < CAL_TODAY ? CAL_TODAY : cal.day; ['#offFrom', '#offTo'].forEach(x => { $(x).value = k; $(x).min = CAL_TODAY; }); offTxt(); $('#offNote').value = ''; $('#offErr').classList.add('hide'); $('#offSheet').classList.remove('hide'); }
-  const closeOff = () => $('#offSheet').classList.add('hide');
-  $('#offFrom').addEventListener('change', () => { if ($('#offFrom').value && $('#offTo').value < $('#offFrom').value) $('#offTo').value = $('#offFrom').value; offTxt(); });
-  $('#offTo').addEventListener('change', offTxt);
-  ['#offFrom', '#offTo'].forEach(x => $(x).addEventListener('click', () => { try { $(x).showPicker(); } catch (_) { /* the phone opens its own */ } }));
-  $('#offCancel').addEventListener('click', closeOff); $('#offSheet').addEventListener('click', (e) => { if (e.target === $('#offSheet')) closeOff(); });
-  $('#offSave').addEventListener('click', () => {
-    const a = $('#offFrom').value, b = $('#offTo').value || a; const err = (m) => { $('#offErr').textContent = m; $('#offErr').classList.remove('hide'); };
-    if (!a) return err('Choose the first day.'); if (a < CAL_TODAY) return err('Choose today or a later day.'); if (b < a) return err('The last day is before the first day.');
-    if (cal.off.some(o => o.from <= b && o.to >= a)) return err(a === b ? 'You already have this day off.' : 'You already have one of these days off.');
-    cal.off.push({ id: 'n' + (cal.off.length + 1), from: a, to: b, note: $('#offNote').value.trim() }); cal.day = a; closeOff(); renderCal(); document.body.dataset.lastGo = 'POST /employees/me/days-off';
+  // New event: my own only — a day off, or something else that takes me away (Other, with a name). All day, or from a time to a time. Today or later.
+  // Saved straight away (no approval step); the owner sees it on their calendar as this person away. It never makes a team event.
+  const nw = { type: 'off', all: true, touched: false };
+  function drawNew(){
+    document.querySelectorAll('#newType button').forEach(b => { const on = b.dataset.type === nw.type; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+    $('#newNameFld').classList.toggle('hide', nw.type !== 'other'); $('#newAll').setAttribute('aria-checked', nw.all);
+    document.querySelectorAll('#newSheet [data-timed]').forEach(x => x.classList.toggle('hide', nw.all));
+    $('#newFromLbl').textContent = nw.all ? 'First day' : 'Starts'; $('#newToLbl').textContent = nw.all ? 'Last day' : 'Ends';
+    ['From', 'To'].forEach(x => { const v = $('#new' + x).value; $(`#new${x}Txt`).textContent = v ? dayTxt(v) : 'Choose'; }); ['T1', 'T2'].forEach(x => { const v = $('#new' + x).value; $(`#new${x}Txt`).textContent = v ? tmLong(v) : 'Choose'; });
+    $('#newErr').classList.add('hide');
+  }
+  function openNew(){ const k = cal.day < CAL_TODAY ? CAL_TODAY : cal.day; Object.assign(nw, { type: 'off', all: true, touched: false });
+    ['#newFrom', '#newTo'].forEach(x => { $(x).value = k; $(x).min = CAL_TODAY; }); $('#newT1').value = '09:00'; $('#newT2').value = '12:00'; $('#newName').value = ''; $('#newNote').value = ''; drawNew(); $('#newSheet').classList.remove('hide'); }
+  const closeNew = () => $('#newSheet').classList.add('hide');
+  $('#newType').addEventListener('click', (e) => { const b = e.target.closest('[data-type]'); if (!b) return; nw.type = b.dataset.type; if (!nw.touched) nw.all = nw.type === 'off'; drawNew(); });   // a day off starts as all day, Other as a few hours; a choice made by hand stays
+  $('#newAll').addEventListener('click', () => { nw.all = !nw.all; nw.touched = true; drawNew(); });
+  // the end never sits before the start: it moves along with it
+  const keepEnd = () => { if ($('#newTo').value < $('#newFrom').value) $('#newTo').value = $('#newFrom').value; if (!nw.all && $('#newTo').value === $('#newFrom').value && $('#newT2').value <= $('#newT1').value) { const [h, m] = $('#newT1').value.split(':').map(Number); $('#newT2').value = h >= 23 ? '23:59' : `${String(h + 1).padStart(2, '0')}:${String(m).padStart(2, '0')}`; } drawNew(); };
+  $('#newFrom').addEventListener('change', keepEnd); $('#newT1').addEventListener('change', keepEnd); $('#newTo').addEventListener('change', drawNew); $('#newT2').addEventListener('change', drawNew);
+  ['#newFrom', '#newTo', '#newT1', '#newT2'].forEach(x => $(x).addEventListener('click', () => { try { $(x).showPicker(); } catch (_) { /* the phone opens its own */ } }));
+  $('#newCancel').addEventListener('click', closeNew); $('#newSheet').addEventListener('click', (e) => { if (e.target === $('#newSheet')) closeNew(); });
+  $('#newSave').addEventListener('click', () => {
+    const a = $('#newFrom').value, b = $('#newTo').value || a, t1 = nw.all ? '' : $('#newT1').value, t2 = nw.all ? '' : $('#newT2').value, name = $('#newName').value.trim();
+    const err = (m) => { $('#newErr').textContent = m; $('#newErr').classList.remove('hide'); };
+    if (nw.type === 'other' && !name) return err('Say what it is.');
+    if (!a) return err('Choose the day.'); if (a < CAL_TODAY) return err('Choose today or a later day.'); if (!nw.all && (!t1 || !t2)) return err('Choose the start and end time.');
+    const S = a + (t1 || '00:00'), E = b + (t2 || '24:00'); if (E <= S) return err('The end is before the start.');
+    if (nw.type === 'off' && cal.off.some(o => o.kind === 'off' && o.from + (o.t1 || '00:00') < E && o.to + (o.t2 || '24:00') > S)) return err('You already have this time off.');
+    cal.off.push({ id: 'n' + Date.now(), kind: nw.type, name, from: a, to: b, t1, t2, note: $('#newNote').value.trim() }); cal.day = a; closeNew(); renderCal(); document.body.dataset.lastGo = 'POST /employees/me/time-off';
   });
 
   // ---- The work on the job page (C18: the task list is gone — no areas, no tasks, no ticks, no bar; the quote row below shows the work) ----
@@ -2570,18 +2604,18 @@ button.cal-row:active{background:var(--surface-sunken)}
   const dmI = (n) => `<svg><use href="#i-${n}"/></svg>`;
   const DEMO = [
     { title: 'Your calendar is here',
-      body: 'Your jobs, team events and birthdays are on one calendar. Tap a day to see what is on. Tap a job to open it, or an event to say you are going.',
+      body: 'Your projects, team events and birthdays are on one calendar. Tap a day to see what is on. Tap a project to open it, or an event to say you are going.',
       stage: `<div class="dm-phone" data-testid="crew-demo-pic-calendar"><div class="dm-pad"><div class="dm-top"><div class="dm-bar dark" style="width:52%;margin:0"></div></div>${dmGrid(10, -1)}
         <div class="dm-card dm-list"><div class="dm-lrow"><s style="background:var(--cal-job)"></s><div class="dm-bar dark" style="width:62%;height:6px"></div></div><div class="dm-lrow"><s style="background:var(--cal-event)"></s><div class="dm-bar dark" style="width:46%;height:6px"></div></div></div></div>
         <div class="dm-finger dm-c1"></div></div>` },
-    { title: 'Put in a day off',
-      body: 'Tap Day off, choose the day or days, and save. Your employer sees it on their calendar. To take it off again, tap the day and then Remove.',
-      stage: `<div class="dm-phone" data-testid="crew-demo-pic-dayoff"><div class="dm-pad"><div class="dm-top"><div class="dm-bar dark" style="width:46%;margin:0"></div><div class="dm-pill">+ Day off</div></div>${dmGrid(-1, 25)}</div>
-        <div class="dm-dim"></div><div class="dm-sheet"><div class="t">Day off</div><div class="f"><div>Fri 31 Oct</div><div>Fri 31 Oct</div></div><div class="dm-btn">Save</div></div>
+    { title: 'Put in your time off',
+      body: 'Tap New event. Take whole days, or just a few hours. Your employer sees it on their calendar. To take it off again, tap it and then Remove.',
+      stage: `<div class="dm-phone" data-testid="crew-demo-pic-dayoff"><div class="dm-pad"><div class="dm-top"><div class="dm-bar dark" style="width:46%;margin:0"></div><div class="dm-pill">+ New event</div></div>${dmGrid(-1, 25)}</div>
+        <div class="dm-dim"></div><div class="dm-sheet"><div class="t">New event</div><div class="c"><div class="on">Day off</div><div>Other</div></div><div class="f"><div>Fri 31 Oct</div><div>Fri 31 Oct</div></div><div class="dm-btn">Save</div></div>
         <div class="dm-finger dm-c2"></div></div>` },
-    { title: 'Jobs and Training have moved',
-      body: 'Jobs is now in Operations, with your hours and your equipment. Training is now in Learn, with your coaching.',
-      stage: `<div class="dm-phone" data-testid="crew-demo-pic-moved"><div class="dm-page"><div class="h">Operations</div><div class="dm-card" style="padding:2px 9px"><div class="r new">${dmI('jobs')}Jobs</div><div class="r">${dmI('clock')}My hours</div><div class="r">${dmI('gear')}My equipment</div></div></div>
+    { title: 'Two things have moved',
+      body: 'Jobs is now called Projects and is in Operations, with your hours and your equipment. Training is now in Learn, with your coaching.',
+      stage: `<div class="dm-phone" data-testid="crew-demo-pic-moved"><div class="dm-page"><div class="h">Operations</div><div class="dm-card" style="padding:2px 9px"><div class="r new">${dmI('jobs')}Projects</div><div class="r">${dmI('clock')}My hours</div><div class="r">${dmI('gear')}My equipment</div></div></div>
         <div class="dm-page pb"><div class="h">Learn</div><div class="dm-card" style="padding:2px 9px"><div class="r new">${dmI('play')}Training</div><div class="r">${dmI('coach')}Coaching</div><div class="r">${dmI('check')}My performance</div></div></div>
         <div class="dm-tabs"><div>${dmI('dash')}Dashboard</div><div>${dmI('cal')}Calendar</div><div class="ta">${dmI('ops')}Operations</div><div class="tb">${dmI('learn')}Learn</div><div>${dmI('me')}Me</div></div></div>` },
   ];
@@ -2753,7 +2787,7 @@ button.cal-row:active{background:var(--surface-sunken)}
   else if (q.get('screen') === 'inbox') { showApp('inbox'); }
   else if (q.get('screen') === 'feedback') { showApp('inbox'); openFeedback(); }
   else if (q.get('screen') === 'events') { showApp('cal'); }   // C19 — Team events is the calendar now
-  else if (q.get('screen') === 'calendar') { showApp('cal'); if (q.get('sheet') === 'off') openOff(); if (q.get('event')) openCalEvent(q.get('event')); if (q.get('dayoff')) openCalSheet('off', q.get('dayoff')); }
+  else if (q.get('screen') === 'calendar') { showApp('cal'); if (q.get('sheet') === 'new') openNew(); if (q.get('event')) openCalEvent(q.get('event')); if (q.get('dayoff')) openCalSheet('off', q.get('dayoff')); }
   else if (q.get('screen') === 'profile') { showApp('me'); openProfile(); }
   else if (q.get('screen') === 'docs') { showApp('me'); openDocs(); }
   else if (q.get('screen') === 'contract-pdf') { showApp('me'); openPdfPrev(q.get('id') || 'd1', q.get('sig') || null); }
