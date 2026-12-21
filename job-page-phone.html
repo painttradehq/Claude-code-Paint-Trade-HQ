@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Job page on a phone</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500..700&family=Inter:wght@400..700&family=IBM+Plex+Mono:wght@400..700&display=swap');
+:root{ --accent:#4B3E86; --accent-bg:#F1EEFA; --accent-ink:#34295E; --success:#1C8A4B; --success-bg:#E8F5EC; --warning:#B45309; --warning-bg:#FCF0E1; --danger:#C6382E; --danger-bg:#FBEAEA; --bg:#FAF9F6; --surface:#fff; --sunken:#F4F2EE; --border:#E7E3DA; --border-strong:#D8D3C7; --text:#1E1C1A; --text2:#6B675F; --muted:#9B968A;
+  --fd:'Fraunces',Georgia,serif; --fb:'Inter',-apple-system,sans-serif; --fm:'IBM Plex Mono',SFMono-Regular,monospace; }
+*{ box-sizing:border-box; } html,body{ margin:0; background:var(--bg); color:var(--text); font-family:var(--fb); font-size:14px; }
+button{ font:inherit; cursor:pointer; color:inherit; } input{ font:inherit; color:inherit; }
+.mono{ font-family:var(--fm); }
+.pbar{ position:sticky; top:0; z-index:60; background:#1E1C1A; color:#fff; padding:8px 12px; display:flex; gap:8px 10px; align-items:center; flex-wrap:wrap; font-size:12.5px; }
+.pbar b{ font-weight:600; }
+.seg{ display:inline-flex; border:1px solid #55514a; border-radius:999px; overflow:hidden; }
+.seg button{ border:none; background:none; color:#d9d5cc; padding:0 12px; min-height:40px; font-size:12.5px; } .seg button.on{ background:#fff; color:#1E1C1A; font-weight:600; }
+.stage{ display:flex; justify-content:center; padding:18px 16px; }
+.frame{ position:relative; width:390px; max-width:100%; height:min(820px, calc(100vh - 120px)); min-height:560px; border:10px solid #1E1C1A; border-radius:34px; overflow:hidden; background:var(--bg); }
+body.bare .stage{ padding:0; } body.bare .frame{ width:100%; height:calc(100vh - 56px); min-height:0; border:none; border-radius:0; }
+.scr{ position:absolute; inset:0; overflow-y:auto; overflow-x:hidden; }
+.scr.sideways{ overflow-x:auto; }
+.view{ display:none; } .view.on{ display:block; }
+.notes{ max-width:860px; margin:4px auto 60px; padding:0 20px; font-size:13.5px; line-height:1.55; color:var(--text2); }
+.notes h4{ font-family:var(--fd); font-weight:600; font-size:17px; color:var(--text); margin:18px 0 6px; } .notes ul,.notes ol{ margin:0; padding-left:20px; } .notes li{ margin:3px 0; } .notes b{ color:var(--text); }
+/* the shell's phone bar (same on every office page) */
+.shell{ height:56px; display:flex; align-items:center; gap:10px; padding:0 6px 0 16px; background:#fff; border-bottom:1px solid var(--border); position:sticky; top:0; z-index:40; }
+.shell .nm{ flex:1; min-width:0; } .shell .nm b{ display:block; font-size:14px; } .shell .nm span{ font-size:11.5px; color:var(--muted); }
+.burger{ width:44px; height:44px; border:none; background:none; font-size:20px; }
+.pill{ display:inline-flex; align-items:center; padding:2px 9px; border-radius:999px; font-size:11.5px; font-weight:600; white-space:nowrap; background:var(--sunken); color:var(--text2); }
+.chip{ display:inline-flex; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:600; white-space:nowrap; }
+.chip.ok{ background:var(--success-bg); color:var(--success); } .chip.mut{ background:var(--sunken); color:var(--text2); } .chip.inf{ background:var(--accent-bg); color:var(--accent); }
+.k{ font-size:11px; font-weight:600; letter-spacing:.5px; text-transform:uppercase; color:var(--muted); }
+
+/* ---------- today: the computer layout at phone width (same sizes as the app: page 48 px each side, card 20 px) ---------- */
+.t-page{ padding:32px 48px 60px; width:390px; }
+.t-crumb{ font-size:12.5px; color:var(--text2); margin-bottom:10px; }
+.t-title{ font-family:var(--fd); font-weight:700; font-size:28px; line-height:34px; }
+.t-sub{ font-size:13px; color:var(--text2); margin-top:6px; }
+.t-btns{ display:flex; gap:8px; margin-top:12px; }
+.t-btn{ display:inline-flex; align-items:center; gap:6px; padding:8px 14px; border-radius:8px; font-size:13px; font-weight:600; border:1px solid var(--border-strong); background:#fff; white-space:nowrap; }
+.t-strip{ display:flex; flex-wrap:wrap; gap:16px; background:#fff; border:1px solid var(--border); border-radius:14px; padding:14px 20px; margin:22px 0 26px; }
+.t-sk{ flex:1; min-width:170px; display:flex; flex-direction:column; gap:6px; }
+.t-card{ background:#fff; border:1px solid var(--border); border-radius:14px; padding:20px; display:flex; flex-direction:column; gap:14px; margin-bottom:22px; }
+.t-ch{ display:flex; align-items:flex-start; justify-content:space-between; gap:12px; }
+.t-ch .l{ flex:1; min-width:0; } .t-ch h2{ margin:0; font-family:var(--fd); font-weight:600; font-size:16px; } .t-ch .s{ font-size:12.5px; color:var(--muted); margin-top:3px; }
+.t-ch .r{ display:flex; align-items:center; gap:12px; white-space:nowrap; }
+.t-bar{ width:150px; height:8px; border-radius:4px; background:var(--sunken); overflow:hidden; } .t-bar i{ display:block; height:8px; width:25%; background:var(--accent); }
+.t-site{ display:flex; flex-direction:column; gap:18px; } .t-site .col{ min-width:260px; } .t-map{ min-width:300px; height:260px; border-radius:12px; background:#EFEDE6; border:1px solid var(--border); }
+.t-crew{ display:flex; flex-wrap:wrap; gap:10px; } .t-crew div{ width:48%; display:flex; gap:10px; align-items:center; background:var(--sunken); border-radius:10px; padding:10px; font-size:13px; }
+.t-row{ display:flex; align-items:center; gap:12px; padding:10px 0; border-top:1px solid var(--border); font-size:13.5px; }
+.t-row .b{ flex:1; min-width:0; } .t-row .b small{ display:block; font-size:12px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.t-tbl{ width:100%; border-collapse:collapse; table-layout:fixed; font-size:12.5px; } .t-tbl th{ text-align:left; font-size:10.5px; letter-spacing:.6px; text-transform:uppercase; color:var(--muted); padding:6px 4px; border-bottom:1px solid var(--border); } .t-tbl td{ padding:8px 4px; border-bottom:1px solid var(--border); vertical-align:top; overflow:hidden; }
+.t-filters{ display:flex; gap:6px; } .t-filters span{ padding:6px 10px; border:1px solid var(--border); border-radius:999px; font-size:12px; white-space:nowrap; }
+.bad{ outline:2px dashed var(--danger); outline-offset:2px; }
+
+/* ---------- new: the phone layout ---------- */
+.n-page{ padding:18px 16px 96px; }
+.n-crumb{ display:inline-flex; align-items:center; gap:4px; min-height:40px; font-size:13px; color:var(--text2); font-weight:500; border:none; background:none; padding:0; }
+.n-title{ font-family:var(--fd); font-weight:700; font-size:24px; line-height:30px; margin:2px 0 0; overflow-wrap:anywhere; }
+.n-sub{ font-size:13px; color:var(--text2); line-height:19px; margin-top:6px; } .n-sub a{ color:var(--accent); font-weight:600; text-decoration:none; }
+.n-acts{ display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:12px; }
+.btn{ display:inline-flex; align-items:center; justify-content:center; gap:6px; min-height:40px; padding:0 14px; border-radius:10px; border:1px solid var(--border-strong); background:#fff; font-size:13.5px; font-weight:600; white-space:nowrap; }
+.btn.pri{ background:var(--accent); border-color:var(--accent); color:#fff; }
+.btn.full{ width:100%; }
+.n-strip{ display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:12px 14px; background:#fff; border:1px solid var(--border); border-radius:14px; padding:14px; margin:16px 0 18px; }
+.n-strip .cell{ min-width:0; display:flex; flex-direction:column; gap:6px; }
+.date{ height:44px; border:1px solid var(--border-strong); border-radius:10px; background:#fff; padding:0 10px; display:flex; align-items:center; gap:6px; font-size:14px; font-weight:600; min-width:0; }
+.n-strip .v{ font-size:14px; font-weight:600; line-height:20px; } .n-strip .v.mono{ font-family:var(--fm); }
+.n-strip .wide{ grid-column:1 / -1; }
+.card{ background:#fff; border:1px solid var(--border); border-radius:14px; padding:14px; display:flex; flex-direction:column; gap:12px; margin-bottom:16px; }
+.ch h2{ margin:0; font-family:var(--fd); font-weight:600; font-size:17px; line-height:22px; } .ch h2 .n{ font-family:var(--fm); font-size:12px; color:var(--muted); font-weight:400; margin-left:6px; }
+.ch .s{ font-size:12.5px; color:var(--muted); margin-top:3px; line-height:18px; }
+.ch .r{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-top:10px; }
+.ch .r .sum{ font-family:var(--fm); font-weight:700; font-size:15px; margin-right:auto; }
+.ch.inline{ display:flex; align-items:center; gap:10px; } .ch.inline > div:first-child{ flex:1; min-width:0; } .ch.inline .r{ margin-top:0; }
+.lnk{ display:inline-flex; align-items:center; gap:5px; min-height:40px; padding:0 4px; border:none; background:none; color:var(--accent); font-weight:600; font-size:13px; }
+.row{ display:flex; align-items:flex-start; gap:10px; padding:10px 0; border-top:1px solid var(--border); min-height:48px; }
+.row .b{ flex:1; min-width:0; } .row .t{ font-size:14px; font-weight:600; line-height:20px; overflow-wrap:anywhere; } .row .t .chip{ margin-left:6px; vertical-align:1px; }
+.row .sub{ font-size:12.5px; color:var(--muted); line-height:18px; margin-top:2px; }
+.row .amt{ font-family:var(--fm); font-weight:600; font-size:14px; white-space:nowrap; }
+.row .ic{ width:20px; text-align:center; color:var(--accent); font-size:15px; line-height:20px; flex:none; }
+.row .acts{ display:flex; gap:8px; flex-wrap:wrap; margin-top:8px; }
+.av{ width:32px; height:32px; border-radius:16px; background:var(--accent-ink); color:#fff; font-size:11.5px; font-weight:600; display:inline-flex; align-items:center; justify-content:center; flex:none; }
+.av.lg{ width:40px; height:40px; border-radius:20px; font-size:14px; }
+.tap{ display:flex; align-items:center; gap:8px; min-height:44px; font-size:14px; border-top:1px solid var(--border); }
+.tap:first-child{ border-top:none; } .tap .i{ width:18px; color:var(--muted); text-align:center; }
+.facts{ display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:8px; }
+.facts div{ background:var(--sunken); border-radius:10px; padding:10px; min-width:0; } .facts b{ display:block; font-size:12.5px; margin-top:3px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.facts b.a{ color:var(--accent); } .facts b.ok{ color:var(--success); }
+.geo{ display:flex; flex-wrap:wrap; align-items:center; gap:8px 10px; font-size:13px; }
+.geo .num{ width:84px; height:44px; border:1px solid var(--border-strong); border-radius:10px; padding:0 10px; font-family:var(--fm); }
+.geo label{ display:inline-flex; align-items:center; gap:8px; min-height:44px; }
+.geo input[type=checkbox]{ width:20px; height:20px; }
+.btns2{ display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:8px; }
+.map{ height:180px; border-radius:12px; background:repeating-linear-gradient(90deg,#EFEDE6 0 38px,#E5E2D9 38px 41px), #EFEDE6; border:1px solid var(--border); position:relative; overflow:hidden; }
+.map .pin{ position:absolute; left:50%; top:46%; width:18px; height:18px; border-radius:50% 50% 50% 0; transform:rotate(-45deg); background:var(--accent); }
+.map .lbl{ position:absolute; left:10px; bottom:10px; background:rgba(255,255,255,.92); border-radius:999px; padding:5px 10px; font-size:12px; font-weight:600; color:var(--success); }
+.warn{ display:flex; gap:8px; background:var(--warning-bg); border:1px solid #F1D9B8; border-radius:10px; padding:10px; font-size:12.5px; color:#6B4510; line-height:18px; }
+.crew1{ display:flex; align-items:center; gap:10px; background:var(--sunken); border-radius:10px; padding:10px; min-height:52px; }
+.crew1 .b{ flex:1; min-width:0; } .crew1 small{ display:block; color:var(--muted); font-size:12px; }
+.dep{ background:var(--warning-bg); border-radius:10px; padding:12px; margin-top:2px; }
+.dep .t{ font-size:14px; font-weight:600; } .dep .sub{ font-size:12.5px; color:var(--text2); margin-top:2px; line-height:18px; }
+.dep .stack{ display:flex; flex-direction:column; gap:8px; margin-top:10px; }
+.prog{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-top:10px; font-size:13px; }
+.prog .cnt{ font-family:var(--fm); font-weight:600; } .prog .lnk{ min-height:40px; text-decoration:underline; padding:0; }
+.bar{ height:8px; border-radius:4px; background:var(--sunken); overflow:hidden; flex:1 1 100%; } .bar i{ display:block; height:8px; background:var(--accent); }
+.wk-area{ display:flex; align-items:baseline; gap:10px; margin-top:6px; padding-bottom:6px; border-bottom:1px solid var(--border); }
+.wk-area span:first-child{ flex:1; min-width:0; font-size:11.5px; font-weight:700; letter-spacing:.9px; text-transform:uppercase; color:var(--text2); }
+.wk-area span:last-child{ font-family:var(--fm); font-size:12.5px; color:var(--muted); }
+.wk-line{ display:flex; align-items:flex-start; gap:12px; padding:10px 0; border-bottom:1px solid var(--border); }
+.tick{ width:22px; height:22px; border-radius:11px; border:2px solid var(--border-strong); flex:none; display:inline-flex; align-items:center; justify-content:center; color:#fff; font-size:13px; font-weight:700; }
+.tick.on{ background:var(--success); border-color:var(--success); }
+.wk-line .b{ flex:1; min-width:0; font-size:14px; line-height:20px; } .wk-line .who{ display:block; font-size:12.5px; color:var(--success); font-weight:600; }
+.donut{ display:flex; flex-direction:column; align-items:center; gap:12px; }
+.donut .ring{ width:120px; height:120px; border-radius:50%; background:conic-gradient(#5C4C9E 0 18%, #C1652E 18% 52%, #9B968A 52% 66%, #D8D3C7 66% 100%); display:flex; align-items:center; justify-content:center; }
+.donut .ring span{ width:86px; height:86px; border-radius:50%; background:#fff; display:flex; align-items:center; justify-content:center; font-family:var(--fm); font-weight:700; font-size:20px; color:var(--success); }
+.legend{ width:100%; display:flex; flex-direction:column; gap:6px; font-size:13px; }
+.legend div{ display:flex; align-items:center; gap:8px; } .legend i{ width:10px; height:10px; border-radius:3px; flex:none; } .legend span{ flex:1; } .legend b{ font-family:var(--fm); font-weight:600; }
+.mcol{ border-top:1px solid var(--border); padding-top:12px; } .mcol .big{ font-family:var(--fm); font-weight:700; font-size:22px; margin:4px 0 6px; }
+.ml{ display:flex; justify-content:space-between; gap:12px; font-size:13px; padding:3px 0; } .ml b{ font-family:var(--fm); font-weight:600; white-space:nowrap; } .ml.tot{ border-top:1px solid var(--border); margin-top:4px; padding-top:6px; }
+.nudge{ background:var(--success-bg); border-left:3px solid var(--success); border-radius:10px; padding:12px; margin-bottom:16px; }
+.nudge .t{ font-size:14px; font-weight:600; line-height:20px; } .nudge .s{ font-size:12.5px; color:var(--text2); margin:2px 0 10px; line-height:18px; }
+.paint{ border-top:1px solid var(--border); padding:12px 0 4px; }
+.paint .l1{ display:flex; gap:10px; align-items:baseline; } .paint .l1 .nm{ flex:1; min-width:0; font-weight:600; font-size:14px; line-height:20px; }
+.paint .meta{ font-size:12.5px; color:var(--text2); margin-top:3px; }
+.paint .cols{ display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr) 40px; gap:8px; margin-top:10px; align-items:end; }
+.fld{ display:flex; flex-direction:column; gap:4px; min-width:0; } .fld span{ font-size:11.5px; font-weight:600; color:var(--text2); }
+.fld input{ height:44px; border:1px solid var(--border-strong); border-radius:10px; padding:0 10px; font-size:14px; width:100%; min-width:0; background:#fff; }
+.x{ width:40px; height:44px; border:1px solid var(--border); border-radius:10px; background:#fff; color:var(--muted); }
+.ai{ background:var(--accent-bg); border-left:3px solid var(--accent); border-radius:10px; padding:12px; font-size:13.5px; line-height:20px; }
+.ai .h{ font-size:13px; font-weight:600; } .ai small{ display:block; color:var(--muted); font-size:12px; margin-top:6px; }
+.tl{ border-left:2px solid var(--border); margin-left:6px; padding-left:12px; display:flex; flex-direction:column; gap:10px; font-size:13px; }
+.tl b{ font-weight:600; } .tl small{ display:block; color:var(--muted); font-size:12px; }
+.dash{ border:1px dashed var(--border-strong); border-radius:10px; padding:10px; font-size:12.5px; color:var(--muted); line-height:18px; }
+.ftr{ display:flex; gap:6px; overflow-x:auto; scrollbar-width:none; margin:0 -14px; padding:0 14px; } .ftr::-webkit-scrollbar{ display:none; }
+.ftr button{ flex:none; min-height:40px; padding:0 14px; border-radius:999px; border:1px solid var(--border); background:#fff; font-size:13px; white-space:nowrap; } .ftr button.on{ background:var(--accent-bg); border-color:var(--accent); color:var(--accent-ink); font-weight:600; }
+.grid2{ display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:10px; }
+.ph{ border:1px solid var(--border); border-radius:10px; overflow:hidden; background:#fff; min-width:0; }
+.ph .img{ height:110px; position:relative; } .ph .img span{ position:absolute; top:6px; left:6px; font-size:10px; padding:2px 6px; border-radius:6px; background:rgba(255,255,255,.9); font-weight:600; }
+.ph .cap{ padding:8px; } .ph .cap b{ display:block; font-size:12.5px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } .ph .cap small{ display:block; font-size:11.5px; color:var(--text2); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.arch{ display:flex; justify-content:center; } .arch button{ min-height:44px; border:none; background:none; color:var(--muted); font-weight:600; font-size:13px; }
+.toast{ position:absolute; left:16px; right:16px; bottom:16px; background:#1E1C1A; color:#fff; border-radius:10px; padding:12px 14px; font-size:13px; display:none; z-index:50; } .toast.on{ display:block; }
+</style>
+</head>
+<body>
+<div class="pbar">
+  <b>Job page on a phone</b>
+  <span class="seg" role="group" aria-label="Which layout"><button type="button" data-v="today">Today</button><button type="button" data-v="new" class="on">Proposed</button></span>
+  <span class="seg" role="group" aria-label="Frame"><button type="button" data-f="frame" class="on">In a phone</button><button type="button" data-f="bare">Bare</button></span>
+  <span style="opacity:.75">Sample job · 390 px wide</span>
+</div>
+
+<div class="stage"><div class="frame"><div class="scr" id="scr">
+
+<!-- ============ TODAY ============ -->
+<div class="view" id="v-today">
+  <div class="shell"><div class="nm"><b>Your Painting Co</b><span>Live Projects</span></div><button class="burger" type="button" aria-label="Menu">☰</button></div>
+  <div class="t-page">
+    <div class="t-crumb">Live Projects › 12 Example Street, Ivanhoe</div>
+    <div class="t-title">12 Example Street, Ivanhoe <span class="pill">Not started</span></div>
+    <div class="t-sub">Residential Interior · <span class="mono">EST-0071</span> · Status: Not started</div>
+    <div class="t-btns"><span class="t-btn">📄 Completion report</span><span class="t-btn">ⓘ Details</span></div>
+    <div class="t-strip"><div class="t-sk"><span class="k">Start</span><b>Mon 11 Jan 2027</b></div><div class="t-sk"><span class="k">Target finish</span><b>Fri 15 Jan 2027</b></div><div class="t-sk"><span class="k">Schedule</span><b>Starts in 21 days</b></div><div class="t-sk"><span class="k">Projected profit</span><b class="mono">$1,452.00 30%</b></div></div>
+    <div class="t-card bad"><div class="t-ch"><div class="l"><h2>Job site &amp; client</h2><div class="s">Who we're working for and where. Address and contact come from EST-0071; edit them on the estimate.</div></div><div class="r" style="color:var(--success);font-size:12px;font-weight:600">✓ Synced from EST-0071</div></div>
+      <div class="t-site"><div class="col">Alex Sample · 0400 000 000 · alex@example.com · 12 Example Street, Ivanhoe VIC 3079</div><div class="t-map"></div></div></div>
+    <div class="t-card"><div class="t-ch"><div class="l"><h2>Crew <span class="mono" style="font-size:12px;color:var(--muted)">2</span></h2></div><div class="r" style="color:var(--accent);font-weight:600;font-size:12.5px">+ Assign</div></div>
+      <div class="t-crew"><div>SP Sam Painter · Painter</div><div>JB Jo Brush · Apprentice</div></div></div>
+    <div class="t-card"><div class="t-ch"><div class="l"><h2>Linked records</h2></div></div>
+      <div class="t-row"><div class="b">EST-0071<small>Accepted 20 Dec · $4,840.00 · start On acceptance</small></div></div>
+      <div class="t-row"><div class="b">Deposit invoice not made yet<small>50% · $2,200.00 + GST · Alex Sample accepted on 20 Dec</small></div><span class="t-btn">Create deposit invoice</span><span class="t-btn">No deposit</span></div></div>
+    <div class="t-card bad"><div class="t-ch"><div class="l"><h2>The work</h2><div class="s">Each line of the quote, ticked by the crew on the job.</div></div><div class="r"><u style="color:var(--accent);font-weight:600">History</u><b class="mono">3 of 12 done</b><span class="t-bar"><i></i></span></div></div></div>
+    <div class="t-card bad"><div class="t-ch"><div class="l"><h2>Variations <span class="mono" style="font-size:12px;color:var(--muted)">2</span></h2><div class="s">Extra work priced from the Library, sent to the client, approved before you lift a brush.</div></div><div class="r"><b class="mono">$880.00</b><span class="t-btn">+ New variation</span></div></div></div>
+    <div class="t-card bad"><div class="t-ch"><div class="l"><h2>Paint for this job</h2></div></div>
+      <table class="t-tbl"><thead><tr><th style="width:27%">Product</th><th style="width:11%">Litres</th><th style="width:20%">Tins</th><th style="width:26%">Colour</th><th style="width:12%">Cost</th></tr></thead>
+      <tbody><tr><td>Dulux Wash&amp;Wear Low Sheen</td><td>24</td><td>2 × 10 L, 1 × 4 L</td><td>Lexicon Quarter</td><td>$486</td></tr></tbody></table></div>
+    <div class="t-card bad"><div class="t-ch"><div class="l"><h2>Photos</h2></div><div class="r"><span class="t-btn">⇄ Pair before / after</span><span class="t-btn">+ Add photo</span></div></div>
+      <div class="t-filters"><span>All</span><span>Before · 3</span><span>Process · 5</span><span>After · 2</span></div></div>
+  </div>
+</div>
+
+<!-- ============ PROPOSED ============ -->
+<div class="view on" id="v-new">
+  <div class="shell"><div class="nm"><b>Your Painting Co</b><span>Live Projects</span></div><button class="burger" type="button" aria-label="Menu">☰</button></div>
+  <div class="n-page">
+    <button class="n-crumb" type="button">‹ Live Projects</button>
+    <h1 class="n-title">12 Example Street, Ivanhoe</h1>
+    <div style="margin-top:6px"><span class="pill">Not started</span></div>
+    <div class="n-sub">Residential Interior · <span class="mono">EST-0071</span></div><button class="lnk" type="button" style="padding:0">Status: <b style="font-weight:600;margin-left:3px">Not started</b></button>
+    <div class="n-acts"><button class="btn" type="button">📄 Completion report</button><button class="btn" type="button">ⓘ Details</button></div>
+
+    <div class="n-strip">
+      <div class="cell"><span class="k">Start</span><div class="date">📅 <span class="mono" style="font-weight:600">11/01/2027</span></div></div>
+      <div class="cell"><span class="k">Target finish</span><div class="date">🏁 <span class="mono" style="font-weight:600">15/01/2027</span></div></div>
+      <div class="cell"><span class="k">Schedule</span><div class="v">Starts in 21 days</div></div>
+      <div class="cell"><span class="k">Projected profit</span><div class="v mono">$1,452.00 <span style="font-size:12px;color:var(--muted);font-weight:400">30%</span></div></div>
+    </div>
+
+    <section class="card">
+      <div class="ch"><h2>Job site &amp; client</h2><div class="s">Who we're working for and where. Address and contact come from EST-0071; edit them on the estimate.</div><div class="r" style="color:var(--success);font-size:12.5px;font-weight:600">✓ Synced from EST-0071</div></div>
+      <div style="display:flex;gap:12px;align-items:flex-start"><span class="av lg">AS</span><div style="flex:1;min-width:0"><div style="font-family:var(--fd);font-weight:600;font-size:16px">Alex Sample</div><div class="n-sub" style="margin-top:2px">Residential Interior · client since 20 Dec 2026</div><button class="lnk" type="button" style="padding:0">Open customer record →</button></div></div>
+      <div><div class="tap"><span class="i">☎</span>0400 000 000</div><div class="tap"><span class="i">✉</span>alex@example.com</div><div class="tap"><span class="i">⌖</span><b style="font-weight:600">12 Example Street, Ivanhoe VIC 3079</b></div></div>
+      <div class="warn">⚠ <span>Dog in the back yard — keep the side gate shut.</span></div>
+      <div class="facts"><div><span class="k">Coordinates</span><b class="mono" style="font-weight:500">-37.76840, 145.04510</b></div><div><span class="k">Geofence</span><b class="ok">On · 150 m radius</b></div><div><span class="k">Job folder</span><b class="a">Open in Drive</b></div><div><span class="k">Access</span><b>Not set</b></div></div>
+      <div class="geo"><span class="k">Geofence radius</span><input class="num" type="number" value="150" aria-label="Geofence radius in metres"><span style="color:var(--muted)">m (50–1000)</span><label><input type="checkbox"> No geofence</label></div>
+      <div class="btns2"><button class="btn" type="button">🗺 Directions</button><button class="btn" type="button">💬 Text client</button><button class="btn" type="button" style="grid-column:1 / -1">✎ Edit location</button></div>
+      <div class="map"><i class="pin"></i><span class="lbl">🛡 Geofence on · 150 m</span></div>
+    </section>
+
+    <section class="card">
+      <div class="ch inline"><div><h2>Crew<span class="n">2</span></h2></div><div class="r"><button class="lnk" type="button">+ Assign</button></div></div>
+      <div class="crew1"><span class="av">SP</span><div class="b"><b style="font-weight:600">Sam Painter</b><small>Painter</small></div></div>
+      <div class="crew1"><span class="av">JB</span><div class="b"><b style="font-weight:600">Jo Brush</b><small>Apprentice</small></div></div>
+    </section>
+
+    <section class="card">
+      <div class="ch inline"><div><h2>On this job<span class="n">1</span></h2><div class="s">Gear sitting on site without a person holding it.</div></div></div>
+      <div class="row"><div class="b"><div class="t">Ladder 3.6 m</div><div class="sub">Left on site 20 Dec</div></div></div>
+    </section>
+
+    <section class="card">
+      <div class="ch"><h2>Linked records</h2></div>
+      <div class="row"><span class="ic">📄</span><div class="b"><div class="t">EST-0071</div><div class="sub">Accepted 20 Dec · $4,840.00 · start On acceptance</div></div><span style="color:var(--muted)">↗</span></div>
+      <div class="dep"><div class="t">Deposit invoice not made yet</div><div class="sub">50% · $2,200.00 + GST · Alex Sample accepted on 20 Dec</div>
+        <div class="stack"><button class="btn pri full" type="button" data-toast="The deposit draft opens here (sample).">Create deposit invoice</button><button class="btn full" type="button" data-toast="No deposit for this job (sample).">No deposit</button></div></div>
+      <div class="row"><span class="ic">👤</span><div class="b"><div class="t">Alex Sample</div><div class="sub">Customer record · CRM timeline</div></div><span style="color:var(--muted)">↗</span></div>
+      <div class="row"><span class="ic">🕒</span><div class="b"><div class="t">No daily reports yet</div><div class="sub">0h logged by the crew</div></div><span style="color:var(--muted)">↗</span></div>
+    </section>
+
+    <section class="card">
+      <div class="ch"><h2>The work</h2><div class="s">Each line of the quote, ticked by the crew on the job.</div>
+        <div class="prog"><span class="cnt">3 of 12 done</span><button class="lnk" type="button">History</button><span class="bar"><i style="width:25%"></i></span></div></div>
+      <div class="wk-area"><span>Living room</span><span>2 of 4</span></div>
+      <div class="wk-line"><span class="tick on">✓</span><div class="b">Walls — 2 coats<span class="who">Sam · 11 Jan</span></div></div>
+      <div class="wk-line"><span class="tick on">✓</span><div class="b">Ceiling — 2 coats<span class="who">Sam · 11 Jan</span></div></div>
+      <div class="wk-line"><span class="tick"></span><div class="b">Skirting and architraves — sand, 2 coats</div></div>
+      <div style="font-size:12.5px;color:var(--muted)">Ticks come from the crew on this job. Added work is not ticked.</div>
+    </section>
+
+    <section class="card">
+      <div class="ch"><h2>Job money</h2><div class="s">Budget breakdown, then quoted vs actual to date vs invoiced. Profit is worked out before GST, so enter costs before GST too. Overhead 20% and the crew cost rate come from Settings › Quote setup › Pricing.</div></div>
+      <div class="donut"><div class="ring"><span>30%</span></div>
+        <div class="legend"><div><i style="background:#5C4C9E"></i><span>Materials (est.)</span><b>$880.00</b></div><div><i style="background:#C1652E"></i><span>Labour (est.)</span><b>$1,632.00</b></div><div><i style="background:#9B968A"></i><span>Overhead</span><b>$680.00</b></div><div><i style="background:#D8D3C7"></i><span>Expected profit</span><b>$1,452.00</b></div></div></div>
+      <div class="mcol"><span class="k">📄 Quoted · before GST</span><div class="big">$4,400.00</div><div class="ml"><span>Estimate EST-0071</span><b>$4,400.00</b></div><div class="ml"><span>Materials (est.)</span><b>$880.00</b></div><div class="ml"><span>Labour 19.2h × $85</span><b>$1,632.00</b></div><div class="ml tot"><span>Budgeted cost</span><b>$3,192.00</b></div></div>
+      <div class="mcol"><span class="k">📈 Actual to date</span><div class="big" style="color:var(--muted)">—</div><div class="ml"><span>Labour 0h</span><b>$0.00</b></div><div class="ml"><span>Materials</span><b>$0.00</b></div><div class="ml tot"><span>Cost to date</span><b>$0.00</b></div></div>
+      <div class="mcol"><span class="k">🧾 Invoiced · incl. GST</span><div class="big" style="color:var(--muted)">Nothing yet</div><div class="ml"><span>No invoices for this job</span><b>—</b></div><div class="ml tot"><span>Paid</span><b>$0.00</b></div><div class="ml"><span>Still to invoice</span><b>$4,840.00</b></div>
+        <div style="margin-top:10px"><button class="btn pri full" type="button">+ Create invoice</button></div></div>
+    </section>
+
+    <div class="nudge"><div class="t">Variation approved · Feature wall, living room · <span class="mono">$495.00</span></div><div class="s">Approved 21 Dec · not on an invoice yet. It goes onto the next invoice pre-ticked.</div><button class="btn full" type="button">🧾 Add to invoice</button></div>
+
+    <section class="card">
+      <div class="ch"><h2>Variations<span class="n">2</span></h2><div class="s">Extra work priced from the Library, sent to the client, approved before you lift a brush.</div><div class="r"><span class="sum">$880.00</span><button class="btn pri" type="button">+ New variation</button></div></div>
+      <div class="row"><div class="b"><div class="t">Feature wall, living room <span class="chip ok">Approved</span></div><div class="sub">Approved by Alex Sample · 21 Dec</div></div><span class="amt">$495.00</span></div>
+      <div class="row"><div class="b"><div class="t">Front door, both sides <span class="chip mut">Draft</span></div><div class="sub">Hallway · $385.00 + GST</div><div class="acts"><button class="btn" type="button">✎ Edit</button><button class="btn" type="button">✈ Send</button></div></div><span class="amt">$385.00</span></div>
+    </section>
+
+    <section class="card">
+      <div class="ch"><h2>Equipment hire<span class="n">1</span></h2><div class="s">Scaffold, boom lifts, sprayers — anything hired or brought to site. Costs roll into Actual to date.</div><div class="r"><span class="sum">$320.00</span><button class="lnk" type="button">+ Add equipment</button></div></div>
+      <div class="row"><div class="b"><div class="t">Mobile scaffold <span class="chip inf">Booked</span></div><div class="sub">Rear elevation · Example Hire · 11–15 Jan (5 days)</div><div class="acts"><button class="btn" type="button">✎ Edit</button><button class="x" type="button" aria-label="Delete">🗑</button></div></div><span class="amt">$320.00</span></div>
+    </section>
+
+    <section class="card">
+      <div class="ch"><h2>Expenses<span class="n">1</span></h2><div class="s">One-off costs logged against the job. Equipment hire has its own section above.</div><div class="r"><span class="sum">$46.50</span><button class="lnk" type="button">+ Add expense</button></div></div>
+      <div class="row"><div class="b"><div class="t">Sundries — tape, filler</div><div class="sub">materials · 20 Dec · Sam</div></div><span class="amt">$46.50</span><button class="x" type="button" aria-label="Delete">🗑</button></div>
+    </section>
+
+    <section class="card">
+      <div class="ch"><h2>Labour from time clock &amp; daily reports</h2><div class="s">Hours land here when crew clock on or submit a daily report ticked to this job.</div><div class="r"><span class="sum">$0.00</span><button class="lnk" type="button">↗ Reports</button></div></div>
+      <div style="font-size:13px;color:var(--muted)">No hours yet.</div>
+    </section>
+
+    <section class="card">
+      <div class="ch"><h2>Paint for this job<span class="n">2</span></h2><div class="r"><button class="lnk" type="button">From the quote</button><button class="lnk" type="button">+ Add paint</button></div></div>
+      <div class="paint"><div class="l1"><span class="nm">Dulux Wash&amp;Wear Low Sheen</span><span class="mono" style="font-weight:600">$486.00</span></div><div class="meta"><span class="mono">24 L</span> · 2 × 10 L, 1 × 4 L · <button class="lnk" type="button" style="min-height:40px;padding:0 2px">Change tins</button></div>
+        <div class="cols"><label class="fld"><span>Colour</span><input value="Lexicon Quarter" aria-label="Colour"></label><label class="fld"><span>Code</span><input value="PW1H9" aria-label="Colour code"></label><button class="x" type="button" aria-label="Remove">✕</button></div></div>
+      <div class="paint"><div class="l1"><span class="nm">Dulux Aquanamel Semi Gloss</span><span class="mono" style="font-weight:600">$212.00</span></div><div class="meta"><span class="mono">8 L</span> · 2 × 4 L · <button class="lnk" type="button" style="min-height:40px;padding:0 2px">Change tins</button></div>
+        <div class="cols"><label class="fld"><span>Colour</span><input value="Lexicon Quarter" aria-label="Colour"></label><label class="fld"><span>Code</span><input value="" placeholder="—" aria-label="Colour code"></label><button class="x" type="button" aria-label="Remove">✕</button></div></div>
+    </section>
+
+    <section class="card">
+      <div class="ch"><h2>Client communication</h2><div class="s">Everything said to and by Alex Sample across this job.</div><div class="r"><button class="lnk" type="button">↗ Open in CRM</button></div></div>
+      <div class="ai"><div class="h">✦ AI summary</div>Alex accepted the quote on 20 Dec and asked to start after the school holidays. The feature wall was added as a variation and approved on 21 Dec.<small>Written by Claude from the sources below · updated today · Sources: Estimate EST-0071 · CRM timeline · this project</small></div>
+      <div class="tl"><div><b>Quote accepted</b><small>20 Dec · signed by Alex Sample</small></div><div><b>Email from Alex</b><small>20 Dec · "Can we start after the holidays?"</small></div></div>
+      <div class="dash">✉ Emails and website enquiries from Alex Sample show here once the inbox is connected.</div>
+    </section>
+
+    <section class="card">
+      <div class="ch"><h2>Photos<span class="n">10</span></h2><div class="s">New photos and videos are saved to Process — the job has started.</div><div class="r"><button class="btn" type="button">⇄ Pair before / after</button><button class="btn pri" type="button">+ Add photo</button></div></div>
+      <div class="ftr" role="group" aria-label="Show"><button class="on" type="button">All</button><button type="button">Before · 3</button><button type="button">Process · 5</button><button type="button">After · 2</button></div>
+      <div class="grid2">
+        <div class="ph"><div class="img" style="background:#C9C3B6"><span>Before</span></div><div class="cap"><b>Living room</b><small>Sam · 11 Jan</small></div></div>
+        <div class="ph"><div class="img" style="background:#B8C4C9"><span>Process</span></div><div class="cap"><b>Ceiling prep</b><small>Sam · 12 Jan</small></div></div>
+        <div class="ph"><div class="img" style="background:#D3CBB8"><span>Process</span></div><div class="cap"><b>Hallway</b><small>Jo · 12 Jan</small></div></div>
+        <div class="ph"><div class="img" style="background:#C4D0BE"><span>After</span></div><div class="cap"><b>Living room</b><small>Sam · 15 Jan</small></div></div>
+      </div>
+      <div style="border-top:1px solid var(--border);padding-top:10px;font-size:13px"><b>Before / after pairs · 1</b><div style="font-size:12px;color:var(--muted)">These print side by side on the completion report.</div></div>
+    </section>
+
+    <section class="card">
+      <div class="ch"><h2>Attachments<span class="n">1</span></h2><div class="s">Approvals, colour schedules, permits, inductions — the paperwork for this job. Files from the quote arrive here on their own.</div><div class="r"><button class="btn" type="button">+ Add file</button></div></div>
+      <div class="row"><span class="ic">📎</span><div class="b"><div class="t">Colour schedule.pdf</div><div class="sub">From the quote · 120 KB</div></div></div>
+    </section>
+
+    <div class="arch"><button type="button">Archive project</button></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+</div></div></div>
+
+<div class="notes">
+  <h4>What changes on a phone (under 768 px wide)</h4>
+  <ul>
+    <li><b>Nothing is added or taken away.</b> Every card, row and button the job page has today is still there, in the same order. Only the layout changes, and only on a phone. The computer layout doesn't move by a pixel.</li>
+    <li><b>Page edges:</b> 16 px each side instead of 48, and 14 px inside each card instead of 20. The cards get about 100 px more width on a phone.</li>
+    <li><b>Card headings:</b> the title gets the full width. Totals, counts, progress and buttons go on a line under it, so a heading never prints one letter per line again. Today "The work" does that, next to its progress bar.</li>
+    <li><b>Top of the page:</b> the job name wraps instead of running off. Completion report and Details are two even 40 px buttons. Start, Target finish, Schedule and Projected profit sit in a 2 × 2 box with full-size date boxes.</li>
+    <li><b>Job site &amp; client:</b> phone, email and address are full-width rows you can tap. Directions, Text client and Edit location are 40 px buttons. The map sits under them at the card's width (180 px tall), so the page doesn't scroll sideways.</li>
+    <li><b>Crew:</b> one person per row, so names don't squash.</li>
+    <li><b>Linked records:</b> each row is easy to tap. The deposit question (from the round just built) stacks its two buttons, Create deposit invoice and No deposit, under its words.</li>
+    <li><b>The work:</b> who ticked a line and when goes under the line's name instead of squeezing it from the right.</li>
+    <li><b>Job money:</b> the donut is centred with its legend underneath, and the three columns (Quoted, Actual to date, Invoiced) stack. Only the layout changes; the redesign you parked is a separate job.</li>
+    <li><b>Variations, Equipment hire, Expenses:</b> each row keeps its name, chip and amount on top. Edit, Send and Delete go under it as 40 px buttons. The add forms put one box per row.</li>
+    <li><b>Paint for this job:</b> the 5-column table becomes one block per product: name and cost, then litres and tins, then the colour boxes.</li>
+    <li><b>Photos:</b> the Before / Process / After filters scroll sideways in one line. Photos show two to a row.</li>
+    <li>Every button and box is at least 40 px tall (inputs 44 px), like the other phone pages.</li>
+  </ul>
+  <h4>Two things to decide</h4>
+  <ol>
+    <li><b>Card order on a phone:</b> keep the computer's order (Job site first, Photos near the bottom), or move The work and Photos up under Linked records, since those are used most on site?</li>
+    <li><b>The map on a phone:</b> show it at the card's width (180 px tall, as drawn), or hide it behind a "Show map" button to save scrolling? Directions works either way.</li>
+  </ol>
+</div>
+
+<script>
+(function () {
+  var views = { today: document.getElementById('v-today'), 'new': document.getElementById('v-new') };
+  var scr = document.getElementById('scr');
+  document.querySelectorAll('[data-v]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      document.querySelectorAll('[data-v]').forEach(function (x) { x.classList.toggle('on', x === b); });
+      var v = b.getAttribute('data-v');
+      views.today.classList.toggle('on', v === 'today'); views['new'].classList.toggle('on', v === 'new');
+      scr.classList.toggle('sideways', v === 'today'); scr.scrollTop = 0; scr.scrollLeft = 0;
+    });
+  });
+  document.querySelectorAll('[data-f]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      document.querySelectorAll('[data-f]').forEach(function (x) { x.classList.toggle('on', x === b); });
+      document.body.classList.toggle('bare', b.getAttribute('data-f') === 'bare');
+    });
+  });
+  var toast = document.getElementById('toast'), tm;
+  document.querySelectorAll('[data-toast]').forEach(function (b) {
+    b.addEventListener('click', function () { toast.textContent = b.getAttribute('data-toast'); toast.classList.add('on'); clearTimeout(tm); tm = setTimeout(function () { toast.classList.remove('on'); }, 2200); });
+  });
+})();
+</script>
+</body>
+</html>
