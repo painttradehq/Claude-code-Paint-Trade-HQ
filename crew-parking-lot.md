@@ -281,3 +281,9 @@ Everything above this line is history; most of it is built (push, invites, flagg
 - Prototype: take the demo's second page out before the next shell upload (the live build loses it in C18).
 - 5 Dec idea (ticks inside the daily report) is closed: Josh dropped the task process.
 - C17 (the crew-notice gate) still unsent, held for "send".
+
+### 21 Dec — Round C18 ACCEPTED (main 1cc531f)
+- Put to Josh with the verdict: the two-labels-in-a-row look (added work, no summary) — fix = "Open the quote" above Added work. Waiting on his word.
+- Still open from C18: the owner's not-on-quote notes, per-task paint and per-area/task planned hours are no longer shown to the crew (reference photos are — job page → Photos, confirmed in the build picture). The demo sheet has spare room under its one page. Real-phone pass still not done.
+- Prototype: take the demo's second page out before the next shell upload.
+- C17 (the crew-notice gate) still unsent, held for "send".
