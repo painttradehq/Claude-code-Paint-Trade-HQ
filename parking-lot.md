@@ -28,7 +28,7 @@ Updated 20 Dec 2026. Your word starts any of these. The date is when you parked 
 
 ## Money
 
-17. **Know when an invoice is paid** — a Stripe pay link on the invoice, and an "I've paid" button for bank transfers. *(25 Nov, 7 Dec)*
+17. **Know when an invoice is paid** — a Stripe pay link on the invoice, and an "I've paid" button for bank transfers. *(25 Nov, 7 Dec)* **Taken up 21 Dec** ("now can we start wiring the strip payment to the app?") — plan given, waiting on his answers (see admin-remaining.md, 21 Dec Stripe entry).
 18. **Record a payment and "Mark as" inside the invoice editor**, drafts included (B-026, B-081).
 19. **Xero and MYOB.** *(29 Nov)*
 19a. **Archiving an invoice that has a payment on it** (B-167). Archiving drops its payment out of the job's money card. The app's own Archive pop-up names the amount, but Lucy and the connector archive with no warning. Choose: block it until the payment is moved or credited, or keep warning everywhere. *(18 Dec, from the other Claude's list)*

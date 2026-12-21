@@ -1693,3 +1693,26 @@ Published 22 Oct (Rounds 74–82 live) and 25 Oct (Rounds 83–86 live; the medi
 - **Found at `1cc531f`:** quote → job only at acceptance (B-163); on an accepted quote `start_date` / `est_duration` are locked (`quote_guard.content_signature` "dates"); job → quote only when the quote already had an ISO date (`_quote_that_follows`), duration never; B-162 "start moves finish" is front-end only, so Lucy / the connector (`update_job` → `update_project`) can't move a start past the finish; Lucy / connector job events aren't linked to job dates. Lucy and the connector use the same server paths as the app (`update_quote` → `update_estimate`, `update_job` → `update_project`).
 - **Drafted `dates-wired-message.md`:** quote → job on every quote save (Not started jobs; cleared date clears the job; started jobs not moved); job → quote always (start + "N days"), as a schedule change (no lock, no Revised); an accepted quote's start / duration editable without Reset to draft; start moves finish on the server; no job-day events from Lucy / the connector. Four choices put to Josh. Next free bug number: **B-174**.
 - **SENT 21 Dec 22:47 UTC on Josh's "send" — `dates-wired-message.md` (B-173)**, with the four draft choices as written (accepted quote's dates editable; cleared quote date clears the job; started jobs not moved; no job-day events from Lucy / the connector). Emergent was idle (after C18).
+
+## 21 Dec 2026 (23:07 UTC) — Stripe payments on invoices: taken up, plan given, waiting on Josh
+
+Josh: "now can we start wiring the strip payment to the app?"
+
+**Read from the code (GitHub `main` = `1cc531f`):**
+- `routes/invoice_payments.py`: `POST /public/invoice/{token}/checkout` opens a Stripe Checkout for the balance; the webhook (`/invoice-payments/webhook`) records the payment (`_mark_invoice_paid`: payment line "Card (Stripe)", paid / part-paid, Xero push, `invoice_paid` alert). Both run on the platform's one key (`STRIPE_SECRET_KEY`), so every business's client money would land in Paint Trade HQ's Stripe account. Currency is fixed AUD by env.
+- `routes/connected_services.py`: stores a Stripe `api_key` per business that no payment code reads.
+- No Stripe Connect code (no `stripe_account`, account link, `Stripe-Account` header).
+- Client invoice page `app/invoice/[token].tsx`: bank transfer only since Round 61b.
+
+**Checked outside the code (21 Dec):**
+- Card surcharges on Visa, Mastercard and eftpos are banned in Australia from 1 Oct 2026 (RBA conclusions, March 2026). So no "card fee" line can be added to the client; the business carries Stripe's fee.
+- Stripe's Australian domestic card rate is now 1.65% + A$0.30 (lowered 1 Oct 2026); international cards 3.5% + A$0.30.
+- Stripe Connect has a model where Stripe sets and collects its fees from each connected business directly, so the platform pays nothing per payment.
+
+**Plan given to Josh (nothing designed or sent yet):**
+- Each business connects its own Stripe in Settings › Connections ("Connect Stripe" → Stripe's own sign-up / sign-in → back to the app). The money goes straight to that business's Stripe and bank. Paint Trade HQ never holds it. This replaces the pasted-key field.
+- The client's invoice page gets a "Pay by card" button when the business has Stripe connected; Apple Pay / Google Pay come with Stripe Checkout.
+- Paid by card → the invoice marks itself paid (or part-paid), payment line added, alert + morning briefing, Xero gets it (all already there in `_mark_invoice_paid`).
+- Test mode first. Going live is Josh's call, and needs Connect turned on in Paint Trade HQ's own Stripe account and a Connect webhook — both done by Josh in the Stripe dashboard; no key in a chat.
+
+**Asked Josh:** (1) bank transfer: stays beside the card button when a business fills in bank details, or goes; (2) client pays the whole balance only, or can choose an amount; (3) Paint Trade HQ fee on each payment: none, or a small %; (4) "Pay by card" button in the invoice email as well as on the page; (5) refunds: done in the business's own Stripe for now. Prototype (client invoice page, Settings › Connections row, the paid invoice and alert) comes after his answers.
