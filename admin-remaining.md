@@ -1716,3 +1716,23 @@ Josh: "now can we start wiring the strip payment to the app?"
 - Test mode first. Going live is Josh's call, and needs Connect turned on in Paint Trade HQ's own Stripe account and a Connect webhook — both done by Josh in the Stripe dashboard; no key in a chat.
 
 **Asked Josh:** (1) bank transfer: stays beside the card button when a business fills in bank details, or goes; (2) client pays the whole balance only, or can choose an amount; (3) Paint Trade HQ fee on each payment: none, or a small %; (4) "Pay by card" button in the invoice email as well as on the page; (5) refunds: done in the business's own Stripe for now. Prototype (client invoice page, Settings › Connections row, the paid invoice and alert) comes after his answers.
+
+## 21 Dec 2026 (23:35 UTC) — B-173 dates wired: done by Emergent, on GitHub, read clean
+
+GitHub `main` now `4046ec0` (from `1cc531f`): one commit per part (`bbfc273` P1, `dd34e7a` P2, `926a0a1` P3, `e3dd7a1` P4, `b1355f8` P5), checks `c5f0529`, report `4046ec0` (`memory/reports/dates-wired-report.md`). Server only: `routes/projects.py`, `routes/estimates.py`, `services/connector_tools.py`, `ai_routes.py`, tests. No screen file, nothing under `app/employee/*` or `components/crew/*`; no `!important`, `:has(`, `[data-testid`.
+
+**Read against the brief:**
+- P1: `job_follows_quote` (one function) — called by `update_estimate` when start_date / est_duration change, and at acceptance (`take_quote_dates`, only when the quote has a date). Only a Not started (`quoted`) job moves; a started one returns "The job has started — its dates were not changed." (connector and Lucy pass it on; the quote screen doesn't show it — no screen change was asked). No date on the quote clears the job's dates. Activity line "Dates taken from quote EST-…" by the person; crew told through `_notify_start_change`. `quote_start_taken` dropped (old rows keep it, unused — no backfill).
+- P2: `update_project` → the quote (not archived) always takes the job's start and "N days" (end − start); direct write, no lock, no Revised; clearing the job's dates clears the quote's start.
+- P3: `money_change_block` is handed the stored dates, so an accepted quote's start / duration save and everything else stays locked. `revision_bump` never runs on accepted quotes, so no Revised.
+- P4: a start sent alone moves the finish by the same days (server), before the B-018 finish-before-start check.
+- P5: "Don't add a calendar event for a job's working days…" on `create_event` / `update_event` and in Lucy's prompt; Lucy told an accepted quote's start / duration change with `update_quote`.
+- Checks 1–9 pass three ways (app routes, connector, Lucy with the model faked) on TS_ through the dry-run server; B-159 / B-163 / reset-to-draft / lock tests pass; five old expectations changed to the new rule (read — they match the brief). `test_r9_calendar.py` 2 fails not about dates (seeded invoice due date; Google not connected on TS_). Five other files fail the same with the round's code set aside.
+- On screen (TS_ Alpha, 1440 and 390): I looked at calendar-1440 — EST-0106 and EST-0107 on 11–16 Jan 2027, EST-0108 on 18–23 Jan.
+- What's new: draft #47 one new card "Dates" (58 → 59, still draft, others unchanged by hash). TS_ rows 0 left; dry-run server stopped.
+
+**Watch items:** every run started with the dry-run address check. It used `git stash` (paths only) to compare test failures before/after — a round-8 "never" — and popped it back (files intact, committed after). Remind in the next brief. No full-suite run, no non-TS_ rows.
+
+**Found, pre-existing → parked as B-174:** an accepted quote stored with no areas (old quotes made before the area builder) refuses every save, a date change included: the read adds a "Site & setup" area with a new id each time, so the lock sees a change. Quotes made in the current builder are fine. Waiting on Josh's word.
+
+**Josh to do:** Publish (everything up to `4046ec0` is on GitHub already); delete Lucy's old "Bryan Kenneally – interior painting (EST-0062)" 18–23 Dec event by hand; then paste his quoting rules into Quote setup › Quoting rules.

@@ -79,3 +79,5 @@ Updated 20 Dec 2026. Your word starts any of these. The date is when you parked 
 - **Already built:** terms editable in the quote builder; Done after sending a quote goes to the Estimates list; any Library item on any quote; a variation approved on a phone; approved variations shown inside the accepted quote; up to 10 photos at once; crew add photos by stage; a job starts on its start date (switched off by your pick, 12 Nov); Lucy does the work (rounds L1–L5).
 - **Dropped by your word:** connect your own AI account (29 Nov); duplicate a quote (it already exists); a reference number on a quote (B-066); bulk supplier price-list import (became item 26).
 - **Phone pages still to do** (a round, not a parked idea): the job page and the client page.
+
+43. **B-174 — an old accepted quote (stored with no areas) can't be saved at all**, not even a date change: the app adds a "Site & setup" area with a new id each time it opens it, so the lock thinks something changed. Found by Emergent in the B-173 round; quotes made in the current builder are fine. *(21 Dec — waiting on his word)*
