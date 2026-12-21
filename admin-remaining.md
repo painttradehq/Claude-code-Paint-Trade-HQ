@@ -1655,3 +1655,9 @@ Published 22 Oct (Rounds 74–82 live) and 25 Oct (Rounds 83–86 live; the medi
 - **SENT 05:00 UTC — `quoting-rules-message.md`** (after a worker restart here); Emergent started it at 05:01.
 - **SENT 05:01 UTC — `job-page-phone-message.md`** (Josh: computer order, map shown; points to the prototype Emergent saved); queued after the quoting rules.
 - **Josh asked what their B-137 / B-138 are:** = this chat's **B-152 / B-153**, the connector fixes built 16 Dec and on GitHub since `285fca8` — a `rate` sent on a Library line becomes that quote's own price (Library unchanged); `get_estimates` shows each line's real rate, own price, where the rate comes from and the line total, and a line sent back with its `line_id` keeps what wasn't sent. Their B-140 note ("fixed 16 Dec") is from the same round. Explained to Josh.
+
+### 21 Dec ~05:30 UTC — Josh: "i no longer want to have the task process, take it away as i have took it away from the crew app" (screenshot of the job page's The work card) — SENT
+
+- **Checked at `067c48f`:** `JobWorkCard` is on the job page only (`app/admin/project/[id].tsx` ~175); its `WorkBar` also draws "n of N done" on each job in Live Projects (`app/admin/projects.tsx` ~137, `scope_progress`). Both would read "0 of N done" for ever now the crew don't tick.
+- **SENT — `remove-the-work-card-message.md`:** the job page loses The work (with its History pop-up); Live Projects loses the "n of N done" line in every view; the file removed if nothing else uses it; the server's tick data, routes, `scope_progress`, the "All work ticked off" alert, the completion report and the crew app left alone. Done as the **first commit of the job page phone round**, whose Part 2.3 (`JobWorkCard`) is skipped. No What's new card.
+- **Queue:** quoting rules (running) → job page on a phone (starting with this removal).
