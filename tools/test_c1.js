@@ -8,6 +8,7 @@ const U = 'file:///home/user/Claude-code-Paint-Trade-HQ/c1-crew-shell.html';
 const OUT = (process.argv[2] || '/tmp/c1-shots') + '/';
 require('fs').mkdirSync(OUT, { recursive: true });
 
+const PART = process.argv[4] || 'all';   // the sections do not lean on each other: parts can run side by side
 async function run(b, W, H, tag) {
   const p = await b.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: 3, isMobile: true, hasTouch: true });
   p.setDefaultTimeout(8000);   // a hidden or covered element fails the check fast instead of hanging the run
@@ -23,6 +24,7 @@ async function run(b, W, H, tag) {
   const closeEdge = async () => { if (await edgeVisible()) { await p.click(T('crew-edge-close')); await p.waitForTimeout(300); } };
   const clockBtn = async () => { await openEdge(); await p.click(T('crew-today-clock-btn')); };
 
+  if (PART === 'all' || PART === '1') {
   // ---- sign in ----
   await p.goto(U); await p.waitForTimeout(400);
   ok('login: mark, name, email, password, Sign in visible' + full,
@@ -55,8 +57,8 @@ async function run(b, W, H, tag) {
   // ---- Today ----
   ok('sign in lands on Today with the tab bar' + full, await p.locator(T('crew-pane-dashboard')).isVisible() && await p.locator(T('crew-tabbar')).isVisible() && (await p.locator(T('crew-tab-dashboard')).getAttribute('class')).includes('on'));
   const tb = await box(T('crew-tabbar'));
-  ok('tab bar on the bottom edge: Dashboard · Jobs · Operations · Learn · Me' + full, Math.abs(tb.y + tb.height - H) < 1 && (await p.evaluate(() => [...document.querySelectorAll('.tab')].map(t => t.textContent.replace(/\d/g, '').trim()).join(' '))) === 'Dashboard Jobs Operations Learn Me');
-  ok('tabs are at least 44 px tall' + full, (await box(T('crew-tab-jobs'))).height >= 44);
+  ok('tab bar on the bottom edge: Dashboard · Calendar · Operations · Learn · Me (C19)' + full, Math.abs(tb.y + tb.height - H) < 1 && (await p.evaluate(() => [...document.querySelectorAll('.tab')].map(t => t.textContent.replace(/\d/g, '').trim()).join(' '))) === 'Dashboard Calendar Operations Learn Me');
+  ok('tabs are at least 44 px tall' + full, (await box(T('crew-tab-calendar'))).height >= 44);
   await p.screenshot({ path: OUT + `c7-dashboard-${tag}.png` });
   // ---- C7: Dashboard — the edge time clock, the weather by the date ----
   const hb = await box(T('crew-edge-handle'));
@@ -109,7 +111,7 @@ async function run(b, W, H, tag) {
   ok('no horizontal scroll' + full, await noHScroll());
 
   // ---- Jobs ----
-  await closeEdge(); await p.click(T('crew-tab-jobs')); await p.waitForTimeout(120);
+  await closeEdge(); await p.click(T('crew-tab-ops')); await p.waitForTimeout(100); await p.click(T('crew-ops-jobs')); await p.waitForTimeout(120);
   ok('Jobs: Now shows the one in-progress job with pill, address, dates, crew count' + full, (await p.locator(T('crew-job-row')).count()) === 1 && /In progress/.test(await txt(T('crew-job-row'))) && /3 on the crew|2 on the crew/.test(await txt(T('crew-job-row'))));
   await p.screenshot({ path: OUT + `c1-jobs-${tag}.png` });
   await p.click(T('crew-jobs-seg-up')); await p.waitForTimeout(100);
@@ -134,7 +136,7 @@ async function run(b, W, H, tag) {
   await p.click(T('crew-job-report-btn')); await p.waitForTimeout(150);
   ok('job: Daily report button opens the report form with this job preselected' + full, await p.locator(T('crew-report-form')).isVisible() && (await go()) === '/employee/daily-report/new?project=j1' && /Wattle St repaint/.test(await txt(T('crew-report-job'))));
   await p.click(T('crew-report-form-back')); await p.waitForTimeout(100); await p.click(T('crew-reports-back')); await p.waitForTimeout(100);
-  await closeEdge(); await p.click(T('crew-tab-jobs')); await p.waitForTimeout(100); await p.locator(T('crew-job-row')).first().click(); await p.waitForTimeout(150);
+  await closeEdge(); await p.click(T('crew-tab-ops')); await p.waitForTimeout(100); await p.click(T('crew-ops-jobs')); await p.waitForTimeout(100); await p.locator(T('crew-job-row')).first().click(); await p.waitForTimeout(150);
   await p.click(T('crew-job-back')); await p.waitForTimeout(150);
   ok('back returns to the Jobs tab' + full, await p.locator(T('crew-pane-jobs')).isVisible() && await p.locator(T('crew-tabbar')).isVisible());
   await closeEdge(); await p.click(T('crew-tab-dashboard')); await p.waitForTimeout(100); await closeEdge(); await p.click(T('crew-today-jobcard')); await p.waitForTimeout(150);
@@ -151,13 +153,18 @@ async function run(b, W, H, tag) {
 
   // ---- Learn / Me ----
   await closeEdge(); await p.click(T('crew-tab-learn')); await p.waitForTimeout(120);
-  ok('Learn: Coaching (route strike-system), How I\'m going — Training moved to Operations; never the word strike' + full, (await p.locator('#learnList .row').count()) === 2 && (await p.locator(T('crew-ops-training')).count()) === 1 && (await p.locator(T('crew-learn-coaching')).getAttribute('data-go')) === '/employee/strike-system' && !/strike/i.test(await txt('#t-learn')));
+  ok('Learn: Training (C19, was in Operations), Coaching, How I\'m going; never the word strike' + full, (await p.locator('#learnList .row').count()) === 3 && (await p.locator('#learnList .row-title').allTextContents()).join('|') === "Training|Coaching|How I'm going" && (await p.locator(T('crew-learn-training')).getAttribute('data-go')) === '/employee/training' && (await p.locator(T('crew-learn-coaching')).getAttribute('data-go')) === '/employee/strike-system' && !/strike/i.test(await txt('#t-learn')));
   await p.screenshot({ path: OUT + `c1-learn-${tag}.png` });
   await closeEdge(); await p.click(T('crew-tab-me')); await p.waitForTimeout(120);
-  ok('Me: profile row, My documents (1), Team events, Sign out — hours and equipment moved to Operations' + full, await p.locator(T('crew-me-profile')).isVisible() && (await txt(T('crew-me-contracts') + ' .count')) === '1' && (await p.locator('#meList .row').count()) === 1 && (await p.locator('#teamList .row').count()) === 1 && await p.locator(T('crew-me-signout')).isVisible());
+  ok('Me: profile row, My documents (1), Sign out — Team events is in the Calendar (C19) — hours and equipment moved to Operations' + full, await p.locator(T('crew-me-profile')).isVisible() && (await txt(T('crew-me-contracts') + ' .count')) === '1' && (await p.locator('#meList .row').count()) === 1 && (await p.locator(T('crew-me-events')).count()) === 0 && !/Team events/.test(await txt('#t-me')) && await p.locator(T('crew-me-signout')).isVisible());
   // ---- C7: Operations ----
   await p.click(T('crew-tab-ops')); await p.waitForTimeout(120);
-  ok('Operations: My hours (this week), My equipment, Training — three rows, 44 px, the routes' + full, await p.locator(T('crew-pane-ops')).isVisible() && (await p.locator('#opsList .row').count()) === 3 && /This week 43 h 00 m/.test(await txt(T('crew-ops-hours'))) && (await p.locator(T('crew-ops-equipment')).getAttribute('data-go')) === '/employee/request-equipment' && (await p.locator(T('crew-ops-training')).getAttribute('data-go')) === '/employee/training' && (await box(T('crew-ops-hours'))).height >= 44);
+  ok('Operations: Jobs (what is on and booked), My hours (this week), My equipment — three rows, 44 px, the routes; Training is gone (C19)' + full, await p.locator(T('crew-pane-ops')).isVisible() && (await p.locator('#opsList .row-title').allTextContents()).join('|') === 'Jobs|My hours|My equipment' && (await txt(T('crew-ops-jobs') + ' .row-sub')) === '1 on the go · 1 coming up' && (await p.locator(T('crew-ops-jobs')).getAttribute('data-go')) === '/employee/jobs' && /This week 43 h 00 m/.test(await txt(T('crew-ops-hours'))) && (await p.locator(T('crew-ops-equipment')).getAttribute('data-go')) === '/employee/request-equipment' && (await box(T('crew-ops-jobs'))).height >= 44);
+  await p.click(T('crew-ops-jobs')); await p.waitForTimeout(150);
+  ok('Operations › Jobs: the same Jobs page (Now, Coming up, Done) under Operations; the Operations tab stays lit; ‹ Operations goes back (44 px)' + full, await p.locator(T('crew-pane-jobs')).isVisible() && (await p.locator('#jobsSeg button').count()) === 3 && (await p.locator(T('crew-tab-ops')).getAttribute('class')).includes('on') && (await box(T('crew-jobs-back'))).height >= 44 && (await go()) === '/employee/jobs');
+  await p.screenshot({ path: OUT + `c19-jobs-${tag}.png` });
+  await p.click(T('crew-jobs-back')); await p.waitForTimeout(150);
+  ok('…back on Operations' + full, await p.locator(T('crew-pane-ops')).isVisible());
   await p.screenshot({ path: OUT + `c7-ops-${tag}.png` });
   // ---- C3: My hours ----
   await closeEdge(); await p.click(T('crew-ops-hours')); await p.waitForTimeout(150);
@@ -178,7 +185,7 @@ async function run(b, W, H, tag) {
   await p.click(T('crew-hours-back')); await p.waitForTimeout(120);
   ok('back returns to Operations' + full, await p.locator(T('crew-pane-ops')).isVisible() && await p.locator(T('crew-tabbar')).isVisible());
   ok('every existing crew screen is reachable from the shell' + full, await p.evaluate(() => {
-    const want = ['/employee/time-clock','/employee/daily-report','/employee/team-events','/employee/training','/employee/contracts','/employee/request-equipment','/employee/notifications','/employee/profile','/employee/feedback','/employee/my-validations','/employee/strike-system'];
+    const want = ['/employee/time-clock','/employee/daily-report','/employee/jobs','/employee/training','/employee/contracts','/employee/request-equipment','/employee/notifications','/employee/profile','/employee/feedback','/employee/my-validations','/employee/strike-system'];
     const have = new Set([...document.querySelectorAll('[data-go]')].map(e => e.dataset.go));
     return want.every(w => have.has(w));
   }));
@@ -333,11 +340,13 @@ async function run(b, W, H, tag) {
   await closeEdge(); await p.locator('#notifList ' + T('crew-notif-row')).nth(2).click(); await p.waitForTimeout(150);
   ok('the feedback notification opens that report with the reply' + full, await p.locator(T('crew-report')).isVisible() && (await go()) === '/employee/daily-report/r1' && await p.locator(T('crew-report-reply')).isVisible());
 
+  }
+  if (PART === 'all' || PART === '2') {
   // ---- C6: Learn and gear ----
   const chipsOn = (sel) => p.locator(sel + ' .chip.on').count();
   await p.goto(U + '?screen=app&tab=ops'); await p.waitForTimeout(300);
-  await closeEdge(); await p.click(T('crew-ops-training')); await p.waitForTimeout(150);
-  ok('Learn › Training: the required line, three collections with videos (the empty one hidden), five rows, Required pills, back reads Operations' + full, await p.locator(T('crew-training')).isVisible() && (await txt(T('crew-training-required'))) === 'Required for you: 2 of 3 watched' && (await p.locator(T('crew-training-group')).count()) === 3 && (await p.locator(T('crew-video-row')).count()) === 5 && (await p.locator(T('crew-video-row') + ' .pill').count()) === 3 && /Operations/.test(await txt(T('crew-training-back'))) && (await go()) === '/employee/training');
+  await closeEdge(); await p.click(T('crew-tab-learn')); await p.waitForTimeout(100); await p.click(T('crew-learn-training')); await p.waitForTimeout(150);
+  ok('Learn › Training: the required line, three collections with videos (the empty one hidden), five rows, Required pills, back reads Learn' + full, await p.locator(T('crew-training')).isVisible() && (await txt(T('crew-training-required'))) === 'Required for you: 2 of 3 watched' && (await p.locator(T('crew-training-group')).count()) === 3 && (await p.locator(T('crew-video-row')).count()) === 5 && (await p.locator(T('crew-video-row') + ' .pill').count()) === 3 && /Learn/.test(await txt(T('crew-training-back'))) && (await go()) === '/employee/training');
   ok('training rows are at least 64 px tall; no horizontal scroll' + full, (await box(T('crew-video-row'))).height >= 64 && await noHScroll());
   await p.screenshot({ path: OUT + `c6-training-${tag}.png` });
   await p.locator(T('crew-video-row')).nth(2).click(); await p.waitForTimeout(150);
@@ -357,7 +366,7 @@ async function run(b, W, H, tag) {
   await p.locator(T('crew-video-row')).nth(3).click(); await p.waitForTimeout(150); await p.click(T('crew-video-mark')); await p.waitForTimeout(100);
   ok('Mark as watched stays as the fallback (native without the player)' + full, await p.locator(T('crew-video-watched')).isVisible() && (await go()) === 'POST /training/v4/watched');
   await p.click(T('crew-video-back')); await p.waitForTimeout(100); await p.click(T('crew-training-back')); await p.waitForTimeout(150);
-  ok('Training back lands on the Operations tab' + full, await p.locator(T('crew-pane-ops')).isVisible() && (await p.locator(T('crew-tab-ops')).getAttribute('class')).includes('on'));
+  ok('Training back lands on the Learn tab (C19)' + full, await p.locator(T('crew-pane-learn')).isVisible() && (await p.locator(T('crew-tab-learn')).getAttribute('class')).includes('on'));
   await p.goto(U + '?screen=training&training=0'); await p.waitForTimeout(300);
   ok('no videos: one line, no required line, no segment' + full, (await txt(T('crew-training-empty'))) === 'No training videos yet. Your employer adds them here.' && !(await p.locator(T('crew-training-required')).isVisible()) && !(await p.locator(T('crew-training-seg')).isVisible()));
   // coaching
@@ -530,18 +539,70 @@ async function run(b, W, H, tag) {
   ok('Back → Inbox' + full, await p.locator(T('crew-shell')).isVisible() && !(await p.locator(T('crew-feedback')).isVisible()));
   await p.goto(U + '?screen=feedback&feedback=0'); await p.waitForTimeout(300);
   ok('feedback: empty state' + full, (await txt(T('crew-feedback-empty'))) === 'Nothing sent yet. Your messages and the replies land here.');
-  await p.goto(U + '?screen=app&tab=me'); await p.waitForTimeout(300); await closeEdge(); await p.click(T('crew-me-events')); await p.waitForTimeout(200);
-  ok('Me › Team events: back Me, "3 coming up", three birthday chips (you marked), three events with when/where, the invited pill, going counts' + full, await p.locator(T('crew-events')).isVisible() && (await txt(T('crew-events-meta'))) === '3 coming up' && (await p.locator(T('crew-events-birthday')).count()) === 3 && /Mia \(you\) · 28 Dec/.test(await txt(T('crew-events-birthdays'))) && (await p.locator(T('crew-event-row')).count()) === 3 && /Fri 7 Nov · 7:00 – 7:30 am · The yard/.test(await p.locator(T('crew-event-when')).first().textContent()) && (await p.locator(T('crew-event-row')).first().locator('.pill').count()) === 1 && (await p.locator(T('crew-event-count')).first().textContent()) === '5 going' && (await go()) === '/employee/team-events');
-  ok('an all-day notice (the shutdown) has no RSVP button; the others do; buttons ≥ 40 px; no horizontal scroll' + full, (await p.locator(T('crew-event-rsvp')).count()) === 2 && (await box(T('crew-event-rsvp'))).height >= 40 && await noHScroll());
-  await p.screenshot({ path: OUT + `c6b-events-${tag}.png` });
-  await p.locator(T('crew-event-rsvp')).first().click(); await p.waitForTimeout(100);
-  ok('tapping "I\'m going ✓" un-RSVPs: the count drops, the button reads "I\'m going", the post is recorded' + full, (await p.locator(T('crew-event-count')).first().textContent()) === '4 going' && (await p.locator(T('crew-event-rsvp')).first().textContent()) === "I'm going" && (await p.locator(T('crew-event-rsvp')).first().getAttribute('aria-pressed')) === 'false' && (await go()) === 'POST /events/e1/rsvp');
-  await p.locator(T('crew-event-rsvp')).nth(1).click(); await p.waitForTimeout(100);
-  ok('tapping "I\'m going" on the BBQ: 4 going, the button filled' + full, (await p.locator(T('crew-event-count')).nth(1).textContent()) === '4 going' && (await p.locator(T('crew-event-rsvp')).nth(1).textContent()) === "I'm going ✓");
-  await p.click(T('crew-events-back')); await p.waitForTimeout(150);
-  ok('Back → Me' + full, await p.locator(T('crew-shell')).isVisible());
-  await p.goto(U + '?screen=events&events=0&birthdays=0'); await p.waitForTimeout(300);
-  ok('events: empty state, no birthdays section, meta "Nothing coming up"' + full, (await txt(T('crew-events-empty'))) === 'No team events coming up. When your employer shares one, it lands here.' && (await p.locator(T('crew-events-birthdays')).count()) === 0 && (await txt(T('crew-events-meta'))) === 'Nothing coming up');
+  // ---- C19: the Calendar tab (Team events lives here now) ----
+  await p.goto(U + '?screen=app&tab=me'); await p.waitForTimeout(300); await closeEdge(); await p.click(T('crew-tab-calendar')); await p.waitForTimeout(200);
+  const cell = (k) => p.locator(`${T('crew-cal-cell')}[data-day="${k}"]`); const cats = (k) => p.locator(`${T('crew-cal-cell')}[data-day="${k}"] .cal-dots i`).evaluateAll(els => els.map(e => e.dataset.cat).join(','));
+  const rows = () => p.locator(T('crew-cal-list') + ' ' + T('crew-cal-row')).evaluateAll(els => els.map(e => e.dataset.cat + '|' + e.querySelector('.tm').textContent + '|' + e.querySelector('.tx').textContent));
+  ok('Calendar: the month as on the owner\'s phone: title, Day off, "October 2025", Today and two arrows, Month · Week · Day, Monday first, five weeks, today ringed and chosen' + full, await p.locator(T('crew-pane-calendar')).isVisible() && (await txt(T('crew-cal-title'))) === 'October 2025' && (await txt(T('crew-cal-dayoff'))) === '+Day off' && (await p.locator('#calSeg button').allTextContents()).join('|') === 'Month|Week|Day' && (await p.locator('.cal-wd span').allTextContents()).join('') === 'MTWTFSS' && (await p.locator(T('crew-cal-cell')).count()) === 35 && (await p.locator('.cal-d.today').getAttribute('data-day')) === '2025-10-11' && (await p.locator('.cal-d.sel').getAttribute('data-day')) === '2025-10-11');
+  ok('Calendar: none of the owner\'s tools: no search, no filter, no settings, no New event, no money' + full, (await p.locator('#t-cal input').count()) === 0 && !/search|show|settings|new event|owing|\$/i.test(await txt('#t-cal')) && (await p.locator('#t-cal .hdr button, #t-cal .cal-nav button, #calSeg button').count()) === 7);
+  ok('Calendar: every control is at least 40 px tall, every day 44 px or more; nothing scrolls sideways' + full, (await box(T('crew-cal-dayoff'))).height >= 40 && (await box(T('crew-cal-today'))).height >= 44 && (await box(T('crew-cal-prev'))).width >= 44 && (await box(T('crew-cal-cell'))).height >= 44 && (await box(T('crew-cal-cell'))).width >= 44 && await noHScroll());
+  ok('Calendar: the dots: a job from its first to its last day, a team event, a birthday, my day off (shaded)' + full, (await cats('2025-10-06')) === 'job' && (await cats('2025-10-17')) === 'job' && (await cats('2025-10-18')) === '' && (await cats('2025-10-16')) === 'job,event' && (await cats('2025-10-23')) === 'job,bday' && (await cats('2025-10-31')) === 'off' && (await cell('2025-10-31').getAttribute('class')).includes(' off') && (await p.locator('.cal-d.off').count()) === 1);
+  ok('Calendar: today\'s list says Today and shows the job on' + full, (await txt(T('crew-cal-band') + ' b')) === 'Sat 11 Oct · Today' && JSON.stringify(await rows()) === JSON.stringify(['job|All day|Wattle St repaintJob · 6–17 Oct']));
+  await p.screenshot({ path: OUT + `c19-cal-month-${tag}.png` });
+  await cell('2025-10-16').click(); await p.waitForTimeout(120);
+  ok('Calendar: a tap on a day shows its list, all-day things first, then by time' + full, JSON.stringify(await rows()) === JSON.stringify(['job|All day|Wattle St repaintJob · 6–17 Oct', 'event|6:30am|Team breakfastTeam event · The yard']) && (await p.locator('.cal-d.sel').getAttribute('data-day')) === '2025-10-16');
+  await cell('2025-10-18').click(); await p.waitForTimeout(100);
+  ok('Calendar: an empty day says "Nothing on."' + full, (await txt(T('crew-cal-none'))) === 'Nothing on.' && (await rows()).length === 0);
+  await cell('2025-10-16').click(); await p.locator(T('crew-cal-row') + '[data-cat="job"]').click(); await p.waitForTimeout(200);
+  ok('Calendar: a tap on a job opens the job page; Back says Calendar' + full, await p.locator(T('crew-job')).isVisible() && (await txt('#jobTitle')) === 'Wattle St repaint' && (await txt(T('crew-job-back'))) === 'Calendar');
+  await p.click(T('crew-job-back')); await p.waitForTimeout(150);
+  ok('…and returns to the same day' + full, await p.locator(T('crew-pane-calendar')).isVisible() && (await p.locator('.cal-d.sel').getAttribute('data-day')) === '2025-10-16');
+  await p.click(T('crew-cal-next')); await p.waitForTimeout(100);
+  ok('Calendar: the arrow goes to November, the first of the month chosen; Today comes back' + full, (await txt(T('crew-cal-title'))) === 'November 2025' && (await p.locator('.cal-d.sel').getAttribute('data-day')) === '2025-11-01' && (await cats('2025-11-07')) === 'event');
+  await p.click(T('crew-cal-today')); await p.waitForTimeout(100); ok('…Today' + full, (await txt(T('crew-cal-title'))) === 'October 2025' && (await p.locator('.cal-d.sel').getAttribute('data-day')) === '2025-10-11');
+  // week and day
+  await cell('2025-10-23').click(); await p.click(T('crew-cal-view-week')); await p.waitForTimeout(120);
+  ok('Calendar week: seven day lists from Monday, "20 – 26 Oct 2025"; a birthday is a row that opens nothing' + full, (await txt(T('crew-cal-title'))) === '20 – 26 Oct 2025' && (await p.locator(T('crew-cal-day')).evaluateAll(els => els.map(e => e.dataset.k).join())) === '2025-10-20,2025-10-21,2025-10-22,2025-10-23,2025-10-24,2025-10-25,2025-10-26' && (await p.locator(T('crew-cal-row') + '[data-cat="bday"]').evaluate(e => e.tagName + e.textContent)) === "DIVAll dayTom's birthday" && await noHScroll());
+  await p.screenshot({ path: OUT + `c19-cal-week-${tag}.png` });
+  await p.click(T('crew-cal-next')); await p.waitForTimeout(100); ok('…the arrow moves a week, across the month: "27 Oct – 2 Nov 2025"' + full, (await txt(T('crew-cal-title'))) === '27 Oct – 2 Nov 2025');
+  await p.click(T('crew-cal-view-day')); await p.waitForTimeout(100); await p.click(T('crew-cal-next')); await p.waitForTimeout(100);
+  ok('Calendar day: one day\'s list; the arrow moves a day' + full, (await p.locator(T('crew-cal-day')).count()) === 1 && (await txt(T('crew-cal-title'))) === 'Fri 31 Oct 2025' && /Day offLong weekend/.test(await txt(T('crew-cal-row'))));
+  // team events
+  await p.goto(U + '?screen=calendar&day=2025-11-07'); await p.waitForTimeout(300); await p.locator(T('crew-cal-row')).click(); await p.waitForTimeout(150);
+  ok('Calendar › a team event opens: its name, when and where, the note, "5 going", I\'m going ✓' + full, await p.locator(T('crew-cal-sheet')).isVisible() && (await txt(T('crew-cal-sheet-title'))) === 'Toolbox talk · working at heights' && (await p.locator(T('crew-event-when')).innerText()) === 'Fri 7 Nov · 7:00 – 7:30 am\nThe yard' && /Harness check/.test(await txt(T('crew-event-note'))) && (await txt(T('crew-event-count'))) === '5 going' && (await txt(T('crew-event-rsvp'))) === "I'm going ✓" && (await box(T('crew-event-rsvp'))).height >= 40);
+  await p.screenshot({ path: OUT + `c19-cal-event-${tag}.png` });
+  await p.click(T('crew-event-rsvp')); await p.waitForTimeout(100);
+  ok('…a tap takes me off it (4 going) and posts; another puts me back' + full, (await txt(T('crew-event-count'))) === '4 going' && (await txt(T('crew-event-rsvp'))) === "I'm going" && (await go()) === 'POST /events/e1/rsvp');
+  await p.click(T('crew-event-rsvp')); await p.waitForTimeout(80); ok('…5 going' + full, (await txt(T('crew-event-count'))) === '5 going');
+  await p.click(T('crew-cal-sheet-close')); await p.waitForTimeout(100); ok('…Close' + full, !(await p.locator(T('crew-cal-sheet')).isVisible()));
+  await p.goto(U + '?screen=calendar&event=e3'); await p.waitForTimeout(300);
+  ok('Calendar › the shutdown: a run of days, no I\'m going button; it is on every day of its run, across the new year' + full, (await p.locator(T('crew-event-rsvp')).count()) === 0 && (await txt(T('crew-cal-title'))) === 'December 2025' && (await cats('2025-12-31')) === 'event' && (await cats('2026-01-01')) === 'event' && (await cats('2025-12-21')) === '');
+  // a day off
+  await p.goto(U + '?screen=calendar&day=2025-10-24'); await p.waitForTimeout(300); await p.click(T('crew-cal-dayoff')); await p.waitForTimeout(200);
+  ok('Day off: opens on the chosen day, first and last day the same and read as "Fri 24 Oct"; a note is optional; fields and buttons 44 px or more' + full, await p.locator(T('crew-dayoff-sheet')).isVisible() && (await txt(T('crew-dayoff-from-text'))) === 'Fri 24 Oct' && (await txt(T('crew-dayoff-to-text'))) === 'Fri 24 Oct' && (await p.locator(T('crew-dayoff-from')).inputValue()) === '2025-10-24' && (await p.locator(T('crew-dayoff-from')).getAttribute('min')) === '2025-10-11' && (await box(T('crew-dayoff-from'))).height >= 44 && (await box(T('crew-dayoff-save'))).height >= 44 && await noHScroll());
+  await p.screenshot({ path: OUT + `c19-dayoff-${tag}.png` });
+  await p.fill(T('crew-dayoff-from'), '2025-11-03'); await p.locator(T('crew-dayoff-from')).dispatchEvent('change'); await p.waitForTimeout(60);
+  ok('Day off: moving the first day past the last day carries the last day with it' + full, (await p.locator(T('crew-dayoff-to')).inputValue()) === '2025-11-03' && (await txt(T('crew-dayoff-to-text'))) === 'Mon 3 Nov');
+  await p.fill(T('crew-dayoff-to'), '2025-11-05'); await p.fill(T('crew-dayoff-note'), 'Family visiting'); await p.click(T('crew-dayoff-save')); await p.waitForTimeout(200);
+  ok('Day off: Save closes the sheet, goes to the first day and shades all three days; the row carries the days and the note' + full, !(await p.locator(T('crew-dayoff-sheet')).isVisible()) && (await go()) === 'POST /employees/me/days-off' && (await txt(T('crew-cal-title'))) === 'November 2025' && (await cats('2025-11-03')) === 'off' && (await cats('2025-11-04')) === 'off' && (await cats('2025-11-05')) === 'off' && (await cats('2025-11-06')) === '' && JSON.stringify(await rows()) === JSON.stringify(['off|All day|Day off3–5 Nov · Family visiting']));
+  await p.screenshot({ path: OUT + `c19-dayoff-saved-${tag}.png` });
+  await cell('2025-11-04').click(); await p.click(T('crew-cal-dayoff')); await p.waitForTimeout(150); await p.click(T('crew-dayoff-save')); await p.waitForTimeout(80);
+  ok('Day off: a day already off is not saved twice: one line under the fields' + full, (await txt(T('crew-dayoff-error'))) === 'You already have this day off.' && await p.locator(T('crew-dayoff-sheet')).isVisible());
+  await p.click(T('crew-dayoff-cancel')); await p.waitForTimeout(80);
+  await p.locator(T('crew-cal-row')).click(); await p.waitForTimeout(150);
+  ok('My day off opens: "Mon 3 Nov – Wed 5 Nov", the note, Remove and Close' + full, (await txt(T('crew-cal-sheet-title'))) === 'Day off' && (await txt(T('crew-dayoff-when'))) === 'Mon 3 Nov – Wed 5 Nov' && /Family visiting/.test(await txt('#calSheetBody')) && await p.locator(T('crew-dayoff-remove')).isVisible());
+  await p.click(T('crew-dayoff-remove')); await p.waitForTimeout(150);
+  ok('…Remove takes all of it off the calendar' + full, /^DELETE \/employees\/me\/days-off\//.test(await go()) && (await cats('2025-11-03')) === '' && (await cats('2025-11-05')) === '' && !(await p.locator(T('crew-cal-sheet')).isVisible()));
+  await p.goto(U + '?screen=calendar&day=2025-10-02'); await p.waitForTimeout(300); await p.click(T('crew-cal-dayoff')); await p.waitForTimeout(120);
+  ok('Day off: from a day gone by it opens on today' + full, (await p.locator(T('crew-dayoff-from')).inputValue()) === '2025-10-11');
+  await p.goto(U + '?screen=calendar&day=2025-10-27&leave=1'); await p.waitForTimeout(300);
+  ok('Calendar: leave the owner put in shows as Annual leave and opens nothing (only my own can be removed)' + full, (await rows())[0] === 'off|All day|Annual leave27–28 Oct' && (await p.locator(T('crew-cal-row') + '[data-cat="off"]').evaluate(e => e.tagName)) === 'DIV');
+  // the owner's switches, the old link, an alert
+  await p.goto(U + '?screen=calendar&day=2025-10-16&evoff=1'); await p.waitForTimeout(300);
+  ok('Calendar with the owner\'s Team events switch off: jobs and days off only' + full, (await cats('2025-10-16')) === 'job' && (await cats('2025-10-23')) === 'job' && (await cats('2025-10-31')) === 'off');
+  await p.goto(U + '?screen=events'); await p.waitForTimeout(300); ok('the old Team events link opens the Calendar' + full, await p.locator(T('crew-pane-calendar')).isVisible());
+  await p.goto(U + '?screen=app&tab=today&evalert=1'); await p.waitForTimeout(300); await closeEdge(); await p.locator(T('crew-notif-row')).first().click(); await p.waitForTimeout(250);
+  ok('an alert about a team event opens the Calendar on its day with the event open' + full, await p.locator(T('crew-pane-calendar')).isVisible() && (await txt(T('crew-cal-sheet-title'))) === 'Team breakfast' && (await p.locator('.cal-d.sel').getAttribute('data-day')) === '2025-10-16');
 
   // ---- C17 (was follow-up G): the crew-notice gate — crew who agreed to an older notice see it once ----
   await p.goto(U + '?screen=notice-update'); await p.waitForTimeout(300);
@@ -566,43 +627,43 @@ async function run(b, W, H, tag) {
   ok('demo: not on screen unless it is due (the prototype shows it with &demo=1 or from Me)' + full, !(await p.locator(T('crew-demo')).isVisible()));
   await p.goto(U + '?screen=app&tab=today&demo=1'); await p.waitForTimeout(400);
   const dsheet = await box(T('crew-demo') + ' .sheet');
-  ok('demo: opens over the Dashboard — "What\'s new", Skip (44 px), the picture, the title, the words, two dots, Next; fits the screen' + full, await p.locator(T('crew-demo')).isVisible() && (await txt(T('crew-demo-kicker'))) === "What's new" && (await box(T('crew-demo-skip'))).height >= 44 && await p.locator(T('crew-demo-pic-clock')).isVisible() && (await txt(T('crew-demo-title'))) === 'The time clock moved to the left edge' && /Tap the line on the left edge of the screen, or swipe in from it, to sign in and out\./.test(await txt(T('crew-demo-body'))) && (await p.locator(T('crew-demo-dots') + ' i').count()) === 2 && (await txt(T('crew-demo-next'))) === 'Next' && !(await p.locator(T('crew-demo-back')).isVisible()) && dsheet.y >= 0 && dsheet.y + dsheet.height <= H + 1 && await noHScroll());
-  const panelX = () => p.evaluate(() => document.querySelector('.dm-panel').getBoundingClientRect().right - document.querySelector('.dm-phone').getBoundingClientRect().left);
-  const x1 = await panelX(); await p.waitForTimeout(1900); const x2 = await panelX();
-  ok('demo 1: the picture moves — the clock panel slides out of the left edge' + full, x1 < 5 && x2 > 80);
-  await p.screenshot({ path: OUT + `c10-demo-1-${tag}.png` });
+  ok('What\'s new 1: opens over the Dashboard — Skip (44 px), the calendar picture, "Your calendar is here", three dots, Next, no Back; fits the screen' + full, await p.locator(T('crew-demo')).isVisible() && (await txt(T('crew-demo-kicker'))) === "What's new" && (await box(T('crew-demo-skip'))).height >= 44 && await p.locator(T('crew-demo-pic-calendar')).isVisible() && (await txt(T('crew-demo-title'))) === 'Your calendar is here' && /Tap a day to see what is on\./.test(await txt(T('crew-demo-body'))) && (await p.locator(T('crew-demo-dots') + ' i').count()) === 3 && (await txt(T('crew-demo-next'))) === 'Next' && !(await p.locator(T('crew-demo-back')).isVisible()) && dsheet.y >= 0 && dsheet.y + dsheet.height <= H + 1 && await noHScroll());
+  const opac = (sel) => p.evaluate((x) => +getComputedStyle(document.querySelector(x)).opacity, sel);
+  await p.waitForTimeout(2200); ok('What\'s new 1: the picture moves: the day is tapped and its list appears' + full, (await opac('.dm-list')) > 0.9);
+  await p.screenshot({ path: OUT + `c19-new-1-${tag}.png` });
   ok('…the real edge handle cannot be used under the demo' + full, await p.evaluate(() => { const h = document.querySelector('[data-testid="crew-edge-handle"]').getBoundingClientRect(); const top = document.elementFromPoint(h.left + 6, h.top + h.height / 2); return !!top && !!top.closest('[data-testid="crew-demo"]'); }));
-  await p.click(T('crew-demo-next')); await p.waitForTimeout(250);
-  ok('demo 2 (the last): "The whole job, line by line" with the work picture; Back appears; the button reads Got it' + full, (await txt(T('crew-demo-next'))) === 'Got it' && (await txt(T('crew-demo-title'))) === 'The whole job, line by line' && await p.locator(T('crew-demo-pic-work')).isVisible() && /Tap a line for its note, its paint and the marked photos\./.test(await txt(T('crew-demo-body'))) && await p.locator(T('crew-demo-back')).isVisible() && (await p.locator(T('crew-demo') ).getAttribute('data-slide')) === '2');
-  await p.waitForTimeout(2300);
-  ok('demo 2: the line opens to its note and photo' + full, (await p.evaluate(() => document.querySelector('.dm-detail').getBoundingClientRect().height)) > 30);
-  await p.screenshot({ path: OUT + `c10-demo-2-${tag}.png` });
+  await p.click(T('crew-demo-next')); await p.waitForTimeout(2300);
+  ok('What\'s new 2: "Put in a day off": the little sheet is up; the words say the employer sees it and how to take it off; Back appears' + full, (await txt(T('crew-demo-title'))) === 'Put in a day off' && await p.locator(T('crew-demo-pic-dayoff')).isVisible() && (await p.evaluate(() => { const a = document.querySelector('.dm-sheet').getBoundingClientRect(), b = document.querySelector('.dm-phone').getBoundingClientRect(); return b.bottom - a.top; })) > 60 && /Your employer sees it on their calendar\./.test(await txt(T('crew-demo-body'))) && await p.locator(T('crew-demo-back')).isVisible());
+  await p.screenshot({ path: OUT + `c19-new-2-${tag}.png` });
+  await p.click(T('crew-demo-next')); await p.waitForTimeout(1200);
+  ok('What\'s new 3 (the last): "Jobs and Training have moved": Operations with Jobs marked; the button reads Got it' + full, (await txt(T('crew-demo-title'))) === 'Jobs and Training have moved' && (await txt(T('crew-demo-next'))) === 'Got it' && await p.locator(T('crew-demo-pic-moved')).isVisible() && (await opac('.dm-page.pb')) < 0.1 && (await p.locator('.dm-page .r.new').allTextContents()).join('|') === 'Jobs|Training');
+  await p.waitForTimeout(2200); ok('…then Learn with Training marked' + full, (await opac('.dm-page.pb')) > 0.9);
+  await p.screenshot({ path: OUT + `c19-new-3-${tag}.png` });
   await p.click(T('crew-demo-back')); await p.waitForTimeout(200);
-  ok('Back goes to the picture before' + full, (await txt(T('crew-demo-title'))) === 'The time clock moved to the left edge' && !(await p.locator(T('crew-demo-back')).isVisible()));
-  await p.click(T('crew-demo-next')); await p.waitForTimeout(150);
-  ok('the demo has no quote page (two pages, by Josh\'s call)' + full, (await p.locator('.dm-paper').count()) === 0 && !/quote/i.test(await txt(T('crew-demo') + ' .sheet')));
-  await p.click(T('crew-demo-next')); await p.waitForTimeout(250);
+  ok('Back goes to the page before' + full, (await txt(T('crew-demo-title'))) === 'Put in a day off');
+  await p.click(T('crew-demo-next')); await p.waitForTimeout(150); await p.click(T('crew-demo-next')); await p.waitForTimeout(250);
   ok('Got it closes the demo, marks it seen and leaves the Dashboard as it was' + full, !(await p.locator(T('crew-demo')).isVisible()) && (await go()) === 'demo:seen' && await p.locator(T('crew-pane-dashboard')).isVisible());
-  await p.click(T('crew-tab-jobs')); await p.waitForTimeout(150); await p.click(T('crew-tab-dashboard')); await p.waitForTimeout(250);
+  await p.click(T('crew-tab-calendar')); await p.waitForTimeout(150); await p.click(T('crew-tab-dashboard')); await p.waitForTimeout(250);
   ok('…it does not come back on the next visit to the Dashboard' + full, !(await p.locator(T('crew-demo')).isVisible()));
   await p.goto(U + '?screen=app&tab=today&demo=1'); await p.waitForTimeout(400); await p.click(T('crew-demo-skip')); await p.waitForTimeout(200);
   ok('Skip closes it and marks it seen too' + full, !(await p.locator(T('crew-demo')).isVisible()) && (await go()) === 'demo:seen');
   await p.goto(U + '?screen=app&tab=today&demo=1'); await p.waitForTimeout(400);
   const top1 = (await box(T('crew-demo-kicker'))).y; await p.click(T('crew-demo-next')); await p.waitForTimeout(200); const top2 = (await box(T('crew-demo-kicker'))).y;
-  ok('the sheet does not jump between the pages (the title keeps two lines of room)' + full, Math.abs(top1 - top2) < 1.5);
+  ok('the sheet does not jump between the pages (each title is one line)' + full, Math.abs(top1 - top2) < 1.5);
   await p.mouse.click(W / 2, 30); await p.waitForTimeout(200);
   ok('a tap on the dim closes it and marks it seen' + full, !(await p.locator(T('crew-demo')).isVisible()) && (await go()) === 'demo:seen');
   await p.goto(U + '?screen=app&tab=me'); await p.waitForTimeout(300);
   ok('Me › Account: "What\'s new in the app" above Sign out' + full, /What's new in the app\s*A short tour of the changes/.test(await txt(T('crew-me-demo'))) && (await box(T('crew-me-demo'))).y < (await box(T('crew-me-signout'))).y && (await box(T('crew-me-demo'))).height >= 56);
   await p.click(T('crew-me-demo')); await p.waitForTimeout(250);
-  ok('…it plays the demo again from the first picture' + full, await p.locator(T('crew-demo')).isVisible() && (await txt(T('crew-demo-title'))) === 'The time clock moved to the left edge');
+  ok('…it plays the demo again from the first picture' + full, await p.locator(T('crew-demo')).isVisible() && (await txt(T('crew-demo-title'))) === 'Your calendar is here');
   await p.click(T('crew-demo-skip')); await p.waitForTimeout(150);
   await p.emulateMedia({ reducedMotion: 'reduce' });
   await p.click(T('crew-me-demo')); await p.waitForTimeout(500);
-  const r1 = await panelX(); await p.waitForTimeout(900); const r2 = await panelX();
-  ok('with reduced motion the pictures stand still on their end state (the panel out, signed in and green)' + full, r1 > 80 && Math.abs(r1 - r2) < 1 && (await p.evaluate(() => getComputedStyle(document.querySelector('.dm-status .on')).opacity)) === '1');
+  ok('with reduced motion the picture stands still on its end state (the day chosen, its list showing)' + full, (await opac('.dm-list')) === 1 && (await p.evaluate(() => getComputedStyle(document.querySelector('.dm-cal .hit')).animationName)) === 'none' && !(await p.locator('.dm-finger').isVisible()));
   await p.emulateMedia({ reducedMotion: 'no-preference' });
 
+  }
+  if (PART === 'all' || PART === '3') {
   // ---- C8: invites and the first sign-in ----
   await p.goto(U + '?pindevice=1'); await p.waitForTimeout(300);
   ok('a phone with a PIN opens on the PIN pad: Hi Mia, the line, four boxes, "Use my password instead"; no email field' + full, await p.locator(T('crew-pin-login')).isVisible() && (await txt(T('crew-pin-hello'))) === 'Hi Mia' && /Enter your PIN to clock on\./.test(await txt(T('crew-pin-login'))) && (await p.locator(T('crew-pin-login') + ' .pinbox').count()) === 4 && !(await p.locator(T('employee-login-email')).isVisible()) && (await box(T('crew-pin-use-password'))).height >= 44);
@@ -947,14 +1008,15 @@ async function run(b, W, H, tag) {
   await p.goto(U + '?screen=must&must=2'); await p.waitForTimeout(300);
   ok('C16 must reads: Got it is an outlined button (white, a grey line, dark words), not a solid one' + full, await p.evaluate(() => { const c = getComputedStyle(document.querySelector('button[data-testid="crew-must-gotit"]')); return c.borderTopWidth === '1px' && c.backgroundColor !== 'rgb(75, 60, 138)' && c.color !== 'rgb(255, 255, 255)'; }));
 
+  }
   ok('no page errors' + full, errs.length === 0); if (errs.length) console.log(errs);
   await p.close();
 }
 
 (async () => {
   const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
-  await run(b, 390, 844, '390');
-  await run(b, 360, 800, '360');
+  if (process.argv[3] !== '360') await run(b, 390, 844, '390');
+  if (process.argv[3] !== '390') await run(b, 360, 800, '360');
   console.log(`\n${pass} passed, ${fail} failed`);
   await b.close(); process.exit(fail ? 1 : 0);
 })();

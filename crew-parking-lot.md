@@ -287,3 +287,10 @@ Everything above this line is history; most of it is built (push, invites, flagg
 - Still open from C18: the owner's not-on-quote notes, per-task paint and per-area/task planned hours are no longer shown to the crew (reference photos are — job page → Photos, confirmed in the build picture). The demo sheet has spare room under its one page. Real-phone pass still not done.
 - Prototype: take the demo's second page out before the next shell upload.
 - C17 (the crew-notice gate) still unsent, held for "send".
+
+### 21 Dec — Round C19 mock-up shown (calendar tab, moves, What's new) — nothing sent
+- To ask Josh: does a day off need his OK first? Mock-up = saved straight away, the owner sees it on his calendar and is alerted.
+- For the spec: new crew routes for my own days off (list / add / remove; same `employees.leave[]` list, a new type for "day off" so the owner reads "Day off", not "Other leave"; only rows the crew member added can be removed, only today or later); one alert to the owner; past events for the calendar's earlier months (`/events/mine` is upcoming only); old links `/employee/team-events` and `/employee/jobs` keep working; job page Back label; the owner's Team events switch hides events and birthdays on the calendar; the What's new key must change (v2) so everyone sees it once; a crew member who never saw the time-clock page still needs it (append it for them).
+- For the admin chat: the leave label on his calendar ("Other Leave" → "Day off"); his app has no screen to add leave.
+- Look item from C18 still open (two labels in a row when there is added work but no summary).
+- C17 (the crew-notice gate) still unsent, held for "send".
