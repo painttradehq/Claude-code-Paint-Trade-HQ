@@ -268,3 +268,8 @@ Everything above this line is history; most of it is built (push, invites, flagg
 - A (recommended): tick the job's quoted lines inside the daily report (the same shared tick), plus a free line for extra work.
 - B: part-done per task across days. C: the owner's report shows the day's ticked tasks (admin chat). D: "Tomorrow" picked from the lines still open.
 - Waiting on Josh: which one to mock up. Order suggested: send C17 first, then prototype this.
+
+### 21 Dec — the job page is being reworked (Josh)
+- Change 1: take part 6 away (the areas with their tasks and ticks). Mocked up as a picture only.
+- Open: where the ticks go (into the daily report — option A of 5 Dec — or gone); what happens to a task's note and reference photos; whether the bar in part 5 stays.
+- C17 (the crew-notice gate) still unsent, held for "send".
