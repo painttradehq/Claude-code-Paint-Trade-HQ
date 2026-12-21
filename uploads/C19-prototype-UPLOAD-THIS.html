@@ -1300,7 +1300,7 @@ button.cal-row:active{background:var(--surface-sunken)}
 <script>
 (function(){
   const $ = (s, r) => (r || document).querySelector(s);
-  const q = new URLSearchParams(location.search || '?screen=app&tab=cal');   // preview copy: opens on the Calendar
+  const q = new URLSearchParams(location.search);
   const RESTRICTED = 'Account access temporarily restricted. Please contact admin.';
   const esc = (s) => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
 

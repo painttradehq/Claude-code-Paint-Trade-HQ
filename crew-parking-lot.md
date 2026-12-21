@@ -300,3 +300,8 @@ Everything above this line is history; most of it is built (push, invites, flagg
 - The project wording also covers live strings the mock-up does not draw: the server's alerts to crew (sign-in and sign-out reminders, "Open the job for the details.", new-project alerts) and the invite mail. List them all in the spec before sending. Routes, ids and test ids keep their names.
 - "How I'm going" → "My performance" ("Ratings from your employer") — my suggestion; Josh has not objected or confirmed.
 - Still to ask: does time off need his OK first (mock-up: no).
+
+### 21 Dec 23:42 UTC — C19 prepared, waiting for "send"
+- Owner alerts are web push only: no list inside the owner's app, so someone with alerts off sees time off only on the calendar. The admin chat adds the switch row (admin note).
+- C17 (crew-notice gate) names the C16 prototype by md5; once C19's upload replaces it, rebuild the C17 brief before sending.
+- No alert when a crew member removes their time off (not asked for). Editing a time-off entry = remove and add.
