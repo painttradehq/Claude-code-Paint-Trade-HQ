@@ -1736,3 +1736,13 @@ GitHub `main` now `4046ec0` (from `1cc531f`): one commit per part (`bbfc273` P1,
 **Found, pre-existing → parked as B-174:** an accepted quote stored with no areas (old quotes made before the area builder) refuses every save, a date change included: the read adds a "Site & setup" area with a new id each time, so the lock sees a change. Quotes made in the current builder are fine. Waiting on Josh's word.
 
 **Josh to do:** Publish (everything up to `4046ec0` is on GitHub already); delete Lucy's old "Bryan Kenneally – interior painting (EST-0062)" 18–23 Dec event by hand; then paste his quoting rules into Quote setup › Quoting rules.
+
+### 21 Dec — Josh's answers on Stripe payments
+1. "keep the bank transfer but we want that also go throgh strip because the point of ussin strip is us to be notified whe the cleint made the payment. can it be like the client have option to chose from the bank or card?"
+2. "no clenit is paying what they have been invoiced for. as the strip link is in the invoice that has been sent to cleint." → the whole invoice balance; the pay link is on the invoice the client is sent (email button → invoice page).
+3. "what pthq fee? are pthq is getting charge in any way or just the business that are using the strip?" → no Paint Trade HQ cut. Answer: PTHQ pays nothing; Stripe takes its fee from the business's own payment.
+5. "can come later in the app." → refunds in the app later; for now in the business's own Stripe.
+
+**Checked (21 Dec):** Stripe's "bank transfer" with its own account numbers (the one that sees an ordinary transfer) is only for businesses in the EU, Japan, Mexico, the UK and the US — not Australia/AUD. In Australia the bank options through Stripe are **PayTo** (client picks their bank and approves the payment in their banking app; real time; in Stripe Checkout since Dec 2025) and **BECS Direct Debit** (client types BSB + account; a few business days). Both 1% + A$0.30, capped at A$3.50 a payment. Default limit 10,000 AUD a payment (PayTo up to 100,000 with Stripe's approval). Cards 1.65% + A$0.30 domestic, 3.5% + A$0.30 international; card surcharges banned since 1 Oct 2026.
+
+**Plan now:** client's invoice page → "Pay $X" → choose **Card** or **Bank (PayTo)** on Stripe's page → the app is told → invoice paid, payment line, alert, briefing, Xero. A business that hasn't connected Stripe keeps today's bank details. Suggested: when Stripe is connected, the plain BSB / account details are not shown (a direct transfer can't tell the app) — asked Josh to confirm. Prototype being made: `stripe-payments.html`.
