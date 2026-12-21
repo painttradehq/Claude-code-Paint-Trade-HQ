@@ -1,0 +1,406 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stripe payments prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600;700&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&display=swap">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:#E9E6DF;color:#1E1C1A;font-family:'Inter',-apple-system,BlinkMacSystemFont,sans-serif;font-size:14px;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+button{font-family:inherit;color:inherit}
+b,strong{font-weight:600}
+.fd{font-family:'Fraunces',Georgia,serif;font-weight:600}
+.fdb{font-family:'Fraunces',Georgia,serif;font-weight:700}
+.fm{font-weight:500}
+.fs{font-weight:600}
+.mono{font-family:'IBM Plex Mono',SFMono-Regular,Consolas,monospace;font-weight:500}
+.mono4{font-family:'IBM Plex Mono',SFMono-Regular,Consolas,monospace;font-weight:400}
+/* prototype chrome (not part of the app) */
+.pc{background:#1E1C1A;color:#fff;padding:12px 16px 10px}
+.pc-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.pc-title{font-family:'Fraunces',Georgia,serif;font-weight:600;font-size:17px}
+.pc-sub{font-size:12px;color:#B9B4A8;margin-top:2px}
+.pc-tabs{display:flex;gap:6px;margin-top:10px;overflow-x:auto;padding-bottom:2px;-webkit-overflow-scrolling:touch}
+.pc-tab{flex-shrink:0;border:1px solid #4A463F;background:transparent;color:#E9E6DF;border-radius:999px;padding:7px 12px;font-size:12.5px;font-weight:600;cursor:pointer;white-space:nowrap}
+.pc-tab.on{background:#fff;color:#1E1C1A;border-color:#fff}
+.pc-seg{display:inline-flex;background:#34312C;border-radius:8px;padding:3px;gap:2px}
+.pc-seg button{border:0;background:transparent;color:#E9E6DF;border-radius:6px;padding:5px 10px;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap}
+.pc-seg button.on{background:#fff;color:#1E1C1A}
+.pc-cap{background:#F4F2EE;border-bottom:1px solid #D8D3C7;padding:10px 16px;font-size:13px;line-height:1.5;color:#4A463F;display:flex;gap:10px 16px;align-items:center;flex-wrap:wrap}
+.pc-cap .seg{display:inline-flex;background:#fff;border:1px solid #D8D3C7;border-radius:8px;padding:3px;gap:2px}
+.pc-cap .seg button{border:0;background:transparent;border-radius:6px;padding:5px 10px;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap;color:#4A463F}
+.pc-cap .seg button.on{background:#1E1C1A;color:#fff}
+.pc-btn{border:1px solid #1E1C1A;background:#1E1C1A;color:#fff;border-radius:8px;padding:6px 12px;font-size:12.5px;font-weight:600;cursor:pointer;white-space:nowrap}
+.pc-btn.ghost{background:#fff;color:#1E1C1A;border-color:#D8D3C7}
+.new{background:#FFF3C4;border-radius:3px}
+.newb{outline:2px dashed #E3B341;outline-offset:4px;border-radius:10px}
+.wrap{overflow-x:auto}
+.stage{margin:0 auto;background:#FAF9F6}
+.stage.phone{width:390px;max-width:100%;outline:1px solid #D8D3C7;margin-top:16px;margin-bottom:24px}
+.stage.desk{width:100%;max-width:1440px;min-width:1100px}
+.ph{background:#F4F2EE;display:flex;align-items:center;justify-content:center;padding:40px 16px;min-height:560px}
+.ph-box{max-width:470px;width:100%;border:2px dashed #D8D3C7;border-radius:14px;padding:28px 22px;text-align:center;background:#fff}
+.ph-tag{display:inline-block;font-size:10.5px;letter-spacing:.8px;text-transform:uppercase;font-weight:600;color:#6B675F;background:#F4F2EE;border-radius:999px;padding:3px 9px;margin-bottom:12px}
+.paychoice{display:flex;align-items:center;gap:12px;text-align:left;padding:12px 14px;border:1.5px solid #E7E3DA;border-radius:10px;background:#fff;cursor:pointer;min-height:60px;width:100%}
+.paychoice:hover{border-color:#2E7D4F}
+.navi{display:flex;align-items:center;height:37px;padding:0 12px;border-radius:10px;font-size:14.5px;color:#1E1C1A}
+.navi.on{background:#F1EEFA;color:#34295E;font-weight:600}
+input[readonly],select[disabled]{color:#1E1C1A;opacity:1}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+(function () {
+  var C = { bg: '#FAF9F6', surface: '#FFFFFF', sunken: '#F4F2EE', border: '#E7E3DA', borderStrong: '#D8D3C7', text: '#1E1C1A', textSecondary: '#6B675F', textMuted: '#9B968A', accent: '#4B3E86', accentBg: '#F1EEFA', accentInk: '#34295E', danger: '#C6382E', dangerBg: '#FBEAEA', success: '#1C8A4B' };
+  var GREEN = '#2E7D4F';
+  var BIZ = { name: 'Sample Painting Co', abn: '00 000 000 000', address: '1 Sample Street, Suburbtown VIC 3000', phone: '0400 000 000', email: 'hello@example.com' };
+  var CL = { name: 'Sam Client', first: 'Sam', address: '2 Example Road, Suburbtown VIC 3000', phone: '0400 000 001', email: 'sam@example.com' };
+  var ROWS = [
+    { name: 'Interior repaint', detail: 'Living, hall and three bedrooms. Walls and ceilings, 2 coats', qty: 1, unit: 'job', unitKey: 'job', rate: 3560 },
+    { name: 'Doors and frames', detail: 'Both sides, 2 coats', qty: 12, unit: 'ea', unitKey: 'each', rate: 70 }
+  ];
+  var SUB = 4400, GST = 440, TOTAL = 4840;
+  var TODAY = '22 Dec 2026';
+
+  var S = { view: 1, width: (window.innerWidth < 768 ? 'phone' : 'desk'), flow: 'open', method: 'card', email: 'on', stripe: 'off', setStage: 'page', confirm: false, after: 'invoice', afterMethod: 'card' };
+
+  function money(n) { return (n < 0 ? '-$' : '$') + Math.abs(n).toLocaleString('en-AU', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+  function methodLabel(m) { return m === 'payto' ? 'Bank — PayTo (Stripe)' : 'Card (Stripe)'; }
+  var SL = 'font-size:10.5px;letter-spacing:.8px;text-transform:uppercase;color:' + C.textMuted + ';font-weight:600;margin-bottom:6px;';
+  var SLn = 'font-size:10.5px;letter-spacing:.8px;text-transform:uppercase;color:' + C.textMuted + ';font-weight:600;';
+  var CARD = 'flex:1;border:1px solid ' + C.border + ';border-radius:10px;padding:12px 14px;font-size:13px;line-height:1.5;min-width:0;';
+
+  var ICON_CARD = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="2"/><path d="M2.5 10h19"/><path d="M6 15h4"/></svg>';
+  var ICON_BANK = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10l9-6 9 6"/><path d="M5 10v8M9.5 10v8M14.5 10v8M19 10v8"/><path d="M3 20h18"/></svg>';
+  var ICON_CLOCK = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="' + C.accent + '" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>';
+
+  /* ---------- the client's invoice (components/invoice/v2/InvoiceDoc.tsx) ---------- */
+  function invoiceDoc(narrow, pay, phase, method) {
+    var isPaid = phase === 'paid';
+    var row = 'display:flex;gap:12px;flex-direction:' + (narrow ? 'column' : 'row') + ';';
+    var h = '<div data-testid="invoice-doc" style="background:#fff;color:' + C.text + ';padding:' + (narrow ? 20 : 40) + 'px;border-radius:14px;box-shadow:0 1px 3px rgba(0,0,0,0.06)">';
+    if (isPaid) h += '<div data-testid="doc-banner-paid" class="fs" style="background:#E8F5EC;color:' + GREEN + ';padding:10px 14px;border-radius:8px;margin-bottom:14px">Paid in full on ' + TODAY + '. Thank you!</div>';
+    h += '<div style="' + row + 'justify-content:space-between;border-bottom:1px solid ' + C.border + ';padding-bottom:16px">' +
+      '<div><div class="fd" style="font-size:22px">' + BIZ.name + '</div><div style="font-size:12px;color:' + C.textMuted + ';line-height:1.6">ABN ' + BIZ.abn + '<br>' + BIZ.address + '<br>' + BIZ.phone + ' · ' + BIZ.email + '</div></div>' +
+      '<div style="text-align:' + (narrow ? 'left' : 'right') + '"><div class="fd" style="font-size:30px;color:' + GREEN + ';letter-spacing:2px">INVOICE</div>' +
+      '<div style="font-size:12px;color:' + C.textMuted + ';line-height:1.7">Invoice # <b class="mono">INV-0041</b><br>Issued <b class="mono">' + TODAY + '</b><br>Due <b class="mono">5 Jan 2027</b><br>Quote <b class="mono">EST-0057</b></div></div></div>';
+    h += '<div style="' + row + 'margin-top:16px">' +
+      '<div style="' + CARD + '"><div style="' + SL + '">Bill to</div><b>' + CL.name + '</b><br>' + CL.address + '<br>' + CL.phone + '<br>' + CL.email + '</div>' +
+      '<div style="' + CARD + '"><div style="' + SL + '">Job</div><b>Residential Interior</b><br>' + CL.address + '</div></div>';
+    h += '<div style="background:' + C.sunken + ';border-radius:10px;padding:12px 14px;margin-top:14px;font-size:13px"><b>This invoice covers:</b> the full quote EST-0057</div>';
+    h += '<div style="margin-top:22px"><div style="display:flex;justify-content:space-between;border-bottom:2px solid ' + C.text + ';padding-bottom:6px;' + SLn + 'color:' + C.text + '"><span>Charges</span><span class="mono">' + money(SUB) + '</span></div>' +
+      '<table style="width:100%;border-collapse:collapse;font-size:13px"><thead><tr style="' + SLn + 'text-align:left"><th style="padding:8px 4px;font-weight:600">Description</th><th style="text-align:right;padding:8px 4px;font-weight:600">Qty</th><th style="text-align:right;padding:8px 4px;font-weight:600">Unit</th><th style="text-align:right;padding:8px 4px;font-weight:600">Rate</th><th style="text-align:right;padding:8px 4px;font-weight:600">Amount</th></tr></thead><tbody>';
+    ROWS.forEach(function (r) {
+      h += '<tr style="border-bottom:1px solid ' + C.border + '"><td style="padding:9px 4px"><b>' + r.name + '</b><div style="font-size:12px;color:' + C.textMuted + '">' + r.detail + '</div></td><td class="mono" style="text-align:right;padding:9px 4px">' + r.qty + '</td><td style="text-align:right;padding:9px 4px;color:' + C.textMuted + '">' + r.unit + '</td><td class="mono" style="text-align:right;padding:9px 4px">' + money(r.rate) + '</td><td class="mono" style="text-align:right;padding:9px 4px">' + money(r.qty * r.rate) + '</td></tr>';
+    });
+    h += '</tbody></table></div>';
+    var tr = function (k, v, extra) { return '<div style="display:flex;justify-content:space-between;font-size:13px;padding:5px 4px;border-bottom:1px solid ' + C.border + ';' + (extra || '') + '"><span>' + k + '</span><span class="mono">' + v + '</span></div>'; };
+    h += '<div style="display:flex;justify-content:flex-end;margin-top:16px"><div style="width:' + (narrow ? '100%' : '55%') + '">' + tr('Subtotal', money(SUB)) + tr('GST (10%)', money(GST)) +
+      '<div class="fs" style="display:flex;justify-content:space-between;font-size:14px;padding:7px 4px;border-bottom:2px solid ' + C.text + '"><span>Total</span><span class="mono">' + money(TOTAL) + '</span></div>';
+    if (isPaid) h += '<div style="display:flex;justify-content:space-between;font-size:13px;padding:5px 4px;color:' + GREEN + '"><span>Paid</span><span class="mono">−' + money(TOTAL) + '</span></div>';
+    if (phase === 'processing') {
+      h += '<div data-testid="doc-balance-processing" class="fs" style="display:flex;justify-content:space-between;background:#FBF3E4;border-radius:8px;padding:10px 12px;margin-top:8px;color:#B7791F;font-size:15px"><span class="new">Payment processing</span><span class="mono">' + money(TOTAL) + '</span></div>' +
+        '<div style="font-size:12px;color:' + C.textSecondary + ';margin-top:6px;line-height:1.5"><span class="new">Your bank is confirming your PayTo payment. This page shows Paid as soon as it is confirmed. Nothing more to do.</span></div>';
+    } else {
+      h += '<div class="fs" style="display:flex;justify-content:space-between;background:#EEF4F0;border-radius:8px;padding:10px 12px;margin-top:8px;color:' + GREEN + ';font-size:15px"><span>' + (isPaid ? 'Paid in full' : 'Balance due') + '</span><span class="mono">' + (isPaid ? '' : money(TOTAL)) + '</span></div>';
+    }
+    h += '</div></div>';
+    if (isPaid) h += '<div style="margin-top:18px" data-testid="doc-payments"><div style="' + SL + '">Payments received</div><div style="display:flex;justify-content:space-between;gap:10px;font-size:13px;padding:6px 4px;border-bottom:1px solid ' + C.border + '"><span>' + TODAY + '</span><span style="color:' + C.textMuted + '">' + methodLabel(method) + ' · Paid online</span><span class="mono">' + money(TOTAL) + '</span></div></div>';
+    if (!isPaid && phase !== 'processing') {
+      h += '<div style="margin-top:18px" data-testid="doc-how-to-pay"><div style="' + SL + '">How to pay</div>';
+      if (pay === 'bank') {
+        h += '<div style="' + CARD + '" data-testid="doc-bank"><b>Bank transfer</b><div style="font-size:12.5px;display:grid;grid-template-columns:100px 1fr;row-gap:2px;margin-top:4px"><span style="color:' + C.textMuted + '">Account name</span><span>' + BIZ.name + '</span><span style="color:' + C.textMuted + '">BSB</span><span class="mono">000-000</span><span style="color:' + C.textMuted + '">Account no.</span><span class="mono">00000000</span><span style="color:' + C.textMuted + '">Reference</span><b class="mono">INV-0041</b></div><div style="font-size:12px;color:' + C.textMuted + ';margin-top:4px">Please use the invoice number as the reference so we can match it.</div></div>';
+      } else {
+        h += '<div data-testid="doc-pay-online" class="newb" style="' + CARD + 'padding:14px">' +
+          '<div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap"><b style="font-size:14px">Pay online</b><span class="mono" style="font-size:15px">' + money(TOTAL) + '</span></div>' +
+          '<div style="display:grid;grid-template-columns:' + (narrow ? '1fr' : '1fr 1fr') + ';gap:10px;margin-top:10px">' +
+          payChoice('card', ICON_CARD, 'Card', 'Debit or credit card, Apple Pay or Google Pay') +
+          payChoice('payto', ICON_BANK, 'Bank (PayTo)', 'Approve it in your banking app') + '</div>' +
+          '<div style="font-size:12px;color:' + C.textMuted + ';margin-top:10px;line-height:1.5">The money goes to ' + BIZ.name + ' through Stripe, with the invoice number as the reference. This invoice shows Paid as soon as your payment goes through.</div></div>';
+      }
+      h += '</div>';
+    }
+    h += '<div style="margin-top:18px"><div style="' + SL + '">Payment terms</div><div style="font-size:12.5px;color:' + C.textMuted + '">Payable within 14 days of the issue date. </div></div>';
+    h += '<div style="text-align:center;margin-top:28px;border-top:1px solid ' + C.border + ';padding-top:16px"><div class="fd" style="font-size:16px">Thank you for your business.</div><div style="font-size:12px;color:' + C.textMuted + '">Questions? Call ' + BIZ.phone + ' or email ' + BIZ.email + '.</div></div>';
+    return h + '</div>';
+  }
+  function payChoice(key, icon, title, sub) {
+    return '<button type="button" class="paychoice" data-act="pay" data-v="' + key + '" data-testid="pay-' + key + '"><span style="width:34px;height:34px;border-radius:8px;background:#EEF4F0;color:' + GREEN + ';display:inline-flex;align-items:center;justify-content:center;flex-shrink:0">' + icon + '</span><span style="flex:1;min-width:0"><b style="display:block;font-size:14px">' + title + '</b><span style="display:block;font-size:12.5px;color:' + C.textSecondary + ';margin-top:1px">' + sub + '</span></span><span style="color:' + C.textMuted + ';font-size:18px">›</span></button>';
+  }
+
+  /* ---------- the client's page (app/invoice/[token].tsx) ---------- */
+  function publicPage(pay) {
+    var narrow = S.width === 'phone';
+    if (pay === 'stripe' && S.flow === 'stripe') return stripePlaceholder();
+    var phase = pay === 'stripe' ? S.flow : 'open';
+    var pubBtn = 'padding:10px 16px;border-radius:9px;font-size:13.5px;font-weight:600;cursor:pointer;border:1px solid ' + C.border + ';background:#fff;color:' + C.text + ';';
+    return '<div data-testid="public-invoice" style="background:' + C.bg + ';padding-bottom:40px">' +
+      '<div style="max-width:880px;margin:0 auto;padding:' + (narrow ? '16px 12px' : '24px 20px') + '">' +
+      '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;gap:10px;flex-wrap:wrap"><div style="display:flex;align-items:center;gap:10px"><div style="width:32px;height:32px;border-radius:8px;background:' + C.accent + '"></div><span class="fd" style="font-size:18px">' + BIZ.name + '</span></div>' +
+      '<div style="display:flex;gap:8px"><button type="button" data-act="noop" style="' + pubBtn + '">Download PDF</button><button type="button" data-act="noop" style="' + pubBtn + '">Print</button></div></div>' +
+      invoiceDoc(narrow, pay, phase, S.method) + '</div></div>';
+  }
+  function stripePlaceholder() {
+    var card = S.method === 'card';
+    return '<div class="ph" data-testid="stripe-placeholder"><div class="ph-box"><div class="ph-tag">Prototype placeholder</div>' +
+      '<div class="fs" style="font-size:18px;line-height:1.35">Stripe\'s secure payment page opens here</div>' +
+      '<div style="color:' + C.textSecondary + ';font-size:13.5px;margin-top:8px;line-height:1.55">' + (card ? 'Card, in Stripe\'s own design.' : 'PayTo, in Stripe\'s own design. Sam enters a PayID or BSB and account, then approves the payment in their banking app.') + ' ' + CL.first + ' pays ' + money(TOTAL) + ' to ' + BIZ.name + '; the invoice number goes with it.</div>' +
+      '<div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:20px"><button type="button" class="pc-btn" data-act="stripe-done" data-testid="stripe-done">' + (card ? 'Pay, then back to the invoice' : 'Approved in the banking app, back to the invoice') + '</button><button type="button" class="pc-btn ghost" data-act="stripe-back" data-testid="stripe-back">‹ Back without paying</button></div></div></div>';
+  }
+
+  /* ---------- the invoice email (backend/routes/invoices.py send_invoice_email + utils/sendWords.ts) ---------- */
+  function emailView() {
+    var on = S.email === 'on';
+    var narrow = S.width === 'phone';
+    var hdr = 'display:flex;gap:10px;padding:8px 0;border-bottom:1px solid ' + C.border + ';font-size:13px';
+    var lastSentence = on ? '<span class="new">You can pay it online by card or from your bank at the link below.</span>' : 'The bank transfer details are on the invoice at the link below.';
+    var btnTxt = on ? '<span class="new" style="background:transparent;box-shadow:none">View and pay invoice ›</span>' : 'View Invoice ›';
+    return '<div style="background:' + C.bg + ';padding:' + (narrow ? '16px 12px 40px' : '32px 20px 60px') + '"><div style="max-width:680px;margin:0 auto;background:#fff;border:1px solid ' + C.border + ';border-radius:12px;overflow:hidden">' +
+      '<div style="padding:12px ' + (narrow ? 14 : 22) + 'px;background:#fff">' +
+      '<div style="' + hdr + '"><span style="width:58px;color:' + C.textMuted + ';flex-shrink:0">From</span><span>' + BIZ.name + '</span></div>' +
+      '<div style="' + hdr + '"><span style="width:58px;color:' + C.textMuted + ';flex-shrink:0">To</span><span>' + CL.email + '</span></div>' +
+      '<div style="' + hdr + ';border-bottom:0"><span style="width:58px;color:' + C.textMuted + ';flex-shrink:0">Subject</span><b>Invoice INV-0041 from ' + BIZ.name + '</b></div></div>' +
+      '<div style="border-top:1px solid ' + C.border + '"><div data-testid="email-body" style="font-family:Arial,Helvetica,sans-serif;max-width:560px;margin:0 auto;padding:' + (narrow ? 20 : 28) + 'px">' +
+      '<h2 style="color:#111;margin:0 0 4px;font-size:22px">' + BIZ.name + '</h2><p style="color:#666;font-size:13px;margin:0 0 20px">Invoice INV-0041</p>' +
+      '<div style="background:#f7f7f8;border-radius:12px;padding:20px;margin-bottom:20px"><p style="color:#444;font-size:14px;margin:0 0 12px;line-height:1.55">Hi ' + CL.first + ',<br><br>Here is the invoice for quote EST-0057 — ' + money(TOTAL) + ' due 5 Jan 2027 once sent (14 days). ' + lastSentence + '</p>' +
+      '<p style="font-size:20px;font-weight:800;color:#111;margin:12px 0 0">Balance due: ' + money(TOTAL) + '</p></div>' +
+      '<span data-testid="email-button" style="display:inline-block;background:' + C.accent + ';color:#fff;padding:14px 26px;border-radius:10px;font-weight:800;text-decoration:none;font-size:15px">' + btnTxt + '</span>' +
+      '<div style="margin-top:18px;font-size:12px;color:#888">Or open this link:<br><span style="color:#111;word-break:break-all;text-decoration:underline">https://painttradehq.co/invoice/sample-link</span></div>' +
+      '<p style="color:#aaa;font-size:11px;margin-top:28px">Sent via Paint Trade HQ</p></div></div></div></div>';
+  }
+
+  /* ---------- the admin shell's side rail (approximated from the app at 1440) ---------- */
+  function shell(active, inner) {
+    if (S.width === 'phone') return inner;
+    var groups = [[null, ['Dashboard']], ['Pipeline', ['Estimates', 'Invoices', 'Live Projects', 'CRM']], ['Operations', ['Calendar', 'Daily Reports', 'Timesheets', 'Equipment']], ['HR', ['Employees', 'Performance', 'Contracts', 'Training Videos']]];
+    var nav = '';
+    groups.forEach(function (g) {
+      if (g[0]) nav += '<div style="font-size:12.5px;color:' + C.textMuted + ';padding:18px 12px 6px">' + g[0] + '</div>';
+      g[1].forEach(function (i) { nav += '<div class="navi' + (i === active ? ' on' : '') + '">' + i + '</div>'; });
+    });
+    return '<div style="display:flex;min-height:860px;background:' + C.bg + '">' +
+      '<aside style="width:260px;flex-shrink:0;border-right:1px solid ' + C.border + ';background:#fff;padding:22px 12px 18px;display:flex;flex-direction:column">' +
+      '<div style="display:flex;align-items:center;gap:10px;padding:0 8px 18px"><div class="fd" style="width:34px;height:34px;border-radius:8px;background:' + C.accent + ';color:#fff;display:flex;align-items:center;justify-content:center;font-size:18px">P</div><div style="flex:1;min-width:0"><div class="fd" style="font-size:16px">Paint Trade HQ</div><div style="font-size:11.5px;color:' + C.textMuted + '">' + BIZ.name + '</div></div><span style="width:26px;height:26px;border:1px solid ' + C.border + ';border-radius:7px;display:inline-flex;align-items:center;justify-content:center;color:' + C.textMuted + ';font-size:13px">‹</span></div>' +
+      nav + '<div style="flex:1"></div>' +
+      '<div style="display:flex;gap:16px;padding:14px 14px;color:' + C.textSecondary + ';font-size:15px' + (active === 'Settings' ? ';' : '') + '"><span style="' + (active === 'Settings' ? 'background:' + C.accentBg + ';color:' + C.accentInk + ';border-radius:8px;padding:0 6px;' : '') + '">⚙</span><span>?</span></div>' +
+      '<div style="display:flex;align-items:center;gap:10px;border-top:1px solid ' + C.border + ';padding:14px 8px 0"><span class="fs" style="width:32px;height:32px;border-radius:16px;background:' + C.accent + ';color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:12px">SO</span><div><div class="fs" style="font-size:13.5px">Sample Owner</div><div style="font-size:11.5px;color:' + C.textMuted + '">Owner · Admin</div></div></div>' +
+      '</aside><main style="flex:1;min-width:0">' + inner + '</main></div>';
+  }
+
+  /* ---------- Settings › Connections (components/settings/*) ---------- */
+  function settingsView() {
+    if (S.setStage === 'connecting') return '<div class="ph" data-testid="stripe-connect-placeholder"><div class="ph-box"><div class="ph-tag">Prototype placeholder</div><div class="fs" style="font-size:18px;line-height:1.35">Stripe\'s own sign-up or sign-in opens here</div><div style="color:' + C.textSecondary + ';font-size:13.5px;margin-top:8px;line-height:1.55">In Stripe\'s own design. The business signs in to its Stripe account, or makes one (business details and the bank account for payouts), then comes back to Settings › Connections.</div><div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:20px"><button type="button" class="pc-btn" data-act="connect-done" data-testid="connect-done">Finish, back to Paint Trade HQ</button><button type="button" class="pc-btn ghost" data-act="connect-back">‹ Back without connecting</button></div></div></div>';
+    var phone = S.width === 'phone';
+    var ghostBtn = 'display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 14px;border-radius:8px;border:1px solid ' + C.borderStrong + ';background:#fff;font-size:13px;font-weight:600;color:' + C.text + ';cursor:pointer;' + (phone ? 'min-height:40px;' : '');
+    var primaryBtn = ghostBtn + 'border:1px solid ' + C.accent + ';background:' + C.accent + ';color:#fff;';
+    var dangerBtn = ghostBtn + 'border:none;background:transparent;color:' + C.danger + ';padding:0 8px;';
+    var tag = function (t) { return '<span class="fs" style="font-size:10.5px;letter-spacing:.8px;text-transform:uppercase;color:' + C.textMuted + ';background:' + C.sunken + ';border-radius:999px;padding:3px 9px">' + t + '</span>'; };
+    var section = function (title, desc, body, first, isNew) {
+      return '<section style="padding:' + (phone ? '20px 0' : '26px 0') + ';border-top:' + (first ? 'none' : '1px solid ' + C.border) + '"' + (isNew ? ' data-testid="sec-payments"' : '') + '><div style="display:flex;align-items:center;gap:10px"><h3 class="fs' + (isNew ? ' new' : '') + '" style="margin:0;font-size:16px">' + title + '</h3>' + tag('Saves at once') + '</div><p style="margin:6px 0 18px;font-size:13.5px;line-height:1.5;color:' + C.textSecondary + ';max-width:640px">' + desc + '</p><div style="display:flex;flex-direction:column;gap:18px">' + body + '</div></section>';
+    };
+    var radio = function (on) { return '<span style="width:18px;height:18px;border-radius:9px;border:2px solid ' + (on ? C.accent : C.borderStrong) + ';display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:2px">' + (on ? '<span style="width:8px;height:8px;border-radius:4px;background:' + C.accent + '"></span>' : '') + '</span>'; };
+    var rowWrap = 'display:flex;' + (phone ? 'flex-wrap:wrap;' : '') + 'gap:12px;padding:14px 16px;border-radius:12px;';
+    var cloud = function (title, desc, name) {
+      return '<div style="' + rowWrap + 'border:1.5px solid ' + C.border + ';background:#fff">' + radio(false) + '<div style="flex:1;min-width:0"><div class="fs" style="font-size:14.5px">' + title + '</div><div style="font-size:13px;color:' + C.textSecondary + ';line-height:1.45;margin-top:2px">' + desc + '</div><div style="font-size:12.5px;margin-top:8px;color:' + C.textMuted + '">Not connected</div></div><div style="display:flex;gap:8px;align-items:flex-start;' + (phone ? 'flex-basis:100%;' : '') + '"><button type="button" data-act="noop" style="' + primaryBtn + '">Connect ' + name + '</button></div></div>';
+    };
+    var storage = '<div style="display:flex;flex-direction:column;gap:10px"><div style="display:flex;gap:12px;padding:14px 16px;border-radius:12px;border:1.5px solid ' + C.accent + ';background:' + C.accentBg + '">' + radio(true) + '<div><div class="fs" style="font-size:14.5px">Paint Trade HQ cloud</div><div style="font-size:13px;color:' + C.textSecondary + ';margin-top:2px">Stored securely by Paint Trade HQ. Nothing to set up.</div><div style="font-size:12.5px;margin-top:8px;color:' + C.success + '">✓ In use</div></div></div>' +
+      cloud('Your Google Drive', 'Files land in a “Paint Trade HQ” folder in your own Drive, one sub-folder per job. You keep them if you ever leave.', 'Google Drive') +
+      cloud('Your Microsoft OneDrive', 'Same idea for Microsoft 365 businesses: a “Paint Trade HQ” folder in your OneDrive, one sub-folder per job.', 'Microsoft OneDrive') + '</div>';
+    var acct = function (mark, title, desc, name) {
+      return '<div style="' + rowWrap + 'border:1.5px solid ' + C.border + ';background:#fff">' + mark + '<div style="flex:1;min-width:0"><div class="fs" style="font-size:14.5px">' + title + '</div><div style="font-size:13px;color:' + C.textSecondary + ';line-height:1.45;margin-top:2px">' + desc + '</div><div style="font-size:12.5px;margin-top:8px;color:' + C.textMuted + '">Not connected</div></div><div style="display:flex;gap:8px;align-items:flex-start;' + (phone ? 'flex-basis:100%;' : '') + '"><button type="button" data-act="noop" style="' + primaryBtn + '">Connect ' + name + '</button></div></div>';
+    };
+    var xeroMark = '<span aria-hidden="true" class="fd" style="width:36px;height:36px;border-radius:8px;background:#13B5EA;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0">X</span>';
+    var myobMark = '<span aria-hidden="true" class="fd" style="width:36px;height:36px;border-radius:8px;background:#6100A5;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:11px;letter-spacing:.3px;flex-shrink:0">MYOB</span>';
+    var accounting = acct(xeroMark, 'Xero', 'Each invoice you send appears in Xero with its number, lines, GST and client. Payments you record here are posted to your bank account in Xero; payments you reconcile in Xero come back within the hour.', 'Xero') + '<div style="height:10px"></div>' +
+      acct(myobMark, 'MYOB', 'Each invoice you send appears in your MYOB company file as a service invoice with its number, lines, GST and customer. Payments you record here are posted to your bank account in MYOB; money received in MYOB comes back within the hour.', 'MYOB');
+    var on = S.stripe === 'on';
+    var stripeMark = '<span aria-hidden="true" style="width:36px;height:36px;border-radius:8px;background:#2A2740;color:#fff;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0">' + ICON_CARD + '</span>';
+    var stripeRow = '<div data-testid="pay-stripe-row" style="' + rowWrap + 'border:1.5px solid ' + C.border + ';background:#fff">' + stripeMark +
+      '<div style="flex:1;min-width:0"><div class="fs" style="font-size:14.5px">Stripe</div><div style="font-size:13px;color:' + C.textSecondary + ';line-height:1.45;margin-top:2px">Each invoice you send gets a Pay online area: card, or bank through PayTo. A payment marks the invoice paid here, alerts you, and goes to Xero or MYOB if one is connected.</div>' +
+      '<div data-testid="stStripe" style="font-size:12.5px;margin-top:8px;color:' + (on ? C.success : C.textMuted) + ';display:flex;align-items:center;gap:8px;flex-wrap:wrap">' + (on ? '<span>✓ Connected to ' + BIZ.name + '’s Stripe account</span>' + tag('Test mode') : 'Not connected') + '</div>' +
+      '<div style="font-size:12px;color:' + C.textMuted + ';margin-top:6px;line-height:1.45">Money goes straight to your own Stripe and bank. Stripe takes its fee from each payment: card 1.65% + 30c (Australian cards), bank (PayTo) 1% + 30c, max $3.50.</div></div>' +
+      '<div style="display:flex;gap:8px;align-items:flex-start;' + (phone ? 'flex-basis:100%;' : '') + '">' + (on ? '<button type="button" data-act="disconnect" data-testid="stripe-disconnect" style="' + dangerBtn + '">Disconnect</button>' : '<button type="button" data-act="connect" data-testid="stripe-connect" style="' + primaryBtn + '">Connect Stripe</button>') + '</div></div>';
+    var page = '<div data-testid="set-page-connections">' + (phone ? '' : '<h2 class="fdb" style="margin:0;font-size:22px;letter-spacing:-.2px">Connections</h2>') +
+      '<p style="margin:6px 0 6px;font-size:13.5px;line-height:1.5;color:' + C.textSecondary + ';max-width:720px">Where this business keeps its files, which accounting software its invoices go to<span class="new"> and how clients pay online</span>. One connection each, shared by every admin. The Business page keeps your brand, details and contact.</p>' +
+      section('Files & storage', 'Where job photos, PDFs and signed documents are kept. Pick one place for the whole business — every admin sees the same setting. You can connect both clouds and switch any time; files already saved stay where they are.', storage, true) +
+      section('Accounting', 'Invoices, credit notes and payments go to your accounting software as you send and record them, and a payment you reconcile there marks the invoice paid here. One connection for the whole business.', accounting) +
+      section('Payments', 'Clients pay their invoice online, by card or from their bank, and the invoice marks itself paid. One connection for the whole business.', stripeRow, false, true) +
+      '<div style="margin-top:8px;padding:14px 16px;border:1px dashed ' + C.borderStrong + ';border-radius:12px;font-size:13.5px;line-height:1.5;color:' + C.textSecondary + '">Also connected, where they are used: your <span class="fs" style="color:' + C.accent + '">calendars</span> from the calendar\'s gear (Google, Outlook, Apple) and your <span class="fs" style="color:' + C.accent + '">email and SMS</span> from CRM › Messages setup.</div></div>';
+    var modal = S.confirm ? '<div data-testid="confirm-modal" style="position:fixed;inset:0;background:rgba(30,28,26,0.45);display:flex;align-items:center;justify-content:center;padding:20px;z-index:200"><div style="background:#fff;border-radius:16px;padding:24px;width:100%;max-width:360px;border:1px solid ' + C.border + '"><div class="fd" style="font-size:19px;margin-bottom:12px;text-align:center">Disconnect Stripe?</div><div style="font-size:15px;color:' + C.textSecondary + ';margin-bottom:24px;text-align:center;line-height:22px">Clients can\'t pay online until you connect again; invoices show your bank details instead. Payments already made stay in your Stripe.</div><div style="display:flex;gap:12px"><button type="button" data-act="confirm-cancel" style="flex:1;padding:13px 0;border-radius:12px;border:1px solid ' + C.border + ';background:' + C.sunken + ';font-size:15px;font-weight:600;cursor:pointer">Cancel</button><button type="button" data-act="confirm-ok" data-testid="confirm-ok" style="flex:1;padding:13px 0;border-radius:12px;border:0;background:' + C.danger + ';color:#fff;font-size:15px;font-weight:600;cursor:pointer">Disconnect</button></div></div></div>' : '';
+    if (phone) {
+      return '<div style="padding:18px 16px 96px;overflow-x:hidden"><button type="button" data-act="noop" class="fs" style="display:inline-flex;align-items:center;gap:4px;min-height:40px;margin:-8px 0 2px -6px;padding:0 8px 0 2px;border:none;background:transparent;font-size:14px;color:' + C.accent + ';cursor:pointer">‹ Settings</button><h1 class="fdb" style="margin:0 0 4px;font-size:26px;line-height:32px;letter-spacing:-.26px">Connections</h1>' + page + '</div>' + modal;
+    }
+    var rail = [['Your business', ['Business', 'Suppliers', 'Connections', 'Crew app']], ['You', ['Account', 'Alerts']], ['Plan', ['Billing']]];
+    var nav = '';
+    rail.forEach(function (g, gi) {
+      nav += '<div class="fs" style="font-size:10.5px;letter-spacing:.9px;text-transform:uppercase;color:' + C.textMuted + ';padding:' + (gi === 0 ? '2px 14px 6px' : '16px 14px 6px') + '">' + g[0] + '</div>';
+      g[1].forEach(function (i) { var o = i === 'Connections'; nav += '<div style="display:flex;align-items:center;height:41px;padding:0 14px;border-radius:10px;font-size:14.5px;' + (o ? 'background:' + C.accentBg + ';color:' + C.accentInk + ';font-weight:600' : 'color:' + C.text) + '">' + i + '</div>'; });
+    });
+    return shell('Settings', '<div style="padding:32px 48px 120px;max-width:1400px"><h1 class="fdb" style="margin:0;font-size:27px;letter-spacing:-.3px">Settings</h1><p style="margin:6px 0 24px;font-size:13.5px;color:' + C.textSecondary + ';max-width:600px;line-height:1.5">The outside services this business is connected to: where files are kept, which accounting software invoices go to<span class="new"> and how clients pay</span>. One connection each, for every admin.</p><div style="display:flex;gap:32px;align-items:flex-start"><nav style="width:220px;flex-shrink:0;display:flex;flex-direction:column;gap:2px">' + nav + '</nav><div style="flex:1;min-width:0;max-width:960px">' + page + '</div></div></div>') + modal;
+  }
+
+  /* ---------- admin invoice page after payment (components/invoice/v2/InvoiceBuilder.tsx) ---------- */
+  function adminInvoice() {
+    var phone = S.width === 'phone';
+    var ml = methodLabel(S.afterMethod);
+    var tb40 = phone ? 'min-height:40px;' : '';
+    var ghostS = 'padding:6px 10px;border-radius:8px;font-size:12.5px;font-weight:600;cursor:pointer;border:1px solid ' + C.border + ';background:#fff;color:' + C.text + ';display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;';
+    var seg = '<div style="display:inline-flex;background:' + C.sunken + ';border-radius:8px;padding:3px;' + (phone ? 'order:3;flex:1;min-width:0;' : '') + '">' +
+      '<button type="button" data-act="noop" class="fs" style="' + (phone ? 'flex:1;min-height:36px;' : '') + 'border:0;background:#fff;border-radius:6px;padding:5px 12px;font-size:12.5px;cursor:pointer;white-space:nowrap;box-shadow:0 1px 3px rgba(0,0,0,0.12)">Builder</button>' +
+      '<button type="button" data-act="noop" class="fs" style="' + (phone ? 'flex:1;min-height:36px;' : '') + 'border:0;background:transparent;border-radius:6px;padding:5px 12px;font-size:12.5px;cursor:pointer;white-space:nowrap">Client view</button></div>';
+    var top = '<div data-testid="inv-topbar" style="position:sticky;top:0;z-index:5;background:rgba(250,249,246,0.92);border-bottom:1px solid ' + C.border + ';padding:' + (phone ? '8px 16px' : '10px 20px') + ';display:flex;align-items:center;gap:' + (phone ? 8 : 12) + 'px;' + (phone ? 'flex-wrap:wrap;' : '') + '">' +
+      '<button type="button" data-act="noop" style="' + ghostS + tb40 + (phone ? 'width:40px;padding:0;' : '') + '">' + (phone ? '‹' : '←') + '</button>' +
+      '<span class="mono" style="font-size:15px;white-space:nowrap">INV-0041</span>' +
+      '<span class="fs" data-testid="status-pill" style="font-size:11.5px;padding:3px 9px;border-radius:99px;white-space:nowrap;background:#E8F5EC;color:' + GREEN + ';text-transform:uppercase;letter-spacing:.5px">Paid</span>' +
+      (phone ? '' : '<span style="font-size:12px;padding:3px 9px;border-radius:99px;background:' + C.sunken + ';color:' + C.textMuted + ';white-space:nowrap">From EST-0057</span>') +
+      '<span style="font-size:12px;color:' + GREEN + ';margin-left:auto;white-space:nowrap">●' + (phone ? ' Saved' : ' Saved just now') + '</span>' +
+      (phone ? '<span aria-hidden="true" style="order:2;flex-basis:100%;height:0"></span>' : '') + seg +
+      '<div style="' + (phone ? 'order:1;' : '') + '"><button type="button" data-act="noop" aria-label="More" style="' + ghostS + tb40 + (phone ? 'width:40px;padding:0;' : '') + '">⋯</button></div>' +
+      '<button type="button" data-act="noop" style="padding:6px 10px;border-radius:8px;font-size:12.5px;font-weight:600;cursor:pointer;border:1px solid ' + GREEN + ';background:' + GREEN + ';color:#fff;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;' + tb40 + (phone ? 'order:3;' : '') + '">✈ Email a receipt</button></div>';
+    var lnk = 'background:none;border:0;color:' + C.accent + ';cursor:pointer;font-size:12.5px;font-weight:600;padding:0;';
+    var cardHead = function (label, action) { return '<div style="display:flex;justify-content:space-between"><span style="' + SLn + '">' + label + '</span><button type="button" data-act="noop" style="' + lnk + '">' + action + '</button></div>'; };
+    var inp = 'width:100%;box-sizing:border-box;padding:5px 6px;border:1px solid ' + C.border + ';border-radius:8px;font-size:13px;background:#fff;color:' + C.text + ';outline:none;';
+    var numIn = inp + 'width:74px;text-align:right;font-family:\'IBM Plex Mono\',monospace;font-weight:500;';
+    var lines = '';
+    ROWS.forEach(function (r, i) {
+      var nameBlk = '<div style="min-width:0;' + (phone ? 'grid-column:1 / 4;grid-row:1;' : '') + '"><span class="fm" style="font-size:13.5px">' + r.name + '</span><div style="font-size:12px;color:' + C.textMuted + ';overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + r.detail + '</div></div>';
+      var qty = '<input readonly value="' + r.qty + '" aria-label="Qty" style="' + numIn + (phone ? 'width:100%;' : '') + '">';
+      var unit = '<select disabled aria-label="Unit" style="' + inp + 'padding:5px 4px;font-size:12.5px"><option>' + r.unit + '</option></select>';
+      var rate = '<input readonly value="' + r.rate + '" aria-label="Rate" style="' + numIn + 'width:' + (phone ? '100%' : '84px') + ';' + (phone ? 'max-width:110px;' : '') + '">';
+      var gst = '<input type="checkbox" checked disabled aria-label="GST" style="justify-self:center">';
+      var amt = '<div class="mono" style="text-align:right;font-size:13.5px;' + (phone ? 'grid-column:4;grid-row:1;align-self:start;padding-top:2px;' : '') + '">' + money(r.qty * r.rate) + '</div>';
+      lines += phone
+        ? '<div style="display:grid;grid-template-columns:64px 78px minmax(0,1fr) auto;gap:6px 8px;align-items:center;padding:10px 0;border-bottom:1px solid ' + C.border + '">' + nameBlk + amt + qty + unit + rate + gst + '</div>'
+        : '<div style="display:grid;grid-template-columns:1fr 74px 80px 84px 44px 100px 28px;gap:8px;align-items:center;padding:9px 4px;border-bottom:1px solid ' + C.border + '">' + nameBlk + qty + unit + rate + gst + amt + '<span style="color:' + C.textMuted + ';font-size:16px;text-align:center">⋯</span></div>';
+    });
+    var RR = function (l, v, opts) { opts = opts || {}; return '<div style="display:flex;justify-content:space-between;font-size:' + (opts.bold ? 14 : 13) + 'px;padding:5px 0;border-bottom:1px solid ' + C.border + ';' + (opts.bold ? 'font-weight:600;' : '') + (opts.color ? 'color:' + opts.color + ';' : '') + '"><span>' + l + '</span><span class="mono">' + v + '</span></div>'; };
+    var kinds = [['Payment schedule', 0], ['Full amount', 1], ['Remaining balance', 0], ['Custom lines', 0]].map(function (k) { return '<button type="button" disabled class="fs" style="border:0;background:' + (k[1] ? C.accentBg : 'transparent') + ';color:' + (k[1] ? C.accent : C.text) + ';border-radius:6px;padding:5px 10px;font-size:12.5px;white-space:nowrap">' + k[0] + '</button>'; }).join('');
+    var ledgerGrid = phone ? 'display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 8px;font-size:13px;padding:10px 0;border-bottom:1px solid ' + C.border : 'display:grid;grid-template-columns:110px 1fr 1fr 110px;gap:8px;font-size:13px;padding:8px 4px;border-bottom:1px solid ' + C.border;
+    var under = phone ? 'grid-column:1 / -1;' : '';
+    var top2 = phone ? 'grid-column:2;grid-row:1;' : '';
+    var paper = '<div data-testid="inv-paper" style="background:#fff;border-radius:' + (phone ? 0 : 14) + 'px;' + (phone ? 'border-top:4px solid ' + GREEN + ';' : 'border-left:6px solid ' + GREEN + ';') + 'padding:' + (phone ? '18px 16px 28px' : '28px 36px') + ';box-shadow:0 1px 3px rgba(0,0,0,0.06);min-width:0">' +
+      '<div class="fd" style="font-size:' + (phone ? 26 : 30) + 'px">' + CL.name + '</div><div style="color:' + C.textMuted + ';font-size:13px;margin-bottom:18px">INV-0041 · ' + CL.address + '</div>' +
+      '<div style="display:flex;gap:12px;flex-wrap:wrap;flex-direction:' + (phone ? 'column' : 'row') + '">' +
+      '<div style="' + CARD + '">' + cardHead('Bill to', 'Change') + '<b>' + CL.name + '</b><br>' + CL.phone + '<br>' + CL.email + '</div>' +
+      '<div style="' + CARD + '">' + cardHead('Job', 'From quote') + '<b>Residential Interior</b><br>' + CL.address + '</div>' +
+      '<div style="' + CARD + '">' + cardHead('Invoice details', 'Edit') + '<b>Issued ' + TODAY + '</b><br>Due 5 Jan 2027 · 14 days<br>GST 10% added on top</div></div>' +
+      '<div data-testid="status-stamp" class="fs" style="background:#E8F5EC;color:' + GREEN + ';padding:10px 14px;border-radius:8px;font-size:13px;margin-top:16px">Paid in full on ' + TODAY + ' · ' + money(TOTAL) + ' received</div>' +
+      '<div style="display:flex;gap:18px;flex-wrap:wrap;font-size:12.5px;color:' + C.textSecondary + ';margin-top:16px"><span>Billable <b class="mono">' + money(TOTAL) + '</b></span><span>Invoiced <b class="mono">' + money(TOTAL) + '</b></span><span>Still to invoice <b class="mono">$0.00</b></span></div>' +
+      '<div style="border:1px solid ' + C.border + ';border-radius:10px;margin-top:18px;overflow:hidden"><div style="background:' + C.sunken + ';padding:10px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;font-size:13px"><span style="display:flex;align-items:center;gap:6px;flex-wrap:wrap"><span style="color:' + C.textMuted + '">▤</span>Quote <b>EST-0057</b> · <span class="mono">' + money(TOTAL) + '</span> accepted 15 Dec 2026 · <span class="fs" style="color:' + C.accent + ';text-decoration:underline;font-size:12.5px">Open quote</span></span><div style="display:inline-flex;background:#fff;border-radius:8px;padding:3px;gap:2px;opacity:.5;flex-wrap:wrap">' + kinds + '</div></div>' +
+      '<div style="padding:8px 14px;border-top:1px solid ' + C.border + ';font-size:12.5px;color:' + C.textSecondary + '">Invoiced so far <b class="mono">$0.00</b> · with this invoice <b class="mono">' + money(TOTAL) + '</b> · <span>100% of the quote</span></div></div>' +
+      '<div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:24px;border-bottom:2px solid ' + C.text + ';padding-bottom:6px"><span class="fd" style="font-size:20px">Charges</span><span style="font-size:12.5px;color:' + C.textMuted + '">2 lines</span><span class="mono" style="font-size:15px">' + money(SUB) + '</span></div>' +
+      (phone ? '' : '<div style="display:grid;grid-template-columns:1fr 74px 80px 84px 44px 100px 28px;gap:8px;padding:8px 4px;' + SLn + 'font-size:10px"><span>Description</span><span style="text-align:right">Qty</span><span>Unit</span><span style="text-align:right">Rate</span><span style="text-align:center">GST</span><span style="text-align:right">Amount</span><span></span></div>') +
+      lines +
+      '<div style="display:grid;grid-template-columns:' + (phone ? 'minmax(0,1fr)' : '44px minmax(0,1fr)') + ';gap:10px;margin-top:34px">' + (phone ? '' : '<div class="fd" style="font-size:22px;color:' + C.textMuted + ';padding-top:4px">Σ</div>') +
+      '<div><div style="display:flex;align-items:flex-end;gap:12px;border-bottom:2px solid ' + C.text + ';padding-bottom:8px"><div style="flex:1"><div class="fd" style="font-size:22px">Invoice total</div><div style="font-size:12.5px;color:' + GREEN + ';margin-top:2px">Paid ' + TODAY + '</div></div><div class="mono" style="font-size:26px;font-weight:700">' + money(TOTAL) + '</div></div>' +
+      '<div style="display:flex;justify-content:flex-end;padding-top:10px"><div style="width:380px;max-width:100%">' + RR('Subtotal', money(SUB)) + RR('GST 10%', money(GST)) + RR('Total', money(TOTAL), { bold: true }) + RR('Paid', '−' + money(TOTAL), { color: GREEN }) +
+      '<div style="display:flex;justify-content:space-between;align-items:baseline;padding:10px 0 0"><span class="fs" style="font-size:14px">Paid in full</span><span></span></div></div></div></div></div>' +
+      '<div style="margin-top:20px"><button type="button" data-act="noop" class="fs" style="background:none;border:0;padding:0;color:' + C.accent + ';text-decoration:underline;cursor:pointer;font-size:13px;' + (phone ? 'min-height:40px;' : '') + '">Add a message for the client</button></div>' +
+      '<div style="display:flex;align-items:center;gap:8px;margin-top:22px"><span style="color:' + C.textMuted + '">▤</span><span class="fd" style="font-size:20px">Payments</span></div>' +
+      '<div data-testid="ledger"><div style="' + ledgerGrid + '"><span>' + TODAY + '</span><span style="' + under + '"><span class="new">' + ml + '</span></span><span style="color:' + C.textMuted + ';' + under + '">Paid online</span><span class="mono" style="text-align:right;' + top2 + '">' + money(TOTAL) + '</span></div><div class="fs" style="text-align:right;padding:8px 4px">Paid in full</div></div>' +
+      '</div>';
+    var body = top + '<div style="' + (phone ? 'padding:0 0 96px' : 'padding:20px;max-width:1040px;margin:0 auto') + '">' + paper + '</div>';
+    return shell('Invoices', '<div data-testid="invoice-root" style="background:' + C.bg + '">' + body + '</div>');
+  }
+
+  /* ---------- the push alert (services/admin_alerts.py, drawn as Settings › Alerts' own sample) ---------- */
+  function alertView() {
+    var phone = S.width === 'phone';
+    return '<div style="background:' + C.bg + ';padding:' + (phone ? '28px 16px 60px' : '60px 20px 90px') + '"><div style="max-width:420px;margin:0 auto">' +
+      '<div style="background:linear-gradient(160deg,#EFEBFA,#F8F6FF);border:1px solid #E3DDF5;border-radius:14px;padding:16px 16px 14px">' +
+      '<div data-testid="alert-card" style="background:#fff;border-radius:12px;box-shadow:0 10px 28px rgba(52,41,94,.14);padding:12px 14px;display:flex;gap:12px;align-items:flex-start">' +
+      '<div class="fdb" style="width:36px;height:36px;border-radius:9px;background:' + C.accent + ';color:#fff;display:flex;align-items:center;justify-content:center;flex-shrink:0">P</div>' +
+      '<div style="min-width:0;flex:1"><div style="font-size:11px;color:' + C.textMuted + ';display:flex;justify-content:space-between;gap:8px"><span>Paint Trade HQ</span><span>now</span></div>' +
+      '<b style="display:block;font-size:13.5px;margin-top:2px">' + CL.name + ' paid INV-0041</b>' +
+      '<small style="display:block;color:' + C.textSecondary + ';font-size:12.5px;line-height:1.4;margin-top:2px">' + money(TOTAL) + ' · paid in full</small></div></div>' +
+      '<div style="font-size:12px;color:' + C.accentInk + ';margin-top:10px;opacity:.85">Tap it and the invoice opens.</div></div></div></div>';
+  }
+
+  /* ---------- Dashboard › Recent Activity (app/admin/dashboard.tsx) ---------- */
+  function dashView() {
+    var phone = S.width === 'phone';
+    var ml = methodLabel(S.afterMethod);
+    var rowS = 'display:flex;align-items:flex-start;gap:12px;padding:' + (phone ? '12px 16px' : '12px 24px') + ';border-bottom:1px solid ' + C.border + ';cursor:pointer';
+    var dot = '<span style="width:9px;height:9px;border-radius:999px;margin-top:6px;background:' + C.success + ';flex-shrink:0"></span>';
+    var r = function (html, when, isNew, last) { return '<div style="' + rowS + (last ? ';border-bottom:0' : '') + '">' + dot + '<div style="flex:1;min-width:0"><div style="font-size:13.5px;line-height:20px"' + (isNew ? ' class="new" data-testid="activity-new"' : '') + '>' + html + '</div><div style="font-size:12px;color:' + C.textMuted + ';margin-top:2px">' + when + '</div></div></div>'; };
+    var panel = '<div style="background:#fff;border:1px solid ' + C.border + ';border-radius:16px;overflow:hidden;box-shadow:0 1px 2px rgba(30,28,26,0.03);max-width:640px">' +
+      '<div style="padding:' + (phone ? '14px 16px' : '16px 24px') + ';border-bottom:1px solid ' + C.border + ';display:flex;align-items:center;gap:8px">' + ICON_CLOCK + '<span class="fd" style="font-size:15px">Recent Activity</span></div>' +
+      r('<b>' + CL.name + '</b> paid <b>INV-0041</b> — ' + money(TOTAL) + ' · ' + ml, 'just now', true) +
+      r('<b>Alex Sample</b> signed <b>EST-0058</b> — $6,120.00', '2 hours ago') +
+      r('<b>Jo Example</b> paid <b>INV-0039</b> — $1,980.00 · Bank transfer', 'Yesterday, 3:15 pm', false, true) + '</div>';
+    var inner = '<div style="padding:' + (phone ? '20px 16px 60px' : '32px 48px 80px') + '">' + (phone ? '' : '<div class="fdb" style="font-size:34px;line-height:40px;letter-spacing:-.34px;margin-bottom:4px">Good morning</div><div style="font-size:13.5px;color:' + C.textSecondary + ';margin-bottom:28px">Tuesday 22 December</div>') + panel + '</div>';
+    return shell('Dashboard', inner);
+  }
+
+  /* ---------- prototype chrome ---------- */
+  var TABS = [[1, '1 · Client page, Stripe on'], [2, '2 · Client page, no Stripe'], [3, '3 · Invoice email'], [4, '4 · Settings › Connections'], [5, '5 · After the client pays']];
+  function segBtns(act, cur, items) { return items.map(function (it) { return '<button type="button" data-act="' + act + '" data-v="' + it[0] + '" class="' + (cur === it[0] ? 'on' : '') + '" data-testid="' + act + '-' + it[0] + '">' + it[1] + '</button>'; }).join(''); }
+  function caption() {
+    var v = S.view, c = '';
+    if (v === 1) {
+      c = '<span>New, for a business that has connected Stripe: one <b>Pay online</b> area takes the place of the bank details. The client picks card or bank (PayTo). A dashed outline or <span class="new">highlight</span> marks what is new.</span>';
+      if (S.flow === 'processing') c += '<button type="button" class="pc-btn" data-act="bank-confirms" data-testid="bank-confirms">Bank confirms (prototype)</button>';
+      if (S.flow !== 'open') c += '<button type="button" class="pc-btn ghost" data-act="restart" data-testid="restart">Start again</button>';
+    }
+    if (v === 2) c = '<span><b>Unchanged.</b> A business that hasn\'t connected Stripe keeps today\'s page, with its bank details.</span>';
+    if (v === 3) c = '<span class="seg">' + segBtns('email', S.email, [['on', 'Business with Stripe'], ['off', 'Without Stripe (unchanged)']]) + '</span><span>Today\'s email. With Stripe on, the last sentence and the button wording change (<span class="new">highlighted</span>). The button opens the invoice page.</span>';
+    if (v === 4) c = '<span>New <b>Payments</b> section with the Stripe row. No key is ever pasted: Connect Stripe opens Stripe\'s own sign-in. Press Connect Stripe, then Disconnect.</span>';
+    if (v === 5) c = '<span class="seg">' + segBtns('after', S.after, [['invoice', 'Invoice page'], ['alert', 'Alert'], ['dash', 'Dashboard']]) + '</span><span class="seg">' + segBtns('am', S.afterMethod, [['card', 'Paid by card'], ['payto', 'Paid by bank (PayTo)']]) + '</span>' +
+      (S.after === 'alert' ? '<span>The push on your phone or computer. "Invoice paid online" is already in Settings › Alerts, on by default.</span>' : S.after === 'dash' ? '<span>The Today briefing lists only what needs you, so a payment shows here in Recent Activity, where payments already show.</span>' : '<span>The invoice marks itself paid; the payment line names how it was paid.</span>');
+    return '<div class="pc-cap" data-testid="caption">' + c + '</div>';
+  }
+  function screen() {
+    var v = S.view;
+    if (v === 1) return publicPage('stripe');
+    if (v === 2) return publicPage('bank');
+    if (v === 3) return emailView();
+    if (v === 4) return settingsView();
+    return S.after === 'alert' ? alertView() : S.after === 'dash' ? dashView() : adminInvoice();
+  }
+  function render() {
+    var tabs = TABS.map(function (t) { return '<button type="button" class="pc-tab' + (S.view === t[0] ? ' on' : '') + '" data-act="view" data-v="' + t[0] + '" data-testid="tab-' + t[0] + '">' + t[1] + '</button>'; }).join('');
+    document.getElementById('app').innerHTML =
+      '<div class="pc"><div class="pc-top"><div><div class="pc-title">Stripe payments on invoices</div><div class="pc-sub">Prototype · test mode · sample data</div></div><div class="pc-seg">' + segBtns('width', S.width, [['phone', 'Phone 390'], ['desk', 'Desktop']]) + '</div></div><div class="pc-tabs">' + tabs + '</div></div>' +
+      caption() + '<div class="wrap"><div class="stage ' + (S.width === 'phone' ? 'phone' : 'desk') + '" data-testid="stage">' + screen() + '</div></div>';
+  }
+  function act(a, v) {
+    var top = false;
+    switch (a) {
+      case 'view': S.view = +v; S.confirm = false; S.setStage = 'page'; top = true; break;
+      case 'width': S.width = v; break;
+      case 'pay': S.method = v; S.flow = 'stripe'; top = true; break;
+      case 'stripe-back': S.flow = 'open'; top = true; break;
+      case 'stripe-done': S.flow = S.method === 'payto' ? 'processing' : 'paid'; top = true; break;
+      case 'bank-confirms': S.flow = 'paid'; top = true; break;
+      case 'restart': S.flow = 'open'; top = true; break;
+      case 'email': S.email = v; break;
+      case 'connect': S.setStage = 'connecting'; top = true; break;
+      case 'connect-back': S.setStage = 'page'; break;
+      case 'connect-done': S.setStage = 'page'; S.stripe = 'on'; break;
+      case 'disconnect': S.confirm = true; break;
+      case 'confirm-cancel': S.confirm = false; break;
+      case 'confirm-ok': S.confirm = false; S.stripe = 'off'; break;
+      case 'after': S.after = v; break;
+      case 'am': S.afterMethod = v; break;
+      default: return;
+    }
+    render();
+    if (top) window.scrollTo(0, 0);
+    if (a === 'connect-done') { var el = document.querySelector('[data-testid="sec-payments"]'); if (el) el.scrollIntoView({ block: 'start' }); }
+  }
+  document.addEventListener('click', function (e) {
+    var el = e.target.closest ? e.target.closest('[data-act]') : null;
+    if (!el) return;
+    e.preventDefault();
+    act(el.getAttribute('data-act'), el.getAttribute('data-v'));
+  });
+  render();
+})();
+</script>
+</body>
+</html>
