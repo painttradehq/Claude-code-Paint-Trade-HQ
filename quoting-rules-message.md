@@ -1,4 +1,4 @@
-# Quoting rules — one place each business writes its own, read by Lucy and the connector with the business's own set-up (B-172) — NOT SENT, needs Josh's "send"
+# Quoting rules — one place each business writes its own, read by Lucy and the connector with the business's own set-up (B-172) — SENT 21 Dec on Josh's "send all"
 
 Josh, 20–21 Dec (the other Claude's "B-148 – Quoting rule", now with 12b / 12c and tests 4b / 4c) and his answers on 21 Dec:
 - **The numbers are his set-up, not app defaults.** GST on top, $85/h, 20% overhead and the card rates are his Quote setup and Library. Lucy and the connector must **read each business's own set-up from the app**: "this software isn't just mine and it will be used with many other companies."
@@ -20,6 +20,8 @@ Standing rule (21 Dec): the app is for other businesses too. Nothing of Josh's g
 ## The message for Emergent
 
 # Quoting rules — each business writes its own; Lucy and the connector read them with the business's own set-up
+
+**Start this after the deposit round's What's new line (the message before this one) is written.**
 
 **Josh's rules, first:** no test runs on his account — not signed in to, not read, not written; every database read carries the TS_ business's own filter; seed only through the dry-run server; TS_ rows only, removed after; nothing leaves. The app and his account are live.
 

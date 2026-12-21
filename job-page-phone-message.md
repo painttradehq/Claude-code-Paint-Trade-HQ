@@ -1,4 +1,4 @@
-# Job page on a phone — NOT SENT — needs Josh's send
+# Job page on a phone — SENT 21 Dec on Josh's "keep computer order, show the map, send all"
 
 Josh, 21 Dec: **"note we also missed making the project details page of the app mobile friendly so please do so."** The job page (`app/admin/project/[id].tsx`) is the one big office page the phone rounds (5–10) never laid out. At 390 px it still uses the computer layout: 48 px page edges and 20 px card padding leave about 254 px for the cards. Emergent saw "The work" heading print one letter per line (deposit round, 20 Dec). Checked at `067c48f`:
 - `CardHead` (`components/project/detail/ui.tsx`) keeps its right-hand content on the same row with no wrap, so a heading with a bar, total or buttons squeezes its title. This hits The work, Variations, Equipment hire, Expenses, Labour and Job site.
@@ -16,6 +16,8 @@ Prototype: `job-page-phone.html` (Today and Proposed; checked in a sandboxed fra
 ## The message for Emergent
 
 # The job page on a phone
+
+**Start this after the quoting-rules round is finished and reported.** Josh chose: keep the computer's card order; show the map at the card's width. Josh's prototype is the `job-page-phone.html` you already saved to `memory/specs/admin/`.
 
 **Josh's rules, first:** no test runs on his account — not signed in to, not read, not written; every database read carries the TS_ business's own filter; seed only through the dry-run server; TS_ rows only, removed after; nothing leaves. The app and his account are live.
 
