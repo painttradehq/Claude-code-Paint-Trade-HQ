@@ -315,3 +315,8 @@ Everything above this line is history; most of it is built (push, invites, flagg
 - After C21 is live, the admin chat can change the crew notice's words and version: drop "emergency contact", add time off, "job" → "project". That change is what makes the new screen appear.
 - On the first deploy, any crew member who joined before the app stored a notice version sees the screen once even though the words have not changed.
 - Next shell upload carries the quote-row order.
+
+### 22 Dec 09:09 UTC — after C20 and C21
+- C22 (crew notice wording) drafted, waiting for Josh. If it goes in before the next deploy, crew are asked to tick once, not twice.
+- For the admin chat: the Privacy Policy (`backend/content/legal/privacy.md:20`) still lists crew emergency contact; `admin-note-crew-time-off.md` is saved in the app's repo (`memory/specs/admin/`), not built.
+- Real-phone pass still to do: date and time pickers on iPhone, real alerts, opening the notice in the phone build.
