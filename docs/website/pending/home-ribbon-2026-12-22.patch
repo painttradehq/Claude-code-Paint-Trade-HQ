@@ -1,4 +1,4 @@
-From fc3e5b22dab3e910094ee646ea9df4a540b76794 Mon Sep 17 00:00:00 2001
+From df249903aa8314c82b1e8de44cb8dd3719afa020 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 08:37:38 +0000
 Subject: [PATCH] Home: the ribbon becomes a moving fibre ribbon behind the
@@ -16,8 +16,8 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01U4iNbUsA1fVBU4AnCe5MPx
 ---
  website/src/pages/index.astro       |  59 ++++-
- website/src/scripts/fibre-ribbon.ts | 358 ++++++++++++++++++++++++++++
- 2 files changed, 404 insertions(+), 13 deletions(-)
+ website/src/scripts/fibre-ribbon.ts | 361 ++++++++++++++++++++++++++++
+ 2 files changed, 407 insertions(+), 13 deletions(-)
  create mode 100644 website/src/scripts/fibre-ribbon.ts
 
 diff --git a/website/src/pages/index.astro b/website/src/pages/index.astro
@@ -155,16 +155,16 @@ index ba4380a..51d4315 100644
      const stage = document.getElementById('stage');
 diff --git a/website/src/scripts/fibre-ribbon.ts b/website/src/scripts/fibre-ribbon.ts
 new file mode 100644
-index 0000000..3065961
+index 0000000..18b5aee
 --- /dev/null
 +++ b/website/src/scripts/fibre-ribbon.ts
-@@ -0,0 +1,358 @@
+@@ -0,0 +1,361 @@
 +/**
 + * The home page's moving ribbon (Josh, 22 Dec 2026): one big purple ribbon drawn on a canvas that sits behind
 + * the hero, the "Works with" strip and "Sound familiar?". It enters at the top right, sweeps through the
 + * centre and curves back out to the left. Its body is made of fine strands in bundles, like muscle fibre,
-+ * with light pulses running along some of them. It twists as it moves, rolls as the page scrolls, and leans
-+ * a little toward the pointer.
++ * with light pulses running along some of them. It runs unbroken the whole way (no twist, 22 Dec), rolls gently
++ * so the light moves along it, responds to the scroll, and leans a little toward the pointer.
 + *
 + * - Purple shades only, from the brand palette.
 + * - Under reduced motion it draws one still frame and never animates.
@@ -206,7 +206,7 @@ index 0000000..3065961
 +  offTaper: number;
 +  width: number; // in ribbon widths
 +  taper: number; // how much narrower it gets toward the left end
-+  turns: number; // twists along its length
++  turns: number; // light waves along its length (the ribbon rolls gently; it never twists edge-on)
 +  phase: number;
 +  spin: number; // twist speed
 +  fibres: number; // share of the full fibre count
@@ -219,8 +219,8 @@ index 0000000..3065961
 +}
 +
 +const BANDS: Band[] = [
-+  { off: -0.62, offTaper: 0.78, width: 0.14, taper: 0.2, turns: 1.4, phase: 3.1, spin: 0.7, fibres: 0.12, front: DARK_FRONT, back: DARK_BACK, bright: 0.05, alpha: 0.95, step: 2, end: 0.58 },
-+  { off: 0.66, offTaper: 0.7, width: 0.32, taper: 0.35, turns: 1.05, phase: 1.7, spin: 0.55, fibres: 0.34, front: LIGHT_FRONT, back: LIGHT_BACK, bright: 0.05, alpha: 0.92, step: 2, end: 0.66 },
++  { off: -0.62, offTaper: 0.78, width: 0.14, taper: 0.2, turns: 1.4, phase: 3.1, spin: 0.7, fibres: 0.12, front: DARK_FRONT, back: DARK_BACK, bright: 0.05, alpha: 0.95, step: 2, end: 1 },
++  { off: 0.66, offTaper: 0.7, width: 0.32, taper: 0.35, turns: 1.05, phase: 1.7, spin: 0.55, fibres: 0.34, front: LIGHT_FRONT, back: LIGHT_BACK, bright: 0.05, alpha: 0.92, step: 2, end: 1 },
 +  { off: 0, offTaper: 0, width: 1, taper: 0.58, turns: 0.85, phase: 0, spin: 0.42, fibres: 1, front: FRONT, back: BACK, bright: 0, alpha: 1, step: 1, end: 1 },
 +];
 +
@@ -371,7 +371,9 @@ index 0000000..3065961
 +      const off = band.off * wMax * (1 - band.offTaper * s);
 +      const fade = band.end >= 1 ? 1 : 1 - smooth(clamp01((s - (band.end - 0.2)) / 0.2));
 +      const w = wMax * band.width * (1 - Math.min(0.85, band.taper * (portrait ? 1.22 : 1)) * s) * fade;
-+      const th = band.phase + Math.PI * 2 * band.turns * s - t * band.spin - p * Math.PI * 2.2;
++      // 22 Dec (Josh): no twist. The face rolls a little either way (never edge-on), so every ribbon keeps its
++      // width the whole way through; the roll moves the light along it, and scrolling moves the roll too.
++      const th = 0.6 * Math.sin(band.phase + Math.PI * 2 * band.turns * s - t * band.spin - p * Math.PI * 2.2);
 +      const hw = (w / 2) * Math.cos(th);
 +      const fold = w * 0.09 * Math.sin(th);
 +      const cx = X[j] + NX[j] * (off + fold), cy = Y[j] + NY[j] * (off + fold);
@@ -390,9 +392,10 @@ index 0000000..3065961
 +      if (Math.abs(HW[m]) < 0.4) continue;
 +      const front = Math.cos(th) >= 0;
 +      const pal = front ? band.front : band.back;
-+      const b = 0.5 + 0.36 * Math.sin(th + 0.9) + band.bright;
++      // the roll is small, so it is stretched here to swing the shade from deep purple to lavender
++      const b = 0.44 + 0.3 * Math.sin(th * 1.7 + 0.15) + band.bright;
 +      const g = ctx.createLinearGradient(AX[m], AY[m], BX[m], BY[m]);
-+      const h = Math.max(0.1, Math.min(0.9, 0.5 + 0.34 * Math.sin(th + 0.4)));
++      const h = Math.max(0.1, Math.min(0.9, 0.5 + 0.36 * Math.sin(th * 1.5 + 0.4)));
 +      g.addColorStop(0, pal(b - 0.3));
 +      g.addColorStop(h, pal(b + 0.3));
 +      g.addColorStop(1, pal(b - 0.12));
