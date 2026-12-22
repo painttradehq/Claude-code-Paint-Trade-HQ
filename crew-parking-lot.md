@@ -305,3 +305,7 @@ Everything above this line is history; most of it is built (push, invites, flagg
 - Owner alerts are web push only: no list inside the owner's app, so someone with alerts off sees time off only on the calendar. The admin chat adds the switch row (admin note).
 - C17 (crew-notice gate) names the C16 prototype by md5; once C19's upload replaces it, rebuild the C17 brief before sending.
 - No alert when a crew member removes their time off (not asked for). Editing a time-off entry = remove and add.
+
+### 22 Dec 07:31 UTC — C19 accepted (main aa477b4)
+- C20 (calendar tidy) prepared, waits for "send". C17 (crew-notice gate) still held; its brief must be rebuilt first (C19 replaced the prototype it names).
+- Real-phone pass still not done: the date and time pickers on an iPhone, and a real time-off alert on the owner's phone, are the two to try first.

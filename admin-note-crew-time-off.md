@@ -1,10 +1,10 @@
-# For the admin chat — crew time off on the owner's calendar (goes with crew Round C19)
+# For the admin chat — crew time off on the owner's calendar (crew Round C19 is live on main, 759dfa9)
 
 Josh, 22 Dec: crew put in their own time off, no approval; "admin would get a notification and it also shows in the admin calendar".
 
 **What the crew round (C19) does, server side.** Nothing under `app/admin/*`, `components/calendar/*` or `components/settings/*` is touched.
 - A crew member's day off, or a few hours, is saved in `employees.leave[]` with `by: "crew"`, `kind` (`off` | `other`), `title`, `all_day`, `start_time`, `end_time`.
-- The calendar feed sends whole days (and hours running over more than one day) as `kind: "leave"`, title "Mia · Day off"; a few hours on one day as a new `kind: "time_off"`, title "Mia · 9am – 11am · Dentist", `time` empty on purpose so that every view draws it today. Both carry `employee_id`, `employee_name`, `by: "crew"`, `label`, `start_time`, `end_time`.
+- The calendar feed sends whole days (and hours running over more than one day) as `kind: "leave"`, title "Mia · Day off"; a few hours on one day as a new `kind: "time_off"`, title "Mia · 9am – 11am · Dentist" (Round C20, if sent, puts the times first: "9am – 11am · Mia · Dentist"), `time` empty on purpose so that every view draws it today. Both carry `employee_id`, `employee_name`, `by: "crew"`, `label`, `start_time`, `end_time`.
 - A new alert key `time_off` (group crew, on by default, access `calendar`): "Mia put in time off", opening `/admin/events?date=…`.
 - The Dashboard's "on leave" count ignores a few hours.
 
