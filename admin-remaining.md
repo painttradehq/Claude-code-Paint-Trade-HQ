@@ -1797,3 +1797,9 @@ GitHub `main` = `aa477b4` (on top: Stripe `6633cf3` + `f585c07`, presentation `a
 
 ### 22 Dec — Josh setting up Stripe Connect (walking him through it)
 - His app settings screenshot (values masked): `STRIPE_SECRET_KEY` is a **test** key in both Live (production) and Test (preview); `STRIPE_WEBHOOK_SECRET` (subscription billing) not set in either. So Connect is set up in Stripe **test mode / sandbox**; the Connect webhook → `https://painttradehq.co/api/invoice-payments/webhook`, its secret in the **Live** slot as a new `STRIPE_CONNECT_WEBHOOK_SECRET`, then Publish. No real money until the Live slot gets an `sk_live` key (and the subscription-charging check first).
+
+### 22 Dec — Josh: "just do it live" (Stripe connector signed in)
+- Connector reaches only Paint Trade HQ **live** (no test / sandbox access). Read-only `GET /v1/account` (live): charges enabled, **payouts disabled — `requirements.past_due`**: a company verification document (Stripe couldn't match the legal business name / ABN / business type and structure) and the person's ID document. These are the red bar's "2 tasks" — only Josh can do them (documents).
+- Signing up for Connect (platform profile, accepting Stripe's Connect terms) is Dashboard-only — no API operation found through the connector. Josh does it.
+- Going live in the app needs a live key, and the same `STRIPE_SECRET_KEY` runs subscription billing; `stripe_bootstrap` would create the live plan prices + a billing webhook at startup → real plan charging. Brief written: `stripe-live-key-message.md` (invoice payments read `STRIPE_CONNECT_SECRET_KEY`, falling back to `STRIPE_SECRET_KEY`). NOT SENT — waiting on "send".
+- Once Connect is on: I can create the live Connect webhook through the connector; the signing secret comes back in the API answer, so after creating it Josh will **roll** the secret in Stripe and paste the new one into the app himself (the one I saw then stops working). Nothing changed in Stripe so far.
