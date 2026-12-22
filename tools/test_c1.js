@@ -952,9 +952,9 @@ async function run(b, W, H, tag) {
   // ---- C18: the task list is off the job page (C13's ticks, bar and report fill are gone) ----
   await p.goto(U + '?screen=job&id=j1'); await p.waitForTimeout(300);
   ok('C18 job: no ticks, no "n of N done" bar, no area counts, no "Done by" words' + full, (await p.locator(T('crew-scope-tick')).count()) === 0 && (await p.locator(T('crew-scope-progress')).count()) === 0 && (await p.locator(T('crew-scope-area-done')).count()) === 0 && (await p.locator(T('crew-scope-done')).count()) === 0 && !/Done by| of \d+ done/.test(await txt('#jobBody')));
-  const workSeq = () => p.evaluate(() => { const k = [...document.querySelectorAll('#jobBody > *')]; const i = k.findIndex(e => e.dataset.testid === 'crew-job-work'); const out = []; for (const e of k.slice(i)) { const q = !!e.querySelector('[data-testid="crew-job-quote"]'); out.push(e.dataset.testid || (q ? 'quote' : e.textContent.trim())); if (q) break; } return out.join(' > '); });
+  const workSeq = () => p.evaluate(() => { const k = [...document.querySelectorAll('#jobBody > *')]; const i = k.findIndex(e => e.dataset.testid === 'crew-job-work'); const out = []; for (const e of k.slice(i)) { if (/^Paints/.test(e.textContent.trim())) break; const q = !!e.querySelector('[data-testid="crew-job-quote"]'); out.push(e.dataset.testid || (q ? 'quote' : e.textContent.trim())); } return out.join(' > '); });
   const gapAbove = (sel) => p.evaluate((s) => { const e = document.querySelector(s).closest('.list'); return Math.round(e.getBoundingClientRect().top - e.previousElementSibling.getBoundingClientRect().bottom); }, sel);
-  ok('C18 job: after the label come the summary card, Added work and the quote row, in that order; the quote row sits 20 px under the added work' + full, (await workSeq()) === 'crew-job-work > crew-scope-summary > Added work > crew-scope-added > quote' && Math.abs((await gapAbove(T('crew-job-quote'))) - 20) <= 1);
+  ok('C18 job: after the label come the summary card, the quote row and Added work, in that order (C21); the quote row sits 20 px under the summary' + full, (await workSeq()) === 'crew-job-work > crew-scope-summary > quote > Added work > crew-scope-added' && Math.abs((await gapAbove(T('crew-job-quote'))) - 20) <= 1);
   const goBefore = await go();
   await p.click(T('crew-scope-summary')); await p.waitForTimeout(120); await p.click(T('crew-scope-added')); await p.waitForTimeout(120);
   ok('C18 job: a tap on the summary or on added work does nothing (nothing opens, nothing is posted)' + full, (await go()) === goBefore && await p.locator(T('crew-job')).isVisible() && await noHScroll());
@@ -962,13 +962,13 @@ async function run(b, W, H, tag) {
   await p.click(T('crew-job-quote')); await p.waitForTimeout(250);
   ok('C18 job: the quote row still opens the quote, where the areas and tasks are' + full, await p.locator(T('crew-quote')).isVisible() && (await p.locator(T('crew-quote-area')).count()) === 4 && (await p.locator(T('crew-quote-line')).count()) === 8);
   await p.goto(U + '?screen=job&id=j1&summary=0'); await p.waitForTimeout(300);
-  ok('C18 job: no summary on the quote: label, Added work, quote row' + full, (await workSeq()) === 'crew-job-work > Added work > crew-scope-added > quote');
+  ok('C18 job: no summary on the quote: label, quote row, Added work: never two headings in a row (C21)' + full, (await workSeq()) === 'crew-job-work > quote > Added work > crew-scope-added' && Math.abs((await gapAbove(T('crew-job-quote'))) - 10) <= 1);
   await p.goto(U + '?screen=job&id=j2'); await p.waitForTimeout(300);
   ok('C18 job: neither summary nor added work: the quote row is the first thing under the label' + full, (await workSeq()) === 'crew-job-work > quote');
   await p.screenshot({ path: OUT + `c18-job-bare-${tag}.png` });
   for (const tv of ['mine', 'all', '0']) {
     await p.goto(U + '?screen=job&id=j1&ticks=' + tv); await p.waitForTimeout(250);
-    ok(`C18 job: whatever was ticked before (ticks=${tv}) the page is the same: no ticks, no bar` + full, (await p.locator(T('crew-scope-tick')).count()) === 0 && (await p.locator(T('crew-scope-progress')).count()) === 0 && (await workSeq()) === 'crew-job-work > crew-scope-summary > Added work > crew-scope-added > quote');
+    ok(`C18 job: whatever was ticked before (ticks=${tv}) the page is the same: no ticks, no bar` + full, (await p.locator(T('crew-scope-tick')).count()) === 0 && (await p.locator(T('crew-scope-progress')).count()) === 0 && (await workSeq()) === 'crew-job-work > crew-scope-summary > quote > Added work > crew-scope-added');
   }
   const doneVals = () => p.locator('#rfBody input[data-key="done"]').evaluateAll(els => els.map(e => e.value));
   await p.goto(U + '?screen=report-new&project=j1&ticks=mine'); await p.waitForTimeout(300);

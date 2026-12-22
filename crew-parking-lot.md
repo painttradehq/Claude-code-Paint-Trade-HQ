@@ -309,3 +309,9 @@ Everything above this line is history; most of it is built (push, invites, flagg
 ### 22 Dec 07:31 UTC — C19 accepted (main aa477b4)
 - C20 (calendar tidy) prepared, waits for "send". C17 (crew-notice gate) still held; its brief must be rebuilt first (C19 replaced the prototype it names).
 - Real-phone pass still not done: the date and time pickers on an iPhone, and a real time-off alert on the owner's phone, are the two to try first.
+
+### 22 Dec 07:43 UTC — nothing crew-side is waiting to be sent
+- Running or queued: C20 (calendar tidy), C21 (crew-notice gate + heading).
+- After C21 is live, the admin chat can change the crew notice's words and version: drop "emergency contact", add time off, "job" → "project". That change is what makes the new screen appear.
+- On the first deploy, any crew member who joined before the app stored a notice version sees the screen once even though the words have not changed.
+- Next shell upload carries the quote-row order.

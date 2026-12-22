@@ -1739,6 +1739,7 @@ button.cal-row:active{background:var(--surface-sunken)}
       ${j.access ? `<div class="sect">Access &amp; notes</div><div class="card note access" data-testid="crew-job-notes"><b>From Josh:</b> ${esc(j.access)}</div>` : ''}
       ${scopeHtml(j)}
       <div class="list" style="margin-top:${workBare(j) ? 0 : 20}px"><button class="row" data-testid="crew-job-quote" data-quote="${j.id}"><span class="ico"><svg><use href="#i-file"/></svg></span><span class="row-t"><span class="row-title">Open the quote</span><span class="row-sub wrap">The whole quote as your employer built it, without the prices</span></span><svg class="chev"><use href="#i-chev"/></svg></button></div>
+      ${addedHtml(j)}
       <div class="sect">Paints &amp; colours</div>
       <div class="list" data-testid="crew-job-paints">${paints}</div>
       <div class="sect">Files</div>
@@ -2563,13 +2564,16 @@ button.cal-row:active{background:var(--surface-sunken)}
   const hrs = (h) => `${Number.isInteger(h) ? h : h.toFixed(1)} h`;   // the route sends hours to one decimal; whole numbers print bare
   const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
   const scopeOf = (j) => j.scope || { summary: '', hours: 0, bare: true, areas: j.work.filter(a => !a.added).map(a => ({ name: a.area, dims: a.meta, note: '', hours: 0, lines: a.lines.map(l => ({ name: l[0], qty: '', sub: l[1], hours: 0, photos: [] })) })), added: j.work.filter(a => a.added).map(a => ({ title: a.lines[0][0], approved: a.added.replace('Added work · ', ''), sub: a.lines[0][1] })) };   // a quote with no detail still renders its skeleton (never a blank screen)
-  // true when nothing is drawn between the label and the quote row (no summary card, no added work)
-  const workBare = (j) => { const S = scopeOf(j); return !(sc.summary && S.summary) && !(S.added && S.added.length); };
+  // true when nothing is drawn between the label and the quote row (no summary card) · C21 — Added work comes after the quote row
+  const workBare = (j) => { const S = scopeOf(j); return !(sc.summary && S.summary); };
   function scopeHtml(j){
     const S = scopeOf(j);
     const nLines = S.areas.reduce((n, a) => n + a.lines.length, 0);
-    const added = S.added && S.added.length ? `<div class="sect">Added work</div><div class="list" data-testid="crew-scope-added">${S.added.map(w => `<div class="row" style="min-height:60px"><span class="row-t"><span class="row-title">${esc(w.title)}</span><span class="row-sub">${esc(w.sub)}${w.timeframe ? ' · ' + esc(w.timeframe) : ''}</span></span><span class="pill added">${esc(w.approved)}</span></div>`).join('')}</div>` : '';
-    return `<div class="sect" data-testid="crew-job-work">The work<span class="sect-sub"> · ${plural(S.areas.length, 'area')} · ${plural(nLines, 'line')}${sc.hours && S.hours ? ` · about ${hrs(S.hours)} planned` : ''}</span></div>${sc.summary && S.summary ? `<div class="card note" data-testid="crew-scope-summary">${esc(S.summary)}</div>` : ''}${added}`;
+    return `<div class="sect" data-testid="crew-job-work">The work<span class="sect-sub"> · ${plural(S.areas.length, 'area')} · ${plural(nLines, 'line')}${sc.hours && S.hours ? ` · about ${hrs(S.hours)} planned` : ''}</span></div>${sc.summary && S.summary ? `<div class="card note" data-testid="crew-scope-summary">${esc(S.summary)}</div>` : ''}`;
+  }
+  function addedHtml(j){
+    const S = scopeOf(j);
+    return S.added && S.added.length ? `<div class="sect">Added work</div><div class="list" data-testid="crew-scope-added">${S.added.map(w => `<div class="row" style="min-height:60px"><span class="row-t"><span class="row-title">${esc(w.title)}</span><span class="row-sub">${esc(w.sub)}${w.timeframe ? ' · ' + esc(w.timeframe) : ''}</span></span><span class="pill added">${esc(w.approved)}</span></div>`).join('')}</div>` : '';
   }
   $('#jobBody').addEventListener('click', (e) => { const qb = e.target.closest('[data-quote]'); if (qb) openQuote(qb.dataset.quote); });
 

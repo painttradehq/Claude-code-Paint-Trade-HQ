@@ -1,32 +1,18 @@
-Round C17 — The crew-notice gate: when the Crew notice's version changes, a crew member who agreed to an older one sees one screen the next time they open the app — read, tick, Continue — and their record takes the new version. Save this message as `memory/specs/crew/c17-round-message.md` and the spec below (from "# C17 —" to the end) as `memory/specs/crew/c17-notice-gate-notes.md`. **No file is coming with this message:** the prototype is the one Round C16 saved, `memory/specs/crew/c1-crew-shell.html` (272,152 bytes, md5 1561b67770a87e7cfa9ab0292cdaf139). If that file's size or md5 differ, save this message and the spec, say so, and wait.
+# C21 — The crew-notice gate, and one heading on the project page (spec v1.0, 22 Dec 2026)
 
-This is a crew round on Josh's word. It does not start, continue or change any admin-chat round.
-
-Rules for this round:
-1. Touch only: new `backend/routes/crew_notice.py`; `backend/server.py` (the import line and the `include_router` line); `backend/services/crew_public.py` (one name added to `PRIVATE`); `backend/tests/seed.py` (the one line at `:95`); new `backend/tests/test_c17_notice_gate.py`; new `frontend/hooks/useNoticeGate.ts`; new `frontend/app/employee/notice-update.tsx`; `frontend/app/employee/_layout.tsx` (the check, the new condition, the `edge` exclusion); plus this round's own saved brief and spec under `memory/specs/crew/`, its report, its picture and its PRD note. Nothing under `app/admin/*` or `components/settings/*`; the files §4 lists as not touched stay as they are. No new package, no env change. If something you need is not on this list, stop and say so in the report rather than widening.
-2. Every string is in §4, exact. No notices, no banners, no pop-ups. The crew app has no AI of any kind. Where the prototype and the spec differ, the spec wins.
-3. Testing agent at **390 × 844 first, then 360 × 800**, with a **phone user agent and touch**, on the `TS_` tenant, seeded and reached only through the dry-run test server (`PTHQ_TEST_BASE_URL` set), never the preview backend; set the demo's key (`pthq_crew_demo_v1:{crew id}` = `1`) before signing in: §6 items 1–10.
-4. Tests only through `backend/scripts/run_tests.sh` with the files named in §6 — never a bare `pytest` (it seeds against the preview backend — PRD, 28 Nov), no full-suite run. Counts from the runner's own summary line.
-5. `TS_` rows only, deleted or restored at the end (0 left); the owner's real tenant read-only; no `rm -rf` outside `memory/tmp` and `/tmp`.
-6. Create the What's new entry as a **Draft** card in the current draft (text in §7). Never publish.
-7. The picture the owner must see goes under `memory/reports/roundC17/` and is committed: the gate at 390 wide.
-8. Report at the end, starting with the words **"Round C17 done"**, as `memory/reports/roundC17-report.md`: each verify item (§6) as agent-tested or Unverified at both sizes; the changed files; the test counts before and after; env changes (none); then a "spec silences" list for the owner. Then stop. Do not start another round. Do not offer next action items.
-
-Spec (verbatim from `c17-notice-gate-notes.md`):
-
-# C17 — The crew-notice gate: crew see a changed notice once and tick again (spec v1.1, 4 Dec 2026)
-
-Josh, 4 Dec: "the term gate (yes please fix it)". Crew agree to the **Crew notice** when they join (not the Terms — changed 2 Nov), so the gate is for the Crew notice. Prototype `c1-crew-shell.html` (272,152 bytes, md5 1561b67770a87e7cfa9ab0292cdaf139 — the file Round C16 saved as `memory/specs/crew/c1-crew-shell.html`; no new upload) at 390 × 844, then 360 × 800: `?screen=notice-update`. Live facts read from `main` at 3ffc723, checked by a second reader, and re-checked at b5c09ff (20 Dec).
+Josh, 4 Dec: "the term gate (yes please fix it)"; 22 Dec: "yes send it with the heading fix". Crew agree to the **Crew notice** when they join (not the Terms — changed 2 Nov), so the gate is for the Crew notice. The gate's look is in the prototype Round C19 saved, `memory/specs/crew/c1-crew-shell.html` (288,905 bytes, md5 c5afda3f39a933c7942f197b80068466), `?screen=notice-update`, at 390 × 844, then 360 × 800; the heading fix is described in words (§5). Live facts read from `main` at aa477b4.
 
 ## 1. What this round builds
 
-When the Crew notice's version changes, a crew member who agreed to an older one (or has none on record) sees **one screen** the next time they open the app signed in: a title, one line with the notice's date, the same "I've read and agree to the Crew notice." tick row as the joining wizard, **Continue**, and a small **Sign out**. Nothing else in the app opens until they tick and continue. Their record then holds the new version with its own time and IP; the time and IP recorded the day they joined stay as they were.
+**A. The gate.** When the Crew notice's version changes, a crew member who agreed to an older one (or has none on record) sees **one screen** the next time they open the app signed in: a title, one line with the notice's date, the same "I've read and agree to the Crew notice." tick row as the joining wizard, **Continue**, and a small **Sign out**. Nothing else in the app opens until they tick and continue. Their record then holds the new version with its own time and IP; the time and IP recorded the day they joined stay as they were.
 
-## 2. Live facts (main at b5c09ff)
+**B. The heading.** On a crew member's project page, "Open the quote" moves above Added work, so "The work" never sits straight on top of "Added work".
+
+## 2. Live facts (main at aa477b4)
 
 - **What is stored today:** `_terms_record` (`backend/routes/employees.py:93–98`) writes `notice_version` (the server's current version), `notice_version_shown`, `terms_accepted_at`, `terms_accepted_ip`, `agreed_to_terms` when a crew member registers (`:243`) or finishes the wizard (`:182`). Nothing reads `notice_version` afterwards, on either side.
 - **The notice:** `backend/content/legal/crew-notice.md`, header line `**For crew members · Version 1.0-draft · 25 October 2026**`; `load_doc("crew-notice")` (`backend/routes/legal.py:20–28`) re-reads the file on every call and returns `version` (`"unknown"` when the header cannot be read) and `updated` (free text, "25 October 2026"). The admin pair `/api/legal/status` and `/api/legal/accept` use the admins collection — not usable for crew.
-- **Crew routes:** `get_current_employee` (`backend/auth.py:133–140`) gives `{id, role, username, actor_name, jti, owner_admin_id}`. The crew routers are registered at `backend/server.py:1342–1343` (an import line and an `include_router` line each). No test enumerates routes.
+- **Crew routes:** `get_current_employee` (`backend/auth.py:133–140`) gives `{id, role, username, actor_name, jti, owner_admin_id}`. The crew routers are registered at `backend/server.py:1319–1324` (an import line and an `include_router` line each). No test enumerates routes.
 - **The business's name** as the must-reads route gives it (`routes/crew_app_settings.py:143–146`): `(await names_for(owner))[0]` from `services/crew_invite_email.py`, with "the team" turned into "your employer".
 - **Records with no `notice_version`:** crew the owner added who have not finished (`onboarding_complete: False`); older rows; the owner's own bridge row (`admin_id` set); the seeded test crew (`backend/tests/seed.py:87–96`, one `update_one` at `:95`).
 - **The login payload** is the whole record minus `PRIVATE` (`backend/services/crew_public.py:3–12`).
@@ -52,7 +38,7 @@ When the Crew notice's version changes, a crew member who agreed to an older one
 
 **`backend/tests/seed.py`** — in `_employee`, the `update_one` that sets `onboarding_complete` (`:95` on `main`), inside its `$set`: `**({"notice_version": requests.get(_api() + "/public/legal/crew-notice", timeout=30).json()["version"]} if onboarded else {})` (the pattern already at `:77` for the Terms), so the seeded crew who have finished joining do not land on the gate in a browser check. `crew_a_new` is left as it is. Tenants kept from an earlier run are not re-stamped by the seed, so the test file below stamps its own rows.
 
-**New `backend/tests/test_c17_notice_gate.py`** (the shape of `test_c12_must_reads.py`: a module fixture that snapshots the TS_ rows it changes, sets `crew_a`'s and `crew_b`'s `notice_version` to the current version first, and restores everything in `finally`; an older version is simulated by writing the TS_ row directly with `from seed import _db`):
+**New `backend/tests/test_c21_notice_gate.py`** (the shape of `test_c12_must_reads.py`: a module fixture that snapshots the TS_ rows it changes, sets `crew_a`'s and `crew_b`'s `notice_version` to the current version first, and restores everything in `finally`; an older version is simulated by writing the TS_ row directly with `from seed import _db`):
 1. `crew_a` on the current version → `needs_ack` false; the status keys are exactly the five; `business` is the TS_ business's name.
 2. `crew_a` with `notice_version: "0.9-old"` → `needs_ack` true, `accepted_version` "0.9-old". Accept with the current version → 200; the row holds the current `notice_version`, `notice_version_shown`, `notice_accepted_at`, `notice_accepted_ip`; `terms_accepted_at`, `terms_accepted_ip` and `agreed_to_terms` read the same before and after (`.get()` — they may be absent on a seeded row); status → false. Accept again → 200 and `notice_accepted_at` has not moved.
 3. `notice_version` removed from the row → `needs_ack` true.
@@ -66,7 +52,7 @@ When the Crew notice's version changes, a crew member who agreed to an older one
 
 **`frontend/app/employee/_layout.tsx`**
 - When there is a signed-in crew member whose `onboarding_complete` is not `false`, call `check(user.id)` in an effect keyed on `user?.id` (app start, sign-in). No call for an unfinished crew member, an admin, or signed out.
-- A new condition in the redirect chain, **after `unfinished` and before `hiddenHit`** (and in the effect's deps at `:36`): signed-in crew, onboarding not `false`, `due` for this user, a crew path that is not in `OPEN`, not `/employee/set-pin`, and not the gate itself → `router.replace({ pathname: '/employee/notice-update', params: { next: pathname } } as any)` (the path only, as the sign-in guard does).
+- A new condition in the redirect chain, **after `unfinished` and before `hiddenHit`** (and in the effect's deps at `:36`): signed-in crew, onboarding not `false`, `due` for this user, a crew path that is not in `OPEN`, not `/employee/set-pin`, and not the gate itself → `router.replace({ pathname: '/employee/notice-update', params: { next: pathname } } as any)` (the path only, as the sign-in guard does: an event alert's `?event=` or `?clock=1` is not carried over).
 - `edge` (`:29`) also excludes `/employee/notice-update`, so the time clock's line does not show on the gate.
 - The app is **not** held back while the answer is on its way: the screen they opened may show for a moment before the gate takes over.
 
@@ -77,9 +63,16 @@ When the Crew notice's version changes, a crew member who agreed to an older one
 - **Sign out**, a small underlined link under the button: the Me tab's three steps.
 - Opened when nothing is due (typed by hand, or left over as a `next` after signing out): it runs `check` if the store has no answer for this user, and when `due` is false it replaces to `next` or the Dashboard without showing the tick row.
 
-Not touched: `routes/employees.py`, `routes/legal.py`, `backend/content/legal/*`, `onboarding.tsx`, `store/authStore.ts`, `components/legal/LegalPage.tsx`, `components/whatsnew/*`, `components/crew/EdgeClock.tsx`, `app/admin/*`, `components/settings/*`.
+Not touched by the gate: `routes/employees.py`, `routes/legal.py`, `backend/content/legal/*`, `onboarding.tsx`, `store/authStore.ts`, `components/legal/LegalPage.tsx`, `components/whatsnew/*`, `components/crew/EdgeClock.tsx`, `app/admin/*`, `components/settings/*`.
 
-## 5. Behaviour, case by case
+## 5. The heading (B)
+
+Today (`frontend/app/employee/project/[id].tsx:60`, `:119–131`; `frontend/components/crew/ScopeBody.tsx`): label "The work" → "What was quoted" card → Added work → "Open the quote". With added work and no summary, two labels sit one on the other. New order: **label → "What was quoted" card → "Open the quote" → Added work.**
+
+- `ScopeBody` takes `children` and draws them after the summary card (or the "No work listed…" card) and before Added work. The label is left out when there is no summary, no quote row and there is added work.
+- `[id].tsx`: the quote row, unchanged in itself, is passed as `ScopeBody`'s child; when the scope did not load it follows the bare label as now. `underLabel` becomes `!scope || (!scope.summary && (scope.areas.length > 0 || scope.added_work.length > 0))`: `marginTop` 0 under the label, 20 under a card. Added work keeps its own 28 above its label.
+
+## 6. Behaviour, case by case
 
 1. **Due, app opened or signed in:** the gate. Every crew address leads to it until the tick (a job, the Inbox, the Dashboard with `?clock=1` — there the time clock may slide open for a moment first; after the tick it is shut).
 2. **A phone with no PIN yet:** the set-a-PIN screen comes first and is not interrupted; the gate follows.
@@ -92,28 +85,29 @@ Not touched: `routes/employees.py`, `routes/legal.py`, `backend/content/legal/*`
 9. **The What's new pop-up**, if one is waiting, still sits above every screen, this one included.
 10. **The gate is a screen, not a lock:** crew routes answer as before.
 
-## 6. Tests and verify
+## 7. Tests and verify
 
-**Backend**, through `backend/scripts/run_tests.sh` with these files named: `tests/test_c17_notice_gate.py` (new), `tests/test_c5_crew_documents.py`, `tests/test_crew_signup_audit.py`, `tests/test_c12_must_reads.py`. Counts before and after from the runner's own summary line.
+**Backend**, through `backend/scripts/run_tests.sh` with these files named: `tests/test_c21_notice_gate.py` (new), `tests/test_c5_crew_documents.py`, `tests/test_crew_signup_audit.py`, `tests/test_c12_must_reads.py`. Counts before and after from the runner's own summary line.
 
-**Testing agent, 390 × 844 first, then 360 × 800, iPhone UA with touch, TS_ Alpha through the dry-run test server, the demo's key set first; the owner's tenant read-only.** To make the TS_ crew member due: write an older `notice_version` on their TS_ row (the id is `crew_a` in the seed's state file); to make them current: write the version `GET /api/public/legal/crew-notice` returns. On a fresh browser the set-a-PIN screen follows a password sign-in — tap "Not now" (`set-pin-skip`).
+**Testing agent, 390 × 844 first, then 360 × 800, iPhone UA with touch, TS_ Alpha through the dry-run test server, the demo's keys set first (`pthq_crew_demo_v2:` and `pthq_crew_demo_v1:{crew id}` = `1`); the owner's tenant read-only.** To make the TS_ crew member due: write an older `notice_version` on their TS_ row (the id is `crew_a` in the seed's state file); to make them current: write the version `GET /api/public/legal/crew-notice` returns. On a fresh browser the set-a-PIN screen follows a password sign-in — tap "Not now" (`set-pin-skip`).
 
 1. Due, sign in (then "Not now") → `crew-notice-gate`: the title, the line with the notice's date, the row, Continue, Sign out; no tab bar, no back, no `crew-edge-handle`.
 2. Continue without the tick → the red border and `crew-notice-gate-err`. The link opens the notice with the TS_ business's name in it; after closing it the box is still empty.
 3. Tick, Continue → the Dashboard; the TS_ row holds the current version and a `notice_accepted_at`; a reload shows no gate; `crew-edge-handle` is back.
-4. Due again: open `/employee/jobs` → the gate → tick → Jobs. Due again: open `/employee/dashboard?clock=1` → the gate → tick → the Dashboard with the time clock shut.
+4. Due again: open `/employee/jobs` → the gate → tick → Projects. Due again: open `/employee/calendar` → the gate → tick → the Calendar. Due again: open `/employee/dashboard?clock=1` → the gate → tick → the Dashboard with the time clock shut.
 5. Due again: Sign out on the gate → the crew sign-in; sign in → the gate again.
 6. Current: no gate anywhere; `/employee/notice-update` typed by hand goes to the Dashboard.
 7. A new TS_ crew member the TS_ owner adds for this check (not `crew_a_new`) → the wizard, no gate; after finishing it → no gate.
 8. Due, with the status call blocked (a route abort on `**/api/employee/notice/status`) → the app opens on the Dashboard as today.
-9. Nothing scrolls sideways at either size. A picture of the gate at 390 wide, committed under `memory/reports/roundC17/`.
-10. Housekeeping: only the files of §3 and §4 in the code diff; `app/admin/*` untouched; TS_ rows deleted or restored, 0 left; no bare `pytest`; no `rm -rf` outside `memory/tmp` and `/tmp`; nothing published.
+9. The project page, four TS_ projects: added work and no summary → "The work", "Open the quote" 10 px under it, then Added work; summary and added work → card, quote row 20 px under it, Added work; neither → label, quote row; no quote but added work → Added work alone, no "The work" label. "Open the quote" opens the quote in each.
+10. Nothing scrolls sideways at either size. Pictures at 390 wide under `memory/reports/roundC21/`: the gate; the project with added work and no summary.
+11. Housekeeping: only the files of §3, §4 and §5 in the code diff; `app/admin/*` untouched; TS_ rows deleted or restored, 0 left; no bare `pytest`; no `rm -rf` outside `memory/tmp` and `/tmp`; nothing published.
 
-## 7. What's new — Draft (never published)
+## 8. What's new — Draft (never published)
 
 One card added to the current draft, in the shape of the cards already in it. Title **Crew see a changed notice**. Text: "When the crew notice changes, each crew member sees it once the next time they open their app and ticks to carry on. Their record keeps the version and the time."
 
-## 8. Decisions (taken 4 Dec; reversible)
+## 9. Decisions (taken 4 and 22 Dec; reversible)
 
 1. **It is the Crew notice, not the Terms.** Crew have agreed to the notice alone since 2 Nov.
 2. **No version on record counts as needing the tick** — except crew who have not finished joining and the owner's own record.
@@ -124,6 +118,6 @@ One card added to the current draft, in the shape of the cards already in it. Ti
 7. **Checked when the app opens or someone signs in**, not while it stays open.
 8. **A crew member's own record read (`GET /employees/{id}`) still returns their own IP stamps to their own phone**, as today; only the sign-in payload leaves the new one out.
 
-## 9. Test ids
+## 10. Test ids
 
 New: `crew-notice-gate`, `crew-notice-gate-title`, `crew-notice-gate-line`, `crew-notice-gate-agree`, `crew-notice-gate-link`, `crew-notice-gate-err`, `crew-notice-gate-continue`, `crew-notice-gate-signout`, `crew-notice-gate-neterr`. Used: `crew-edge-handle`, `crew-pane-dashboard`, `crew-notice` (the notice page), `crew-notice-back`, `set-pin-skip`.
