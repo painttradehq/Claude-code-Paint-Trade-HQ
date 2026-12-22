@@ -1,4 +1,4 @@
-# Stripe payments on invoices — card or bank, through each business's own Stripe — NOT SENT (waiting on Josh's "send")
+# Stripe payments on invoices — card or bank, through each business's own Stripe — SENT 22 Dec on Josh's "send"
 
 Josh, 25 Nov / 10 Dec / 21 Dec: "now can we start wiring the strip payment to the app?" His answers, 21–22 Dec:
 1. "keep the bank transfer but we want that also go throgh strip because the point of ussin strip is us to be notified whe the cleint made the payment. can it be like the client have option to chose from the bank or card?"
@@ -7,6 +7,7 @@ Josh, 25 Nov / 10 Dec / 21 Dec: "now can we start wiring the strip payment to th
 4. A business with Stripe connected doesn't show its plain BSB and account details: "ok", "yes".
 5. Refunds: "can come later in the app."
 6. Prototype `stripe-payments.html` (`d673d1f`): "good".
+7. With "send", 22 Dec: "take the bank details off the quote too, which now i think abou it the qoute does not need the bank details at all as there is invoice always involve. so take of the quote section completely." Read as: the bank details come off every quote, for every business, on the PDF and on the client's quote page. The payment terms stay. Added as Part 4.
 
 Checked at `4046ec0` (see `admin-remaining.md`, 21–22 Dec). Facts checked outside the code on 21 Dec:
 - Stripe's virtual-account "bank transfer" isn't offered for Australian businesses.
@@ -31,6 +32,11 @@ From the admin chat, on Josh's word. It is not an answer to your "next action it
 - **Do not run the whole suite.**
 - **Never git stash.** You used it in B-173 to compare tests before and after. Use a separate checkout (git worktree) for any "before".
 - **The app is used by other businesses too.** Nothing of one business is built into the code. Each business's own set-up is read from the app.
+
+**The prototype:** Josh gave you `stripe-payments.html`, which you saved at `memory/specs/integrations/stripe-payments.html`. Build the screens it shows. Where this message differs from it, this message wins:
+- The Connections line carries no fee figures, because Stripe changes them.
+- Part 4 (quotes) isn't in the prototype.
+- The Stripe page in the prototype is a placeholder; the real one is Stripe's own.
 
 **Today:**
 - The client's invoice page has been bank transfer only since Round 61b (`app/invoice/[token].tsx`, `components/invoice/v2/InvoiceDoc.tsx` "Bank transfer" card).
@@ -131,6 +137,20 @@ From the admin chat, on Josh's word. It is not an answer to your "next action it
    - The automatic reminder's "You can pay online here" stays.
 5. **The admin invoice page:** nothing new to build. Check that a Stripe payment shows the method line and "Paid online", the Paid status and the alert.
 
+## Part 4 — quotes no longer show bank details (every business)
+
+Josh: a quote doesn't need bank details, because payment always goes through an invoice. This applies to every business, with or without Stripe. **The payment terms (milestones) stay.** Only the bank details go.
+
+1. **Quote PDF** (`services/pdf.py` `_payment_bank` ~595):
+   - The bank block ("BANK DETAILS", account name, BSB, account number, reference) goes. The payment terms take the section's full width.
+   - The section's heading "Payment terms & details" becomes **"Payment terms"**.
+2. **The client's quote page** (`components/estimate/v2/ClientDoc.tsx` ~84, the `payment-bank` section): the "Bank details" column goes. "Payment terms" stays.
+3. **Quote setup › PDF** section list:
+   - `components/settings/pdf/pdfSections.ts`: "Payment terms & bank details" becomes **"Payment terms"**, and its description is "Milestones from the Pricing & payment tab."
+   - `components/estimates/QsPdfTab.tsx` gets the same description.
+   - The section's id `payment-bank` stays as it is, because stored layouts use it.
+4. **Bank details still show on invoices for businesses without Stripe**, and they're still edited in Invoices › Invoice setup › Numbering & payment. Nothing else reads them from a quote.
+
 ## Checks
 
 **Restart the preview's front end before any on-screen check. One dev server at a time.** No CSS keyed on data-testid, no `!important`, no `:has()`. Phone layout goes inside the components (usePhone / phoneKit).
@@ -157,18 +177,20 @@ From the admin chat, on Josh's word. It is not an answer to your "next action it
    - async failed → nothing recorded, and the pay area is back
 6. **Wrong account:** an event from an account that isn't A's, for A's invoice, is ignored and logged.
 7. **Refusals:** checkout is refused for a paid invoice, a draft and a void invoice, and for B.
+8. **Quotes:** a quote PDF and the client's quote page, for both A and B, have Payment terms and no bank details. The section list reads "Payment terms".
 
 **On screen, TS_ only, at 1440 and 390:**
 - **Client page with Stripe on:** the pay area, processing, and paid.
 - **Client page with Stripe off:** unchanged.
 - **Settings › Connections:** not connected and connected.
 - **Admin invoice:** after a faked card payment.
+- **Quotes:** the client's quote page, and the quote PDF printed, each showing Payment terms with no bank details.
 
 "Before" pictures come from a git worktree. Other pages must not change by a pixel.
 
 ## What's new
 
-Draft line (do not publish): **"Online payments: connect your own Stripe in Settings › Connections and clients can pay your invoices by card or straight from their bank — the invoice marks itself paid and you're told."** Write it to the draft by the card's id, read back before and after, and touch nothing else.
+Draft line (do not publish): **"Online payments: connect your own Stripe in Settings › Connections and clients can pay your invoices by card or straight from their bank — the invoice marks itself paid and you're told. Quotes no longer show bank details; how to pay is on the invoice."** Write it to the draft by the card's id, read back before and after, and touch nothing else.
 
 ## Rules
 
