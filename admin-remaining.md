@@ -1753,3 +1753,10 @@ Five views copied from the real code (client page `app/invoice/[token].tsx` + `I
 - **Correction to what I told Josh:** the morning briefing lists only things that need action, so a payment doesn't show there. It shows as the alert and in Recent Activity on the Dashboard.
 - Paid wording is the app's own "Paid in full on … Thank you!". A PayTo "Payment processing" step is shown in case a bank confirms late.
 - Waiting on Josh: his look, and yes / no on hiding the plain bank details when Stripe is connected.
+
+### 22 Dec — Stripe payments: Josh approved the prototype; brief written, not sent
+Josh: hide plain bank details when Stripe is connected — "ok" / "yes"; prototype — "good"; PayTo limit — "raise it 50,000".
+- **The limit isn't the app's:** PayTo's per-payment limit sits on each business's own Stripe account; the business asks Stripe to raise it (default $10,000, up to $100,000). Nothing of Josh's goes in the code. **Josh to do once his Stripe is connected:** ask Stripe to raise his PayTo limit to $50,000. The brief says the app sets no limit; if Stripe refuses a payment the client can use the other method.
+- Brief: `stripe-payments-message.md`. Covers: Connect with the business's own full Stripe, no PTHQ fee or cost (stop if anything would cost PTHQ or put losses on it); `pay_online` per business; no bank details on the client page / invoice PDF / email words when connected; Checkout on the business's account for the server-worked balance, card or PayTo; Connect webhook with its own secret; one payment recorded once by PaymentIntent id (fixes today's double count between `checkout.session.completed` and `payment_intent.succeeded`); PayTo "processing"; Settings › Connections › Payments; email button "View and pay invoice ›"; Stripe faked in checks.
+- Left off the screen: Stripe's fee figures (Stripe changes them — it did in Oct 2026); the line says "Stripe takes its fee from each payment". Told Josh.
+- Not in this round (told Josh): the **quote PDF** still prints bank details in its payment schedule.
