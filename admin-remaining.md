@@ -1765,3 +1765,10 @@ Josh: hide plain bank details when Stripe is connected — "ok" / "yes"; prototy
 Josh: "send, and take the bank details off the quote too, which now i think abou it the qoute does not need the bank details at all as there is invoice always involve. so take of the quote section completely." → Part 4 added: bank details off every quote, for every business (quote PDF `_payment_bank`, client quote page `ClientDoc.tsx` ~84, Quote setup › PDF list renamed "Payment terms"; payment terms stay; section id `payment-bank` kept). Read as "the bank details section", not the payment terms — told Josh.
 - Josh had already given Emergent the prototype himself ("here", 05:53); Emergent saved it as `memory/specs/integrations/stripe-payments.html`. The brief points to it; where they differ the brief wins (no fee figures; Part 4 not in it; Stripe page is a placeholder).
 - Emergent was finishing the crew chat's Round C19 (`759dfa99`, not mine); message queued. Check-in trigger renamed "Stripe payments round check (report only)", fires 07:15 UTC.
+
+### 22 Dec (~06:00 UTC) — Presentation as its own file: taken up
+Josh: "and then we need to seprate the presetion from the quote so this two go out at the same email but in a seprate pdf files how ever on the online "view the quote for the client they can be in the same bottom but two difrent pages insted of one long page."
+- Read as: the quote email carries two PDFs (the quote, the presentation); the client's online quote opens from the same button and has two pages (Quote / Presentation) instead of one long page. Builder unchanged (his 29 Nov answer).
+- Prototype being made (fork): `presentation-split.html` — online Quote page with a Quote / Presentation switch (opens on Quote; Accept stays on the Quote page), the Presentation page, presentation off (unchanged), the email with two attachments, the two PDFs rendered from the real pdf.py.
+- Asked Josh: (1) open on the Quote or the Presentation first; (2) the 25 Nov "company line with your artwork and words at the bottom of the quote" — still wanted in this round, or later.
+- To be queued after the Stripe round.

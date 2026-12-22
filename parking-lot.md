@@ -4,7 +4,7 @@ Updated 20 Dec 2026. Your word starts any of these. The date is when you parked 
 
 ## Quotes
 
-1. **Presentation as its own file.** The client gets two files: the quote, and the presentation on its own. A company line with your artwork and words goes at the bottom of the quote. You still see the presentation in the builder when it's turned on. The reason: the presentation can then be improved without making the quote look overwhelming. *(25 Nov, 29 Nov, 17 Dec — needs a picture first)*
+1. **Presentation as its own file.** The client gets two files: the quote, and the presentation on its own. A company line with your artwork and words goes at the bottom of the quote. You still see the presentation in the builder when it's turned on. The reason: the presentation can then be improved without making the quote look overwhelming. *(25 Nov, 29 Nov, 17 Dec — needs a picture first)* **Taken up 22 Dec** — "same email but separate pdf files … on the online view the quote … same button but two different pages instead of one long page." Prototype `presentation-split.html` being made; the company line asked whether still wanted.
 2. **Variations in their own section in the quote builder**, in this order: quoted items, variations (if any), paint for this job, total. *(14 Dec)*
 3. **Approved variations inside the accepted quote are crowded** — clean up and simplify. *(12 Dec)*
 4. **Estimates list shows one total**, with accepted variations added in, not on a separate line. *(12 and 14 Dec — the 15 Dec picture wasn't right)*
