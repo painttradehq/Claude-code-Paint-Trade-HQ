@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Presentation as its own file</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600;700&family=IBM+Plex+Mono:wght@500;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:#E9E6DF;color:#1E1C1A;font-family:'Inter',-apple-system,BlinkMacSystemFont,sans-serif;font-size:14px;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+button{font-family:inherit;color:inherit}
+b,strong{font-weight:600}
+.fd{font-family:'Fraunces',Georgia,serif;font-weight:600}
+.fs{font-weight:600}
+.mono{font-family:'IBM Plex Mono',SFMono-Regular,Consolas,monospace;font-weight:500}
+/* prototype chrome (not part of the app) */
+.pc{background:#1E1C1A;color:#fff;padding:12px 16px 10px}
+.pc-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.pc-title{font-family:'Fraunces',Georgia,serif;font-weight:600;font-size:17px}
+.pc-sub{font-size:12px;color:#B9B4A8;margin-top:2px}
+.pc-tabs{display:flex;gap:6px;margin-top:10px;overflow-x:auto;padding-bottom:2px;-webkit-overflow-scrolling:touch}
+.pc-tab{flex-shrink:0;border:1px solid #4A463F;background:transparent;color:#E9E6DF;border-radius:999px;padding:7px 12px;font-size:12.5px;font-weight:600;cursor:pointer;white-space:nowrap}
+.pc-tab.on{background:#fff;color:#1E1C1A;border-color:#fff}
+.pc-seg{display:inline-flex;background:#34312C;border-radius:8px;padding:3px;gap:2px}
+.pc-seg button{border:0;background:transparent;color:#E9E6DF;border-radius:6px;padding:5px 10px;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap}
+.pc-seg button.on{background:#fff;color:#1E1C1A}
+.pc-cap{background:#F4F2EE;border-bottom:1px solid #D8D3C7;padding:10px 16px;font-size:13px;line-height:1.5;color:#4A463F;display:flex;gap:10px 16px;align-items:center;flex-wrap:wrap}
+.pc-cap .seg{display:inline-flex;background:#fff;border:1px solid #D8D3C7;border-radius:8px;padding:3px;gap:2px}
+.pc-cap .seg button{border:0;background:transparent;border-radius:6px;padding:5px 10px;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap;color:#4A463F}
+.pc-cap .seg button.on{background:#1E1C1A;color:#fff}
+.new{background:#FFF3C4;border-radius:3px}
+.newb{outline:2px dashed #E3B341;outline-offset:4px;border-radius:10px}
+.wrap{overflow-x:auto}
+.stage{margin:0 auto;background:#FAF9F6;position:relative}
+.stage.phone{width:390px;max-width:100%;outline:1px solid #D8D3C7;margin-top:16px;margin-bottom:24px}
+.stage.desk{width:100%;max-width:1440px;min-width:1100px}
+.doc table{width:100%;border-collapse:collapse}
+.pdfpage{display:block;width:100%;height:auto;border-radius:4px;box-shadow:0 2px 14px rgba(0,0,0,.12);background:#fff;margin-bottom:14px}
+a{color:inherit}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+(function () {
+  /* The app's own tokens: components/calendar/categories.ts (C, FONT) — the client quote uses them via estimate/v2/estModel. */
+  var C = { bg: '#FAF9F6', surface: '#FFFFFF', sunken: '#F4F2EE', border: '#E7E3DA', borderStrong: '#D8D3C7', text: '#1E1C1A', textSecondary: '#6B675F', textMuted: '#9B968A', accent: '#4B3E86', accentBg: '#F1EEFA', accentInk: '#34295E', danger: '#C6382E', dangerBg: '#FBEAEA' };
+  var F = { display: "'Fraunces',Georgia,serif", body: "'Inter',-apple-system,sans-serif", mono: "'IBM Plex Mono',SFMono-Regular,monospace" };
+  var IMG = __IMAGES__;
+
+  var BIZ = { name: 'Sample Painting Co', abn: 'ABN 00 000 000 000', address: '1 Sample Street, Suburbtown VIC 3000', phone: '0400 000 000', email: 'hello@example.com' };
+  var CL = { name: 'Sam Client', first: 'Sam', address: '2 Example Road, Suburbtown VIC 3000', phone: '0400 000 001', email: 'sam@example.com' };
+  var EST = 'EST-0057';
+  var AREAS = [['Living room', '4.2 × 5.1 × 2.7 m', [['Walls', '2 coats · minor patching', 50.2, 'm²', 14.5], ['Ceiling', '2 coats', 21.4, 'm²', 12], ['Skirting and architraves', 'Sand, 2 coats', 26, 'lm', 9.5]]],
+    ['Main bedroom', '3.8 × 4.0 × 2.7 m', [['Walls', '2 coats', 42.1, 'm²', 14.5], ['Ceiling', '2 coats', 15.2, 'm²', 12]]],
+    ['Hallway and entry', '1.2 × 7.5 × 2.7 m', [['Walls', '2 coats', 46.4, 'm²', 14.5], ['Doors and frames', 'Both sides · 2 coats', 5, 'door', 120]]]];
+  var SUB = 3297.35, GST = 329.74, TOTAL = 3627.09;
+  var TERMS = [['Variations', 'Work not in this quote is priced and agreed with you before it is done.'], ['Access', 'Please clear the rooms of small items before we start; we move and cover the furniture.'], ['Weather and drying', 'Start dates can move a day or two for weather; we will let you know.']];
+  var MILESTONES = [['Deposit on acceptance', 30], ['Progress payment', 40], ['On completion', 30]];
+  var FILES = [['Colour schedule.pdf', '240 KB']];
+
+  function ph(c1, c2) { /* a plain placeholder "photo" — no real photos */
+    var s = "<svg xmlns='http://www.w3.org/2000/svg' width='800' height='500' viewBox='0 0 800 500'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='" + c1 + "'/><stop offset='1' stop-color='" + c2 + "'/></linearGradient></defs><rect width='800' height='500' fill='url(#g)'/><rect x='70' y='120' width='260' height='300' fill='rgba(255,255,255,.18)'/><rect x='380' y='170' width='340' height='250' fill='rgba(0,0,0,.08)'/></svg>";
+    return 'data:image/svg+xml;utf8,' + encodeURIComponent(s);
+  }
+  var P = [ph('#B9C4C9', '#7E8F98'), ph('#D9CBB8', '#A8927A'), ph('#C9D3C2', '#8FA084'), ph('#E2D8CC', '#B7A792'), ph('#BFC8D6', '#8492A8'), ph('#D6C3C0', '#A4847F'), ph('#CDD5D9', '#97A6AD'), ph('#D8D2C4', '#ABA18A')];
+  /* The presentation blocks (Round 74 part 2), split into pages at the break block */
+  var PAGES = [
+    [{ t: 'hero', heading: 'Our work', photo: P[0], caption: 'Kew · full interior repaint' }, { t: 'grid', layout: '2x2', photos: P.slice(1, 5), captions: ['Before', 'After', 'Hallway', 'Feature wall'] }],
+    [{ t: 'about', heading: 'A bit about us', text: 'We are a small local team. We prepare properly, protect your home, keep the site tidy and finish when we say we will.' }, { t: 'grid', layout: '3wide', photos: P.slice(5, 8), captions: ['Prep', 'Cutting in', 'Clean-up'] }, { t: 'message', heading: 'A note for you', text: 'Thanks for having us out to look at the job. Any questions about the quote, just call.' }, { t: 'reviews' }]
+  ];
+  var RATINGS = [['G', '#4285F4', 4.9, 87, 'Google'], ['hi', '#2F6F5E', 4.8, 41, 'hipages']];
+
+  var S = { view: 1, width: (window.innerWidth || 1440) < 768 ? 'phone' : 'desk', emailPres: 'on', pdf: 'new' };
+
+  function money(n) { return '$' + Number(n).toLocaleString('en-AU', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+  function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+  var phone = function () { return S.width === 'phone'; };
+
+  /* ui.tsx btn() */
+  function btn(kind, small) {
+    var bg = kind === 'primary' ? C.accent : kind === 'danger' ? C.dangerBg : kind === 'dark' ? '#2A2740' : '#fff';
+    var fg = kind === 'primary' || kind === 'dark' ? '#fff' : kind === 'danger' ? C.danger : C.text;
+    return 'padding:' + (small ? '6px 10px' : '9px 14px') + ';border-radius:8px;font-size:' + (small ? 12.5 : 13.5) + 'px;font-family:' + F.body + ';font-weight:600;cursor:pointer;border:1px solid ' + (kind === 'ghost' ? C.border : 'transparent') + ';background:' + bg + ';color:' + fg + ';display:inline-flex;align-items:center;gap:6px;white-space:nowrap;text-decoration:none';
+  }
+
+  /* ---------- the client's online quote: app/quote/[token].tsx + components/estimate/v2/ClientDoc.tsx ---------- */
+  var th = 'font-size:10.5px;letter-spacing:1px;text-transform:uppercase;color:' + C.textMuted + ';font-weight:600;padding:8px 6px;text-align:left;border-bottom:1px solid ' + C.border;
+  var td = 'padding:9px 6px;font-size:13px;border-bottom:1px solid ' + C.border + ';vertical-align:top';
+  var R = 'text-align:right;font-family:' + F.mono;
+  function H(t, right) { return '<div style="display:flex;justify-content:space-between;align-items:baseline;border-bottom:2px solid ' + C.text + ';padding:0 0 6px;margin:26px 0 6px"><span style="font-size:11.5px;letter-spacing:1.2px;text-transform:uppercase;font-weight:600">' + t + '</span>' + (right ? '<span style="font-family:' + F.mono + ';font-size:13px;font-weight:700">' + right + '</span>' : '') + '</div>'; }
+  function kv(k, v) { return '<div style="display:flex;gap:10px;font-size:13px;padding:3px 0"><span style="width:96px;color:' + C.textMuted + ';flex-shrink:0">' + k + '</span><span>' + v + '</span></div>'; }
+
+  function clientDoc(withPresLink) {
+    var rows = '';
+    var labour = 0;
+    AREAS.forEach(function (a) {
+      rows += '<tr><td colspan="4" style="' + td + ';padding-top:14px"><span style="font-weight:600;font-size:14px">' + a[0] + '</span><span style="font-family:' + F.mono + ';font-size:12px;color:' + C.textSecondary + ';margin-left:8px">' + a[1] + '</span></td><td style="' + td + ';' + R + ';padding-top:14px"></td></tr>';
+      a[2].forEach(function (l) { var tot = Math.round(l[2] * l[4] * 100) / 100; labour += tot;
+        rows += '<tr><td style="' + td + '"><div style="font-weight:600">' + l[0] + '</div><div style="font-size:12px;color:' + C.textSecondary + ';margin-top:2px">' + l[1] + '</div></td><td style="' + td + ';' + R + '">' + l[2] + '</td><td style="' + td + '">' + l[3] + '</td><td style="' + td + ';' + R + '">' + money(l[4]) + '</td><td style="' + td + ';' + R + ';font-weight:700">' + money(tot) + '</td></tr>'; });
+    });
+    var head = '<thead><tr><th style="' + th + '">Description</th><th style="' + th + ';text-align:right">Qty</th><th style="' + th + '">Unit</th><th style="' + th + ';text-align:right">Rate</th><th style="' + th + ';text-align:right">Amount</th></tr></thead>';
+    var h = '<div data-testid="client-doc" class="doc" style="background:#fff;color:' + C.text + ';padding:' + (phone() ? '18px' : '48px') + ';border-radius:12px;box-shadow:0 2px 30px rgba(0,0,0,0.08);max-width:860px;margin:0 auto">';
+    h += '<div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:16px;border-bottom:1px solid ' + C.border + ';padding-bottom:16px"><div><div style="font-family:' + F.display + ';font-weight:600;font-size:26px">' + BIZ.name + '</div><div style="font-size:12.5px;color:' + C.textSecondary + ';line-height:18px"><div>' + BIZ.abn + '</div><div>' + BIZ.address + '</div><div>' + BIZ.phone + ' · ' + BIZ.email + '</div></div></div>';
+    h += '<div style="text-align:right"><div style="font-family:' + F.display + ';font-weight:600;font-size:40px;color:' + C.accent + ';line-height:40px">QUOTE</div>' + [['Quote #', EST], ['Date issued', '22 Dec 2026'], ['Valid until', '21 Jan 2027']].map(function (x) { return '<div style="font-size:12.5px;color:' + C.textSecondary + '">' + x[0] + ' <span style="font-family:' + F.mono + ';color:' + C.text + ';font-weight:700">' + x[1] + '</span></div>'; }).join('') + '</div></div>';
+    h += '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-top:22px"><div style="border:1px solid ' + C.border + ';border-radius:10px;padding:14px"><div style="' + th + ';border:none;padding:0;margin-bottom:6px">Prepared for</div><div style="font-weight:600;font-size:15px">' + CL.name + '</div><div style="font-size:13px;color:' + C.textSecondary + ';line-height:19px"><div>' + CL.address + '</div><div>' + CL.phone + '</div><div>' + CL.email + '</div></div></div>';
+    h += '<div style="background:' + C.sunken + ';border-radius:10px;padding:14px"><div style="' + th + ';border:none;padding:0;margin-bottom:6px">Job details</div>' + kv('Site', CL.address) + kv('Est. duration', '4 days') + kv('Start', 'On acceptance') + '</div></div>';
+    h += H('What we will do', money(labour)) + '<div style="overflow-x:auto"><table>' + head + '<tbody>' + rows + '</tbody></table></div>';
+    h += '<div style="margin-top:26px;margin-left:auto;max-width:340px;font-size:13.5px"><div style="display:flex;justify-content:space-between;padding:5px 0"><span>Subtotal</span><span style="' + R + '">' + money(SUB) + '</span></div><div style="display:flex;justify-content:space-between;padding:5px 0"><span>GST 10%</span><span style="' + R + '">' + money(GST) + '</span></div><div style="display:flex;justify-content:space-between;padding:10px 0;border-top:2px solid ' + C.text + ';margin-top:6px;font-size:17px;font-weight:600"><span>Total (AUD)</span><span style="' + R + '">' + money(TOTAL) + '</span></div></div>';
+    h += H('Terms &amp; conditions') + '<div style="columns:2;column-gap:24px;font-size:12.5px;line-height:18px">' + TERMS.map(function (t, i) { return '<div style="break-inside:avoid;margin-bottom:8px"><b>' + (i + 1) + '. ' + t[0] + '</b> ' + t[1] + '</div>'; }).join('') + '</div>';
+    /* Payment terms only — the bank details column is gone (the round just sent) */
+    h += '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px"><div>' + H('Payment terms') + MILESTONES.map(function (m) { return '<div style="display:flex;justify-content:space-between;font-size:13px;padding:4px 0"><span>' + m[0] + '</span><span style="' + R + '">' + m[1] + '%&nbsp;&nbsp;' + money(TOTAL * m[1] / 100) + '</span></div>'; }).join('') + '</div></div>';
+    h += '<div style="margin-top:30px;text-align:center;font-size:13px;color:' + C.textSecondary + '">Thank you for the opportunity to quote.<div style="font-size:12px">Questions? Call ' + BIZ.phone + ' or email ' + BIZ.email + '.</div></div>';
+    if (withPresLink) h += '<div style="text-align:center;margin-top:18px"><button type="button" class="newb" data-act="page" data-v="pres" data-testid="see-presentation" style="' + btn('ghost') + '">See our presentation ›</button></div>';
+    return h + '</div>';
+  }
+
+  /* components/estimate/v2/PresentationPages.tsx — the blocks exactly as they render today */
+  function presentationPages() {
+    var narrow = phone();
+    var tag = 'font-size:10.5px;letter-spacing:1px;text-transform:uppercase;color:' + C.textMuted;
+    var title = 'font-family:' + F.display + ';font-weight:600;font-size:24px;margin:6px 0 14px;letter-spacing:-.2px';
+    function cell(url, cap, hgt) { return '<div style="height:' + hgt + 'px;border-radius:10px;position:relative;overflow:hidden;background:#F1EEE8"><img src="' + url + '" alt="' + esc(cap || '') + '" style="width:100%;height:100%;object-fit:cover;display:block">' + (cap ? '<i style="position:absolute;left:10px;bottom:8px;font-style:normal;font-size:11px;color:#fff;background:rgba(0,0,0,.38);padding:2px 7px;border-radius:6px">' + esc(cap) + '</i>' : '') + '</div>'; }
+    function render(b) {
+      if (b.t === 'hero') return '<div>' + (b.heading ? '<div style="' + title + '">' + b.heading + '</div>' : '') + cell(b.photo, b.caption, narrow ? 220 : 320) + '</div>';
+      if (b.t === 'grid') return '<div><div style="display:grid;grid-template-columns:' + (narrow ? '1fr' : b.layout === '3wide' ? 'repeat(3,1fr)' : '1fr 1fr') + ';gap:10px;margin-top:10px">' + b.photos.map(function (u, i) { return cell(u, b.captions[i], b.layout === '3wide' ? 140 : 200); }).join('') + '</div></div>';
+      if (b.t === 'message') return '<div style="margin-top:14px;padding:14px 18px;border-radius:0 10px 10px 0;background:#F7F5FD;border-left:3px solid ' + C.accent + '"><div style="' + title + ';font-size:20px;margin:0 0 8px">' + b.heading + '</div><p style="margin:0;font-size:14px;line-height:1.6;color:#3B3548;max-width:640px">' + b.text + '</p></div>';
+      if (b.t === 'about') return '<div><div style="' + title + '">' + b.heading + '</div><p style="font-size:14px;line-height:1.6;color:' + C.textSecondary + ';max-width:640px;margin:0">' + b.text + '</p></div>';
+      if (b.t === 'reviews') return '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;flex-direction:' + (narrow ? 'column' : 'row') + '">' + RATINGS.map(function (r) { return '<div style="flex:1;min-width:200px;display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid ' + C.border + ';border-radius:10px"><i style="width:30px;height:30px;border-radius:8px;background:' + r[1] + ';color:#fff;font-weight:600;font-style:normal;font-size:12px;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0">' + r[0] + '</i><div><div style="font-weight:600;font-size:16px">' + r[2].toFixed(1) + '<span style="color:#E8B923;letter-spacing:1px;font-size:12px;margin-left:4px">★★★★★</span></div><div style="font-size:12px;color:' + C.textMuted + '">' + r[3] + ' reviews on ' + r[4] + '</div></div></div>'; }).join('') + '</div>';
+      return '';
+    }
+    return '<div data-testid="presentation-pages">' + PAGES.map(function (pg, n) {
+      var first = n === 0;
+      return '<div data-testid="pres-page' + (n + 1) + '" style="' + (first ? '' : 'margin-top:28px;padding-top:22px;border-top:1px dashed ' + C.border) + '"><div style="' + tag + '">Presentation · page ' + (n + 1) + ' of ' + PAGES.length + '</div>' + pg.map(render).join('') + '</div>';
+    }).join('') + '</div>';
+  }
+
+  /* the two-page switch — new; styled like the app's segmented switches (Builder | Client view) */
+  function pageSwitch(cur) {
+    function b(v, label) { var on = cur === v; return '<button type="button" data-act="page" data-v="' + v + '" data-testid="switch-' + v + '" aria-pressed="' + on + '" style="border:0;cursor:pointer;border-radius:8px;padding:' + (phone() ? '8px 0' : '7px 18px') + ';' + (phone() ? 'flex:1;' : '') + 'font-size:13.5px;font-weight:600;background:' + (on ? '#fff' : 'transparent') + ';color:' + (on ? C.text : C.textSecondary) + ';box-shadow:' + (on ? '0 1px 3px rgba(0,0,0,.10)' : 'none') + '">' + label + '</button>'; }
+    return '<div style="max-width:860px;margin:0 auto 12px;display:flex;justify-content:center"><div class="newb" data-testid="page-switch" style="display:' + (phone() ? 'flex' : 'inline-flex') + ';' + (phone() ? 'width:100%;' : '') + 'background:' + C.sunken + ';border:1px solid ' + C.border + ';border-radius:10px;padding:3px;gap:2px">' + b('quote', 'Quote') + b('pres', 'Presentation') + '</div></div>';
+  }
+
+  function publicPage(kind) { /* kind: quote | pres | off */
+    var onPres = kind === 'pres';
+    var h = '<div data-testid="public-quote" style="background:' + C.bg + ';font-family:' + F.body + ';min-height:900px">';
+    h += '<div style="max-width:900px;margin:0 auto;padding:18px ' + (phone() ? 12 : 24) + 'px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap"><div style="display:flex;align-items:center;gap:10px"><div style="width:34px;height:34px;border-radius:9px;background:' + C.accent + '"></div><span style="font-family:' + F.display + ';font-weight:600;font-size:18px">' + BIZ.name + '</span></div><div style="display:flex;gap:8px"><span data-testid="public-pdf" style="' + btn('ghost', true) + '">Download PDF</span><button type="button" data-act="noop" style="' + btn('ghost', true) + '">Print</button></div></div>';
+    if (kind !== 'off') h += '<div style="padding:0 ' + (phone() ? 8 : 20) + 'px">' + pageSwitch(onPres ? 'pres' : 'quote') + '</div>';
+    if (onPres) {
+      h += '<div style="padding:0 ' + (phone() ? 8 : 20) + 'px"><div data-testid="presentation-card" style="background:#fff;color:' + C.text + ';padding:' + (phone() ? '18px' : '48px') + ';border-radius:12px;box-shadow:0 2px 30px rgba(0,0,0,0.08);max-width:860px;margin:0 auto">' + presentationPages() + '</div></div>';
+    } else {
+      h += '<div style="padding:0 ' + (phone() ? 8 : 20) + 'px">' + clientDoc(kind === 'quote') + '</div>';
+      h += '<div data-testid="public-files" style="max-width:900px;margin:14px auto 0;padding:14px 18px;background:#fff;border:1px solid ' + C.border + ';border-radius:12px"><div style="font-family:' + F.display + ';font-weight:600;font-size:17px">Files <span style="color:' + C.textMuted + ';font-size:13px">· ' + FILES.length + '</span></div><div style="font-size:12.5px;color:' + C.textSecondary + ';margin-top:2px">Sent with this quote — open or save them here any time.</div>' + FILES.map(function (f) { return '<div style="display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid ' + C.border + ';font-size:13.5px;margin-top:4px"><span style="font-weight:600">' + f[0] + '</span><span style="font-family:' + F.mono + ';font-size:12px;color:' + C.textMuted + '">' + f[1] + '</span></div>'; }).join('') + '</div>';
+    }
+    h += '<div style="height:130px"></div>';
+    /* the dark bar at the bottom (fixed in the app) */
+    h += '<div data-testid="public-bar" style="position:sticky;bottom:0;background:#1E1C1A;color:#fff;padding:14px ' + (phone() ? 14 : 40) + 'px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap"><div><div style="font-size:10.5px;letter-spacing:1px;text-transform:uppercase;opacity:.7">Your total incl. GST</div><div style="font-family:' + F.mono + ';font-size:26px;font-weight:700">' + money(TOTAL) + '</div><div style="font-size:12px;opacity:.8">valid until 21 Jan 2027</div></div>';
+    h += onPres ? '<div style="display:flex;gap:10px"><button type="button" class="newb" data-act="page" data-v="quote" data-testid="back-to-quote" style="' + btn('primary') + '">‹ Back to the quote</button></div>'
+                : '<div style="display:flex;gap:10px"><button type="button" data-act="noop" style="' + btn('dark') + '">Decline</button><button type="button" data-act="noop" style="' + btn('primary') + '">✎ Accept and sign</button></div>';
+    return h + '</div></div>';
+  }
+
+  /* ---------- the quote email: routes/estimate_send.py _build_email_html + utils/sendWords.ts quoteWords ---------- */
+  function emailView() {
+    var on = S.emailPres === 'on', narrow = phone();
+    var hdr = 'display:flex;gap:10px;padding:8px 0;border-bottom:1px solid ' + C.border + ';font-size:13px';
+    var files = [['Estimate-' + EST + '.pdf', false]].concat(on ? [['Presentation-' + EST + '.pdf', true]] : []).concat(FILES.map(function (f) { return [f[0], false]; }));
+    var chip = function (f) { return '<div ' + (f[1] ? 'class="newb" ' : '') + 'data-testid="att-' + f[0] + '" style="display:flex;align-items:center;gap:10px;border:1px solid ' + C.border + ';border-radius:10px;padding:9px 12px;background:#fff;min-width:0;' + (narrow ? 'width:100%' : 'flex:0 1 260px') + '"><span style="flex-shrink:0;width:30px;height:36px;border-radius:5px;background:#D9534F;color:#fff;font-size:9.5px;font-weight:700;display:flex;align-items:flex-end;justify-content:center;padding-bottom:5px">PDF</span><span style="font-size:13px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + f[0] + '</span></div>'; };
+    var body = 'Hi ' + CL.first + ',<br><br>Thanks for the opportunity to quote. Your quote for residential interior painting at 2 Example Road is attached and online at the link below — you can review, accept and sign there, or call me with any questions.<br><br>The quote is valid for 30 days.';
+    return '<div style="background:' + C.bg + ';padding:' + (narrow ? '16px 12px 40px' : '32px 20px 60px') + '"><div style="max-width:680px;margin:0 auto;background:#fff;border:1px solid ' + C.border + ';border-radius:12px;overflow:hidden">' +
+      '<div style="padding:12px ' + (narrow ? 14 : 22) + 'px">' +
+      '<div style="' + hdr + '"><span style="width:58px;color:' + C.textMuted + ';flex-shrink:0">From</span><span>' + BIZ.name + ' via Paint Trade HQ</span></div>' +
+      '<div style="' + hdr + '"><span style="width:58px;color:' + C.textMuted + ';flex-shrink:0">To</span><span>' + CL.email + '</span></div>' +
+      '<div style="' + hdr + ';border-bottom:0"><span style="width:58px;color:' + C.textMuted + ';flex-shrink:0">Subject</span><b>Your painting quote ' + EST + ' from ' + BIZ.name + '</b></div></div>' +
+      '<div style="border-top:1px solid ' + C.border + ';background:#f5f5f7;padding:' + (narrow ? '16px 8px' : '28px 16px') + '"><div data-testid="email-body" style="font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;max-width:560px;margin:0 auto;background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 4px 20px rgba(0,0,0,.05)">' +
+      '<div style="padding:' + (narrow ? '24px 20px 8px' : '32px 36px 8px') + '"><div style="font-size:13px;font-weight:700;color:' + C.accent + ';letter-spacing:.5px;text-transform:uppercase">' + BIZ.name + '</div><h1 style="margin:14px 0 4px;font-size:24px;color:#1a1a1a">Your estimate is ready</h1><div style="font-size:32px;font-weight:800;color:#1a1a1a;margin-top:12px">' + money(TOTAL) + '</div></div>' +
+      '<div style="padding:' + (narrow ? '16px 20px' : '20px 36px') + ';color:#3a3a3a;line-height:1.55;font-size:15px">' + body + '</div>' +
+      '<div style="padding:' + (narrow ? '8px 20px 28px' : '8px 36px 36px') + '"><span style="display:inline-block;background:' + C.accent + ';color:#fff;padding:14px 26px;border-radius:10px;font-weight:800;font-size:15px">View &amp; Accept Estimate ›</span><div style="margin-top:18px;font-size:12px;color:#888">Or open this link in your browser:<br><span style="color:' + C.accent + ';word-break:break-all;text-decoration:underline">https://painttradehq.co/quote/sample-link</span></div></div>' +
+      '</div><div style="margin-top:18px;font-size:11px;color:#999;text-align:center">Sent by ' + BIZ.name + ' via Paint Trade HQ</div></div>' +
+      '<div data-testid="email-attachments" style="border-top:1px solid ' + C.border + ';padding:14px ' + (narrow ? 14 : 22) + 'px 18px"><div style="font-size:12.5px;color:' + C.textSecondary + ';margin-bottom:10px">' + files.length + ' attachments</div><div style="display:flex;gap:10px;flex-wrap:wrap">' + files.map(chip).join('') + '</div></div>' +
+      '</div></div>';
+  }
+
+  /* ---------- the PDFs: the app's real services/pdf.py HTML, printed ---------- */
+  function pdfView() {
+    var narrow = phone();
+    function file(name, pages, isNew, note) {
+      return '<div style="flex:1;min-width:0;max-width:' + (narrow ? '100%' : '560px') + '"><div ' + (isNew ? 'class="newb" ' : '') + 'style="display:flex;align-items:center;gap:10px;margin-bottom:12px;padding:6px 4px"><span style="flex-shrink:0;width:26px;height:32px;border-radius:4px;background:#D9534F;color:#fff;font-size:8.5px;font-weight:700;display:flex;align-items:flex-end;justify-content:center;padding-bottom:4px">PDF</span><div><div style="font-weight:600;font-size:14px">' + name + '</div><div style="font-size:12px;color:' + C.textSecondary + '">' + pages.length + ' pages' + (note ? ' · ' + note : '') + '</div></div></div>' +
+        pages.map(function (k, i) { return '<img class="pdfpage" data-testid="pdf-' + k + '" alt="' + name + ' page ' + (i + 1) + '" src="' + IMG[k] + '">'; }).join('') + '</div>';
+    }
+    var inner = S.pdf === 'new'
+      ? file('Estimate-' + EST + '.pdf', ['q1', 'q2'], false, 'ends at Payment terms and the thank-you line') + file('Presentation-' + EST + '.pdf', ['p1', 'p2'], true, 'its own file')
+      : file('Estimate-' + EST + '.pdf', ['q1', 't2', 't3', 'p2'], false, 'today: one file, the presentation at the back');
+    return '<div style="background:#E9E6DF;padding:' + (narrow ? '16px 12px 40px' : '28px 24px 60px') + '"><div style="display:flex;gap:28px;justify-content:center;align-items:flex-start;flex-direction:' + (narrow ? 'column' : 'row') + '">' + inner + '</div></div>';
+  }
+
+  function builderView() {
+    return '<div style="background:' + C.bg + ';padding:48px 16px;min-height:420px;display:flex;align-items:flex-start;justify-content:center"><div data-testid="builder-note" style="max-width:520px;width:100%;background:#fff;border:1px solid ' + C.border + ';border-radius:12px;padding:22px 20px;font-size:14px;line-height:1.55;color:' + C.textSecondary + '"><div style="font-family:' + F.display + ';font-weight:600;font-size:18px;color:' + C.text + ';margin-bottom:6px">No change in the builder</div>The builder shows the presentation as today, when it\'s turned on (Josh, 29 Nov).</div></div>';
+  }
+
+  var TABS = [[1, '1 · Online quote: Quote'], [2, '2 · Online quote: Presentation'], [3, '3 · Presentation off'], [4, '4 · The email'], [5, '5 · The two PDFs'], [6, '6 · Builder']];
+  function seg(act, cur, items) { return '<span class="seg">' + items.map(function (it) { return '<button type="button" data-act="' + act + '" data-v="' + it[0] + '" class="' + (cur === it[0] ? 'on' : '') + '" data-testid="' + act + '-' + it[0] + '">' + it[1] + '</button>'; }).join('') + '</span>'; }
+  function caption() {
+    var v = S.view, c = '';
+    if (v === 1) c = '<span>The client\'s "View the quote" link opens on <b>Quote</b>. A <span class="new">Quote | Presentation</span> switch sits at the top, and <span class="new">See our presentation ›</span> at the end. Accept and Decline stay in the bottom bar, on this page only. Download PDF gives the quote. Payment terms show without bank details (the round just sent).</span>';
+    if (v === 2) c = '<span>The presentation as its own page: the same blocks as today, no longer at the bottom of the quote. The bar keeps the total; <span class="new">‹ Back to the quote</span> sits where Accept is. Download PDF gives the presentation PDF.</span>';
+    if (v === 3) c = '<span><b>Unchanged.</b> A quote with the presentation turned off: one page, no switch, no link — as today.</span>';
+    if (v === 4) c = seg('email', S.emailPres, [['on', 'Presentation on'], ['off', 'Presentation off']]) + '<span>Same email, same words and button. With the presentation on, it carries <span class="new">Presentation-' + EST + '.pdf</span> as a second PDF, beside Estimate-' + EST + '.pdf and the quote\'s own files. With it off: one PDF, as today.</span>';
+    if (v === 5) c = seg('pdf', S.pdf, [['new', 'Proposed: two files'], ['today', 'Today: one file']]) + '<span>Printed from the app\'s real PDF code with sample data. ' + (S.pdf === 'new' ? 'The quote ends at Payment terms and the thank-you line. The presentation file opens with <span class="new">one small line</span> saying whose it is — business, client and quote number — because on its own it would carry no name.' : 'Today the presentation pages sit at the back of the quote, and the bank details sit beside Payment terms.') + '</span>';
+    if (v === 6) c = '<span>The builder shows the presentation as today, when it\'s turned on (Josh, 29 Nov).</span>';
+    return '<div class="pc-cap" data-testid="caption">' + c + '</div>';
+  }
+  function screen() {
+    if (S.view === 1) return publicPage(S.page === 'pres' ? 'pres' : 'quote');
+    if (S.view === 2) return publicPage('pres');
+    if (S.view === 3) return publicPage('off');
+    if (S.view === 4) return emailView();
+    if (S.view === 5) return pdfView();
+    return builderView();
+  }
+  function render() {
+    var tabs = TABS.map(function (t) { return '<button type="button" class="pc-tab' + (S.view === t[0] ? ' on' : '') + '" data-act="view" data-v="' + t[0] + '" data-testid="tab-' + t[0] + '">' + t[1] + '</button>'; }).join('');
+    var w = '<span class="pc-seg">' + [['phone', 'Phone 390'], ['desk', 'Desktop']].map(function (it) { return '<button type="button" data-act="width" data-v="' + it[0] + '" class="' + (S.width === it[0] ? 'on' : '') + '" data-testid="width-' + it[0] + '">' + it[1] + '</button>'; }).join('') + '</span>';
+    document.getElementById('app').innerHTML = '<div class="pc"><div class="pc-top"><div><div class="pc-title">Presentation as its own file</div><div class="pc-sub">Prototype · sample data</div></div>' + w + '</div><div class="pc-tabs">' + tabs + '</div></div>' +
+      caption() + '<div class="wrap"><div class="stage ' + (S.width === 'phone' ? 'phone' : 'desk') + '" data-testid="stage">' + screen() + '</div></div>';
+  }
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest ? e.target.closest('[data-act]') : null; if (!t) return;
+    var a = t.getAttribute('data-act'), v = t.getAttribute('data-v');
+    if (a === 'view') { S.view = Number(v); S.page = 'quote'; }
+    else if (a === 'width') S.width = v;
+    else if (a === 'email') S.emailPres = v;
+    else if (a === 'pdf') S.pdf = v;
+    else if (a === 'page') { if (S.view === 1 || S.view === 2) { S.view = v === 'pres' ? 2 : 1; } }
+    else return;
+    render();
+    if (a === 'page' || a === 'view') window.scrollTo(0, 0);
+  });
+  render();
+})();
+</script>
+</body>
+</html>
