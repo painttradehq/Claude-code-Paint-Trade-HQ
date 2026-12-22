@@ -81,3 +81,6 @@ Updated 20 Dec 2026. Your word starts any of these. The date is when you parked 
 - **Phone pages still to do** (a round, not a parked idea): the job page and the client page.
 
 43. **B-174 — an old accepted quote (stored with no areas) can't be saved at all**, not even a date change: the app adds a "Site & setup" area with a new id each time it opens it, so the lock thinks something changed. Found by Emergent in the B-173 round; quotes made in the current builder are fine. *(21 Dec — waiting on his word)*
+
+44. **B-175 — a Stripe payment could go unmarked if recording it fails half-way.** The webhook stores the event as handled even when recording fails, so Stripe's retry is ignored. The money is still in the business's Stripe; only the invoice isn't marked paid. Small fix. *(22 Dec — waiting on his word)*
+45. **Security audit findings (Emergent, 22 Dec):** medium — PDF images fetched without the app's URL-safety guard; lows — test mocks gate, connector key compare, CORS fallback, `.env` bundling. Emergent offers to fix. *(22 Dec — waiting on his word)*
