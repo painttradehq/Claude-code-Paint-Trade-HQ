@@ -1,4 +1,4 @@
-# Invoice payments get their own Stripe key — NOT SENT (waiting on Josh's "send")
+# Invoice payments get their own Stripe key — SENT 23 Dec on Josh's "yes send the own key round"
 
 Josh, 22 Dec: "just do it live". The app's `STRIPE_SECRET_KEY` is a test key in both Live and Test (his settings screenshot), and the same key runs subscription billing. `services/stripe_bootstrap.py` finds-or-creates the seven plan prices, the GST rate and a billing webhook in whatever account that key points to, at startup. So putting a live key there would switch on real plan charging, against the testing-phase terms. This small round lets invoice payments use their own key, so they can go live while subscriptions stay on test. Checked at `aa477b4`.
 
