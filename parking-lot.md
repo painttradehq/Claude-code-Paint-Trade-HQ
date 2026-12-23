@@ -84,3 +84,5 @@ Updated 20 Dec 2026. Your word starts any of these. The date is when you parked 
 
 44. **B-175 — a Stripe payment could go unmarked if recording it fails half-way.** The webhook stores the event as handled even when recording fails, so Stripe's retry is ignored. The money is still in the business's Stripe; only the invoice isn't marked paid. Small fix. *(22 Dec — waiting on his word)*
 45. **Security audit findings (Emergent, 22 Dec):** medium — PDF images fetched without the app's URL-safety guard; lows — test mocks gate, connector key compare, CORS fallback, `.env` bundling. Emergent offers to fix. *(22 Dec — waiting on his word)*
+
+46. **Website → app sign-up and subscriptions go live.** painttradehq.com sells three packages through a live Stripe payment link the app doesn't know about; the app has its own sign-up, trial (90 days) and plan prices ($59/$179/$249 vs the website's $98/$178/$249 + GST). Needs his decisions, then a round. *(23 Dec — asked)*
