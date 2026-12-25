@@ -1,4 +1,4 @@
-From 76ed534393a36e844a6001956a70fe975e7e64e9 Mon Sep 17 00:00:00 2001
+From c1104bcaed51cf5f748d7042bb60641d03db360c Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 08:37:38 +0000
 Subject: [PATCH] Home: the ribbon becomes a moving fibre ribbon behind the
@@ -15,13 +15,13 @@ CSS ribbon shows until the canvas draws and without JavaScript.
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01U4iNbUsA1fVBU4AnCe5MPx
 ---
- website/src/pages/index.astro       |  62 ++++-
- website/src/scripts/fibre-ribbon.ts | 378 ++++++++++++++++++++++++++++
- 2 files changed, 427 insertions(+), 13 deletions(-)
+ website/src/pages/index.astro       |  65 +++-
+ website/src/scripts/fibre-ribbon.ts | 504 ++++++++++++++++++++++++++++
+ 2 files changed, 556 insertions(+), 13 deletions(-)
  create mode 100644 website/src/scripts/fibre-ribbon.ts
 
 diff --git a/website/src/pages/index.astro b/website/src/pages/index.astro
-index ba4380a..a025585 100644
+index ba4380a..cd9f710 100644
 --- a/website/src/pages/index.astro
 +++ b/website/src/pages/index.astro
 @@ -13,9 +13,11 @@
@@ -39,12 +39,14 @@ index ba4380a..a025585 100644
   */
  import Base from '../layouts/Base.astro';
  import Button from '../components/Button.astro';
-@@ -64,14 +66,23 @@ const worksWith = [
+@@ -64,14 +66,25 @@ const worksWith = [
    { name: 'Microsoft 365' },
    { name: 'Xero' },
  ];
 +// The ribbon's path (22 Dec, Josh choosing between two): 'left' (default) or 'right', set with PUBLIC_RIBBON_SHAPE at build time.
 +const ribbonShape = import.meta.env.PUBLIC_RIBBON_SHAPE === 'right' ? 'right' : 'left';
++// 25 Dec (Josh's idea): the ribbon's strands as tiny feature words; 'lines' (default) or 'words', set with PUBLIC_RIBBON_STRANDS.
++const ribbonStrands = import.meta.env.PUBLIC_RIBBON_STRANDS === 'words' ? 'words' : 'lines';
  const videos = videoFeedback.filter((v) => showSamples || !v.sample).slice(0, 3);
  const posts = (await getCollection('blog')).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf() || a.data.order - b.data.order).slice(0, 3);
  const fmt = (d: Date) => d.toLocaleDateString('en-AU', { day: 'numeric', month: 'short' });
@@ -55,7 +57,7 @@ index ba4380a..a025585 100644
 +       It stays put while those scroll over it, and the cards section slides up over it like a sheet. The CSS
 +       ribbon underneath shows until the canvas draws (and without JavaScript). -->
 +  <div class="flow" id="flow">
-+    <div class="flow__stage" id="flow-stage" aria-hidden="true" data-shape={ribbonShape}>
++    <div class="flow__stage" id="flow-stage" aria-hidden="true" data-shape={ribbonShape} data-strands={ribbonStrands}>
 +      <div class="ribbon"><i class="ribbon__a"></i><i class="ribbon__b"></i><i class="ribbon__c"></i><i class="ribbon__d"></i></div>
 +      <canvas class="flow__canvas" id="flow-canvas"></canvas>
 +    </div>
@@ -65,7 +67,7 @@ index ba4380a..a025585 100644
      <div class="container nh__in">
        <p class="nh__kicker">Built in Melbourne for Australian painting businesses</p>
        <h1 class="nh__h1">
-@@ -102,7 +113,7 @@ const fmt = (d: Date) => d.toLocaleDateString('en-AU', { day: 'numeric', month:
+@@ -102,7 +115,7 @@ const fmt = (d: Date) => d.toLocaleDateString('en-AU', { day: 'numeric', month:
    </section>
  
    <!-- Sound familiar? (Josh, 4 Nov 2026) -->
@@ -74,7 +76,7 @@ index ba4380a..a025585 100644
      <div class="container">
        <h2 class="bento__h reveal"><span class="nh__dark">Sound familiar?</span> <span class="nh__light">Three things that cost you time.</span></h2>
        <div class="pains__grid">
-@@ -230,8 +241,7 @@ const fmt = (d: Date) => d.toLocaleDateString('en-AU', { day: 'numeric', month:
+@@ -230,8 +243,7 @@ const fmt = (d: Date) => d.toLocaleDateString('en-AU', { day: 'numeric', month:
  
      </div>
    </section>
@@ -84,7 +86,7 @@ index ba4380a..a025585 100644
  
    <!-- Connects to what you already use (dark band) -->
    <section class="section ink" id="connect">
-@@ -415,7 +425,7 @@ const fmt = (d: Date) => d.toLocaleDateString('en-AU', { day: 'numeric', month:
+@@ -415,7 +427,7 @@ const fmt = (d: Date) => d.toLocaleDateString('en-AU', { day: 'numeric', month:
  
  <style>
    /* ---------- hero ---------- */
@@ -93,7 +95,7 @@ index ba4380a..a025585 100644
    .nh__in { position: relative; }
    .nh__in > * { max-width: min(720px, 62%); }
    .nh__kicker { font-size: 14px; font-weight: 600; color: var(--text-2); margin: 0 0 18px; letter-spacing: 0.01em; }
-@@ -435,11 +445,19 @@ const fmt = (d: Date) => d.toLocaleDateString('en-AU', { day: 'numeric', month:
+@@ -435,11 +447,19 @@ const fmt = (d: Date) => d.toLocaleDateString('en-AU', { day: 'numeric', month:
    @keyframes driftA { to { transform: rotate(25deg) translate(-2%, 3%); } }
    @keyframes driftB { to { transform: rotate(27deg) translate(3%, -2%); } }
    @keyframes driftC { to { transform: rotate(34deg) translate(2%, 4%); } }
@@ -115,7 +117,7 @@ index ba4380a..a025585 100644
    .works__in { display: flex; align-items: center; gap: 22px; padding: 14px 0; }
    .works__label { flex: none; font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-3); }
    .mq { flex: 1; min-width: 0; display: flex; overflow: hidden; -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); }
-@@ -574,7 +592,9 @@ const fmt = (d: Date) => d.toLocaleDateString('en-AU', { day: 'numeric', month:
+@@ -574,7 +594,9 @@ const fmt = (d: Date) => d.toLocaleDateString('en-AU', { day: 'numeric', month:
  
    /* sound familiar */
    .pains__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
@@ -126,7 +128,7 @@ index ba4380a..a025585 100644
    .pain__t { margin: 0; font-size: clamp(20px, 1.7vw, 24px); line-height: 1.2; }
    .pain__w { margin: 0; color: var(--text-2); }
    .pain__fix { margin: auto 0 0; padding-top: 12px; border-top: 1px dashed var(--border-strong); color: var(--accent-ink); font-weight: 600; }
-@@ -686,7 +706,8 @@ const fmt = (d: Date) => d.toLocaleDateString('en-AU', { day: 'numeric', month:
+@@ -686,7 +708,8 @@ const fmt = (d: Date) => d.toLocaleDateString('en-AU', { day: 'numeric', month:
      .ribbon__b { left: 80%; }
      .ribbon__c { left: 28%; }
      .ribbon__d { left: 56%; }
@@ -136,7 +138,7 @@ index ba4380a..a025585 100644
      .bcard--f { flex-direction: column; align-items: stretch; }
      .bcard__text { flex-basis: auto; }
      .fb__row { grid-template-columns: minmax(0, 1fr); }
-@@ -719,9 +740,24 @@ const fmt = (d: Date) => d.toLocaleDateString('en-AU', { day: 'numeric', month:
+@@ -719,9 +742,25 @@ const fmt = (d: Date) => d.toLocaleDateString('en-AU', { day: 'numeric', month:
  </style>
  
  <script>
@@ -154,7 +156,8 @@ index ba4380a..a025585 100644
 +    const clear = Array.from(document.querySelectorAll<HTMLElement>('.nh__kicker, .nh__h1, .nh__cta, #familiar .bento__h'));
 +    if (stage && canvas && until) {
 +      const shape = stage.dataset.shape === 'right' ? 'right' : 'left';
-+      try { startRibbon(stage, canvas, watch, until, clear, shape); } catch { /* the CSS ribbon stays */ }
++      const strands = stage.dataset.strands === 'words' ? 'words' : 'lines';
++      try { startRibbon(stage, canvas, watch, until, clear, shape, strands); } catch { /* the CSS ribbon stays */ }
 +    }
 +  })();
 +
@@ -163,10 +166,10 @@ index ba4380a..a025585 100644
      const stage = document.getElementById('stage');
 diff --git a/website/src/scripts/fibre-ribbon.ts b/website/src/scripts/fibre-ribbon.ts
 new file mode 100644
-index 0000000..82b55ca
+index 0000000..f93f9c1
 --- /dev/null
 +++ b/website/src/scripts/fibre-ribbon.ts
-@@ -0,0 +1,378 @@
+@@ -0,0 +1,504 @@
 +/**
 + * The home page's moving ribbon (Josh, 22 Dec 2026): one big purple ribbon drawn on a canvas that sits behind
 + * the hero, the "Works with" strip and "Sound familiar?". It enters at the top right, sweeps through the
@@ -184,6 +187,17 @@ index 0000000..82b55ca
 + */
 +
 +type Rgb = [number, number, number];
++
++/** 25 Dec 2026 (Josh): in 'words' mode the strands are tiny words naming what the app does, running along the
++ * ribbon like a ticker. Taken from the Features page's modules and highlights only, so the ribbon never claims
++ * more than the site already does. */
++const WORDS = [
++  'ESTIMATING', 'QUOTES', 'E-SIGNATURE', 'OPTIONAL EXTRAS', 'PRICE LIBRARY', 'PROJECTS', 'VARIATIONS', 'PHOTOS',
++  'COMPLETION REPORTS', 'TIME CLOCK', 'GPS SIGN-IN', 'TIMESHEETS', 'PAYROLL EXPORT', 'DAILY REPORTS', 'INVOICING',
++  'DEPOSITS', 'PROGRESS INVOICES', 'CALENDAR', 'REMINDERS', 'EMPLOYEES', 'ONBOARDING', 'CONTRACTS', 'PERFORMANCE',
++  'EQUIPMENT', 'TRAINING', 'CREW APP', 'CRM', 'LEADS', 'LUCY', 'FILES', 'DASHBOARD',
++];
++export type Strands = 'lines' | 'words';
 +
 +const hex = (h: string): Rgb => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
 +
@@ -309,7 +323,7 @@ index 0000000..82b55ca
 +const smooth = (x: number) => x * x * (3 - 2 * x);
 +const clamp01 = (x: number) => Math.max(0, Math.min(1, x));
 +
-+export function startRibbon(stage: HTMLElement, canvas: HTMLCanvasElement, watch: HTMLElement[], until: HTMLElement, clear: HTMLElement[] = [], shape: Shape = 'left') {
++export function startRibbon(stage: HTMLElement, canvas: HTMLCanvasElement, watch: HTMLElement[], until: HTMLElement, clear: HTMLElement[] = [], shape: Shape = 'left', strands: Strands = 'lines') {
 +  const ctx = canvas.getContext('2d');
 +  if (!ctx) return;
 +  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -320,11 +334,61 @@ index 0000000..82b55ca
 +  let fibres: Fibre[][] = [];
 +  let X = new Float32Array(0), Y = new Float32Array(0), NX = new Float32Array(0), NY = new Float32Array(0);
 +
++  // words mode: each word drawn once (light and dark) and stamped along lanes that run the ribbon's length
++  const F0 = 24; // sprite font size, in sprite pixels
++  interface Sprite { c: HTMLCanvasElement; w: number; h: number }
++  interface Lane { k: number; speed: number; phase: number; order: number[]; dark: boolean; a: number; cycle: number }
++  let spritesLight: Sprite[] = [], spritesDark: Sprite[] = [];
++  let lanes: Lane[][] = [];
++  const makeSprites = (color: string): Sprite[] => WORDS.map((word) => {
++    const c = document.createElement('canvas');
++    const g = c.getContext('2d');
++    if (!g) return { c, w: 1, h: 1 };
++    const font = `600 ${F0}px Inter, system-ui, sans-serif`;
++    const track = 0.14 * F0;
++    g.font = font;
++    let tw = track * (word.length - 1);
++    for (const ch of word) tw += g.measureText(ch).width;
++    c.width = Math.ceil(tw + 4); c.height = Math.ceil(F0 * 1.3);
++    g.font = font; g.fillStyle = color; g.textBaseline = 'middle';
++    let x = 2;
++    for (const ch of word) { g.fillText(ch, x, c.height / 2); x += g.measureText(ch).width + track; }
++    return { c, w: c.width, h: c.height };
++  });
++  const buildSprites = () => { spritesLight = makeSprites('#ffffff'); spritesDark = makeSprites('#140e2c'); };
++
 +  const build = () => {
 +    const small = W < 700;
 +    const base = Math.round((small ? 46 : 84) * fibreScale);
 +    fibres = BANDS.map((b, i) => makeFibres(Math.max(6, Math.round(base * b.fibres)), 17 + i * 101));
 +    X = new Float32Array(M); Y = new Float32Array(M); NX = new Float32Array(M); NY = new Float32Array(M);
++    if (strands === 'words') {
++      // lane pitch from the font size at the ribbon's widest; a lighter drawing uses bigger words, so fewer lanes
++      const font = (small ? 8.5 : 10) / (fibreScale < 1 ? 0.8 : 1);
++      const pitch = font / 0.7;
++      lanes = BANDS.map((b, bi) => {
++        const r = rng(311 + bi * 53);
++        const n = Math.max(1, Math.round((wMax * b.width * 0.92) / pitch));
++        const nominal = (font / F0) * ((wMax * b.width * 0.92) / n / pitch);
++        return Array.from({ length: n }, (_, i) => {
++          const order = WORDS.map((_, wi) => wi);
++          for (let a = order.length - 1; a > 0; a--) { const z = Math.floor(r() * (a + 1)); [order[a], order[z]] = [order[z], order[a]]; }
++          return {
++            k: n === 1 ? 0 : (-1 + (2 * (i + 0.5)) / n) * 0.9,
++            speed: 16 + r() * 22,
++            phase: r() * 4000,
++            order,
++            dark: i % 3 === 2,
++            a: 0.5 + r() * 0.35,
++            cycle: 0,
++          } as Lane;
++        }).map((ln) => {
++          // one full pass of the lane's words at its nominal size, so the train wraps where nobody sees it
++          ln.cycle = ln.order.reduce((sum, wi) => sum + (spritesLight[wi]?.w ?? F0 * 6) * nominal + F0 * 0.9 * nominal, 0);
++          return ln;
++        });
++      });
++    }
 +  };
 +
 +  const resize = () => {
@@ -390,7 +454,67 @@ index 0000000..82b55ca
 +  const AX = new Float32Array(400), AY = new Float32Array(400), BX = new Float32Array(400), BY = new Float32Array(400);
 +  const CX = new Float32Array(400), CY = new Float32Array(400), HW = new Float32Array(400), TH = new Float32Array(400);
 +
-+  const drawBand = (band: Band, fs: Fibre[], t: number, p: number) => {
++  const LX = new Float32Array(200), LY = new Float32Array(200), LL = new Float32Array(200), LH = new Float32Array(200);
++  const drawWords = (bi: number, alpha: number, J: number, t: number) => {
++    const ls = lanes[bi];
++    if (!ls || !ls.length || !spritesLight.length) return;
++    const n = ls.length;
++    // faint seams between the lanes keep the fibre look
++    ctx.lineWidth = 0.8;
++    ctx.strokeStyle = 'rgba(14,9,32,0.16)';
++    for (let i = 1; i < n; i++) {
++      const k = (ls[i - 1].k + ls[i].k) / 2;
++      ctx.beginPath();
++      for (let j = 0; j < J; j += 2) {
++        const x = CX[j] + NX[j] * HW[j] * k, y = CY[j] + NY[j] * HW[j] * k;
++        if (j === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
++      }
++      ctx.stroke();
++    }
++    for (const ln of ls) {
++      // the lane's path, how far along it each point is, and how wide the ribbon is there
++      let cnt = 0, len = 0;
++      for (let j = 0; j < J; j += 2) {
++        const x = CX[j] + NX[j] * HW[j] * ln.k, y = CY[j] + NY[j] * HW[j] * ln.k;
++        if (cnt) len += Math.hypot(x - LX[cnt - 1], y - LY[cnt - 1]);
++        LX[cnt] = x; LY[cnt] = y; LL[cnt] = len; LH[cnt] = Math.abs(HW[j]); cnt++;
++      }
++      if (cnt < 2 || len < 1) continue;
++      const find = (d: number) => {
++        if (d <= 0) return 0;
++        let lo = 0, hi = cnt - 1;
++        while (hi - lo > 1) { const mid = (lo + hi) >> 1; if (LL[mid] <= d) lo = mid; else hi = mid; }
++        return lo;
++      };
++      const scaleAt = (i: number) => ((LH[i] * 2 * 0.92) / n) * 0.7 / F0;
++      const sprites = ln.dark ? spritesDark : spritesLight;
++      ctx.globalAlpha = alpha * ln.a * (ln.dark ? 0.75 : 1);
++      let d = -((t * ln.speed + ln.phase) % Math.max(1, ln.cycle));
++      for (let idx = 0; d < len && idx < 600; idx++) {
++        const sp = sprites[ln.order[idx % ln.order.length]];
++        const i0 = find(d);
++        const sc0 = scaleAt(i0);
++        const half = (sp.w * sc0) / 2;
++        const m = d + half;
++        if (m > 0 && m < len && sc0 * F0 >= 4.5) {
++          const i = Math.min(cnt - 2, find(m));
++          const f = Math.max(0, Math.min(1, (m - LL[i]) / Math.max(1e-3, LL[i + 1] - LL[i])));
++          const x = LX[i] + (LX[i + 1] - LX[i]) * f, y = LY[i] + (LY[i + 1] - LY[i]) * f;
++          let ang = Math.atan2(LY[i + 1] - LY[i], LX[i + 1] - LX[i]);
++          if (Math.cos(ang) < 0) ang += Math.PI; // keep every word the right way up
++          const sc = scaleAt(i);
++          const c = Math.cos(ang) * sc, sn = Math.sin(ang) * sc;
++          ctx.setTransform(dpr * c, dpr * sn, -dpr * sn, dpr * c, dpr * x, dpr * y);
++          ctx.drawImage(sp.c, -sp.w / 2, -sp.h / 2);
++        }
++        d += sp.w * sc0 + F0 * 0.9 * sc0;
++      }
++      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
++    }
++    ctx.globalAlpha = alpha;
++  };
++
++  const drawBand = (band: Band, fs: Fibre[], t: number, p: number, bi: number) => {
 +    for (let j = 0; j < M; j++) {
 +      const s = j / (M - 1);
 +      const off = (shape === 'right' && band.offRight !== undefined ? band.offRight : band.off) * wMax * (1 - band.offTaper * s);
@@ -430,11 +554,12 @@ index 0000000..82b55ca
 +      ctx.closePath();
 +      ctx.fill();
 +    }
-+    // the fibres
 +    ctx.lineCap = 'round';
 +    ctx.lineJoin = 'round';
++    // the strands: words running along it, or fine fibres
++    if (strands === 'words') drawWords(bi, band.alpha, J, t);
 +    const fstep = 2;
-+    for (const fb of fs) {
++    for (const fb of strands === 'words' ? [] : fs) {
 +      ctx.beginPath();
 +      for (let j = 0; j < J; j += fstep) {
 +        const s = j / (M - 1);
@@ -508,7 +633,7 @@ index 0000000..82b55ca
 +    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 +    ctx.clearRect(0, 0, W, H);
 +    spine(t, p);
-+    BANDS.forEach((b, i) => drawBand(b, fibres[i], t, p));
++    BANDS.forEach((b, i) => drawBand(b, fibres[i], t, p, i));
 +    clearBehind();
 +    canvas.style.opacity = String(1 - 0.32 * smooth(p));
 +    stage.classList.add('is-live');
@@ -523,6 +648,10 @@ index 0000000..82b55ca
 +  };
 +
 +  let running = false, visible = true, raf = 0;
++  if (strands === 'words') {
++    buildSprites();
++    document.fonts?.load(`600 ${F0}px Inter`).then(() => { buildSprites(); build(); if (reduced || !running) draw(performance.now()); }).catch(() => {});
++  }
 +  resize();
 +  new ResizeObserver(() => { resize(); if (reduced || !running) draw(performance.now()); }).observe(stage);
 +
