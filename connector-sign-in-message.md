@@ -1,4 +1,4 @@
-# The connector: each person connects with their own Paint Trade HQ login — NOT SENT (waiting on Josh's "send")
+# The connector: each person connects with their own Paint Trade HQ login — SENT 25 Dec on Josh's "do b" (lock kept)
 
 Josh, 25 Dec: "i think having the conectore for from claude to pthq is great but this has so much extra stuff. can we just make the conector?" and "and each person can use thire log in to conect". The simple version: Connect in Claude → the app's sign-in → back in Claude. There's no Allow screen, no list in Settings, no Disconnect buttons and no prototype. Josh's current key connector stays as it is. Checked at `47578f2`.
 
@@ -21,6 +21,7 @@ From the admin chat, on Josh's word. It is not an answer to your "next action it
 - **Never git stash.**
 - **No key, secret, token, password or admin id in any reply or the report.**
 - **The app is used by other businesses too.** Each person reaches only their own business.
+- **No Stripe of any kind in this round.** The preview's settings may now hold live Stripe values, so don't call Stripe and never press Connect Stripe in the preview.
 
 **Today:** `routes/mcp_server.py` (`/api/mcp`) lets one key in (`MCP_API_KEY`, as `Authorization: Bearer` or `X-API-Key`) and runs every call as one owner (`MCP_OWNER_ADMIN_ID`, built in `_owner_admin()` like `auth.get_current_user` builds an owner). The tools are in `services/connector_tools.py`, and each call writes an `ai_tool_audit` row with `via: "connector"`.
 
