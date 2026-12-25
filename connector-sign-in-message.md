@@ -54,7 +54,7 @@ Follow Anthropic's current requirements for a custom connector that signs in. Ch
 1. For a sign-in token, build **that person's** principal exactly as `auth.get_current_user` builds it for them: an owner as owner, a team admin with **their own `access`** and `tenant_id`. Then run the same tools through the same route functions. A team admin without, say, invoices access gets the same refusal as in the app.
 2. **On every call, check the person again:** still an admin of that business, not locked or deleted, and no password change since the token was issued. Otherwise answer `401`, so Claude asks them to connect again. Removing someone from the app, locking them or resetting their password therefore ends their connection with no screen.
 3. **Isolation:** a token reaches only its own business. One business's token never sees another business's data.
-4. **Audit:** the `ai_tool_audit` row also records **who** (the person's id and name) next to `via: "connector"`, and records carry that person as the author, as when they click in the app.
+4. **Audit:** no change. The existing `ai_tool_audit` row stays exactly as it is today; nothing is added to it.
 5. Rate limit per token, as today.
 6. **`_instructions`** names the person's business.
 
@@ -67,7 +67,7 @@ The existing key path (`MCP_API_KEY` + `MCP_OWNER_ADMIN_ID`) keeps working exact
 In-process, through the dry-run server, TS_ only, with two TS_ businesses (A and B), A's owner, A's team admin with limited access, and A's crew member. Restart the preview's front end before any on-screen check. No CSS keyed on data-testid, no `!important`, no `:has()`.
 
 1. **Discovery:** an unauthenticated `/api/mcp` call answers `401` with `resource_metadata`; both metadata documents are served and correct; registration (or the metadata document) works.
-2. **Sign-in:** authorize → the sign-in page → A's owner signs in → code → token with PKCE → `initialize`, `tools/list` and one read and one write `tools/call` as A's owner. The audit row names A's owner.
+2. **Sign-in:** authorize → the sign-in page → A's owner signs in → code → token with PKCE → `initialize`, `tools/list` and one read and one write `tools/call` as A's owner.
 3. **Access:** A's team admin connects; a tool outside their access is refused exactly as in the app; one inside it works.
 4. **Crew:** A's crew member can't connect.
 5. **Refusals:** a wrong redirect address, a missing or wrong PKCE verifier, and a used or expired code are all refused.
