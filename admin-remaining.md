@@ -1867,3 +1867,7 @@ Josh changed `APP_PUBLIC_URL` (Live) from `https://pthq-replica.emergent.host/` 
 - **Google done:** OAuth client "Paint Trade HQ" has `…/google-calendar/callback` and `…/google-drive/callback` on painttradehq.co (old ones kept); `painttradehq.co` is an authorised domain.
 - **Parked by Josh ("we will do tha other platforms later on"):** add `https://painttradehq.co/api/integrations/outlook-calendar/callback` + `…/onedrive/callback` (Microsoft Entra app), `…/xero/callback` (Xero app), `…/myob/callback` (MYOB app). Until then, connecting or reconnecting those fails with a redirect mismatch; existing connections keep working.
 - Needs Publish to take effect.
+
+### 26 Dec — Connector live on the new Claude Team
+Josh added the connector at org level from the Team **Owner** account (`https://painttradehq.co/api/mcp`; Claude found the sign-in by itself — "OAuth Detected", automatic registration — so the discovery risk didn't happen). Access: Everyone; Browser sign-in on; Auto-connect not set up. Connected from his **team seat** with his Paint Trade HQ login: **works**. Old connection on the other Claude account left in place for now.
+- **Logo:** custom connectors show a globe. Claude has no logo setting; per the open Anthropic request (anthropics/claude-ai-mcp #152, user reports) it takes Google's favicon for the domain once, when the connector is added. The app already has the logo as its tab icon — nothing to build. Josh: "thats fine lets move on".
