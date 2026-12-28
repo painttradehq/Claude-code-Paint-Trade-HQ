@@ -25,9 +25,9 @@ function useWidth() {
 const tab = (on: boolean): React.CSSProperties => ({ flexShrink: 0, border: `1px solid ${on ? '#fff' : '#4A463F'}`, background: on ? '#fff' : 'transparent', color: on ? '#1E1C1A' : '#E9E6DF', borderRadius: 999, padding: '7px 12px', fontSize: 12.5, fontWeight: 600, cursor: 'pointer', whiteSpace: 'nowrap', fontFamily: 'Arial, sans-serif' });
 
 function App() {
-  const [view, setView] = React.useState<'quote' | 'invoice'>('invoice');
+  const [view, setView] = React.useState<'quote' | 'invoice'>('quote');
   const [hdr, setHdr] = React.useState<'a' | 'b' | 'today'>('a');
-  const [part, setPart] = React.useState<'quote' | 'pres'>('quote');
+  const [part, setPart] = React.useState<'quote' | 'pres'>('pres');
   const QuoteDoc = { a: ClientDocA, b: ClientDocB, today: ClientDoc }[hdr]; const InvDoc = { a: InvoiceDocA, b: InvoiceDocB, today: InvoiceDoc }[hdr];
   const phone = useWidth() < DESKTOP_BREAKPOINT;
   const clientDoc = React.useMemo(() => recomputeDoc(QDOC, []), []);
@@ -59,8 +59,9 @@ function App() {
       <div style={{ fontFamily: FONT.display, fontSize: 17 }}>{hdr === 'today' ? 'Client view — exactly as the app shows it today' : 'Client view — new (invoice: today’s layout with more space). Estimate: top as today with more space; more gap between sections; "Quote" → "Estimate"; "What we will do" renamed "Scope of work"; more space between lines and rooms; no total beside "Scope of work"; room notes under their lines; ends at "Thank you", presentation on its own page; no "Items marked Optional…" line; Payment terms beside the totals (the rest exactly as today)'}</div>
       <div style={{ fontSize: 12, color: '#B9B4A8', marginTop: 2 }}>The app's own code from GitHub main ({__REV__}) and its fonts · made-up client · logo and photos are stand-ins</div>
       <div style={{ display: 'flex', gap: 6, marginTop: 10, overflowX: 'auto' }}>
-        <button type="button" data-testid="tab-quote" style={tab(view === 'quote')} onClick={() => { setView('quote'); window.scrollTo(0, 0); }}>Quote · Client view</button>
+        <button type="button" data-testid="tab-quote" style={tab(view === 'quote' && !(part === 'pres' && hdr === 'a'))} onClick={() => { setView('quote'); setPart('quote'); window.scrollTo(0, 0); }}>Estimate · Client view</button>
         <button type="button" data-testid="tab-invoice" style={tab(view === 'invoice')} onClick={() => { setView('invoice'); window.scrollTo(0, 0); }}>Invoice · Client view</button>
+        <button type="button" data-testid="tab-presentation" style={tab(view === 'quote' && part === 'pres' && hdr === 'a')} onClick={() => { setView('quote'); setHdr('a'); setPart('pres'); window.scrollTo(0, 0); }}>Presentation · Client view</button>
         <span style={{ width: 1, background: '#4A463F', margin: '2px 4px', flexShrink: 0 }} />
         <button type="button" data-testid="hdr-a" style={tab(hdr === 'a')} onClick={() => { setHdr('a'); setPart('quote'); }}>New</button>
         <button type="button" data-testid="hdr-today" style={tab(hdr === 'today')} onClick={() => { setHdr('today'); setPart('quote'); }}>Today</button>

@@ -16,6 +16,7 @@ const BUSINESS = {
   logo_url: LOGO,
   validity_days: 30,
   about_us_blurb: 'Melbourne painting and restoration company. MPA member and 2025 MPA Vic/Tas High Distinction winner. You deal with us directly, from first quote to final walk-through.',
+  ratings: [{ platform: 'google', rating: 4.9, count: 87, url: '' }, { platform: 'hipages', rating: 4.8, count: 41, url: '' }],  // stand-in review ratings
   about_us_stats: [{ value: '25+ yrs', label: 'Combined experience' }, { value: '$5M', label: 'Public liability' }, { value: '5–7 yr', label: 'Workmanship warranty' }, { value: 'BP 5735649', label: 'Insurance policy number' }],  // 4th stat: Josh, 28 Dec — fill the empty spot with the insurance number (a Quote setup setting, no code)
   payment_milestones: [{ label: 'Deposit', pct: 30 }, { label: 'Progress payment 1 of 2', pct: 23.33 }, { label: 'Progress payment 2 of 2', pct: 23.33 }, { label: 'Final', pct: 23.34 }],
   terms: [
@@ -107,12 +108,19 @@ export const EST: any = {
   jobAddressDetails: { address: '14 Elm Street', suburb: 'Fairfield', state: 'VIC', postcode: '3078' },
   est_duration: '7 days',
   presentation_enabled: true,
-  presentation: { blocks: [
-    { type: 'hero', heading: 'Our work', photo: photo('#C8C1B2', '#8F8676') },
-    { type: 'grid', layout: '2x2', heading: '', photos: [photo('#D3CCBE', '#A79D8B'), photo('#C4CDD4', '#8C9AA6'), photo('#DCCBB8', '#B39A7E'), photo('#CFD3C6', '#9BA38C')], captions: ['', '', '', ''] },
-    { type: 'break' },
-    { type: 'about', heading: 'A bit about us', text: BUSINESS.about_us_blurb },
-  ] },
+  presentation: {
+    // Every block the presentation can have (Quote setup › Presentation), with stand-in photos, words and links
+    drive_photos_url: 'https://example.com/photos', drive_videos_url: 'https://example.com/videos',
+    blocks: [
+      { type: 'hero', heading: 'Our work', photo: photo('#C8C1B2', '#8F8676'), caption: 'Kew · full interior repaint' },
+      { type: 'grid', layout: '2x2', heading: '', photos: [photo('#D3CCBE', '#A79D8B'), photo('#C4CDD4', '#8C9AA6'), photo('#DCCBB8', '#B39A7E'), photo('#CFD3C6', '#9BA38C')], captions: ['Before', 'After', 'Hallway', 'Feature wall'] },
+      { type: 'break' },
+      { type: 'about', heading: 'A bit about us', text: BUSINESS.about_us_blurb },
+      { type: 'grid', layout: '3wide', heading: '', photos: [photo('#D6C3C0', '#A4847F'), photo('#CDD5D9', '#97A6AD'), photo('#D8D2C4', '#ABA18A')], captions: ['Prep', 'Cutting in', 'Clean-up'] },
+      { type: 'message', heading: 'A note for you', text: 'Thanks for having us out to look at the job. Any questions about the estimate, just call.' },
+      { type: 'reviews' },
+      { type: 'links' },
+    ] },
 };
 
 export const INV_FIRST = 'Alex';
