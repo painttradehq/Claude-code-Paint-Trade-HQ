@@ -22,7 +22,7 @@ export function PresentationView({ blocks, theme, mode, narrow, selected, onSele
   const pdf = mode === 'pdf'; const A = theme.accent;
   const H = (t: string | undefined, onBrand = false, size = 26) => t ? <div style={{ fontFamily: headFont(theme), fontSize: pdf ? size * 0.78 : narrow ? size * 0.85 : size, lineHeight: 1.2, margin: '0 0 16px', color: onBrand ? '#fff' : C.text, ...headCase(theme) }}>{fill(t)}</div> : null;
   const P = (t: string | undefined, onBrand = false) => t ? <p style={{ margin: 0, fontSize: pdf ? 11 : 15, lineHeight: 1.65, color: onBrand ? 'rgba(255,255,255,.9)' : C.textSecondary, whiteSpace: 'pre-wrap' }}>{fill(t)}</p> : null;
-  const img = (src: string, h: number, cap?: string, key?: any, zoomable = true) => <div key={key} onClick={(e) => { if (!pdf && zoomable) { e.stopPropagation(); setZoom(src); } }} style={{ position: 'relative', height: pdf ? h * 0.62 : narrow ? Math.min(h, 240) : h, borderRadius: 12, overflow: 'hidden', background: '#EEE', cursor: !pdf && zoomable ? 'zoom-in' : undefined }}>
+  const img = (src: string, h: number, cap?: string, key?: any, zoomable = true) => <div key={key} onClick={(e) => { if (!pdf && zoomable && !onSelect) { e.stopPropagation(); setZoom(src); } }} style={{ position: 'relative', height: pdf ? h * 0.62 : narrow ? Math.min(h, 240) : h, borderRadius: 12, overflow: 'hidden', background: '#EEE', cursor: !pdf && zoomable ? 'zoom-in' : undefined }}>
     <img src={src} alt={cap || ''} style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
     {cap ? <span style={{ position: 'absolute', left: 10, bottom: 9, fontSize: pdf ? 9 : 12, color: '#fff', background: 'rgba(0,0,0,.42)', padding: '2px 8px', borderRadius: 6 }}>{cap}</span> : null}
   </div>;

@@ -5,15 +5,15 @@ import { C, FONT } from '../client-view/src/components/calendar/categories';
 import { ADDABLE, BLOCK_INFO, Block, BlockType, CLAUDE, CLIENT, FILL_INS, JOB_COLOURS, LIBRARY, TEMPLATES, Theme, fill, makeBlock, uid } from './data';
 import { PresentationView } from './View';
 
-const btn = (kind: 'primary' | 'ghost' | 'claude' = 'ghost', small = false): React.CSSProperties => ({ padding: small ? '5px 10px' : '8px 13px', borderRadius: 8, fontSize: small ? 12 : 13, fontFamily: FONT.bodySemi, cursor: 'pointer', whiteSpace: 'nowrap',
+export const btn = (kind: 'primary' | 'ghost' | 'claude' = 'ghost', small = false): React.CSSProperties => ({ padding: small ? '5px 10px' : '8px 13px', borderRadius: 8, fontSize: small ? 12 : 13, fontFamily: FONT.bodySemi, cursor: 'pointer', whiteSpace: 'nowrap',
   border: `1px solid ${kind === 'ghost' ? C.border : 'transparent'}`, background: kind === 'primary' ? C.accent : kind === 'claude' ? '#F3EEFF' : '#fff', color: kind === 'primary' ? '#fff' : kind === 'claude' ? '#5B3FB8' : C.text, display: 'inline-flex', alignItems: 'center', gap: 6 });
-const input: React.CSSProperties = { width: '100%', boxSizing: 'border-box', border: `1px solid ${C.border}`, borderRadius: 8, padding: '8px 10px', fontSize: 13.5, fontFamily: FONT.body, color: C.text, background: '#fff' };
-const label: React.CSSProperties = { fontSize: 11, letterSpacing: 0.6, textTransform: 'uppercase', color: C.textMuted, fontFamily: FONT.bodySemi, margin: '14px 0 6px' };
+export const input: React.CSSProperties = { width: '100%', boxSizing: 'border-box', border: `1px solid ${C.border}`, borderRadius: 8, padding: '8px 10px', fontSize: 13.5, fontFamily: FONT.body, color: C.text, background: '#fff' };
+export const label: React.CSSProperties = { fontSize: 11, letterSpacing: 0.6, textTransform: 'uppercase', color: C.textMuted, fontFamily: FONT.bodySemi, margin: '14px 0 6px' };
 const seg = (on: boolean): React.CSSProperties => ({ flex: 1, border: 0, cursor: 'pointer', borderRadius: 7, padding: '7px 8px', fontSize: 12.5, fontFamily: FONT.bodySemi, background: on ? '#fff' : 'transparent', color: on ? C.text : C.textSecondary, boxShadow: on ? '0 1px 3px rgba(0,0,0,.1)' : 'none' });
-const Seg = ({ value, options, onChange }: { value: any; options: [any, string][]; onChange: (v: any) => void }) => <div style={{ display: 'flex', gap: 2, background: C.sunken, border: `1px solid ${C.border}`, borderRadius: 9, padding: 3 }}>{options.map(([v, l]) => <button key={String(v)} type="button" style={seg(value === v)} onClick={() => onChange(v)}>{l}</button>)}</div>;
+export const Seg = ({ value, options, onChange }: { value: any; options: [any, string][]; onChange: (v: any) => void }) => <div style={{ display: 'flex', gap: 2, background: C.sunken, border: `1px solid ${C.border}`, borderRadius: 9, padding: 3 }}>{options.map(([v, l]) => <button key={String(v)} type="button" style={seg(value === v)} onClick={() => onChange(v)}>{l}</button>)}</div>;
 
 /** Claude's help in a panel: "Write with Claude" → thinking → a suggestion with Use / Try again / Dismiss. */
-function ClaudeHelp({ title, variants, render, onUse }: { title: string; variants: any[]; render: (v: any) => React.ReactNode; onUse: (v: any) => void }) {
+export function ClaudeHelp({ title, variants, render, onUse }: { title: string; variants: any[]; render: (v: any) => React.ReactNode; onUse: (v: any) => void }) {
   const [state, setState] = React.useState<'idle' | 'thinking' | 'shown'>('idle'); const [i, setI] = React.useState(0);
   const go = (next: number) => { setState('thinking'); setTimeout(() => { setI(next % variants.length); setState('shown'); }, 1100); };
   if (state === 'idle') return <button type="button" data-testid="claude-btn" style={{ ...btn('claude', true), marginTop: 8 }} onClick={() => go(0)}>✦ {title}</button>;
@@ -52,7 +52,7 @@ function Items({ b, set, fields }: { b: Block; set: (p: Partial<Block>) => void;
   </div>)}<button type="button" style={btn('ghost', true)} onClick={() => set({ items: [...items, Object.fromEntries(fields.map(([k]) => [k, '']))] })}>+ Add</button></div>;
 }
 
-function BlockPanel({ b, set }: { b: Block; set: (p: Partial<Block>) => void }) {
+export function BlockPanel({ b, set }: { b: Block; set: (p: Partial<Block>) => void }) {
   const info = BLOCK_INFO[b.type];
   const addFill = (k: string, field: 'text' | 'heading' = 'text') => set({ [field]: `${(b as any)[field] || ''}${(b as any)[field] ? ' ' : ''}${k}` } as any);
   return <div>
@@ -85,6 +85,17 @@ function BlockPanel({ b, set }: { b: Block; set: (p: Partial<Block>) => void }) 
   </div>;
 }
 
+const SWATCH = [['#4B3E86', 'Your colour'], ['#2E6B5E', ''], ['#B5532F', ''], ['#1F3A5F', ''], ['#3D3A36', ''], ['#8A5A2B', '']];
+export function LookPanel({ theme, setTheme }: { theme: Theme; setTheme: (t: Theme) => void }) {
+  return <><div style={{ fontFamily: FONT.bodySemi, fontSize: 15 }}>Look</div>
+      <div style={label}>Colour</div><div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>{SWATCH.map(([c, l]) => <button key={c} type="button" aria-label={l || c} title={l || c} onClick={() => setTheme({ ...theme, accent: c })} style={{ width: 30, height: 30, borderRadius: 15, background: c, border: theme.accent === c ? `3px solid ${C.text}` : '3px solid #fff', boxShadow: '0 0 0 1px ' + C.border, cursor: 'pointer' }} />)}
+        <input value={theme.accent} onChange={(e) => /^#[0-9a-fA-F]{0,6}$/.test(e.target.value) && setTheme({ ...theme, accent: e.target.value.length === 7 ? e.target.value : theme.accent })} style={{ ...input, width: 96 }} aria-label="Colour code" /></div>
+      <div style={{ fontSize: 12, color: C.textMuted, marginTop: 6 }}>Starts as your colour from Quote setup › Quote PDF.</div>
+      <div style={label}>Fonts</div>
+      {([['classic', 'Classic', 'Serif headings, clean text', FONT.display, {}], ['clean', 'Clean', 'One modern font throughout', FONT.bodySemi, {}], ['bold', 'Bold', 'Big serif capitals', FONT.display, { textTransform: 'uppercase', letterSpacing: 1 }]] as any[]).map(([k, n, d, f, extra]) => <button key={k} type="button" onClick={() => setTheme({ ...theme, font: k })} style={{ display: 'block', width: '100%', textAlign: 'left', border: theme.font === k ? `2px solid ${C.accent}` : `1px solid ${C.border}`, borderRadius: 9, background: '#fff', padding: '10px 12px', marginBottom: 6, cursor: 'pointer' }}><span style={{ display: 'block', fontFamily: f, fontSize: 18, color: C.text, ...extra }}>{n}</span><span style={{ fontSize: 12, color: C.textMuted }}>{d}</span></button>)}
+      <div style={{ fontSize: 12, color: C.textMuted, marginTop: 6 }}>Each block also has its own background: white, a light tint or your colour.</div></>;
+}
+
 export function Editor({ mode, blocks, setBlocks, theme, setTheme, width }: { mode: 'template' | 'quote'; blocks: Block[]; setBlocks: (b: Block[]) => void; theme: Theme; setTheme: (t: Theme) => void; width: number }) {
   const [sel, setSel] = React.useState<string | null>(blocks[1]?.id || null);
   const [panel, setPanel] = React.useState<'block' | 'add' | 'look' | 'templates' | 'tailor'>('block');
@@ -112,17 +123,10 @@ export function Editor({ mode, blocks, setBlocks, theme, setTheme, width }: { mo
     <button type="button" data-testid="add-block" style={{ ...btn('ghost'), justifyContent: 'center', borderStyle: 'dashed', marginTop: 4 }} onClick={() => { setPanel('add'); if (small) setTab('panel'); }}>+ Add a block</button>
   </div>;
 
-  const SWATCH = [['#4B3E86', 'Your colour'], ['#2E6B5E', ''], ['#B5532F', ''], ['#1F3A5F', ''], ['#3D3A36', ''], ['#8A5A2B', '']];
   const right = <div data-testid="side-panel">
     {panel === 'block' && (b ? <BlockPanel key={b.id} b={b} set={set} /> : <div style={{ fontSize: 13, color: C.textSecondary }}>Pick a block on the left or in the preview to change it.</div>)}
     {panel === 'add' && <><div style={{ fontFamily: FONT.bodySemi, fontSize: 15, marginBottom: 10 }}>Add a block</div>{ADDABLE.map((t) => <button key={t} type="button" data-testid={`add-${t}`} onClick={() => add(t)} style={{ display: 'flex', gap: 10, alignItems: 'flex-start', width: '100%', textAlign: 'left', border: `1px solid ${C.border}`, borderRadius: 9, background: '#fff', padding: '9px 10px', marginBottom: 6, cursor: 'pointer' }}><span style={{ width: 24, color: C.accent, textAlign: 'center' }}>{BLOCK_INFO[t].icon}</span><span><span style={{ display: 'block', fontSize: 13, fontFamily: FONT.bodySemi, color: C.text }}>{BLOCK_INFO[t].label}</span><span style={{ fontSize: 12, color: C.textMuted }}>{BLOCK_INFO[t].desc}</span></span></button>)}</>}
-    {panel === 'look' && <><div style={{ fontFamily: FONT.bodySemi, fontSize: 15 }}>Look</div>
-      <div style={label}>Colour</div><div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>{SWATCH.map(([c, l]) => <button key={c} type="button" aria-label={l || c} title={l || c} onClick={() => setTheme({ ...theme, accent: c })} style={{ width: 30, height: 30, borderRadius: 15, background: c, border: theme.accent === c ? `3px solid ${C.text}` : '3px solid #fff', boxShadow: '0 0 0 1px ' + C.border, cursor: 'pointer' }} />)}
-        <input value={theme.accent} onChange={(e) => /^#[0-9a-fA-F]{0,6}$/.test(e.target.value) && setTheme({ ...theme, accent: e.target.value.length === 7 ? e.target.value : theme.accent })} style={{ ...input, width: 96 }} aria-label="Colour code" /></div>
-      <div style={{ fontSize: 12, color: C.textMuted, marginTop: 6 }}>Starts as your colour from Quote setup › Quote PDF.</div>
-      <div style={label}>Fonts</div>
-      {([['classic', 'Classic', 'Serif headings, clean text', FONT.display, {}], ['clean', 'Clean', 'One modern font throughout', FONT.bodySemi, {}], ['bold', 'Bold', 'Big serif capitals', FONT.display, { textTransform: 'uppercase', letterSpacing: 1 }]] as any[]).map(([k, n, d, f, extra]) => <button key={k} type="button" onClick={() => setTheme({ ...theme, font: k })} style={{ display: 'block', width: '100%', textAlign: 'left', border: theme.font === k ? `2px solid ${C.accent}` : `1px solid ${C.border}`, borderRadius: 9, background: '#fff', padding: '10px 12px', marginBottom: 6, cursor: 'pointer' }}><span style={{ display: 'block', fontFamily: f, fontSize: 18, color: C.text, ...extra }}>{n}</span><span style={{ fontSize: 12, color: C.textMuted }}>{d}</span></button>)}
-      <div style={{ fontSize: 12, color: C.textMuted, marginTop: 6 }}>Each block also has its own background: white, a light tint or your colour.</div></>}
+    {panel === 'look' && <LookPanel theme={theme} setTheme={setTheme} />}
     {panel === 'templates' && <><div style={{ fontFamily: FONT.bodySemi, fontSize: 15, marginBottom: 4 }}>Ready-made templates</div><div style={{ fontSize: 12.5, color: C.textSecondary, marginBottom: 10 }}>Start from one, then make it yours. Save your own as templates too.</div>
       {TEMPLATES.map((t) => <div key={t.key} style={{ border: `1px solid ${C.border}`, borderRadius: 10, padding: 12, marginBottom: 8, background: '#fff' }}><div style={{ fontFamily: FONT.bodySemi, fontSize: 14 }}>{t.name}</div><div style={{ fontSize: 12.5, color: C.textMuted, margin: '2px 0 8px' }}>{t.desc} · {t.make().filter((x) => x.type !== 'break').length} blocks</div>
         {confirmTpl === t.key ? <div style={{ display: 'flex', gap: 6, alignItems: 'center', flexWrap: 'wrap' }}><span style={{ fontSize: 12.5 }}>This replaces your blocks.</span><button type="button" style={btn('primary', true)} onClick={() => { const nb = t.make(); setBlocks(nb); setSel(nb[1]?.id || null); setConfirmTpl(null); setPanel('block'); }}>Replace</button><button type="button" style={btn('ghost', true)} onClick={() => setConfirmTpl(null)}>Cancel</button></div>
