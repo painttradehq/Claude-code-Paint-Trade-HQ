@@ -5,9 +5,11 @@ import { createRoot } from 'react-dom/client';
 import { ClientDoc, recomputeDoc } from './src/components/estimate/v2/ClientDoc';
 import { PresentationPages } from './src/components/estimate/v2/PresentationPages';
 import { InvoiceDoc } from './src/components/invoice/v2/InvoiceDoc';
-// The proposed header: next/ holds copies of the two views with only the header swapped for next/DocHeader.tsx
-import { ClientDoc as ClientDocNew } from './next/ClientDoc';
-import { InvoiceDoc as InvoiceDocNew } from './next/InvoiceDoc';
+// Proposed versions (next/): copies of the two views with only the top swapped, from the header down to "What we will do"
+import { ClientDoc as ClientDocA } from './next/ClientDocA';
+import { ClientDoc as ClientDocB } from './next/ClientDocB';
+import { InvoiceDoc as InvoiceDocA } from './next/InvoiceDocA';
+import { InvoiceDoc as InvoiceDocB } from './next/InvoiceDocB';
 import { C, FONT } from './src/components/calendar/categories';
 import { EST, QDOC, INV, INV_FIRST } from './sample';
 
@@ -24,8 +26,8 @@ const tab = (on: boolean): React.CSSProperties => ({ flexShrink: 0, border: `1px
 
 function App() {
   const [view, setView] = React.useState<'quote' | 'invoice'>('quote');
-  const [hdr, setHdr] = React.useState<'new' | 'today'>('new');
-  const QuoteDoc = hdr === 'new' ? ClientDocNew : ClientDoc; const InvDoc = hdr === 'new' ? InvoiceDocNew : InvoiceDoc;
+  const [hdr, setHdr] = React.useState<'a' | 'b' | 'today'>('a');
+  const QuoteDoc = { a: ClientDocA, b: ClientDocB, today: ClientDoc }[hdr]; const InvDoc = { a: InvoiceDocA, b: InvoiceDocB, today: InvoiceDoc }[hdr];
   const phone = useWidth() < DESKTOP_BREAKPOINT;
   const clientDoc = React.useMemo(() => recomputeDoc(QDOC, []), []);
   const est = EST;
@@ -42,13 +44,14 @@ function App() {
   </div>;
   return <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', background: C.bg }}>
     <div style={{ background: '#1E1C1A', color: '#fff', padding: '12px 16px 10px', fontFamily: 'Arial, sans-serif' }}>
-      <div style={{ fontFamily: FONT.display, fontSize: 17 }}>{hdr === 'new' ? 'Client view — proposed header (everything else exactly as today)' : 'Client view — exactly as the app shows it today'}</div>
+      <div style={{ fontFamily: FONT.display, fontSize: 17 }}>{hdr === 'today' ? 'Client view — exactly as the app shows it today' : `Client view — variation ${hdr.toUpperCase()}: ${hdr === 'a' ? 'Letterhead' : 'Brand band'} (from "What we will do" down: exactly as today)`}</div>
       <div style={{ fontSize: 12, color: '#B9B4A8', marginTop: 2 }}>The app's own code from GitHub main ({__REV__}) and its fonts · made-up client · logo and photos are stand-ins</div>
       <div style={{ display: 'flex', gap: 6, marginTop: 10, overflowX: 'auto' }}>
         <button type="button" data-testid="tab-quote" style={tab(view === 'quote')} onClick={() => { setView('quote'); window.scrollTo(0, 0); }}>Quote · Client view</button>
         <button type="button" data-testid="tab-invoice" style={tab(view === 'invoice')} onClick={() => { setView('invoice'); window.scrollTo(0, 0); }}>Invoice · Client view</button>
         <span style={{ width: 1, background: '#4A463F', margin: '2px 4px', flexShrink: 0 }} />
-        <button type="button" data-testid="hdr-new" style={tab(hdr === 'new')} onClick={() => setHdr('new')}>New header</button>
+        <button type="button" data-testid="hdr-a" style={tab(hdr === 'a')} onClick={() => setHdr('a')}>A · Letterhead</button>
+        <button type="button" data-testid="hdr-b" style={tab(hdr === 'b')} onClick={() => setHdr('b')}>B · Brand band</button>
         <button type="button" data-testid="hdr-today" style={tab(hdr === 'today')} onClick={() => setHdr('today')}>Today</button>
       </div>
     </div>

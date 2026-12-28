@@ -23,6 +23,8 @@ Renders the client view of the quote and the invoice with **the app's own compon
 **To try a design change:** edit the files in `src/`, then run `./build.sh`. `diff` against the app clone shows exactly what changed.
 
 **Proposed changes (`next/`):** a design change is tried in `next/`, never in `src/`, so `src/` stays an exact copy of the app.
-- `next/DocHeader.tsx` — the proposed header (28 Dec), one component for the quote and the invoice.
-- `next/ClientDoc.tsx`, `next/InvoiceDoc.tsx` — copies of the two views with only the header swapped for `DocHeader` (and their imports pointed back at `src/`). `diff src/components/estimate/v2/ClientDoc.tsx next/ClientDoc.tsx` shows the whole change.
-- The dark bar has **New header / Today** buttons, so the two can be compared on the same sample.
+- `next/Tops.tsx` — two versions of the top of the quote, from the header down to "What we will do" (28 Dec): **A · Letterhead** and **B · Brand band**. B's band is also used on the invoice.
+- `next/DocHeader.tsx` — A's header (step 1), shared by the quote and the invoice.
+- `next/ClientDocA.tsx`, `ClientDocB.tsx`, `InvoiceDocA.tsx`, `InvoiceDocB.tsx` — copies of the two views with only the top swapped (imports pointed back at `src/`). `diff src/components/estimate/v2/ClientDoc.tsx next/ClientDocA.tsx` shows the whole change.
+- The dark bar has **A · Letterhead / B · Brand band / Today** buttons, so all three can be compared on the same sample.
+- Both use the business's own `pdf_accent_color` (Settings, already used by the PDF), falling back to the app's purple.

@@ -1,7 +1,7 @@
 // One renderer (§8) for Client view, public page and (structure mirrored by) the PDF. Consumes server rows.
 import React from 'react';
 import { C, FONT, fmtStart, r2 } from '../src/components/estimate/v2/estModel';
-import { DocHeader } from './DocHeader';  // prototype: the proposed header
+import { TopA } from './Tops';  // prototype: proposed top of the page
 import { fmtDate, money } from '../src/utils/format';
 export type Doc = { terms?: any[]; business_profile?: any; business_name?: string; rows: any[]; products_rows: any[]; paint_line?: { label: string; amount: number; products: string[] } | null; disclosures: any[]; subtotal: number; discount_amount: number; tax_amount: number; total: number; optional_total: number; discount: any; tax: any; accepted_options: string[] };
 export const recomputeDoc = (d: Doc, chosen: string[]): Doc => {
@@ -44,12 +44,7 @@ export function ClientDoc({ est, doc, business, sections, onToggleOption, select
   const kv = (k: string, v?: string) => (v ? <div style={{ display: 'flex', gap: 10, fontSize: 13, padding: '3px 0' }}><span style={{ width: 96, color: C.textMuted, flexShrink: 0 }}>{k}</span><span>{v}</span></div> : null);
   return (
     <div data-testid="client-doc" style={{ background: '#fff', color: C.text, fontFamily: FONT.body, padding: 'clamp(18px, 4vw, 48px)', borderRadius: 12, boxShadow: '0 2px 30px rgba(0,0,0,0.08)', maxWidth: 860, margin: '0 auto' }}>
-      <DocHeader business={business} testid="client-doc-logo" title={(est as any).revision > 1 ? 'Revised quote' : 'Quote'} number={est.estimate_number} accent={C.accent} meta={[['Date issued', fmtDate(created)], ...((est as any).revision > 1 ? [['Revised', fmtDate((est as any).revised_at)]] : []), ['Valid until', fmtDate(until)]] as any} />
-      {on('about') && (business.about_us_blurb || business.about_us) && <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr) minmax(0,1fr)', gap: 18, marginTop: 22 }}><div><div style={{ ...th, border: 'none', padding: 0, marginBottom: 6 }}>About us</div><div style={{ fontSize: 13.5, lineHeight: '21px' }}>{business.about_us_blurb || business.about_us}</div></div><div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>{(business.about_us_stats || business.stats || []).slice(0, 4).map((s: any, i: number) => <div key={i} style={{ background: C.sunken, borderRadius: 8, padding: '10px 12px' }}><div style={{ fontFamily: FONT.bodySemi, fontSize: 15 }}>{s.value}</div><div style={{ fontSize: 11.5, color: C.textMuted }}>{s.label}</div></div>)}</div></div>}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 14, marginTop: 22 }}>
-        <div style={{ border: `1px solid ${C.border}`, borderRadius: 10, padding: 14 }}><div style={{ ...th, border: 'none', padding: 0, marginBottom: 6 }}>Prepared for</div><div style={{ fontFamily: FONT.bodySemi, fontSize: 15 }}>{est.clientName || '—'}</div><div style={{ fontSize: 13, color: C.textSecondary, lineHeight: '19px' }}>{est.clientAddress && <div>{est.clientAddress}</div>}{est.clientPhone && <div>{est.clientPhone}</div>}{est.clientEmail && <div>{est.clientEmail}</div>}</div></div>
-        {hasJobDetails && <div data-testid="doc-job-details" style={{ background: C.sunken, borderRadius: 10, padding: 14 }}><div style={{ ...th, border: 'none', padding: 0, marginBottom: 6 }}>Job details</div>{kv('Site', site)}{kv('Est. duration', est.est_duration)}{kv('Start', fmtStart(est.start_date))}</div>}
-      </div>
+      <TopA est={est} business={business} showAbout={on('about')} created={created} until={until} site={site} />
       <H t="What we will do" right={money(labour.reduce((s, r) => s + r.total, 0))} />
       <Table rows={sectionsList.flatMap((g) => { const f = g.zone ?? g.rows[0]; return [<tr key={g.key} data-testid={`doc-area-${g.key}`}><td colSpan={4} style={{ ...td, paddingTop: 14 }}><span style={{ fontFamily: FONT.bodySemi, fontSize: 14 }}>{f.area_name}</span>{f.area_dims && <span style={{ fontFamily: FONT.mono, fontSize: 12, color: C.textSecondary, marginLeft: 8 }}>{f.area_dims}</span>}{f.area_note && <div data-testid={`doc-area-note-${g.key}`} style={{ fontSize: 12.5, color: C.textSecondary, marginTop: 3, whiteSpace: 'pre-line' }}>{f.area_note}</div>}</td><td style={{ ...td, ...R, paddingTop: 14 }} /></tr>, ...g.rows.map(row)]; })} />
       {allMaterials.length > 0 && <><H t="Materials supplied" right={money(materials.reduce((s, r) => s + r.total, 0))} /><Table rows={allMaterials.map(row)} /></>}

@@ -4,7 +4,7 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 NM=${NM:-/tmp/claude-0/s/636486737165/scratchpad/cvbuild/node_modules}
-OUT=${1:-../../client-view-header.html}
+OUT=${1:-../../client-view-top.html}
 REV=$(cat src/REV)
 NODE_PATH="$NM" "$NM/.bin/esbuild" entry.tsx --bundle --minify --format=iife --jsx=automatic --target=es2019 \
   --define:process.env.NODE_ENV='"production"' --define:__REV__="\"$REV\"" --legal-comments=none --outfile="$NM/../cv-bundle.js" --log-level=warning
