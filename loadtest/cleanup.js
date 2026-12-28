@@ -48,7 +48,7 @@ export function setup() {
   const p = http.get(`${BASE}/api/admin/profile`, auth(j.token, 'who am I (once)'));
   const pj = p.status === 200 ? body(p) || {} : {};
   const business = String((pj.business_profile || {}).business_name || '').trim();
-  if (!business.startsWith('TS_')) fail('the signed-in business\'s name does not start with TS_ — refusing to start');
+  if (!business.startsWith('TS_')) fail(`the signed-in business's name is "${business}", which does not start with TS_ — refusing to start (Settings › Business › Business name)`);
   if (j.is_owner !== true) fail('the test login is not the owner of its business — refusing to start');
   console.log(`signed in to "${business}" · cleanup of every "${PREFIX}…" client and quote`);
   return { token: j.token, business };
