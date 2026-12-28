@@ -35,12 +35,14 @@ function kind429(res) {
 }
 
 export function setup() {
-  const user = __ENV.PTHQ_TEST_ACCOUNT_USERNAME, pass = __ENV.PTHQ_TEST_ACCOUNT_PASSWORD;
+  // Spaces typed before or after a value are ignored, and the email is lower-cased, as the app's sign-up saves it.
+  const user = String(__ENV.PTHQ_TEST_ACCOUNT_USERNAME || '').trim().toLowerCase(), pass = String(__ENV.PTHQ_TEST_ACCOUNT_PASSWORD || '').trim();
   if (!user || !pass) fail('PTHQ_TEST_ACCOUNT_USERNAME / PTHQ_TEST_ACCOUNT_PASSWORD are not set — stop');
   // One sign-in for the whole run (the admin sign-in allows 10 tries per 5 minutes).
   const r = http.post(`${BASE}/api/admin/login`, JSON.stringify({ username: user, password: pass }), { headers: { 'Content-Type': 'application/json' }, tags: { name: 'sign in (once)' } });
   const j = body(r) || {};
   if (r.status === 429) fail(`sign-in refused: too many tries (${kind429(r)}) — wait 5 minutes and try again`);
+  if (r.status === 401) fail('sign-in refused (401): the app says the email or password does not match — check both values in Grafana, then try again');
   if (r.status !== 200 || !j.token) fail(`sign-in refused (${r.status}) — stop`);
   // The guard that keeps this off every real business: the signed-in business's name must start with TS_.
   const p = http.get(`${BASE}/api/admin/profile`, auth(j.token, 'who am I (once)'));
