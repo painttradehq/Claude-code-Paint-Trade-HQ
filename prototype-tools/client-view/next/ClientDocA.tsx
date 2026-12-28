@@ -45,7 +45,7 @@ export function ClientDoc({ est, doc, business, sections, onToggleOption, select
   return (
     <div data-testid="client-doc" style={{ background: '#fff', color: C.text, fontFamily: FONT.body, padding: 'clamp(18px, 4vw, 48px)', borderRadius: 12, boxShadow: '0 2px 30px rgba(0,0,0,0.08)', maxWidth: 860, margin: '0 auto' }}>
       <TopA est={est} business={business} showAbout={on('about')} created={created} until={until} site={site} />
-      <H t="Scope of work" right={money(labour.reduce((s, r) => s + r.total, 0))} />
+      <H t="Scope of work" />
       <Table rows={sectionsList.flatMap((g, gi) => { const f = g.zone ?? g.rows[0]; return [<tr key={g.key} data-testid={`doc-area-${g.key}`}><td colSpan={4} style={{ ...td, paddingTop: gi ? 46 : 22 }}><span style={{ fontFamily: FONT.bodySemi, fontSize: 14 }}>{f.area_name}</span>{f.area_dims && <span style={{ fontFamily: FONT.mono, fontSize: 12, color: C.textSecondary, marginLeft: 8 }}>{f.area_dims}</span>}{f.area_note && <div data-testid={`doc-area-note-${g.key}`} style={{ fontSize: 12.5, color: C.textSecondary, marginTop: 3, whiteSpace: 'pre-line' }}>{f.area_note}</div>}</td><td style={{ ...td, ...R, paddingTop: 14 }} /></tr>, ...g.rows.map(row)]; })} />
       {allMaterials.length > 0 && <><H t="Materials supplied" right={money(materials.reduce((s, r) => s + r.total, 0))} /><Table rows={allMaterials.map(row)} /></>}
       {extras.length > 0 && <div data-testid="doc-optional-note" style={{ fontSize: 12.5, color: C.textSecondary, marginTop: 8 }}>Items marked <OptTag /> are not included in the total. {selectable ? 'Tick any you would like and they are added to your quote before you accept.' : 'Tick any you would like on the online quote, or tell us when you accept.'}</div>}
