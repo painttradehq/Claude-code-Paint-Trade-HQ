@@ -1,4 +1,4 @@
-# What's New card for the client view round + the builder's invoice on a phone — SENT 28 Dec on Josh's "now whats new cards are needed for this one. fix number 4"
+# What's New card for the client view round + the builder's invoice on a phone — SENT 28 Dec 10:01 UTC on Josh's "now whats new cards are needed for this one. fix number 4"
 
 ---
 
