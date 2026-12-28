@@ -1,4 +1,4 @@
-# Client view round (estimate + invoice) — SENT 28 Dec ~09:10 UTC on Josh's "send it to emergent"
+# Client view round (estimate + invoice) — SENT 28 Dec 09:02 UTC on Josh's "send it to emergent"
 
 Josh, 28 Dec: "alright give me both final files for estimation and the invoice and send it to emergent and lets work on the presentation". Prototype: `client-view-top.html` (New / Today; Estimate and Invoice tabs). Final files: `client-view-round/ClientDoc.tsx` (c13fceae…), `client-view-round/InvoiceDoc.tsx` (67f30510…). Checked at GitHub `main` `2fdd17f`.
 
