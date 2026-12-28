@@ -25,7 +25,7 @@ function useWidth() {
 const tab = (on: boolean): React.CSSProperties => ({ flexShrink: 0, border: `1px solid ${on ? '#fff' : '#4A463F'}`, background: on ? '#fff' : 'transparent', color: on ? '#1E1C1A' : '#E9E6DF', borderRadius: 999, padding: '7px 12px', fontSize: 12.5, fontWeight: 600, cursor: 'pointer', whiteSpace: 'nowrap', fontFamily: 'Arial, sans-serif' });
 
 function App() {
-  const [view, setView] = React.useState<'quote' | 'invoice'>('quote');
+  const [view, setView] = React.useState<'quote' | 'invoice'>('invoice');
   const [hdr, setHdr] = React.useState<'a' | 'b' | 'today'>('a');
   const [part, setPart] = React.useState<'quote' | 'pres'>('quote');
   const QuoteDoc = { a: ClientDocA, b: ClientDocB, today: ClientDoc }[hdr]; const InvDoc = { a: InvoiceDocA, b: InvoiceDocB, today: InvoiceDoc }[hdr];
