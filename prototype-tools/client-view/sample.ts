@@ -16,7 +16,7 @@ const BUSINESS = {
   logo_url: LOGO,
   validity_days: 30,
   about_us_blurb: 'Melbourne painting and restoration company. MPA member and 2025 MPA Vic/Tas High Distinction winner. You deal with us directly, from first quote to final walk-through.',
-  about_us_stats: [{ value: '25+ yrs', label: 'Combined experience' }, { value: '$5M', label: 'Public liability' }, { value: '5–7 yr', label: 'Workmanship warranty' }],
+  about_us_stats: [{ value: '25+ yrs', label: 'Combined experience' }, { value: '$5M', label: 'Public liability' }, { value: '5–7 yr', label: 'Workmanship warranty' }, { value: 'BP 5735649', label: 'Insurance policy number' }],  // 4th stat: Josh, 28 Dec — fill the empty spot with the insurance number (a Quote setup setting, no code)
   payment_milestones: [{ label: 'Deposit', pct: 30 }, { label: 'Progress payment 1 of 2', pct: 23.33 }, { label: 'Progress payment 2 of 2', pct: 23.33 }, { label: 'Final', pct: 23.34 }],
   terms: [
     { t: 'Your quote', d: "Your quote covers only the surfaces, preparation, products and coats it lists. It's valid for 30 days, and the total includes GST. To accept, sign below or reply by email, then pay the deposit." },
