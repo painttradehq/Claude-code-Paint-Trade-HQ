@@ -1936,3 +1936,4 @@ Same three as the other Claude's "PTHQ bugs – 15 Dec 2026" list, checked and f
 - 28 Dec: Josh "change the word quote to estimation" → client document says ESTIMATE / Estimate # / Estimate as accepted / closing line "…provide this estimate." / switch "Estimate"; used "Estimate" (flagged; Estimation if he prefers). His About us + Terms text still say quote (his settings).
 - 28 Dec: Josh "now lets do the invoice. give me what we have today" → invoice "New" reset to today's exact copy (checked identical); `invoice-today-full-desktop.png`, `invoice-today-full-phone.png`.
 - 28 Dec: Josh "keep them quote. now bring up the invoice" → the invoice's quote references stay "quote"; the prototype opens on the Invoice tab (New = today's invoice).
+- 28 Dec: Josh "keep the layout just give more gap to all elements" (invoice) → `next/InvoiceDocA.tsx` = today's invoice with more space throughout. `invoice-more-space.png`. Desktop + phone, no errors, no sideways scroll.
