@@ -44,14 +44,13 @@ function App() {
   </div>;
   return <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', background: C.bg }}>
     <div style={{ background: '#1E1C1A', color: '#fff', padding: '12px 16px 10px', fontFamily: 'Arial, sans-serif' }}>
-      <div style={{ fontFamily: FONT.display, fontSize: 17 }}>{hdr === 'today' ? 'Client view — exactly as the app shows it today' : `Client view — variation ${hdr.toUpperCase()}: ${hdr === 'a' ? 'Letterhead' : 'Brand band'} (from "What we will do" down: exactly as today)`}</div>
+      <div style={{ fontFamily: FONT.display, fontSize: 17 }}>{hdr === 'today' ? 'Client view — exactly as the app shows it today' : 'Client view — new top, A · Letterhead (from "What we will do" down: exactly as today)'}</div>
       <div style={{ fontSize: 12, color: '#B9B4A8', marginTop: 2 }}>The app's own code from GitHub main ({__REV__}) and its fonts · made-up client · logo and photos are stand-ins</div>
       <div style={{ display: 'flex', gap: 6, marginTop: 10, overflowX: 'auto' }}>
         <button type="button" data-testid="tab-quote" style={tab(view === 'quote')} onClick={() => { setView('quote'); window.scrollTo(0, 0); }}>Quote · Client view</button>
         <button type="button" data-testid="tab-invoice" style={tab(view === 'invoice')} onClick={() => { setView('invoice'); window.scrollTo(0, 0); }}>Invoice · Client view</button>
         <span style={{ width: 1, background: '#4A463F', margin: '2px 4px', flexShrink: 0 }} />
-        <button type="button" data-testid="hdr-a" style={tab(hdr === 'a')} onClick={() => setHdr('a')}>A · Letterhead</button>
-        <button type="button" data-testid="hdr-b" style={tab(hdr === 'b')} onClick={() => setHdr('b')}>B · Brand band</button>
+        <button type="button" data-testid="hdr-a" style={tab(hdr === 'a')} onClick={() => setHdr('a')}>New (A · Letterhead)</button>
         <button type="button" data-testid="hdr-today" style={tab(hdr === 'today')} onClick={() => setHdr('today')}>Today</button>
       </div>
     </div>
