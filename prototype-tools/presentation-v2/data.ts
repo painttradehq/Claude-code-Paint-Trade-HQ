@@ -2,9 +2,9 @@
 // Sample data only: the business details are the sample used in the estimate mock-up; people, reviews, photos, colours and
 // Claude's words are stand-ins. Nothing here is built into the app — every business fills in its own.
 
-export type BlockType = 'cover' | 'hero' | 'grid' | 'beforeAfter' | 'story' | 'process' | 'why' | 'team' | 'testimonials' | 'ratings' | 'colours' | 'badges' | 'video' | 'faq' | 'note' | 'similar' | 'cta' | 'break';
+export type BlockType = 'cover' | 'hero' | 'grid' | 'beforeAfter' | 'story' | 'process' | 'why' | 'team' | 'testimonials' | 'ratings' | 'colours' | 'badges' | 'faq' | 'note' | 'similar' | 'cta' | 'break';
 export type Bg = 'white' | 'tint' | 'brand';
-export type Block = { id: string; type: BlockType; heading?: string; text?: string; bg?: Bg; photos?: string[]; captions?: string[]; items?: any[]; side?: 'left' | 'right'; cols?: number; count?: number; button?: string; url?: string; showDate?: boolean };
+export type Block = { id: string; type: BlockType; heading?: string; text?: string; bg?: Bg; photos?: string[]; captions?: string[]; items?: any[]; side?: 'left' | 'right'; cols?: number; count?: number; button?: string; showDate?: boolean };
 export type Theme = { accent: string; font: 'classic' | 'clean' | 'bold' };
 
 export const BLOCK_INFO: Record<BlockType, { label: string; icon: string; desc: string }> = {
@@ -20,14 +20,13 @@ export const BLOCK_INFO: Record<BlockType, { label: string; icon: string; desc: 
   ratings: { label: 'Review ratings', icon: '★', desc: 'Your Google, hipages and other ratings (Quote setup › Reviews & ratings).' },
   colours: { label: 'Colours for this job', icon: '◉', desc: 'Swatches filled from the estimate’s Products and colours.' },
   badges: { label: 'Guarantees and memberships', icon: '⬡', desc: 'Warranty, insurance, licences, memberships, awards.' },
-  video: { label: 'Video', icon: '▶', desc: 'Plays on the page online; a QR code in the PDF.' },
   faq: { label: 'Common questions', icon: '?', desc: 'Questions and answers; opens and closes online.' },
   note: { label: 'Personal note', icon: '✎', desc: 'A note to the client, with fill-ins like their first name.' },
   similar: { label: 'Similar jobs', icon: '⌂', desc: 'Photos from your past jobs of the same type, picked automatically.' },
   cta: { label: 'Accept button', icon: '➜', desc: '“View and accept your estimate” — back to the estimate.' },
   break: { label: 'New PDF page', icon: '⤓', desc: 'Starts a new page in the PDF.' },
 };
-export const ADDABLE: BlockType[] = ['hero', 'grid', 'beforeAfter', 'story', 'process', 'why', 'team', 'testimonials', 'ratings', 'colours', 'badges', 'video', 'faq', 'note', 'similar', 'cta', 'break'];
+export const ADDABLE: BlockType[] = ['hero', 'grid', 'beforeAfter', 'story', 'process', 'why', 'team', 'testimonials', 'ratings', 'colours', 'badges', 'faq', 'note', 'similar', 'cta', 'break'];
 
 // ---------- stand-in photos (SVG, no real photos)
 const svgUri = (s: string) => 'data:image/svg+xml;utf8,' + encodeURIComponent(s);
@@ -99,7 +98,6 @@ export const makeBlock = (type: BlockType): Block => {
     case 'badges': Object.assign(b, { heading: 'Guarantees and memberships', items: [
       { icon: '★', title: '5–7 year warranty', text: 'On workmanship' }, { icon: '🛡', title: '$5M public liability', text: 'Fully insured' },
       { icon: '⬡', title: 'MPA member', text: 'Master Painters Australia' }, { icon: '🏆', title: '2025 MPA Vic/Tas', text: 'High Distinction' }] }); break;
-    case 'video': Object.assign(b, { heading: 'See a job from start to finish', url: 'https://youtube.com/…', captions: ['Kew interior repaint · 1 min 40'] }); break;
     case 'faq': Object.assign(b, { heading: 'Common questions', items: [
       { q: 'Do I need to move the furniture?', a: 'No. We move and cover it, and put it back when we finish each room.' },
       { q: 'How long will it take?', a: 'About 7 working days for this job. We’ll confirm a start date when you accept.' },
