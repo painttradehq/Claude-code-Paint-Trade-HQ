@@ -31,7 +31,7 @@ Thanks for the k6 report. This round has three parts. **No request of any kind g
 From the log, say why they failed: a timeout, an error message or a status code. Don't change any code.
 
 ### 3. Live-test script: write it, don't run it
-Write `live.js` for a later round against the published app, signed in as a separate test account that Josh will make. It must:
+Write `live.js` for a later round against the published app, signed in as the separate test account Josh has made. First, say whether `LOADTEST_EMAIL` and `LOADTEST_PASSWORD` are both set in this pod: yes or no for each, from the names only. Never print, log or echo their values. The script must:
 - **Sign in once** with `LOADTEST_EMAIL` and `LOADTEST_PASSWORD` from the secrets card (Josh adds them; never ask for them in chat), then reuse the token. The admin sign-in is limited to 10 attempts per 5 minutes.
 - **Refuse to start** unless the signed-in business's name starts with `TS_`. This is the guard that keeps it off Josh's account.
 - **Only do these:** owner reads (dashboard, clients, quotes, invoices, jobs, calendar, leads) and creating then updating a TS_ client and creating a TS_ quote in that test business.
