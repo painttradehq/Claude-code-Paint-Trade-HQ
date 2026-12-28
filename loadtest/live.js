@@ -20,7 +20,7 @@ const TODAY = new Date();
 const day = (d) => d.toISOString().slice(0, 10);
 const FROM = day(new Date(Date.UTC(TODAY.getUTCFullYear(), TODAY.getUTCMonth(), 1)));
 const TO = day(new Date(Date.UTC(TODAY.getUTCFullYear(), TODAY.getUTCMonth() + 2, 0)));
-const READS = [                                                  // the other 85 turns: one of these owner reads, picked at random
+const READS = [                                                  // the other 97 turns: one of these owner reads, picked at random
   ['dashboard', '/api/dashboard/home'], ['clients', '/api/customers'], ['quotes', '/api/estimates'], ['invoices', '/api/invoices'],
   ['jobs', '/api/projects'], ['calendar', `/api/calendar/feed?from=${FROM}&to=${TO}`], ['leads', '/api/leads'],
 ];
