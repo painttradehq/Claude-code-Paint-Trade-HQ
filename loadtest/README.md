@@ -11,7 +11,7 @@ Run it from **outside** the Emergent workspace. Never type the login into `live.
 1. **Settings › Environment variables**: add `PTHQ_TEST_ACCOUNT_USERNAME` and `PTHQ_TEST_ACCOUNT_PASSWORD`, and type the test account's values there.
 2. **Create a test**, choose the script editor, paste all of `live.js`, and press **Run**.
 3. Keep Emergent's **Manage Publishes › Monitoring** open while it runs.
-4. If a run was stopped before it could tidy up: add a third variable `MODE` with the value `cleanup`, run once, then remove `MODE`.
+4. If a run was stopped before it could tidy up: create a second test the same way with `cleanup.js` pasted in, and run it once. It sends no load; it only deletes the `TS_ K6` clients and quotes.
 
 The test runs from Sydney. To change that, edit `loadZone` near the top of the script.
 
@@ -27,14 +27,14 @@ The test runs from Sydney. To change that, edit `loadZone` near the top of the s
 3. Cleanup, if a run was stopped before it could tidy up:
 
    ```
-   k6 run -e PTHQ_TEST_ACCOUNT_USERNAME=... -e PTHQ_TEST_ACCOUNT_PASSWORD=... -e MODE=cleanup live.js
+   k6 run -e PTHQ_TEST_ACCOUNT_USERNAME=... -e PTHQ_TEST_ACCOUNT_PASSWORD=... cleanup.js
    ```
 
 ## What the end of a run tells you
 
 - **stop rule: did not fire** — all three levels ran.
 - **STOPPED THE RUN: …** — the reason is named. A `429` is counted as *from the app* (the app's own limiter) or *from hosting* (the hosting edge), so you can tell which one it was.
-- **cleanup … 0 left** — nothing of the run remains. If it says rows are left, run the cleanup line.
+- **cleanup … 0 left** — nothing of the run remains. If it says rows are left, run `cleanup.js`.
 
 ## Settings (top of `live.js`)
 

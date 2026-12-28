@@ -1,5 +1,7 @@
 // Paint Trade HQ — controlled load test, signed in as the TS_ test business only.
 // One self-contained file: paste it into Grafana Cloud k6's script editor, or run it with `k6 run`. See README.md.
+// The settings in `options` are written out in full because Grafana's script editor reads them without running the file.
+// The cleanup is its own file, cleanup.js, for a run stopped before its own cleanup finished.
 // The login comes from two environment variables. Never type a value into this file.
 //   PTHQ_TEST_ACCOUNT_USERNAME, PTHQ_TEST_ACCOUNT_PASSWORD
 import http from 'k6/http';
@@ -8,14 +10,10 @@ import { Counter } from 'k6/metrics';
 
 // ---------------------------------------------------------------- settings
 const BASE = (__ENV.BASE || 'https://painttradehq.co').replace(/\/+$/, '');
-const MODE = __ENV.MODE || 'run';                                // "run", or "cleanup" (deletes every TS_ K6 client and quote, sends no load)
-const LEVELS = (__ENV.LEVELS || '25,50,100').split(',').map(Number); // people at once, one level after the other
-const STEADY = __ENV.STEADY || '3m';                             // each level is held this long
-const RAMP = __ENV.RAMP || '30s';                                // the climb to each level, and the drop at the end
 const PACE = [3, 5];                                             // seconds between one person's actions
 const WRITE_SHARE = 0.15;                                        // 15 turns in 100: create a client → update it → create a quote for it
-const P95_MS = Number(__ENV.P95_MS || 5000);                     // stop when the 95th percentile goes past this
-const MAX_FAIL = 0.05;                                           // stop when more than 5% of requests fail
+const P95_MS = 5000;                                             // stop when the 95th percentile goes past this (also written in options)
+const MAX_FAIL = 0.05;                                           // stop when more than 5% of requests fail (also written in options)
 const PREFIX = 'TS_ K6';                                         // every row this script makes starts with this; cleanup deletes only these
 const TODAY = new Date();
 const day = (d) => d.toISOString().slice(0, 10);
@@ -28,43 +26,54 @@ const READS = [                                                  // the other 85
 // Every route this file calls:
 //   once, in setup:   POST /api/admin/login · GET /api/admin/profile (the business's name, for the TS_ guard)
 //   the load:         the seven GETs above · POST /api/customers · PATCH /api/customers/{id} · POST /api/estimates
-//   cleanup:          GET /api/customers?q= · GET /api/estimates?q= · PATCH /api/estimates/{id}/status (archived) ·
-//                     DELETE /api/estimates/{id} · DELETE /api/customers/{id}/hard
+//   cleanup (end):    GET /api/customers?q= · GET /api/estimates?q= · PATCH /api/estimates/{id}/status (archived) ·
+//                     DELETE /api/estimates/{id} · DELETE /api/customers/{id}/hard — this run's own rows only
 // Never called: any other login, reset or sign-up route, /api/public/*, /api/platform/*, /api/blobs/*, /api/calendar/feed.ics,
 //   /api/qr-codes/*, /api/leads/inbound, the daily-report exports, anything that sends an email, text or push, Lucy or any AI route,
 //   Stripe, client links, crew logins, Settings.
 // ----------------------------------------------------------------
-
-if (LEVELS.some((n) => !(n >= 1 && n <= 100))) throw new Error('cap: every level must be between 1 and 100 people');
 
 const badGateway = new Counter('bad_gateway_502');
 const limitedByApp = new Counter('rate_limited_429_app');          // the app's own: JSON {"detail":"rate_limited"} with Retry-After
 const limitedByHosting = new Counter('rate_limited_429_hosting');  // the hosting edge's: an HTML page / "error 1015" with a cf-ray header
 const limitedOther = new Counter('rate_limited_429_other');        // a 429 that matches neither shape
 
-const stages = [];
-for (const n of LEVELS) stages.push({ duration: RAMP, target: n }, { duration: STEADY, target: n });
-stages.push({ duration: RAMP, target: 0 });
-
-export const options = MODE === 'cleanup'
-  ? { scenarios: { cleanup: { executor: 'shared-iterations', vus: 1, iterations: 1 } }, setupTimeout: '60s', teardownTimeout: '60m' }
-  : {
-    scenarios: { live: { executor: 'ramping-vus', startVUs: 1, stages, gracefulRampDown: '10s', gracefulStop: '10s' } },
-    // The stop rule: any one of these ends the run at once. The two rates wait 15 s so one slow first request cannot end it.
-    thresholds: {
-      http_req_failed: [{ threshold: `rate<=${MAX_FAIL}`, abortOnFail: true, delayAbortEval: '15s' }],
-      http_req_duration: [{ threshold: `p(95)<=${P95_MS}`, abortOnFail: true, delayAbortEval: '15s' }],
-      bad_gateway_502: [{ threshold: 'count<1', abortOnFail: true }],
-      rate_limited_429_app: [{ threshold: 'count<1', abortOnFail: true }],
-      rate_limited_429_hosting: [{ threshold: 'count<1', abortOnFail: true }],
-      rate_limited_429_other: [{ threshold: 'count<1', abortOnFail: true }],
+// The levels: 25, then 50, then 100 people at once, each held 3 minutes after a 30-second climb. Never more than 100.
+export const options = {
+  scenarios: {
+    live: {
+      executor: 'ramping-vus',
+      startVUs: 1,
+      stages: [
+        { duration: '30s', target: 25 }, { duration: '3m', target: 25 },
+        { duration: '30s', target: 50 }, { duration: '3m', target: 50 },
+        { duration: '30s', target: 100 }, { duration: '3m', target: 100 },
+        { duration: '30s', target: 0 },
+      ],
+      gracefulRampDown: '10s',
+      gracefulStop: '10s',
     },
-    setupTimeout: '60s', teardownTimeout: '60m',
-    summaryTrendStats: ['avg', 'med', 'p(90)', 'p(95)', 'p(99)', 'max'],
-    // Grafana Cloud k6 only; `k6 run` on your own computer ignores this block. The zone can be changed (Sydney is where the clients are).
-    cloud: { name: 'Paint Trade HQ — live load test (TS_ test business)', distribution: { sydney: { loadZone: 'amazon:au:sydney', percent: 100 } } },
-  };
-if (MODE === 'cleanup') options.cloud = { name: 'Paint Trade HQ — load test cleanup', distribution: { sydney: { loadZone: 'amazon:au:sydney', percent: 100 } } };
+  },
+  // The stop rule: any one of these ends the run at once. The two rates wait 15 s so one slow first request cannot end it.
+  thresholds: {
+    http_req_failed: [{ threshold: 'rate<=0.05', abortOnFail: true, delayAbortEval: '15s' }],
+    http_req_duration: [{ threshold: 'p(95)<=5000', abortOnFail: true, delayAbortEval: '15s' }],
+    bad_gateway_502: [{ threshold: 'count<1', abortOnFail: true }],
+    rate_limited_429_app: [{ threshold: 'count<1', abortOnFail: true }],
+    rate_limited_429_hosting: [{ threshold: 'count<1', abortOnFail: true }],
+    rate_limited_429_other: [{ threshold: 'count<1', abortOnFail: true }],
+  },
+  setupTimeout: '60s',
+  teardownTimeout: '60m',
+  summaryTrendStats: ['avg', 'med', 'p(90)', 'p(95)', 'p(99)', 'max'],
+  // Grafana Cloud k6 only; `k6 run` on your own computer ignores this block. The zone can be changed (Sydney is where the clients are).
+  cloud: {
+    name: 'Paint Trade HQ - live load test (TS_ test business)',
+    distribution: { sydney: { loadZone: 'amazon:au:sydney', percent: 100 } },
+  },
+};
+const TOP = Math.max(...options.scenarios.live.stages.map((x) => x.target));
+if (TOP > 100) throw new Error('cap: never more than 100 people at once');
 
 const auth = (token, name) => ({ headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' }, tags: { name } });
 const body = (res) => { try { return res.json(); } catch (_) { return null; } };
@@ -105,12 +114,11 @@ export function setup() {
   if (!business.startsWith('TS_')) fail('the signed-in business\'s name does not start with TS_ — refusing to start');
   if (j.is_owner !== true) fail('the test login is not the owner of its business — refusing to start');
   const mark = `${PREFIX} ${Date.now().toString(36)}`;   // this run's own rows
-  console.log(`signed in to "${business}" · ${MODE === 'cleanup' ? `cleanup of every "${PREFIX}…" row` : `levels ${LEVELS.join(', ')} · this run's rows start "${mark}"`}`);
+  console.log(`signed in to "${business}" · up to ${TOP} people at once · this run's rows start "${mark}"`);
   return { token: j.token, business, mark };
 }
 
 export default function (d) {
-  if (MODE === 'cleanup') return;
   if (Math.random() >= WRITE_SHARE) {
     const [name, path] = READS[Math.floor(Math.random() * READS.length)];
     seen(name, http.get(BASE + path, auth(d.token, name)));
@@ -160,12 +168,11 @@ function sweep(token, prefix) {
   return { quotes, clients, refused, left };
 }
 
-// Runs after a normal end and after the stop rule. A normal run deletes its own rows; MODE=cleanup deletes every "TS_ K6…" row.
+// Runs after a normal end and after the stop rule: deletes this run's own rows.
 export function teardown(d) {
   if (!d || !d.token || !String(d.business).startsWith('TS_')) return;
-  const prefix = MODE === 'cleanup' ? PREFIX : d.mark;
-  const s = sweep(d.token, prefix);
-  console.log(`cleanup of "${prefix}…": ${s.quotes} quotes and ${s.clients} clients deleted; ${s.left === null ? 'the count left could not be read' : `${s.left} left`}${s.left ? ' — run again with -e MODE=cleanup' : ''}`);
+  const s = sweep(d.token, d.mark);
+  console.log(`cleanup of "${d.mark}…": ${s.quotes} quotes and ${s.clients} clients deleted; ${s.left === null ? 'the count left could not be read' : `${s.left} left`}${s.left ? ' — run cleanup.js' : ''}`);
 }
 
 // The end-of-run lines for `k6 run`. Grafana Cloud shows the same thresholds on its own result page.
@@ -180,7 +187,7 @@ export function handleSummary(data) {
   if (broke('http_req_failed')) why.push(`more than ${MAX_FAIL * 100}% of requests failed`);
   if (broke('http_req_duration')) why.push(`the 95th percentile went past ${P95_MS} ms`);
   const lines = [
-    '', `Paint Trade HQ load test — ${MODE}`,
+    '', 'Paint Trade HQ load test',
     `  requests            ${v('http_reqs', 'count')}`,
     `  failed              ${(v('http_req_failed', 'rate') * 100).toFixed(2)}%`,
     `  response time       median ${Math.round(v('http_req_duration', 'med'))} ms · 95th percentile ${Math.round(v('http_req_duration', 'p(95)'))} ms · slowest ${Math.round(v('http_req_duration', 'max'))} ms`,
@@ -189,7 +196,7 @@ export function handleSummary(data) {
     `  429 from the app    ${v('rate_limited_429_app', 'count')}`,
     `  429 from hosting    ${v('rate_limited_429_hosting', 'count')}`,
     `  429 of another kind ${v('rate_limited_429_other', 'count')}`,
-    MODE === 'cleanup' ? '' : `  stop rule           ${why.length ? `STOPPED THE RUN: ${why.join('; ')}` : 'did not fire'}`, '',
+    `  stop rule           ${why.length ? `STOPPED THE RUN: ${why.join('; ')}` : 'did not fire'}`, '',
   ];
   return { stdout: lines.join('\n') };
 }
