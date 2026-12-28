@@ -328,3 +328,10 @@ Everything above this line is history; most of it is built (push, invites, flagg
 - Accounts: Apple US$99 a year, Google US$25 once; a company account on either needs a D-U-N-S number (free, can take up to 30 days) and, for Apple, a legal entity.
 - Suggested order: launch on the home-screen version, real-phone pass, then the store app.
 - Test tear-down leaves stored crew pictures behind (C22 report): `backend/tests/seed.py`.
+
+### 28 Dec 01:56 UTC — real phones, and the old Android app
+- Test list: `crew-real-phone-test.md`, waiting for Josh's results.
+- Josh is a sole trader and has a Google Play account with an older app still listed. The current code's Android package is `com.sanopaint.crew` (versionCode 1). It can replace the old listing only if the package is the same, the signing key is available (or Play App Signing is on, then the upload key can be reset), and versionCode is higher than the old one. Waiting for the package name from Josh.
+- Apple: a sole trader joins as an individual, no D-U-N-S; the App Store then shows the person's legal name as seller. Corrects the earlier advice to apply for a D-U-N-S number.
+- Small: Me > Phone alerts still says "(see Today)"; the page is now called Dashboard.
+- Production: erasing the emergency contacts already stored still waits for Josh's word (PRD, `backend/scripts/erase_emergency_contacts.py`; admin chat).
