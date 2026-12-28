@@ -89,3 +89,17 @@ Updated 20 Dec 2026. Your word starts any of these. The date is when you parked 
 
 47. **New app address — Microsoft, Xero, MYOB return addresses.** `APP_PUBLIC_URL` is now `https://painttradehq.co`. Google is done. Still to add (keep the old ones): `https://painttradehq.co/api/integrations/outlook-calendar/callback` and `…/onedrive/callback` in the Microsoft Entra app; `…/xero/callback` in the Xero app; `…/myob/callback` in the MYOB app. Until then, connecting or reconnecting those gives a redirect error; existing connections keep working. *(26 Dec — parked by Josh: "we will do tha other platforms later on")*
 48. **Connector: block team admins with Lucy switched off?** Emergent's question after the connector sign-in round. *(26 Dec — waiting on his answer)*
+
+49. **Redesign the client view of the quote and the invoice** (what the client sees on the link and in the PDF). Josh, 28 Dec: "we need to redesign the preview version of the quote and in the invoice so it looks better… we can discuss this." Screenshots: EST-0073 (quote, four screens) and INV-0043 (invoice). **First read, for the discussion:**
+    - **Three typefaces at once** — a serif for the name and "QUOTE", plain text for words, a typewriter-style font for every number and size (3.5 × 5.5 × 2.4 m, $18.00). Reads technical rather than premium.
+    - **The business name twice** at the top (in the logo and again in big type).
+    - **The three tiles** (25+ yrs, $5M, 5–7 yr) sit in a 2 × 2 grid with one empty space.
+    - **"Prepared for" and "Job details" are two different box styles side by side**, and the site address is printed twice when it's the client's address.
+    - **Line notes repeat themselves** — "prep · 2 coats · … Prep: fill, sand… 2 coats. Paint included."; optional lines also say "Optional." in the note as well as the badge.
+    - **"2 coats" shows on the hourly labour line** (Plaster repairs › General · Labour – hourly). Cause read in the code: the line summary adds coats to every Library line (`estModel.ts` `lineMeta`, `coats || 2`), whatever it's priced by. **B-176** — small.
+    - **Products and colours: "To be confirmed" on every row** — could be one line.
+    - **Terms and conditions take a full screen of small text in two columns**; payment terms show 23.33% / 23.34%.
+    - **Invoice:** "This invoice covers: Deposit · 30% of quote EST-0042 ($1,650.00)" reads as if the deposit were $1,650 (it's the quote total; the deposit is $495); "Deposit" appears three times on one line; Total and Balance due show the same figure twice when nothing's paid.
+    - **Invoice shown Overdue on its due date** (INV-0043, due 28 Dec, Overdue on 28 Dec Melbourne). The rule (`routes/invoices.py` ~190) treats a due date stored with a time as due at that moment, and a plain date as due at 23:59 UTC (11am next day in Melbourne). Which one INV-0043 has isn't known (his data not read). **B-177 — to check.**
+    - The round floating button sits over the content.
+    Next: talk it through with Josh, then a clickable mock-up of the new look for him to react to before any brief. *(28 Dec — to discuss)*
