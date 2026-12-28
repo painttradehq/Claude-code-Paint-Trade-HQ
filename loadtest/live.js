@@ -11,7 +11,8 @@ import { Counter } from 'k6/metrics';
 // ---------------------------------------------------------------- settings
 const BASE = (__ENV.BASE || 'https://painttradehq.co').replace(/\/+$/, '');
 const PACE = [3, 5];                                             // seconds between one person's actions
-const WRITE_SHARE = 0.15;                                        // 15 turns in 100: create a client → update it → create a quote for it
+const WRITE_SHARE = 0.03;                                        // 3 turns in 100: create a client → update it → create a quote for it
+                                                                 // (kept small so the cleanup at the end fits Grafana Cloud's 10-minute limit)
 const P95_MS = 5000;                                             // stop when the 95th percentile goes past this (also written in options)
 const MAX_FAIL = 0.05;                                           // stop when more than 5% of requests fail (also written in options)
 const PREFIX = 'TS_ K6';                                         // every row this script makes starts with this; cleanup deletes only these
@@ -64,7 +65,7 @@ export const options = {
     rate_limited_429_other: [{ threshold: 'count<1', abortOnFail: true }],
   },
   setupTimeout: '60s',
-  teardownTimeout: '60m',
+  teardownTimeout: '10m',   // Grafana Cloud allows at most 10 minutes; if rows are left, run cleanup.js
   summaryTrendStats: ['avg', 'med', 'p(90)', 'p(95)', 'p(99)', 'max'],
   // Grafana Cloud k6 only; `k6 run` on your own computer ignores this block. The zone can be changed (Sydney is where the clients are).
   cloud: {
@@ -149,14 +150,12 @@ function sweep(token, prefix) {
       for (const e of rows.filter((x) => String(x.clientName || '').startsWith(prefix))) {
         if (e.status !== 'archived') http.patch(`${BASE}/api/estimates/${e.id}/status`, JSON.stringify({ status: 'archived' }), A);
         if (http.del(`${BASE}/api/estimates/${e.id}`, null, A).status === 200) { quotes += 1; did += 1; } else refused += 1;
-        sleep(0.05);
       }
     }
     const r = http.get(`${BASE}/api/customers?q=${q}&include_archived=true`, A);
     const rows = r.status === 200 ? body(r) || [] : [];
     for (const c of rows.filter((x) => String(x.name || '').startsWith(prefix))) {
       if (http.del(`${BASE}/api/customers/${c.id}/hard`, null, A).status === 200) { clients += 1; did += 1; } else refused += 1;
-      sleep(0.05);
     }
     if (!did) break;
   }

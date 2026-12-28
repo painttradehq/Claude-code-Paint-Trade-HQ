@@ -4,7 +4,7 @@
 // The login comes from the same two environment variables as live.js. Never type a value into this file.
 //   PTHQ_TEST_ACCOUNT_USERNAME, PTHQ_TEST_ACCOUNT_PASSWORD
 import http from 'k6/http';
-import { sleep, fail } from 'k6';
+import { fail } from 'k6';
 
 const BASE = (__ENV.BASE || 'https://painttradehq.co').replace(/\/+$/, '');
 const PREFIX = 'TS_ K6';                                         // only rows whose name starts with this are deleted
@@ -15,7 +15,7 @@ const PREFIX = 'TS_ K6';                                         // only rows wh
 export const options = {
   scenarios: { cleanup: { executor: 'shared-iterations', vus: 1, iterations: 1 } },
   setupTimeout: '60s',
-  teardownTimeout: '60m',
+  teardownTimeout: '10m',   // Grafana Cloud allows at most 10 minutes; if rows are left, run it again
   // Grafana Cloud k6 only; `k6 run` on your own computer ignores this block.
   cloud: {
     name: 'Paint Trade HQ - load test cleanup',
@@ -67,14 +67,12 @@ function sweep(token, prefix) {
       for (const e of rows.filter((x) => String(x.clientName || '').startsWith(prefix))) {
         if (e.status !== 'archived') http.patch(`${BASE}/api/estimates/${e.id}/status`, JSON.stringify({ status: 'archived' }), A);
         if (http.del(`${BASE}/api/estimates/${e.id}`, null, A).status === 200) { quotes += 1; did += 1; } else refused += 1;
-        sleep(0.05);
       }
     }
     const r = http.get(`${BASE}/api/customers?q=${q}&include_archived=true`, A);
     const rows = r.status === 200 ? body(r) || [] : [];
     for (const c of rows.filter((x) => String(x.name || '').startsWith(prefix))) {
       if (http.del(`${BASE}/api/customers/${c.id}/hard`, null, A).status === 200) { clients += 1; did += 1; } else refused += 1;
-      sleep(0.05);
     }
     if (!did) break;
   }

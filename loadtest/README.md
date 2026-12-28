@@ -44,4 +44,4 @@ The test runs from Sydney. To change that, edit `loadZone` near the top of the s
 | Levels | 25, 50, 100 people at once; never more than 100 |
 | Each level | 3 minutes, with a 30-second climb before it |
 | Pace | one action every 3 to 5 seconds per person |
-| Mix | 85 in 100 actions are a read; 15 in 100 create a client, update it and create a quote |
+| Mix | 97 in 100 actions are a read; 3 in 100 create a client, update it and create a quote (kept small so the tidy-up fits Grafana Cloud's 10-minute limit) |
