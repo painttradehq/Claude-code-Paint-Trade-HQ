@@ -6,7 +6,7 @@ It is not an answer to your "next action items".
 
 ## Round: heavier k6 test on the preview, and a live-test script that is written but not run
 
-Thanks for the k6 report. This round has three parts. **No request of any kind goes to the published app (painttradehq.co) in this round.**
+Thanks for the k6 report. This round has four parts. **No request of any kind goes to the published app (painttradehq.co) in this round.**
 
 **Cap:** never go past the number of people at once named below. Last time the stress run climbed to 500 when Josh had picked 100. Here, every run stops climbing at its stated top.
 
@@ -38,9 +38,25 @@ Write `live.js` for a later round against the published app, signed in as the se
 - **Never touch:** anything that sends (email, text, push), Lucy or any AI route, Stripe, client links or public pages, crew logins, Settings.
 - **Pace each person like a real one:** one action every 3 to 5 seconds.
 - **Levels:** 25, then 50, then 100 at once, each steady for 3 minutes.
-- **Stop rule:** stop at once if more than 5% of requests fail or the 95th percentile goes past 5 seconds.
+- **Stop rule:** stop at once if more than 5% of requests fail, the 95th percentile goes past 5 seconds, or any 502 comes back. Emergent's support says a published app restarts when it runs out of memory and shows 502s while it does.
 - **Clean up after:** delete what it made through the app's own routes, as the test account. Don't write to the live database directly.
 
 Show the script's settings (levels, pace, routes) in the report so Josh can read them before the live round.
+
+### 4. Check two connector bugs again (B-152 and B-153, which you committed as B-144 and B-145). Test only, change nothing
+Josh says the other Claude saw them again today. Do this on the dry-run server, on a TS_ quote, through the connector tools in-process, as `tests/test_connector_b144_b147.py` does:
+1. Run `tests/test_connector_b144_b147.py` and give the pass / fail count.
+2. **The exact case:**
+   - Make a TS_ Library item with no rate.
+   - Call `update_quote` with a line carrying that `library_item_id`, `"rate": 45` and `qty: 10`.
+   - Report the subtotal before and after; it should go up by $450.
+   - Report the warning that came back.
+   - Report that line as `get_estimates` (with `id`) returns it, showing `rate`, `own_rate`, `rate_from` and `total`.
+3. **The builder case:**
+   - Give a Library line its own price of $45 the way the builder saves it (`rate_override`).
+   - Report that line from `get_estimates`.
+   - Send every line back exactly as read, with `line_id`, and report the subtotal before and after; it should be unchanged.
+
+If either case fails, say exactly where and stop; don't fix it this round. Delete the TS_ rows after.
 
 **What's New:** no card. Nothing in the app changes this round.
