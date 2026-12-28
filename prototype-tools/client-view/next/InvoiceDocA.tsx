@@ -1,6 +1,5 @@
 import React from 'react';
 import { C, FONT, GREEN, ul } from '../src/components/invoice/v2/invModel';
-import { DocHeader } from './DocHeader';  // prototype: the proposed header
 import { fmtDate, money } from '../src/utils/format';
 const m = money;
 const SL: React.CSSProperties = { fontSize: 10.5, letterSpacing: 0.8, textTransform: 'uppercase', color: C.textMuted, fontFamily: FONT.bodySemi, marginBottom: 6 };
@@ -30,7 +29,11 @@ export function InvoiceDoc({ doc, narrow, onPay, paying, payErr }: { doc: any; n
   return <div data-testid="invoice-doc" style={{ background: '#fff', color: C.text, fontFamily: FONT.body, padding: narrow ? 20 : 40, borderRadius: 14, boxShadow: '0 1px 3px rgba(0,0,0,0.06)' }}>
     {isPaid && <div data-testid="doc-banner-paid" style={{ background: '#E8F5EC', color: GREEN, padding: '10px 14px', borderRadius: 8, fontFamily: FONT.bodySemi, marginBottom: 14 }}>Paid in full on {fmtDate(doc.paid_at)}. Thank you!</div>}
     {!isPaid && overdue && <div data-testid="doc-banner-overdue" style={{ background: C.dangerBg, color: C.danger, padding: '10px 14px', borderRadius: 8, fontFamily: FONT.bodySemi, marginBottom: 14 }}>This invoice was due on {fmtDate(doc.due_date)}. {m(bal)} is outstanding.</div>}
-    <DocHeader business={{ ...bp, business_name: bp.business_name || doc.business_name }} testid="invoice-doc-logo" title="Invoice" number={doc.invoice_number} accent={GREEN} meta={[['Issued', fmtDate(doc.issue_date)], ['Due', <span data-testid="doc-due">{dueTxt}</span>], ...(cov ? [['Quote', cov.quote_number]] : []), ...(doc.reference ? [['Ref', <span data-testid="doc-reference">{doc.reference}</span>]] : [])] as any} />
+    <div style={{ ...row, justifyContent: 'space-between', borderBottom: `1px solid ${C.border}`, paddingBottom: 16 }}>
+      <div>{bp.logo_url && !String(bp.logo_url).endsWith('/pending') && <img data-testid="invoice-doc-logo" src={bp.logo_url} alt="" style={{ maxWidth: 160, maxHeight: 56, display: 'block', marginBottom: 8, objectFit: 'contain' }} />}<div style={{ fontFamily: FONT.display, fontSize: 22 }}>{bp.business_name || doc.business_name}</div><div style={{ fontSize: 12, color: C.textMuted, lineHeight: 1.6 }}>{bp.abn ? `ABN ${bp.abn}` : ''}<br />{bp.address}<br />{[bp.phone, bp.email].filter(Boolean).join(' · ')}</div></div>
+      <div style={{ textAlign: narrow ? 'left' : 'right' }}><div style={{ fontFamily: FONT.display, fontSize: 30, color: GREEN, letterSpacing: 2 }}>INVOICE</div>
+        <div style={{ fontSize: 12, color: C.textMuted, lineHeight: 1.7 }}>Invoice # <b style={mono} data-testid="doc-number">{doc.invoice_number}</b><br />Issued <b style={mono}>{fmtDate(doc.issue_date)}</b><br />Due <b style={mono} data-testid="doc-due">{dueTxt}</b>{cov && <><br />Quote <b style={mono}>{cov.quote_number}</b></>}{doc.reference && <><br />Ref <b style={mono} data-testid="doc-reference">{doc.reference}</b></>}</div></div>
+    </div>
     <div style={{ ...row, marginTop: 16 }}>
       <div style={card} data-testid="doc-bill-to"><div style={SL}>Bill to</div><b>{doc.clientName}</b><br />{doc.clientAddress}<br />{doc.clientPhone}<br />{doc.clientEmail}</div>
       {(cov || doc.job_address) && <div style={card} data-testid="doc-job"><div style={SL}>Job</div>{cov?.quote_type ? <><b data-testid="doc-job-type">{cov.quote_type}</b><br /></> : null}{doc.job_address || cov?.quote_address}</div>}
