@@ -8,8 +8,8 @@ Run it from **outside** the Emergent workspace. Never type the login into `live.
 
 ## Grafana Cloud k6
 
-1. **Settings › Environment variables**: add `PTHQ_TEST_ACCOUNT_USERNAME` and `PTHQ_TEST_ACCOUNT_PASSWORD`, and type the test account's values there.
-2. **Create a test**, choose the script editor, paste all of `live.js`, and press **Run**.
+1. **Configuration › Execution resources › Environment variables** (the address is `<your stack>.grafana.net/a/k6-app/settings`): add `PTHQ_TEST_ACCOUNT_USERNAME` and `PTHQ_TEST_ACCOUNT_PASSWORD`, and type the test account's values there.
+2. **Testing and Synthetics › Performance › New test › HTTP API**, choose the script editor, paste all of `live.js`, press **Create**, then **Run Test**.
 3. Keep Emergent's **Manage Publishes › Monitoring** open while it runs.
 4. If a run was stopped before it could tidy up: create a second test the same way with `cleanup.js` pasted in, and run it once. It sends no load; it only deletes the `TS_ K6` clients and quotes.
 
@@ -35,6 +35,7 @@ The test runs from Sydney. To change that, edit `loadZone` near the top of the s
 - **stop rule: did not fire** — all three levels ran.
 - **STOPPED THE RUN: …** — the reason is named. A `429` is counted as *from the app* (the app's own limiter) or *from hosting* (the hosting edge), so you can tell which one it was.
 - **cleanup … 0 left** — nothing of the run remains. If it says rows are left, run `cleanup.js`.
+  In Grafana Cloud a run stopped early by the stop rule still tidies up, but its Logs may not show the cleanup line (Grafana stops recording at the stop). To be sure, run `cleanup.js` once: "0 left" means nothing remains.
 
 ## Settings (top of `live.js`)
 
