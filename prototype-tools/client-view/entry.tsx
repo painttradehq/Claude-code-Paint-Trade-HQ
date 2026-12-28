@@ -27,14 +27,26 @@ const tab = (on: boolean): React.CSSProperties => ({ flexShrink: 0, border: `1px
 function App() {
   const [view, setView] = React.useState<'quote' | 'invoice'>('quote');
   const [hdr, setHdr] = React.useState<'a' | 'b' | 'today'>('a');
+  const [part, setPart] = React.useState<'quote' | 'pres'>('quote');
   const QuoteDoc = { a: ClientDocA, b: ClientDocB, today: ClientDoc }[hdr]; const InvDoc = { a: InvoiceDocA, b: InvoiceDocB, today: InvoiceDoc }[hdr];
   const phone = useWidth() < DESKTOP_BREAKPOINT;
   const clientDoc = React.useMemo(() => recomputeDoc(QDOC, []), []);
   const est = EST;
   // Builder.tsx line 104, as it is
-  const clientNode = <QuoteDoc est={est} doc={clientDoc} business={{ ...(clientDoc.business_profile || {}), business_name: clientDoc.business_name || clientDoc.business_profile?.business_name, footer_text: clientDoc.business_profile?.pdf_layout?.estimate_footer_text }} sections={clientDoc.business_profile?.pdf_layout?.estimate} presentation={est.presentation_enabled ? <PresentationPages pres={est.presentation} business={clientDoc.business_profile || {}} /> : null} />;
+  // New (A): the quote ends at "Thank you"; the presentation is its own page behind a Quote / Presentation switch,
+  // copied from the client's own page (app/quote/[token].tsx lines 54-62). Today: the builder appends it, as now (Builder.tsx line 104).
+  const hasPres = !!est.presentation_enabled; const split = hdr === 'a' && hasPres;
+  const go = (k: 'quote' | 'pres') => { setPart(k); window.scrollTo(0, 0); };
+  const ghost: React.CSSProperties = { padding: '9px 14px', borderRadius: 8, fontSize: 13.5, fontFamily: FONT.bodySemi, cursor: 'pointer', border: `1px solid ${C.border}`, background: '#fff', color: C.text, display: 'inline-flex', alignItems: 'center', gap: 6, whiteSpace: 'nowrap' }; // ui.tsx btn('ghost')
+  const presNode = split ? <div style={{ textAlign: 'center', marginTop: 18 }}><button type="button" data-testid="see-presentation" onClick={() => go('pres')} style={ghost}>See our presentation ›</button></div> : hasPres ? <PresentationPages pres={est.presentation} business={clientDoc.business_profile || {}} /> : null;
+  const pageSwitch = split ? <div style={{ padding: phone ? '12px 12px 0' : 0 }}><div style={{ maxWidth: 860, margin: '0 auto 12px', display: 'flex', justifyContent: 'center' }}>
+    <div data-testid="page-switch" style={{ display: phone ? 'flex' : 'inline-flex', width: phone ? '100%' : undefined, boxSizing: 'border-box', background: C.sunken, border: `1px solid ${C.border}`, borderRadius: 10, padding: 3, gap: 2 }}>
+      {([['quote', 'Quote'], ['pres', 'Presentation']] as const).map(([k, l]) => <button key={k} type="button" data-testid={`switch-${k}`} aria-pressed={part === k} onClick={() => go(k)} style={{ border: 0, cursor: 'pointer', borderRadius: 8, padding: phone ? '8px 0' : '7px 18px', flex: phone ? 1 : undefined, minHeight: phone ? 40 : undefined, fontSize: 13.5, fontFamily: FONT.bodySemi, background: part === k ? '#fff' : 'transparent', color: part === k ? C.text : C.textSecondary, boxShadow: part === k ? '0 1px 3px rgba(0,0,0,.10)' : 'none' }}>{l}</button>)}
+    </div></div></div> : null;
+  const presCard = <div data-testid="presentation-card" style={{ background: '#fff', color: C.text, padding: phone ? 18 : 48, borderRadius: 12, boxShadow: '0 2px 30px rgba(0,0,0,0.08)', maxWidth: 860, margin: '0 auto', boxSizing: 'border-box' }}><PresentationPages pres={est.presentation} business={clientDoc.business_profile || {}} narrow={phone} own /></div>;
+  const clientNode = <QuoteDoc est={est} doc={clientDoc} business={{ ...(clientDoc.business_profile || {}), business_name: clientDoc.business_name || clientDoc.business_profile?.business_name, footer_text: clientDoc.business_profile?.pdf_layout?.estimate_footer_text }} sections={clientDoc.business_profile?.pdf_layout?.estimate} presentation={presNode} />;
   const quote = <div data-testid="builder-root" style={{ fontFamily: FONT.body, color: C.text, background: C.bg, minHeight: '100%' }}>
-    <div data-testid="client-view" style={{ padding: phone ? 0 : 24 }}>{clientNode}</div>
+    <div data-testid="client-view" style={{ padding: phone ? 0 : 24 }}>{pageSwitch}{split && part === 'pres' ? presCard : clientNode}</div>
   </div>;
   // InvoiceBuilder.tsx lines 168 and 191, as they are
   const first = INV_FIRST;
@@ -44,14 +56,14 @@ function App() {
   </div>;
   return <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', background: C.bg }}>
     <div style={{ background: '#1E1C1A', color: '#fff', padding: '12px 16px 10px', fontFamily: 'Arial, sans-serif' }}>
-      <div style={{ fontFamily: FONT.display, fontSize: 17 }}>{hdr === 'today' ? 'Client view — exactly as the app shows it today' : 'Client view — new top, A · Letterhead; "What we will do" renamed "Scope of work"; more space between lines and rooms; no total beside "Scope of work"; room notes under their lines; Payment terms beside the totals (the rest exactly as today)'}</div>
+      <div style={{ fontFamily: FONT.display, fontSize: 17 }}>{hdr === 'today' ? 'Client view — exactly as the app shows it today' : 'Client view — new top, A · Letterhead; "What we will do" renamed "Scope of work"; more space between lines and rooms; no total beside "Scope of work"; room notes under their lines; ends at "Thank you", presentation on its own page; no "Items marked Optional…" line; Payment terms beside the totals (the rest exactly as today)'}</div>
       <div style={{ fontSize: 12, color: '#B9B4A8', marginTop: 2 }}>The app's own code from GitHub main ({__REV__}) and its fonts · made-up client · logo and photos are stand-ins</div>
       <div style={{ display: 'flex', gap: 6, marginTop: 10, overflowX: 'auto' }}>
         <button type="button" data-testid="tab-quote" style={tab(view === 'quote')} onClick={() => { setView('quote'); window.scrollTo(0, 0); }}>Quote · Client view</button>
         <button type="button" data-testid="tab-invoice" style={tab(view === 'invoice')} onClick={() => { setView('invoice'); window.scrollTo(0, 0); }}>Invoice · Client view</button>
         <span style={{ width: 1, background: '#4A463F', margin: '2px 4px', flexShrink: 0 }} />
-        <button type="button" data-testid="hdr-a" style={tab(hdr === 'a')} onClick={() => setHdr('a')}>New (A · Letterhead)</button>
-        <button type="button" data-testid="hdr-today" style={tab(hdr === 'today')} onClick={() => setHdr('today')}>Today</button>
+        <button type="button" data-testid="hdr-a" style={tab(hdr === 'a')} onClick={() => { setHdr('a'); setPart('quote'); }}>New (A · Letterhead)</button>
+        <button type="button" data-testid="hdr-today" style={tab(hdr === 'today')} onClick={() => { setHdr('today'); setPart('quote'); }}>Today</button>
       </div>
     </div>
     <div style={{ flex: 1 }}>{view === 'quote' ? quote : invoice}</div>
