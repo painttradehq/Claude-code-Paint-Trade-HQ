@@ -17,23 +17,23 @@ export function DocHeader({ business, title, number, accent, meta, testid }: {
   const name = business.business_name || business.name || 'Your painter';
   const abn = business.abn ? (/abn/i.test(business.abn) ? business.abn : `ABN ${business.abn}`) : '';
   const details = [abn, business.address, business.phone, business.email].filter(Boolean);
-  const nameBlock = <div style={{ fontFamily: FONT.display, fontSize: 22, lineHeight: '28px', overflowWrap: 'anywhere' }}>{name}</div>;
+  const nameBlock = <div style={{ fontFamily: FONT.display, fontSize: 24, lineHeight: '30px', overflowWrap: 'anywhere' }}>{name}</div>;
   return (
-    <div data-testid="doc-header" style={{ borderBottom: `1px solid ${C.border}`, paddingBottom: 18 }}>
+    <div data-testid="doc-header" style={{ borderBottom: `1px solid ${C.border}`, paddingTop: 6, paddingBottom: 28 }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 16 }}>
-        <div style={{ minWidth: 0 }}>{logo ? <img data-testid={testid} src={logo} alt="" style={{ maxWidth: 150, maxHeight: 52, display: 'block', objectFit: 'contain' }} /> : nameBlock}</div>
+        <div style={{ minWidth: 0 }}>{logo ? <img data-testid={testid} src={logo} alt="" style={{ maxWidth: 170, maxHeight: 60, display: 'block', objectFit: 'contain' }} /> : nameBlock}</div>
         <div style={{ textAlign: 'right', flexShrink: 0 }}>
           <div data-testid="doc-title" style={{ fontFamily: FONT.bodySemi, fontSize: 11.5, letterSpacing: 1.6, textTransform: 'uppercase', color: accent }}>{title}</div>
           {number && <div data-testid="doc-number" style={{ fontFamily: FONT.display, fontSize: 24, lineHeight: '30px', marginTop: 2 }}>{number}</div>}
         </div>
       </div>
-      {logo && <div style={{ marginTop: 14 }}>{nameBlock}</div>}
+      {logo && <div style={{ marginTop: 28 }}>{nameBlock}</div>}
       {/* Each detail stays whole; when the line wraps (phone), the dot that would start the new line is clipped off by overflow: hidden. */}
-      {details.length > 0 && <div style={{ overflow: 'hidden', marginTop: 4 }}><div style={{ display: 'flex', flexWrap: 'wrap', marginLeft: -15, fontSize: 12.5, color: C.textSecondary, lineHeight: '19px' }}>
+      {details.length > 0 && <div style={{ overflow: 'hidden', marginTop: 8 }}><div style={{ display: 'flex', flexWrap: 'wrap', marginLeft: -15, fontSize: 12.5, color: C.textSecondary, lineHeight: '22px' }}>
         {details.map((d, i) => <span key={i} style={{ position: 'relative', paddingLeft: 15, maxWidth: '100%' }}><span aria-hidden style={{ position: 'absolute', left: 5, color: C.textMuted }}>·</span>{d}</span>)}
       </div></div>}
-      {meta.length > 0 && <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px 32px', marginTop: 16 }}>
-        {meta.map(([k, v]) => <div key={k}><div style={label}>{k}</div><div style={{ fontFamily: FONT.bodySemi, fontSize: 14, marginTop: 2 }}>{v}</div></div>)}
+      {meta.length > 0 && <div style={{ display: 'flex', flexWrap: 'wrap', gap: '14px 40px', marginTop: 28 }}>
+        {meta.map(([k, v]) => <div key={k}><div style={label}>{k}</div><div style={{ fontFamily: FONT.bodySemi, fontSize: 14, marginTop: 4 }}>{v}</div></div>)}
       </div>}
     </div>
   );
