@@ -320,3 +320,11 @@ Everything above this line is history; most of it is built (push, invites, flagg
 - C22 (crew notice wording) drafted, waiting for Josh. If it goes in before the next deploy, crew are asked to tick once, not twice.
 - For the admin chat: the Privacy Policy (`backend/content/legal/privacy.md:20`) still lists crew emergency contact; `admin-note-crew-time-off.md` is saved in the app's repo (`memory/specs/admin/`), not built.
 - Real-phone pass still to do: date and time pickers on iPhone, real alerts, opening the notice in the phone build.
+
+### 28 Dec 01:50 UTC — Crew app as a real phone app (Josh asked; nothing started)
+- Today: installable from the browser (`crew.webmanifest`, "PTHQ Crew", own icon, full screen, web push).
+- Test on main 1ed024a: the whole code bundles for iOS and Android (`expo export`, both exit 0). That proves it compiles, not that it runs on a phone.
+- Gaps for a store app: alerts are web push only (no `expo-notifications`); the calendar's date and time boxes fall back to typing (`NewEventSheet.tsx:33–42`); admin and crew are one app; `app.json` still says "For Painters", scheme `jscrew`, black splash, "job" in the location text, no camera text; no `eas.json`; no in-app account deletion for crew (Apple 5.1.1(v), they can sign up in the app).
+- Accounts: Apple US$99 a year, Google US$25 once; a company account on either needs a D-U-N-S number (free, can take up to 30 days) and, for Apple, a legal entity.
+- Suggested order: launch on the home-screen version, real-phone pass, then the store app.
+- Test tear-down leaves stored crew pictures behind (C22 report): `backend/tests/seed.py`.
