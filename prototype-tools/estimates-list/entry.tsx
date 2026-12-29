@@ -7,8 +7,8 @@ import EstToday from '@pthq/app/admin/estimates';
 import EstNew from '@pthq/app/admin/estimates.notiles';
 import EstNewDrop from '@pthq/app/admin/estimates.phonedrop';
 import InvToday from '@pthq/app/admin/invoices';
-import InvNew from '@pthq/app/admin/invoices.mini';
-import InvNewDrop from '@pthq/app/admin/invoices.minidrop';
+import InvNew from '@pthq/app/admin/invoices.notiles';
+import InvNewDrop from '@pthq/app/admin/invoices.notilesdrop';
 import ProjToday from '@pthq/app/admin/projects';
 import ProjNew from '@pthq/app/admin/projects.new';
 import ProjNewDrop from '@pthq/app/admin/projects.newdrop';
@@ -20,7 +20,7 @@ import { t } from '@pthq/theme/tokens';
 
 const PAGES = {
   estimates: { label: 'Estimates', path: '/admin/estimates', today: EstToday, neu: EstNew, drop: EstNewDrop, what: 'Today already has no tiles (Part 6). New: on a phone, the statuses as a dropdown, and more space top to bottom.' },
-  invoices: { label: 'Invoices', path: '/admin/invoices', today: InvToday, neu: InvNew, drop: InvNewDrop, what: 'The three numbers kept, smaller and without the frames (each still filters the list); more space top to bottom.' },
+  invoices: { label: 'Invoices', path: '/admin/invoices', today: InvToday, neu: InvNew, drop: InvNewDrop, what: 'The three numbers gone completely; the line under the title as today; more space top to bottom.' },
   projects: { label: 'Live Projects', path: '/admin/projects', today: ProjToday, neu: ProjNew, drop: ProjNewDrop, what: 'The three tiles gone; a bigger Business performance section; job cards trimmed; more space between things.' },
   crm: { label: 'CRM', path: '/admin/crm', today: CrmToday, neu: CrmNew, drop: CrmNewDrop, what: 'The four tiles gone; no right-hand panel — a click on a client opens their page; the row ⋯ menu goes (it only held Open client and Quick view); more space top to bottom.' },
 } as const;

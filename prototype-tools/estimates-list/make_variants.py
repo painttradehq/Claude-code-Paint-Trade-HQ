@@ -3,16 +3,16 @@ Usage: python3 make_variants.py <frontend root>
 
   app/admin/estimates.notiles.tsx    the three tiles out (desktop and phone); nothing else
   app/admin/estimates.phonedrop.tsx  the same + on a phone the status tabs become one dropdown beside Needs attention
-  app/admin/invoices.mini.tsx        the three numbers kept, smaller and without frames (MiniStat)
-  app/admin/invoices.minidrop.tsx    the same + the phone dropdown
+  app/admin/invoices.notiles.tsx     the three numbers out completely (desktop and phone); the line under the title as today
+  app/admin/invoices.notilesdrop.tsx the same + the phone dropdown
   app/admin/projects.new.tsx         the three tiles out, the new Business performance section, the job cards trimmed
   app/admin/projects.newdrop.tsx     the same + the phone dropdown
-and copies components/lists/StatusSelect.tsx, components/lists/MiniStats.tsx, components/project/BusinessPerformance.tsx (from ./components)."""
+and copies components/lists/StatusSelect.tsx and components/project/BusinessPerformance.tsx (from ./components)."""
 import os, shutil, sys
 
 root = sys.argv[1].rstrip('/')
 here = os.path.dirname(os.path.abspath(__file__))
-for f, d in [('StatusSelect.tsx', 'components/lists'), ('MiniStats.tsx', 'components/lists'), ('BusinessPerformance.tsx', 'components/project')]:
+for f, d in [('StatusSelect.tsx', 'components/lists'), ('BusinessPerformance.tsx', 'components/project')]:
     shutil.copy(os.path.join(here, 'components', f), os.path.join(root, d, f))
 
 
@@ -54,22 +54,14 @@ imp = "import { PhoneStat, ph } from '../../components/phone/phoneRN';\n" if "im
 b = once(once(a, row, drop), imp, imp + "import { StatusSelect } from '../../components/lists/StatusSelect';\n")
 write('app/admin/estimates.phonedrop.tsx', b)
 
-# ---------- invoices
+# ---------- invoices — the three numbers go completely (Josh, 29 Dec: "remove this from the invoice completely"); the line under the title stays
 s = read('app/admin/invoices.tsx')
 i, j = block(s, "        <View style={[k.stats, width < 760 && { flexDirection: 'column' }]} testID=\"invoices-stats\">")
-blk = s[i:j]
-blk = blk.replace("<View style={[k.stats, width < 760 && { flexDirection: 'column' }]} testID=\"invoices-stats\">", "<MiniStatRow testID=\"invoices-stats\">").replace("<StatTile ", "<MiniStat ")
-blk = blk[:blk.rindex('</View>')] + '</MiniStatRow>'
-a = s[:i] + blk + s[j:]
+a = s[:i] + s[j + 1:]
 i, j = block(a, "          <View style={ph.tiles} testID=\"invoices-stats\">")
-blk = a[i:j]
-blk = blk.replace("<View style={ph.tiles} testID=\"invoices-stats\">", "<MiniStatRow phone testID=\"invoices-stats\">").replace("<PhoneStat wide ", "<MiniStat phone ").replace("<PhoneStat ", "<MiniStat phone ")
-blk = blk[:blk.rindex('</View>')] + '</MiniStatRow>'
-a = a[:i] + blk + a[j:]
-assert 'StatTile view=' not in a and 'PhoneStat view=' not in a and 'PhoneStat wide' not in a
-imp = "import { ConfirmModal } from '../../components/ConfirmModal';\n"  # invoices.tsx keeps its own PhoneStat (line 325), so the new import goes after this one
-a = once(a, imp, imp + "import { MiniStat, MiniStatRow } from '../../components/lists/MiniStats';\n")
-write('app/admin/invoices.mini.tsx', a)
+a = a[:i] + a[j + 1:]
+assert 'invoices-stats' not in a and 'StatTile view=' not in a and 'PhoneStat view=' not in a
+write('app/admin/invoices.notiles.tsx', a)
 row = """          <ScrollView horizontal showsHorizontalScrollIndicator={false} style={ph.trow} contentContainerStyle={ph.trowIn} testID="status-tabs">
             <AttentionTab tall count={attn} active={view === 'attention'} onPress={() => pick('attention')} />
             <TabSep />
@@ -81,8 +73,9 @@ drop = """          <View style={{ flexDirection: 'row', alignItems: 'center', g
             <StatusSelect value={view} options={TABS.map(([kk, l]) => ({ k: kk, l, n: countFor(kk) }))} onPick={(kk) => pick(kk)} />
           </View>
 """
-b = once(once(a, row, drop), "import { MiniStat, MiniStatRow } from '../../components/lists/MiniStats';\n", "import { MiniStat, MiniStatRow } from '../../components/lists/MiniStats';\nimport { StatusSelect } from '../../components/lists/StatusSelect';\n")
-write('app/admin/invoices.minidrop.tsx', b)
+imp = "import { ConfirmModal } from '../../components/ConfirmModal';\n"
+b = once(once(a, row, drop), imp, imp + "import { StatusSelect } from '../../components/lists/StatusSelect';\n")
+write('app/admin/invoices.notilesdrop.tsx', b)
 
 # ---------- live projects
 s = read('app/admin/projects.tsx')
@@ -175,7 +168,7 @@ def roomy_phone(x, rowvar):
 for f in ('app/admin/estimates.notiles.tsx', 'app/admin/estimates.phonedrop.tsx'):     # estimates: the phone layout only
     x = read(f); y = roomy_phone(x, 'i'); assert y != x; write(f, y)
 
-for f in ('app/admin/invoices.mini.tsx', 'app/admin/invoices.minidrop.tsx'):          # invoices: desktop and phone
+for f in ('app/admin/invoices.notiles.tsx', 'app/admin/invoices.notilesdrop.tsx'):          # invoices: desktop and phone
     x = roomy_phone(read(f), 'idx')
     x = once(x, '<View style={k.pageTop} testID="invoices-page-top">', '<View style={[k.pageTop, { marginBottom: 22 }]} testID="invoices-page-top">')
     x = once(x, "        <View style={k.toolbar}>", "        <View style={[k.toolbar, { marginBottom: 22, rowGap: 18 }]}>")
@@ -196,3 +189,26 @@ for f in ('components/crm/v2/ClientsView.new.tsx', 'components/crm/v2/ClientsVie
     x = once(x, "<div style={PH.fgrid}><Select testID=\"customers-sort\"", "<div style={{ ...PH.fgrid, marginTop: 12 }}><Select testID=\"customers-sort\"")
     write(f, x)
 print('spacing written')
+
+# ---------- tidy: what the changes left unused (imports, invoices' own PhoneStat, projects' mgBg) — nothing else
+for f in ('app/admin/invoices.notiles.tsx', 'app/admin/invoices.notilesdrop.tsx'):
+    x = read(f)
+    x = once(x, "PAGE, Tone, StatTile, AttentionTab,", "PAGE, Tone, AttentionTab,")
+    i = x.index("\nfunction PhoneStat("); j = x.index("\n}\n", i) + 2
+    assert 'PhoneStat' not in x[:i] + x[j:], 'PhoneStat still used'
+    x = x[:i] + x[j:]
+    write(f, x)
+for f in ('app/admin/projects.new.tsx', 'app/admin/projects.newdrop.tsx'):
+    x = read(f)
+    x = once(x, "daysAgo, web, StatTile, AttentionTab,", "daysAgo, web, AttentionTab,")
+    x = once(x, "import { PhoneStat, ph } from '../../components/phone/phoneRN';", "import { ph } from '../../components/phone/phoneRN';")
+    x = once(x, "const mgBg = (tn: Tone) => ({ backgroundColor: tn === 'success' ? t.colors.successBg : tn === 'warning' ? t.colors.warningBg : t.colors.dangerBg });\n", "")
+    assert 'mgBg' not in x
+    write(f, x)
+for f in ('components/crm/v2/ClientsView.new.tsx', 'components/crm/v2/ClientsView.newdrop.tsx'):
+    x = read(f)
+    x = once(x, "Search, Select, Tab, Tile, ago,", "Search, Select, Tab, ago,")
+    if 'TabRow>' not in x:
+        x = once(x, "import { PH, TabRow, usePhone } from '../../phone/phoneKit';", "import { PH, usePhone } from '../../phone/phoneKit';")
+    write(f, x)
+print('tidy written')
