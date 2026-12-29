@@ -1952,3 +1952,4 @@ Same three as the other Claude's "PTHQ bugs – 15 Dec 2026" list, checked and f
 - 29 Dec: Josh "lets only do microsoft and drop the others" → Apple/Dropbox dropped; Microsoft Entra steps sent in chat (parking lot 51 + 47). No code needed — OneDrive is built.
 - 29 Dec: Josh asked if the builder's ⋯ menu and Quote details have anything unneeded or doubled → read the code; findings + suggestions in parking lot 52; **B-178** (payments % box cuts off 23.33). Next free bug: B-179. Nothing sent.
 - 29 Dec: Josh — photos: picked 17, no stop at 10 → parking lot 53 (MAX_PICK 10 in uploadQueue.tsx; quote + job photos; only an after-the-fact line; suggestion: lift the rule). Nothing sent.
+- 29 Dec: Josh — estimates list preview without the three tiles → `estimates-list-preview.html` (real page code via React Native for web; new tooling `prototype-tools/estimates-list/`), parking lot 54. Nothing sent.
