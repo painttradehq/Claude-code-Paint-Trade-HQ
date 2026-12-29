@@ -22,7 +22,7 @@ const plugin = { name: 'pthq', setup(b) {
   b.onResolve({ filter: /^@react-native\/assets-registry/ }, () => ({ path: stub('assets-registry.ts') }));
   b.onResolve({ filter: /^@react-native-async-storage\/async-storage$/ }, () => ({ path: stub('async-storage.ts') }));
 } };
-await esbuild.build({ entryPoints: [path.join(HERE, 'entry.tsx')], bundle: true, minify: true, format: 'iife', jsx: 'automatic', target: 'es2019', outfile: SP + '/rnweb/bundle.js',
+await esbuild.build({ entryPoints: [path.join(HERE, process.env.ENTRY || 'entry.tsx')], bundle: true, minify: true, format: 'iife', jsx: 'automatic', target: 'es2019', outfile: SP + '/rnweb/bundle.js',
   plugins: [plugin], nodePaths: [NM], resolveExtensions: ['.web.tsx', '.web.ts', '.web.js', '.tsx', '.ts', '.js', '.json'],
   define: { 'process.env.NODE_ENV': '"production"', __DEV__: 'false', 'process.env.EXPO_PUBLIC_BACKEND_URL': '""' }, loader: { '.png': 'dataurl', '.ttf': 'dataurl' }, logLevel: 'warning', legalComments: 'none' });
 console.log('bundled');

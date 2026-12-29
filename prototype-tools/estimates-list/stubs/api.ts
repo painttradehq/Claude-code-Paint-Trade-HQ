@@ -111,6 +111,7 @@ const api: any = {
     if (url === '/employees') return ok(EMPLOYEES);
     if (url.startsWith('/crm/summary')) return ok(CRM_SUMMARY);
     if (url.startsWith('/customers?')) return ok(CLIENTS);
+    if (url.startsWith('/projects/stats/yearly') && (globalThis as any).__yearly) return ok((globalThis as any).__yearly(Number((url.split('year=')[1] || '').slice(0, 4))));
     if (url.startsWith('/projects/stats/yearly')) return ok(yearly(Number((url.split('year=')[1] || '').slice(0, 4)) || new Date().getFullYear()));
     return ok(url.includes('plan') ? {} : []);
   },

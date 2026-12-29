@@ -14,6 +14,6 @@ fa_css = fa_css.replace('url(../webfonts/fa-solid-900.woff2)', 'url(data:font/wo
 import re
 fa_css = re.sub(r',?url\(../webfonts/fa-solid-900\.ttf\) format\("truetype"\)', '', fa_css)
 js = open(SP + '/rnweb/bundle.js').read().replace('</script', '<\\/script')
-html = f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>List pages — preview</title>
+html = f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{sys.argv[2] if len(sys.argv) > 2 else 'List pages — preview'}</title>
 <style>{fa_css}\n{ff}html,body,#app{{margin:0;padding:0;height:100%}}*{{box-sizing:border-box}}</style></head><body><div id="app"></div><script>{js}</script></body></html>"""
 open(out, 'w').write(html); print('wrote', out, len(html), 'bytes')
