@@ -19,10 +19,10 @@ import { Sidebar } from '@pthq/components/design-system/Sidebar';
 import { t } from '@pthq/theme/tokens';
 
 const PAGES = {
-  estimates: { label: 'Estimates', path: '/admin/estimates', today: EstToday, neu: EstNew, drop: EstNewDrop, what: 'The three tiles gone; the line under the title as today.' },
-  invoices: { label: 'Invoices', path: '/admin/invoices', today: InvToday, neu: InvNew, drop: InvNewDrop, what: 'The three numbers kept, smaller and without the frames; each still filters the list.' },
+  estimates: { label: 'Estimates', path: '/admin/estimates', today: EstToday, neu: EstNew, drop: EstNewDrop, what: 'Today already has no tiles (Part 6). New: on a phone, the statuses as a dropdown, and more space top to bottom.' },
+  invoices: { label: 'Invoices', path: '/admin/invoices', today: InvToday, neu: InvNew, drop: InvNewDrop, what: 'The three numbers kept, smaller and without the frames (each still filters the list); more space top to bottom.' },
   projects: { label: 'Live Projects', path: '/admin/projects', today: ProjToday, neu: ProjNew, drop: ProjNewDrop, what: 'The three tiles gone; a bigger Business performance section; job cards trimmed; more space between things.' },
-  crm: { label: 'CRM', path: '/admin/crm', today: CrmToday, neu: CrmNew, drop: CrmNewDrop, what: 'The four tiles gone; no right-hand panel — a click on a client opens their page; the row ⋯ menu goes (it only held Open client and Quick view).' },
+  crm: { label: 'CRM', path: '/admin/crm', today: CrmToday, neu: CrmNew, drop: CrmNewDrop, what: 'The four tiles gone; no right-hand panel — a click on a client opens their page; the row ⋯ menu goes (it only held Open client and Quick view); more space top to bottom.' },
 } as const;
 type PageKey = keyof typeof PAGES;
 const chip = (on: boolean): React.CSSProperties => ({ flexShrink: 0, border: `1px solid ${on ? '#fff' : '#4A463F'}`, background: on ? '#fff' : 'transparent', color: on ? '#1E1C1A' : '#E9E6DF', borderRadius: 999, padding: '7px 12px', fontSize: 12.5, fontWeight: 600, cursor: 'pointer', whiteSpace: 'nowrap', fontFamily: 'Arial, sans-serif' });

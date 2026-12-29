@@ -11,8 +11,8 @@ const web = (o: any) => (Platform.OS === 'web' ? o : {});
 
 export function MiniStatRow({ children, phone, testID }: { children: React.ReactNode; phone?: boolean; testID?: string }) {
   return <View testID={testID} style={phone
-    ? { flexDirection: 'row', marginTop: 14, borderTopWidth: 1, borderBottomWidth: 1, borderColor: t.colors.border, paddingVertical: 8 }
-    : { flexDirection: 'row', alignItems: 'stretch', marginTop: 2, marginBottom: 16 }}>{children}</View>;
+    ? { flexDirection: 'row', marginTop: 18, borderTopWidth: 1, borderBottomWidth: 1, borderColor: t.colors.border, paddingVertical: 10 }
+    : { flexDirection: 'row', alignItems: 'stretch', marginTop: 8, marginBottom: 26 }}>{children}</View>;
 }
 
 export function MiniStat({ view, tone, icon, label, value, sub, active, onPress, phone }: { view: string; tone?: Tone; icon: any; label: string; value: string; sub: string; active: boolean; onPress: () => void; compact?: boolean; wide?: boolean; phone?: boolean }) {
@@ -27,7 +27,7 @@ export function MiniStat({ view, tone, icon, label, value, sub, active, onPress,
   );
   return (
     <Pressable onPress={onPress} onHoverIn={() => setH(true)} onHoverOut={() => setH(false)} testID={`stat-${view}`}
-      style={{ flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 8, paddingHorizontal: 14, borderRadius: 10, backgroundColor: active ? t.colors.accentBg : h ? t.colors.surfaceSunken : 'transparent', ...web({ cursor: 'pointer' }) }}>
+      style={{ flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 10, paddingHorizontal: 14, borderRadius: 10, backgroundColor: active ? t.colors.accentBg : h ? t.colors.surfaceSunken : 'transparent', ...web({ cursor: 'pointer' }) }}>
       <Ionicons name={icon} size={16} color={tc || t.colors.textMuted} />
       <View style={{ minWidth: 0, flex: 1 }}>
         <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 8, flexWrap: 'wrap' }}>

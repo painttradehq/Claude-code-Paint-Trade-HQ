@@ -33,8 +33,10 @@ def block(s, start):
 
 # ---------- estimates
 s = read('app/admin/estimates.tsx')
-a = cut(s, "        <View style={[k.stats, width < 760 && { flexDirection: 'column' }]} testID=\"estimates-stats\">", "        <View style={k.toolbar}>")
-a = cut(a, "          <View style={ph.tiles} testID=\"estimates-stats\">", "          <ScrollView horizontal showsHorizontalScrollIndicator={false} style={ph.trow}")
+a = s
+if 'estimates-stats' in a:  # before Part 6 (GitHub main 0cbe028); from 3710150 on, main has no tiles already
+    a = cut(a, "        <View style={[k.stats, width < 760 && { flexDirection: 'column' }]} testID=\"estimates-stats\">", "        <View style={k.toolbar}>")
+    a = cut(a, "          <View style={ph.tiles} testID=\"estimates-stats\">", "          <ScrollView horizontal showsHorizontalScrollIndicator={false} style={ph.trow}")
 assert 'estimates-stats' not in a
 write('app/admin/estimates.notiles.tsx', a)
 row = """          <ScrollView horizontal showsHorizontalScrollIndicator={false} style={ph.trow} contentContainerStyle={ph.trowIn} testID="status-tabs">
@@ -48,7 +50,7 @@ drop = """          <View style={{ flexDirection: 'row', alignItems: 'center', g
             <StatusSelect value={view} options={TABS.map(([kk, l]) => ({ k: kk, l, n: countFor(kk) }))} onPick={(kk) => { if (kk === 'archived') { router.push('/admin/archive?tab=estimates' as any); return; } pick(kk); }} />
           </View>
 """
-imp = "import { PhoneStat, ph } from '../../components/phone/phoneRN';\n"
+imp = "import { PhoneStat, ph } from '../../components/phone/phoneRN';\n" if "import { PhoneStat, ph } from '../../components/phone/phoneRN';\n" in a else "import { ph } from '../../components/phone/phoneRN';\n"
 b = once(once(a, row, drop), imp, imp + "import { StatusSelect } from '../../components/lists/StatusSelect';\n")
 write('app/admin/estimates.phonedrop.tsx', b)
 
@@ -152,3 +154,45 @@ imp = "import { ClientsView } from './ClientsView';\n"
 write('components/crm/v2/CrmHome.new.tsx', once(h, imp, "import { ClientsView } from './ClientsView.new';\n"))
 write('components/crm/v2/CrmHome.newdrop.tsx', once(h, imp, "import { ClientsView } from './ClientsView.newdrop';\n"))
 print('crm variants written')
+
+# ---------- more room top to bottom (Josh, 29 Dec: "give more gap in length, the elements are too close to one another" — Invoices;
+#            "do the same in crm and the mobile version of estimate and crm")
+# ListKit's Row takes an optional style (additive; every other page unchanged)
+lk = read('components/lists/ListKit.tsx')
+if "testID: string; last?: boolean; style?: any }) {" not in lk:
+    lk = once(lk, "export function Row({ children, onPress, testID, last }: { children: React.ReactNode; onPress: () => void; testID: string; last?: boolean }) {", "export function Row({ children, onPress, testID, last, style }: { children: React.ReactNode; onPress: () => void; testID: string; last?: boolean; style?: any }) {")
+    lk = once(lk, "style={[k.trow, h && { backgroundColor: t.colors.accentBg }, last && { borderBottomWidth: 0 }]} testID={testID}>", "style={[k.trow, style, h && { backgroundColor: t.colors.accentBg }, last && { borderBottomWidth: 0 }]} testID={testID}>")
+    write('components/lists/ListKit.tsx', lk)
+
+def roomy_phone(x, rowvar):
+    x = x.replace("style={ph.search} />", "style={[ph.search, { marginTop: 18 }]} />")
+    x = x.replace("<View style={[k.tableCard, { marginTop: 12 }]}", "<View style={[k.tableCard, { marginTop: 18 }]}")
+    x = x.replace(f"style={{[ph.row, {rowvar} === 0 && {{ borderTopWidth: 0 }}]}}>", f"style={{[ph.row, {{ paddingVertical: 16 }}, {rowvar} === 0 && {{ borderTopWidth: 0 }}]}}>")
+    x = x.replace("<ScrollView horizontal showsHorizontalScrollIndicator={false} style={ph.trow}", "<ScrollView horizontal showsHorizontalScrollIndicator={false} style={[ph.trow, { marginTop: 20 }]}")
+    x = x.replace("<View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 16, zIndex: 20 }}", "<View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 20, zIndex: 20 }}")
+    return x
+
+for f in ('app/admin/estimates.notiles.tsx', 'app/admin/estimates.phonedrop.tsx'):     # estimates: the phone layout only
+    x = read(f); y = roomy_phone(x, 'i'); assert y != x; write(f, y)
+
+for f in ('app/admin/invoices.mini.tsx', 'app/admin/invoices.minidrop.tsx'):          # invoices: desktop and phone
+    x = roomy_phone(read(f), 'idx')
+    x = once(x, '<View style={k.pageTop} testID="invoices-page-top">', '<View style={[k.pageTop, { marginBottom: 22 }]} testID="invoices-page-top">')
+    x = once(x, "        <View style={k.toolbar}>", "        <View style={[k.toolbar, { marginBottom: 22, rowGap: 18 }]}>")
+    x = once(x, "          <View style={k.thead}>", "          <View style={[k.thead, { paddingVertical: 12 }]}>")
+    x = once(x, "testID={`invoice-row-${num}`} last={idx === Math.min(shown, list.length) - 1}>", "testID={`invoice-row-${num}`} last={idx === Math.min(shown, list.length) - 1} style={{ paddingVertical: 15 }}>")
+    write(f, x)
+
+for f in ('components/crm/v2/CrmHome.new.tsx', 'components/crm/v2/CrmHome.newdrop.tsx'):  # CRM: desktop and phone
+    x = once(read(f), "gap: 18, flex: 1, minHeight: 0, overflowY: 'auto', ...(phone ? { padding: PH.page.padding, gap: 16 } : {})", "gap: 24, flex: 1, minHeight: 0, overflowY: 'auto', ...(phone ? { padding: PH.page.padding, gap: 20 } : {})")
+    write(f, x)
+for f in ('components/crm/v2/ClientsView.new.tsx', 'components/crm/v2/ClientsView.newdrop.tsx'):
+    x = read(f)
+    x = once(x, "style={{ display: 'flex', flexDirection: 'column', gap: phone ? 0 : 16 }}", "style={{ display: 'flex', flexDirection: 'column', gap: phone ? 0 : 22 }}")
+    x = once(x, "gap: 10, padding: '9px 14px', borderBottom: `1px solid ${C.border}`, background: C.sunken,", "gap: 10, padding: '12px 14px', borderBottom: `1px solid ${C.border}`, background: C.sunken,")
+    x = once(x, "gap: 10, padding: '11px 14px', borderBottom: `1px solid ${C.border}`, cursor: 'pointer',", "gap: 10, padding: '15px 14px', borderBottom: `1px solid ${C.border}`, cursor: 'pointer',")
+    x = once(x, "style={{ ...PH.row, borderTop: 0, borderBottom: `1px solid ${C.border}`,", "style={{ ...PH.row, padding: '16px 6px 16px 14px', borderTop: 0, borderBottom: `1px solid ${C.border}`,")
+    x = once(x, "<div style={{ marginTop: 14 }}><Search testID=\"customers-search-input\"", "<div style={{ marginTop: 18 }}><Search testID=\"customers-search-input\"")
+    x = once(x, "<div style={PH.fgrid}><Select testID=\"customers-sort\"", "<div style={{ ...PH.fgrid, marginTop: 12 }}><Select testID=\"customers-sort\"")
+    write(f, x)
+print('spacing written')
