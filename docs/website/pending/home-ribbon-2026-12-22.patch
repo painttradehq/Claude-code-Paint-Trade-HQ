@@ -1,4 +1,4 @@
-From e00560fc4c79bf181793aec505a305c60213e71c Mon Sep 17 00:00:00 2001
+From 2bed72cdc3568be020df598aa4583ba967c98ff2 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 08:37:38 +0000
 Subject: [PATCH] Home: the ribbon becomes a moving fibre ribbon behind the
@@ -16,8 +16,8 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01U4iNbUsA1fVBU4AnCe5MPx
 ---
  website/src/pages/index.astro       |  65 +++-
- website/src/scripts/fibre-ribbon.ts | 513 ++++++++++++++++++++++++++++
- 2 files changed, 565 insertions(+), 13 deletions(-)
+ website/src/scripts/fibre-ribbon.ts | 517 ++++++++++++++++++++++++++++
+ 2 files changed, 569 insertions(+), 13 deletions(-)
  create mode 100644 website/src/scripts/fibre-ribbon.ts
 
 diff --git a/website/src/pages/index.astro b/website/src/pages/index.astro
@@ -166,10 +166,10 @@ index ba4380a..cd9f710 100644
      const stage = document.getElementById('stage');
 diff --git a/website/src/scripts/fibre-ribbon.ts b/website/src/scripts/fibre-ribbon.ts
 new file mode 100644
-index 0000000..f0159f6
+index 0000000..3397c68
 --- /dev/null
 +++ b/website/src/scripts/fibre-ribbon.ts
-@@ -0,0 +1,513 @@
+@@ -0,0 +1,517 @@
 +/**
 + * The home page's moving ribbon (Josh, 22 Dec 2026): one big purple ribbon drawn on a canvas that sits behind
 + * the hero, the "Works with" strip and "Sound familiar?". It enters at the top right, sweeps through the
@@ -325,8 +325,11 @@ index 0000000..f0159f6
 +const DRIFT = 0.6; // share of the earlier drift
 +const ROLL = 0.38; // the face's roll, in radians (was 0.6)
 +const SOFT = 0.7; // share of the earlier roll and ticker speeds
-+/** 25 Dec (Josh): the words 25% smaller (and their rows closer, so it keeps the fibre look). */
-+const WORD_SIZE = 0.75;
++/** 25 Dec (Josh): the words 25% smaller (and their rows closer, so it keeps the fibre look); 29 Dec: 40% smaller
++ * again (0.75 × 0.6 = 0.45 of the first size). */
++const WORD_SIZE = 0.45;
++/** Words smaller than this (CSS px) are not drawn; below it a word is too small to show as anything. */
++const MIN_WORD_PX = 2.2;
 +
 +const smooth = (x: number) => x * x * (3 - 2 * x);
 +const clamp01 = (x: number) => Math.max(0, Math.min(1, x));
@@ -504,10 +507,11 @@ index 0000000..f0159f6
 +        const sc0 = scaleAt(i0);
 +        const half = (sp.w * sc0) / 2;
 +        const m = d + half;
-+        if (m > 0 && m < len && sc0 * F0 >= 3.6) {
++        if (m > 0 && m < len && sc0 * F0 >= MIN_WORD_PX) {
 +          const i = Math.min(cnt - 2, find(m));
 +          const f = Math.max(0, Math.min(1, (m - LL[i]) / Math.max(1e-3, LL[i + 1] - LL[i])));
 +          const x = LX[i] + (LX[i + 1] - LX[i]) * f, y = LY[i] + (LY[i + 1] - LY[i]) * f;
++          if (x < -half - 4 || x > W + half + 4 || y < -half - 4 || y > H + half + 4) { d += sp.w * sc0 + F0 * 0.9 * sc0; continue; }
 +          let ang = Math.atan2(LY[i + 1] - LY[i], LX[i + 1] - LX[i]);
 +          if (Math.cos(ang) < 0) ang += Math.PI; // keep every word the right way up
 +          const sc = scaleAt(i);
