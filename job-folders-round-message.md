@@ -1,4 +1,4 @@
-# Job folders round — made with the quote, Josh's name rule, one only, link straight away, existing folders renamed — drafted 29 Dec, waiting on Josh's "send"
+# Job folders round — made with the quote, Josh's name rule, one only, link straight away, existing folders renamed — SENT 29 Dec 10:02 UTC on Josh's "send"
 
 Parking lot 39 (B-171, Josh's rule of 20 Dec), 40 (B-170), 41 (connector upload). Josh, 29 Dec: "yes write it up and rename them". Read at GitHub `main` `760f947` (storage layout round on top of the fixes round).
 
