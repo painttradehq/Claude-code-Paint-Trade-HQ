@@ -1,3 +1,4 @@
+import { SAMPLE_EST, MATERIALS } from './variation-sample';
 // Stand-in for the app's api client in the mock-up: GET /estimates answers with sample rows; nothing is sent anywhere.
 // Sample business only — clients, addresses and amounts are made up. Dates are worked out from today so "2h ago" etc. read right.
 const DAY = 86400000;
@@ -14,7 +15,7 @@ const ROWS = [
   row('EST-0086', 'Emma Clarke', 'viewed', 14380, 'Residential Full Repaint', addr('27 Fellows Street', 'Kew', '3101'), { sent_at: at(2), last_viewed_at: at(0, 7), view_count: 3, updatedAt: at(2) }),
   row('EST-0085', 'Harbour Dental', 'sent', 22740, 'Commercial Interior', addr('210 Swan Street', 'Richmond', '3121'), { sent_at: at(9), updatedAt: at(9), view_count: 1, last_viewed_at: at(8), jobTag: 'Surgery fit-out', followups: [{ id: 'f1', note: 'Call about the start date', due_at: due(-2), done: false }] }),
   row('EST-0084', 'Sam Taylor', 'accepted', 5926.84, 'Residential Interior', addr('14 Elm Street', 'Fairfield', '3078'), { sent_at: at(14), accepted_at: at(11), updatedAt: at(11), events: [{ type: 'invoiced', invoice_number: 'INV-0051' }] }),
-  row('EST-0083', 'Jo Rossi', 'accepted', 11200, 'Residential Exterior', addr('9 Lower Plenty Road', 'Heidelberg', '3084'), { sent_at: at(22), accepted_at: at(19), updatedAt: at(19), signer_name: 'Jo Rossi' }),
+  row('EST-0083', 'Jo Rossi', 'accepted', 5027.51, 'Residential Interior', addr('9 Lower Plenty Road', 'Heidelberg', '3084'), { sent_at: at(24), accepted_at: at(19), updatedAt: at(4), signer_name: 'Jo Rossi', variations: { count: 2, amount: 2100.45 } }),
   row('EST-0082', 'Alex Nguyen', 'viewed', 3480, 'Residential Interior', addr('63 Thompsons Road', 'Bulleen', '3105'), { sent_at: at(3), last_viewed_at: at(2), view_count: 1, updatedAt: at(3), followups: [{ id: 'f2', note: 'Check they got the colours', due_at: due(0), done: false }] }),
   row('EST-0081', 'Mark Evans', 'declined', 8900, 'Residential Exterior', addr('18 Grandview Grove', 'Rosanna', '3084'), { sent_at: at(12), declined_at: at(6), decline_reason: 'Went with a cheaper quote', updatedAt: at(6) }),
   row('EST-0080', 'Northside Body Corporate', 'on_hold', 31500, 'Commercial Exterior', addr('455 High Street', 'Preston', '3072'), { sent_at: at(40), on_hold_at: at(27), updatedAt: at(27), jobTag: 'Stairwells and doors' }),
@@ -105,6 +106,12 @@ const ok = (data: any, headers: any = {}) => Promise.resolve({ data, headers, st
 const api: any = {
   get: (url: string) => {
     if (url === '/estimates') return ok(ROWS, { 'x-archived-count': '4' });
+    // the quote builder (variations preview): one sample accepted quote for any id
+    if (/^\/estimates\/[^/?]+$/.test(url)) return ok(JSON.parse(JSON.stringify(SAMPLE_EST)));
+    if (/^\/estimates\/[^/?]+\/photos\/storage$/.test(url)) return ok(null);
+    if (url === '/materials') return ok(MATERIALS);
+    if (url === '/library/tasks') return ok({ tasks: [] });
+    if (url === '/admin/profile') return ok({ materials: { default_markup_pct: 0 } });
     if (url.startsWith('/estimates?status=archived') || url.startsWith('/invoices?status=archived')) return ok([]);
     if (url === '/invoices') return ok(INVOICES);
     if (url === '/projects/board') return ok(BOARD);
@@ -115,7 +122,7 @@ const api: any = {
     if (url.startsWith('/projects/stats/yearly')) return ok(yearly(Number((url.split('year=')[1] || '').slice(0, 4)) || new Date().getFullYear()));
     return ok(url.includes('plan') ? {} : []);
   },
-  post: () => ok({}), patch: () => ok({}), put: () => ok({}), delete: () => ok({}),
+  post: () => ok({}), patch: () => ok({}), put: (_u: string, body: any) => ok(body || {}), delete: () => ok({}),
   defaults: { headers: { common: {} } }, interceptors: { request: { use: () => 0 }, response: { use: () => 0 } },
 };
 export { api };
