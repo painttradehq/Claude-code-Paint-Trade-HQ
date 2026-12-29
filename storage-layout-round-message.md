@@ -1,4 +1,4 @@
-# Storage layout round — Project-Portfolios, Employee-Contract-Documentation, Business-Files — drafted 29 Dec, waiting on Josh's "send"
+# Storage layout round — Project-Portfolios, Employee-Contract-Documentation, Business-Files — SENT 29 Dec 09:18 UTC on Josh's "leave the whats new out for now and send the others"
 
 Josh, 29 Dec: "we have a system for the photo in the drive but we dont have one for the contract … i think this folder should be main and inside of it should be one folder called Project-Profalios and other one is employee-Contract-Documetation" · "note that lucy also should be aware of this" · answers: "1. fix the speling. 2. yes. 3. yes. 4. move them." Read at GitHub `main` `e7116b9` (parking lot, "Contracts and job folders in Drive").
 
@@ -170,9 +170,7 @@ Restart the front end first. Remove every row you seeded.
 
 ## What's New
 
-One Draft card in the current draft, word for word. Read the draft back before and after: the count goes up by exactly one. Report the id. **Do not publish.**
-- **Title:** Tidier storage folders
-- **Text:** Your Paint Trade HQ folder in Google Drive or OneDrive now has three folders: Project-Portfolios, with a folder for each job (photos, reports, quotes and invoices, plans); Employee-Contract-Documentation, for signed contracts; and Business-Files, for your logo and product pictures. Existing folders move in by themselves.
+**No card this round** — Josh: "leave the whats new out for now". Don't write to the What's New draft.
 
 ## Rules
 
