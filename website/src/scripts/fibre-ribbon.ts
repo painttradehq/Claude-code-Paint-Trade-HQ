@@ -153,6 +153,10 @@ const SPEED = 0.5;
 const DRIFT = 0.6; // share of the earlier drift
 const ROLL = 0.38; // the face's roll, in radians (was 0.6)
 const SOFT = 0.7; // share of the earlier roll and ticker speeds
+/** 29 Dec (Josh, after go-live): the ribbon's own movement (drift and roll) 34% slower, the words 20% slower.
+ * Scroll and pointer responses are unchanged. */
+const BODY_PACE = 0.66;
+const WORD_PACE = 0.8;
 /** 25 Dec (Josh): the words 25% smaller (and their rows closer, so it keeps the fibre look); 29 Dec: 40% smaller
  * again (0.75 × 0.6 = 0.45 of the first size). */
 const WORD_SIZE = 0.45;
@@ -228,7 +232,7 @@ export function startRibbon(stage: HTMLElement, canvas: HTMLCanvasElement, watch
           for (let a = order.length - 1; a > 0; a--) { const z = Math.floor(r() * (a + 1)); [order[a], order[z]] = [order[z], order[a]]; }
           return {
             k: n === 1 ? 0 : (-1 + (2 * (i + 0.5)) / n) * 0.9,
-            speed: (16 + r() * 22) * SOFT,
+            speed: (16 + r() * 22) * SOFT * WORD_PACE,
             phase: r() * 4000,
             order,
             dark: i % 3 === 2,
@@ -279,8 +283,8 @@ export function startRibbon(stage: HTMLElement, canvas: HTMLCanvasElement, watch
     const pts: [number, number][] = top.map(([x, y], i) => {
       const [lx, ly] = low[i];
       // each point drifts on its own slow loop
-      const wx = Math.sin(t * (0.5 + i * 0.07) * SOFT + i * 1.9) * 0.035 * DRIFT;
-      const wy = Math.cos(t * (0.42 + i * 0.09) * SOFT + i * 2.3) * 0.045 * DRIFT;
+      const wx = Math.sin(t * (0.5 + i * 0.07) * SOFT * BODY_PACE + i * 1.9) * 0.035 * DRIFT;
+      const wy = Math.cos(t * (0.42 + i * 0.09) * SOFT * BODY_PACE + i * 2.3) * 0.045 * DRIFT;
       const mid = i === 2 || i === 3 ? 1 : 0.35;
       return [
         (x + (lx - x) * e + wx + lean.x * 0.017 * mid) * W,
@@ -379,7 +383,7 @@ export function startRibbon(stage: HTMLElement, canvas: HTMLCanvasElement, watch
       const w = wMax * band.width * (1 - Math.min(0.85, band.taper * (portrait ? 1.22 : 1)) * s) * fade;
       // 22 Dec (Josh): no twist. The face rolls a little either way (never edge-on), so every ribbon keeps its
       // width the whole way through; the roll moves the light along it, and scrolling moves the roll too.
-      const th = ROLL * Math.sin(band.phase + Math.PI * 2 * band.turns * s - t * band.spin * SOFT - p * Math.PI * 2.2);
+      const th = ROLL * Math.sin(band.phase + Math.PI * 2 * band.turns * s - t * band.spin * SOFT * BODY_PACE - p * Math.PI * 2.2);
       const hw = (w / 2) * Math.cos(th);
       const fold = w * 0.09 * Math.sin(th);
       const cx = X[j] + NX[j] * (off + fold), cy = Y[j] + NY[j] * (off + fold);
