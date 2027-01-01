@@ -10,10 +10,11 @@ require('fs').mkdirSync(OUT, { recursive: true });
 
 const PART = process.argv[4] || 'all';   // the sections do not lean on each other: parts can run side by side
 async function run(b, W, H, tag) {
-  const p = await b.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: 3, isMobile: true, hasTouch: true });
+  const p = await b.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
   p.setDefaultTimeout(8000);   // a hidden or covered element fails the check fast instead of hanging the run
   const errs = []; p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.type() === 'error' && !/ERR_CERT|Failed to load resource|fonts\.g/.test(m.text())) errs.push(m.text()); });
   const txt = async (sel) => (await p.locator(sel).first().textContent() || '').trim();
+  const pagesOk = (n) => p.evaluate((k) => { const im = [...document.querySelectorAll('[data-testid="crew-quote-page"]')]; return im.length === k && im.every(x => x.complete && x.naturalWidth === 780 && x.getBoundingClientRect().width <= innerWidth - 30 && x.alt.startsWith('Quote, page ')); }, n);
   const noHScroll = () => p.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth && document.body.scrollWidth <= window.innerWidth);
   const box = (sel) => p.locator(sel).first().boundingBox();
   const go = () => p.evaluate(() => document.body.dataset.lastGo);
@@ -133,16 +134,16 @@ async function run(b, W, H, tag) {
   await p.click(T('crew-client-close')); await p.waitForTimeout(100); ok('C23 client: Close goes back to the project' + full, !(await p.locator(T('crew-client-sheet')).isVisible()) && await p.locator(T('crew-job')).isVisible());
   ok('job: no site-contact row on a job without one' + full, (await p.locator(T('crew-job-site-contact')).count()) === 0);
   ok('job: dates & crew, access note from the owner' + full, /Mon 6 Oct → Fri 17 Oct/.test(await txt(T('crew-job-crew'))) && /Mia, Tom/.test(await txt(T('crew-job-crew'))) && /From Josh:/.test(await txt(T('crew-job-notes'))) && /alarm code 4471/.test(await txt(T('crew-job-notes'))));
-  ok('job: the quote card = the quoted words, Open the quote with its size, the added work marked; no task list (C18), no prices anywhere' + full, (await txt(T('crew-job-work'))) === 'The quote' && /4 areas · 8 lines/.test(await txt(T('crew-job-quote'))) && (await p.locator(T('crew-scope-area')).count()) === 0 && (await p.locator(T('crew-scope-line')).count()) === 0 && (await p.locator(T('crew-scope-added')).count()) === 1 && /Added work/.test(await txt(T('crew-scope-added'))) && /Approved 9 Oct/.test(await txt(T('crew-scope-added'))) && await p.locator(T('crew-job-quote')).isVisible() && !/Skirting & architraves/.test(await txt('#jobBody')) && !/\$/.test(await txt('#jobBody')));
+  ok('job: the quote card = the quoted words and Open the quote with its size; the variations are in the quote, not here (C23); no task list (C18), no prices anywhere' + full, (await txt(T('crew-job-work'))) === 'The quote' && /4 areas · 8 lines/.test(await txt(T('crew-job-quote'))) && (await p.locator(T('crew-scope-area')).count()) === 0 && (await p.locator(T('crew-scope-line')).count()) === 0 && (await p.locator(T('crew-scope-added')).count()) === 0 && !/Added work|Approved/.test(await txt('#jobBody')) && await p.locator(T('crew-job-quote')).isVisible() && !/Skirting & architraves/.test(await txt('#jobBody')) && !/\$/.test(await txt('#jobBody')));
   ok('job: paints & colours with swatches' + full, (await p.locator(T('crew-job-paints') + ' .swatch').count()) === 3 && /Natural White · walls/.test(await txt(T('crew-job-paints'))));
   ok('job: files the owner marked crew-visible' + full, (await p.locator(T('crew-job-file')).count()) === 2 && /Strata approval\.pdf/.test(await txt(T('crew-job-files'))));
-  ok('job: Content with Add photo or video and the filters on one line; My reports with its button on top and Replied' + full, (await p.locator(T('crew-job-photos') + ' .shot').count()) === 3 && (await txt(T('crew-job-photo-add'))) === 'Add photo or video' && (await box(T('crew-job-content-filter'))).height < 50 && (await p.evaluate(() => { const l = document.querySelector('[data-testid="crew-job-reports"]'); return !!l.firstElementChild.querySelector('[data-testid="crew-job-report-btn"]'); })) && (await txt(T('crew-job-report-btn'))) === 'New daily report' && (await box(T('crew-job-report-btn'))).height >= 44 && /Replied/.test(await txt(T('crew-job-reports'))) && (await p.locator(T('crew-job-reports-all')).count()) === 0);
+  ok('job: Content with Add photo or video and the filters on one line; My reports with its button on top and Replied' + full, (await p.locator(T('crew-job-photos') + ' .shot').count()) === 3 && (await txt(T('crew-job-photo-add'))) === 'Add photo or video' && (await box(T('crew-job-content-filter'))).height < 50 && (await p.evaluate(() => { const l = document.querySelector('[data-testid="crew-job-reports"]'); return !!l.firstElementChild.querySelector('[data-testid="crew-job-report-btn"]'); })) && (await txt(T('crew-job-report-btn'))) === 'Create new report' && (await box(T('crew-job-report-btn'))).height >= 44 && /Replied/.test(await txt(T('crew-job-reports'))) && (await p.locator(T('crew-job-reports-all')).count()) === 0);
   ok('job: back row ≥ 44 px; no horizontal scroll' + full, (await box(T('crew-job-back'))).height >= 44 && await noHScroll());
   await p.screenshot({ path: OUT + `c1-job-${tag}.png` });
   await p.evaluate(() => { document.getElementById('jobBody').scrollTop = 99999; }); await p.waitForTimeout(100);
   await p.screenshot({ path: OUT + `c1-job-bottom-${tag}.png` });
   await p.click(T('crew-job-report-btn')); await p.waitForTimeout(150);
-  ok('job: New daily report opens the report form with this job preselected' + full, await p.locator(T('crew-report-form')).isVisible() && (await go()) === '/employee/daily-report/new?project=j1' && /Wattle St repaint/.test(await txt(T('crew-report-job'))));
+  ok('job: Create new report opens the report form with this job preselected' + full, await p.locator(T('crew-report-form')).isVisible() && (await go()) === '/employee/daily-report/new?project=j1' && /Wattle St repaint/.test(await txt(T('crew-report-job'))));
   await p.click(T('crew-report-form-back')); await p.waitForTimeout(100); await p.click(T('crew-reports-back')); await p.waitForTimeout(100);
   await closeEdge(); await p.click(T('crew-tab-ops')); await p.waitForTimeout(100); await p.click(T('crew-ops-jobs')); await p.waitForTimeout(100); await p.locator(T('crew-job-row')).first().click(); await p.waitForTimeout(150);
   await p.click(T('crew-job-back')); await p.waitForTimeout(150);
@@ -492,45 +493,45 @@ async function run(b, W, H, tag) {
 
   // ---- C7: the scope on the job page (was Follow-up E's Scope screen), and the quote ----
   await p.goto(U + '?screen=job&id=j1'); await p.waitForTimeout(300);
-  ok('job page: the quote card holds the quoted words, Open the quote ("4 areas · 8 lines") and the added work; no area sections, no area notes, no task rows, no ticks, no bar (C18); no money' + full, /4 areas · 8 lines/.test(await txt(T('crew-job-quote'))) && /Full interior repaint/.test(await txt(T('crew-scope-summary'))) && (await p.locator(T('crew-scope-area')).count()) === 0 && (await p.locator(T('crew-scope-area-note')).count()) === 0 && (await p.locator(T('crew-scope-line')).count()) === 0 && (await p.locator(T('crew-scope-tick')).count()) === 0 && (await p.locator(T('crew-scope-progress')).count()) === 0 && (await p.locator(T('crew-scope-added')).count()) === 1 && (await p.locator(T('crew-job-scope')).count()) === 0 && !/\$/.test(await txt('#jobBody')));
+  ok('job page: the quote card holds the quoted words, Open the quote ("4 areas · 8 lines"); no area sections, no area notes, no task rows, no ticks, no bar (C18); no money' + full, /4 areas · 8 lines/.test(await txt(T('crew-job-quote'))) && /Full interior repaint/.test(await txt(T('crew-scope-summary'))) && (await p.locator(T('crew-scope-area')).count()) === 0 && (await p.locator(T('crew-scope-area-note')).count()) === 0 && (await p.locator(T('crew-scope-line')).count()) === 0 && (await p.locator(T('crew-scope-tick')).count()) === 0 && (await p.locator(T('crew-scope-progress')).count()) === 0 && (await p.locator(T('crew-scope-added')).count()) === 0 && (await p.locator(T('crew-job-scope')).count()) === 0 && !/\$/.test(await txt('#jobBody')));
   ok('…and the "Open the quote" row after the work, 44 px; no horizontal scroll' + full, /Open the quote/.test(await txt(T('crew-job-quote'))) && (await box(T('crew-job-quote'))).height >= 44 && await noHScroll());
   ok('C18: a task\'s own words, paint and photos are not on the job page; no photo viewer, nothing in the work block opens' + full, !/Hairline cracks/.test(await txt('#jobBody')) && (await p.locator(T('crew-scope-detail')).count()) === 0 && (await p.locator(T('crew-scope-photo')).count()) === 0 && (await p.locator(T('crew-scope-lightbox')).count()) === 0 && (await p.locator(T('crew-scope-summary') + ' .chev').count()) === 0);
   await p.screenshot({ path: OUT + `c18-job-work-${tag}.png` });
   await p.click(T('crew-job-quote')); await p.waitForTimeout(250);
-  ok('the quote = the client\'s PDF on the phone: back = the job name, title Quote, the number in the meta; the letterhead (business, ABN, address, phone, email; big QUOTE, Quote #, Date issued, Valid until, the status pill); About us with four tiles; Prepared for (name and site only — never the client\'s phone or email); Job details' + full, await p.locator(T('crew-quote')).isVisible() && /Wattle St repaint/.test(await txt(T('crew-quote-back'))) && (await txt(T('crew-quote-title'))) === 'Quote' && /Q-0042/.test(await txt(T('crew-quote-meta'))) && (await txt('.pname')) === 'Sano Painting' && /ABN 12 345 678 901/.test(await txt('.pbiz')) && (await txt('.ptitle')) === 'QUOTE' && /Quote#Q-0042/.test((await txt('.pdoc')).replace(/\s+/g, '')) && /Date issued/.test(await txt('.pdoc')) && /Valid until/.test(await txt('.pdoc')) && /accepted/i.test(await txt('.ppill')) && (await p.locator('.pstat').count()) === 4 && /Linh Nguyen/.test(await txt('.qcard.bordered')) && !/0400|@/.test(await txt('.qcard.bordered')) && /Est\. duration/.test(await txt('.qcard.soft')) && (await go()) === '/employee/project/j1/quote');
-  ok('the quote: WHAT WE WILL DO with the area headings (dims, the client-facing area note in italics) and eight lines — DESCRIPTION · QTY · UNIT, no RATE, no AMOUNT; MATERIALS SUPPLIED; OPTIONAL EXTRAS with the client\'s sentence; PRODUCTS AND COLOURS; TERMS & CONDITIONS numbered; the thank-you; no "$", no total, no photos, no "crew only", no hours' + full, (await p.locator(T('crew-quote-area')).count()) === 4 && (await p.locator(T('crew-quote-line')).count()) === 8 && /Living room · prep · 2 coats/.test(await p.locator(T('crew-quote-line')).first().textContent()) && /Doors are painted off their hinges/.test(await p.locator(T('crew-quote-area')).nth(1).textContent()) && (await p.locator('table.pitems th').first().textContent()) === 'DESCRIPTION' && !/RATE|AMOUNT|TOTAL/.test(await txt('#quoteBody')) && (await p.locator(T('crew-quote-material')).count()) === 1 && (await p.locator(T('crew-quote-optional')).count()) === 1 && /Not included in the total\./.test(await txt('#quoteBody')) && (await p.locator(T('crew-quote-product')).count()) === 3 && (await p.locator('.pterm').count()) === 4 && /^1\. /.test(await txt('.pterm b')) && /Thank you for the opportunity to quote/.test(await txt(T('crew-quote-foot'))) && !/\$/.test(await txt('#quoteBody')) && (await p.locator('#quoteBody .ph').count()) === 0 && !/crew only/i.test(await txt('#quoteBody')) && !/ \d+(\.\d)? h\b/.test(await txt('#quoteBody')) && /the prices, the total and the payment terms/.test(await txt(T('crew-quote-note'))) && await noHScroll());
+  ok('C23: the quote is the pages of the owner\'s own PDF (pictures), full width, one under the other; back = the project, title Quote, the number in the meta' + full, await p.locator(T('crew-quote')).isVisible() && /Wattle St repaint/.test(await txt(T('crew-quote-back'))) && (await txt(T('crew-quote-title'))) === 'Quote' && (await txt(T('crew-quote-meta'))) === 'Q-0042 · without the prices' && await pagesOk(3) && await noHScroll());
+  ok('C23: the page holds no typed-out copy of the quote: nothing to fall behind, nothing to read out of the page; no "$"' + full, (await txt('#quoteBody')).trim() === '' && (await p.locator('#quoteBody table').count()) === 0);
   await p.screenshot({ path: OUT + `c7-quote-${tag}.png` });
   await p.evaluate(() => { const b = document.querySelector('#quoteBody'); b.scrollTop = b.scrollHeight; }); await p.waitForTimeout(100);
   await p.screenshot({ path: OUT + `c7-quote-end-${tag}.png` });
   await p.click(T('crew-quote-back')); await p.waitForTimeout(150);
   ok('Back returns to the job page' + full, await p.locator(T('crew-job')).isVisible() && !(await p.locator(T('crew-quote')).isVisible()));
   await p.goto(U + '?screen=job&id=j1&hours=1'); await p.waitForTimeout(300);
-  ok('with the owner\'s planned-hours switch on: the quote row carries the total (one decimal, whole numbers bare); added work shows its timeframe, never hours' + full, /about 46\.5 h planned/.test(await txt(T('crew-job-quote'))) && /half a day/.test(await txt(T('crew-scope-added'))) && !/\d h\b/.test(await txt(T('crew-scope-added'))));
+  ok('with the owner\'s planned-hours switch on: the quote row carries the total (one decimal, whole numbers bare)' + full, /about 46\.5 h planned/.test(await txt(T('crew-job-quote'))));
   await p.screenshot({ path: OUT + `c7-job-hours-${tag}.png` });
   await p.goto(U + '?screen=quote&id=j1&hours=1'); await p.waitForTimeout(300);
-  ok('…the quote never carries hours, switch or no switch (the client\'s copy has none)' + full, (await p.locator(T('crew-quote-line')).count()) === 8 && !/ \d+(\.\d)? h\b/.test(await txt('#quoteBody')));
+  ok('…the quote is the same with the hours switch on' + full, await pagesOk(3));
   await p.goto(U + '?screen=job&id=j1&summary=0'); await p.waitForTimeout(300);
-  ok('no scope summary on the quote → no words; the added work still shows' + full, (await p.locator(T('crew-scope-summary')).count()) === 0 && (await p.locator(T('crew-scope-area')).count()) === 0 && (await p.locator(T('crew-scope-added')).count()) === 1);
+  ok('no scope summary on the quote → no words; the quote row alone' + full, (await p.locator(T('crew-scope-summary')).count()) === 0 && (await p.locator(T('crew-scope-area')).count()) === 0 && (await p.locator(T('crew-job-quote')).count()) === 1);
   await p.goto(U + '?screen=job&id=j1&photos=0'); await p.waitForTimeout(300);
   ok('with the owner\'s Photos switch off the work block is the same (it holds no photos now)' + full, (await p.locator(T('crew-scope-photos')).count()) === 0 && /4 areas · 8 lines/.test(await txt(T('crew-job-quote'))));
   await p.goto(U + '?screen=quote&id=j1&photos=0'); await p.waitForTimeout(300);
-  ok('…the quote shows no photos either way (C18: the task photos are no longer shown to the crew)' + full, (await p.locator('#quoteBody .ph').count()) === 0 && (await p.locator(T('crew-quote-line')).count()) === 8);
+  ok('…and with Photos off' + full, await pagesOk(3));
   await p.goto(U + '?screen=job&id=j2'); await p.waitForTimeout(300);
   ok('a job with a bare quote: "1 area · 3 lines" on the quote row, no summary, no task rows; the quote row sits straight under the label (about 10 px), not 30' + full, /1 area · 3 lines/.test(await txt(T('crew-job-quote'))) && (await p.locator(T('crew-scope-area')).count()) === 0 && (await p.locator(T('crew-scope-line')).count()) === 0 && (await p.locator(T('crew-scope-summary')).count()) === 0 && await p.locator(T('crew-job-quote')).isVisible() && (await p.evaluate(() => Math.round(document.querySelector('[data-testid="crew-job-quote"]').getBoundingClientRect().top - document.querySelector('[data-testid="crew-job-work"]').getBoundingClientRect().bottom))) <= 12);
   // ---- C9: the quote is copy-protected ----
   await p.goto(U + '?screen=quote&id=j1'); await p.waitForTimeout(300);
   const us = (sel) => p.evaluate((q2) => { const e = document.querySelector(q2); const c = getComputedStyle(e); return c.userSelect || c.webkitUserSelect; }, sel);
-  ok('quote: nothing on the paper can be selected (a line, a term, the business block)' + full, (await us(T('crew-quote-line'))) === 'none' && (await us('#s-quote .pterm')) === 'none' && (await us('#s-quote .phero')) === 'none');
-  const blocked = (ev) => p.evaluate((name) => { const el = document.querySelector('#s-quote .pterm'); const e = new Event(name, { bubbles: true, cancelable: true }); el.dispatchEvent(e); return e.defaultPrevented; }, ev);
+  ok('quote: nothing on the pages can be selected; a page cannot be dragged out' + full, (await us(T('crew-quote-page'))) === 'none' && (await p.locator(T('crew-quote-page')).first().getAttribute('draggable')) === 'false');
+  const blocked = (ev) => p.evaluate((name) => { const el = document.querySelector('[data-testid="crew-quote-page"]'); const e = new Event(name, { bubbles: true, cancelable: true }); el.dispatchEvent(e); return e.defaultPrevented; }, ev);
   ok('quote: copy, cut, the long-press menu and dragging are refused on the paper' + full, (await blocked('copy')) && (await blocked('cut')) && (await blocked('contextmenu')) && (await blocked('dragstart')));
   ok('quote: select-all picks up none of the quote\'s words' + full, await p.evaluate(() => { const s2 = getSelection(); s2.removeAllRanges(); s2.selectAllChildren(document.querySelector('#s-quote .paper')); const got = s2.toString(); s2.removeAllRanges(); return !/Terms|WHAT WE WILL DO|Sano Painting/i.test(got); }));
   await p.emulateMedia({ media: 'print' });
-  ok('quote: printing the page shows none of the paper' + full, !(await p.locator('#s-quote .paper').isVisible()));
+  ok('quote: printing the page shows none of the paper' + full, !(await p.locator('#s-quote .paper').first().isVisible()));
   await p.emulateMedia({ media: 'screen' });
   await p.goto(U + '?screen=job&id=j1'); await p.waitForTimeout(300);
   ok('…the job page stays selectable (addresses, paint names): the protection is the quote\'s alone' + full, (await us(T('crew-job-work'))) !== 'none' && !(await p.evaluate(() => { const el = document.querySelector('[data-testid="crew-job-work"]'); const e = new Event('copy', { bubbles: true, cancelable: true }); el.dispatchEvent(e); return e.defaultPrevented; })));
   await p.goto(U + '?screen=quote&id=j2'); await p.waitForTimeout(300);
-  ok('…its quote: Q-0047 "sent", one area, three lines, no About us, no materials, no optional extras, no terms, the thank-you; never blank' + full, /Q-0047/.test(await txt(T('crew-quote-meta'))) && /sent/i.test(await txt('.ppill')) && (await p.locator(T('crew-quote-area')).count()) === 1 && (await p.locator(T('crew-quote-line')).count()) === 3 && (await p.locator('.pabout').count()) === 0 && (await p.locator(T('crew-quote-material')).count()) === 0 && (await p.locator(T('crew-quote-optional')).count()) === 0 && (await p.locator('.pterm').count()) === 0 && /Thank you/.test(await txt(T('crew-quote-foot'))));
+  ok('…its quote: Q-0047, two pages, never blank' + full, /Q-0047/.test(await txt(T('crew-quote-meta'))) && await pagesOk(2));
   await p.goto(U + '?screen=scope&id=j1'); await p.waitForTimeout(300);
   ok('the old Scope deep link lands on the job page' + full, await p.locator(T('crew-job')).isVisible() && await p.locator(T('crew-job-work')).isVisible());
   await p.goto(U + '?screen=app&tab=today&edge=1'); await p.waitForTimeout(400);
@@ -964,21 +965,25 @@ async function run(b, W, H, tag) {
   await p.goto(U + '?screen=job&id=j1'); await p.waitForTimeout(300);
   ok('C18 job: no ticks, no "n of N done" bar, no area counts, no "Done by" words' + full, (await p.locator(T('crew-scope-tick')).count()) === 0 && (await p.locator(T('crew-scope-progress')).count()) === 0 && (await p.locator(T('crew-scope-area-done')).count()) === 0 && (await p.locator(T('crew-scope-done')).count()) === 0 && !/Done by| of \d+ done/.test(await txt('#jobBody')));
   const workSeq = () => p.evaluate(() => [...document.querySelector('[data-testid="crew-job-quote-card"]').children].map(e => e.dataset.testid).join(' > '));
-  ok('C18/C23 job: one quote card: the quoted words, the quote row, the added work, in that order (C21)' + full, (await workSeq()) === 'crew-scope-summary > crew-job-quote > crew-scope-added');
+  ok('C18/C23 job: one quote card: the quoted words, then the quote row' + full, (await workSeq()) === 'crew-scope-summary > crew-job-quote');
   const goBefore = await go();
-  await p.click(T('crew-scope-summary')); await p.waitForTimeout(120); await p.click(T('crew-scope-added')); await p.waitForTimeout(120);
-  ok('C18 job: a tap on the summary or on added work does nothing (nothing opens, nothing is posted)' + full, (await go()) === goBefore && await p.locator(T('crew-job')).isVisible() && await noHScroll());
+  await p.click(T('crew-scope-summary')); await p.waitForTimeout(120);
+  ok('C18 job: a tap on the quoted words does nothing (nothing opens, nothing is posted)' + full, (await go()) === goBefore && await p.locator(T('crew-job')).isVisible() && await noHScroll());
   await p.screenshot({ path: OUT + `c18-job-${tag}.png` });
   await p.click(T('crew-job-quote')); await p.waitForTimeout(250);
-  ok('C18 job: the quote row still opens the quote, where the areas and tasks are' + full, await p.locator(T('crew-quote')).isVisible() && (await p.locator(T('crew-quote-area')).count()) === 4 && (await p.locator(T('crew-quote-line')).count()) === 8);
+  ok('C18 job: the quote row still opens the quote' + full, await p.locator(T('crew-quote')).isVisible() && await pagesOk(3));
   await p.goto(U + '?screen=job&id=j1&summary=0'); await p.waitForTimeout(300);
-  ok('C18/C23 job: no summary on the quote: the quote row, then the added work' + full, (await workSeq()) === 'crew-job-quote > crew-scope-added');
+  ok('C18/C23 job: no summary on the quote: the quote row alone' + full, (await workSeq()) === 'crew-job-quote');
+  await p.goto(U + '?screen=job&id=j1&noquote=1'); await p.waitForTimeout(300);
+  ok('C23 job: a project without a quote still shows its approved added work, under "Added work"; no quote row' + full, (await txt(T('crew-job-work'))) === 'Added work' && (await workSeq()) === 'crew-scope-added' && /Approved 9 Oct/.test(await txt(T('crew-scope-added'))));
+  await p.goto(U + '?screen=job&id=j3'); await p.waitForTimeout(300);
+  ok('C23 job: no quote and no added work: the section is left out' + full, (await p.locator(T('crew-job-work')).count()) === 0 && (await p.locator(T('crew-job-quote-card')).count()) === 0);
   await p.goto(U + '?screen=job&id=j2'); await p.waitForTimeout(300);
   ok('C18/C23 job: neither summary nor added work: the quote row alone' + full, (await workSeq()) === 'crew-job-quote');
   await p.screenshot({ path: OUT + `c18-job-bare-${tag}.png` });
   for (const tv of ['mine', 'all', '0']) {
     await p.goto(U + '?screen=job&id=j1&ticks=' + tv); await p.waitForTimeout(250);
-    ok(`C18 job: whatever was ticked before (ticks=${tv}) the page is the same: no ticks, no bar` + full, (await p.locator(T('crew-scope-tick')).count()) === 0 && (await p.locator(T('crew-scope-progress')).count()) === 0 && (await workSeq()) === 'crew-scope-summary > crew-job-quote > crew-scope-added');
+    ok(`C18 job: whatever was ticked before (ticks=${tv}) the page is the same: no ticks, no bar` + full, (await p.locator(T('crew-scope-tick')).count()) === 0 && (await p.locator(T('crew-scope-progress')).count()) === 0 && (await workSeq()) === 'crew-scope-summary > crew-job-quote');
   }
   const doneVals = () => p.locator('#rfBody input[data-key="done"]').evaluateAll(els => els.map(e => e.value));
   await p.goto(U + '?screen=report-new&project=j1&ticks=mine'); await p.waitForTimeout(300);
