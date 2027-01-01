@@ -18,15 +18,22 @@ from services.estimate_lines import compute_estimate
 t=compute_estimate(est)["total"]; est["totalPrice"]=t; est["variation_block"].update(accepted_total=t,total_now=round(t+869,2))
 bp={"business_name":"Sano Painting","abn":"12 345 678 901","address":"Brunswick VIC 3056","phone":"0412 000 111","email":"hello@sanopainting.com.au","validity_days":30,"tax_rate":10,"tax_label":"GST","currency":"AUD","about_us_blurb":"A small, owner-operated painting crew. Tidy prep, clean lines, and finished on the day we said.","about_us_stats":[{"value":"12 yrs","label":"in business"},{"value":"Insured","label":"public liability"}],"default_contract_terms":'[{"t":"Access","d":"Furniture moved to the middle of each room before we start. Power and water on site."},{"t":"Colours","d":"Colours as the schedule. A change after the first coat is treated as a variation."},{"t":"Clean-up","d":"Rubbish removed and drop sheets on all floors."}]',"pdf_layout":{}}
 est["contract_terms"]=bp["default_contract_terms"]
-PHONE=("@page{size:344px 760px;margin:16px 14px 18px}.info,.about{flex-direction:column;gap:10px}.card,.stats,.about .blurb{width:100%;flex:none}.terms{column-count:1}"
+_UNUSED=("@page{size:344px 760px;margin:16px 14px 18px}.info,.about{flex-direction:column;gap:10px}.card,.stats,.about .blurb{width:100%;flex:none}.terms{column-count:1}"
  ".stat{padding:8px 10px}.card .kv .k{min-width:86px}table.items tr{break-inside:avoid}table.items td,table.items th{padding-top:8px;padding-bottom:8px}table.items td+td,table.items th+th{padding-left:8px}table.items tr.area td{padding-top:12px!important}.hdr{gap:12px;padding-bottom:12px;margin-bottom:16px}.hdr .title{font-size:25px}.hdr h1{font-size:19px}.section{margin-bottom:16px}.thanks{margin-top:14px}.thanks .big{font-size:13px}")
 est2={**est,"id":"e2","estimate_number":"Q-0047","status":"sent","created_at":"2025-10-08T01:00:00Z","clientName":"Harrow Strata","clientAddress":"2/88 Lygon St, Carlton VIC 3053","jobAddressDetails":{"address":"2/88 Lygon St","suburb":"Carlton","state":"VIC","postcode":"3053"},"start_date":"2025-10-20","est_duration":"","areas":[ar("a1","Whole apartment")],"contract_terms":"[]",
  "lines":[lib("l1","a1","Walls","Walls","m2",18,qty=120,pid="p1",colour="Lexicon Quarter"),lib("l2","a1","Ceilings","Ceilings","m2",14,coats=1,qty=62),lib("l3","a1","Trim","Trim","lineal",11,primer=True,qty=60)],"variation_block":None}
-for name,kw in (("real",{}),("crew",{"crew":True}),("crew-phone",{"crew":True,"page_css":PHONE}),("crew-phonej2",{"crew":True,"page_css":PHONE})):
-    b=pdf.render_estimate_pdf(dict(est2 if "j2" in name else est),{**bp,"about_us_blurb":"","about_us_stats":[]} if "j2" in name else bp,**kw); open(O+name+'.pdf','wb').write(b); d=pypdfium2.PdfDocument(b); txt=''.join(d[i].get_textpage().get_text_range() for i in range(len(d)))
-    for i in range(len(d)): d[i].render(scale=2 if 'phone' not in name else 3.02).to_pil().convert('RGB').save(O+f'{name}-{i+1}.png')
-    print(name,len(d),'pages; $' ,txt.count('$'),'| phone',"0400 111 222" in txt,'| email',"client@" in txt,'| Rate/Amount',('RATE' in txt),('AMOUNT' in txt),'| variations','Linen cupboard' in txt,'| %', txt.count('%'))
-# with the switch off the document is the same as today's, byte for byte in its text
+import time,base64
+V=[{"title":"Front door, both sides","lines":["Prep, primer and two coats"],"about":"Inside and out · Half a day","area":None,"approved_at":"2025-10-09T02:00:00Z"},{"title":"Linen cupboard in Natural White","lines":["Cupboard doors · 2 ea","Shelves · 4 ea"],"about":"","area":"Hallway","approved_at":"2025-10-10T02:00:00Z"}]
+b=pdf.render_estimate_pdf(dict(est),bp); open(O+'real.pdf','wb').write(b)
+def words(b): d=pypdfium2.PdfDocument(b); return [d[i].get_textpage().get_text_range() for i in range(len(d))]
+cb={**bp,"about_us_blurb":"","about_us_stats":[]}
+old={"id":"o1","estimate_number":"Q-0009","status":"sent","created_at":"2025-09-01T01:00:00Z","clientName":"Old Client","clientPhone":"0400 111 222","totalPrice":900,"subtotal":900,"lineItems":[{"name":"Walls","quantity":1,"unit":"job","unit_price":777,"total":777}],"products":[{"name":"Low sheen","brand":"Dulux"}]}
+off={**bp,"pdf_layout":{"estimate":[{"id":"total","enabled":False},{"id":"payment-bank","enabled":True}]}}
+big={**est,"areas":[ar(f"b{i}",f"Room {i}",4,5,2.6) for i in range(30)],"lines":[{**l,"id":f"{l['id']}-{i}","area_id":f"b{i}"} for i in range(30) for l in est["lines"][:4]]}
+ce={**est,"variation_block":{"items":V}}
+for name,e,p in (("j1",ce,bp),("j2",{**est2,"variation_block":{"items":[]}},cb),("old",old,bp),("total-off",ce,off),("big",{**big,"variation_block":{"items":V}},bp)):
+    t=''.join(words(pdf.render_estimate_pdf(dict(e),p,crew=True))); s0=time.time(); pg=pdf.crew_quote_pages(dict(e),p); dt=time.time()-s0
+    for i,x in enumerate(pg): open(O+f'crew-{name}-{i+1}.png','wb').write(base64.b64decode(x['src'].split(',')[1])) if name in('j1','j2') else None
+    print(f"{name:10} {len(pg)} pages, {sum(len(x['src']) for x in pg)//1024} KB, {dt:.1f} s | $ {t.count('$')} | phone {'0400 111 222' in t} email {'client@' in t} | RATE {'RATE' in t} AMOUNT {'AMOUNT' in t} PAYMENT {'PAYMENT' in t.upper()} 777 {'777' in t} | variations {'Shelves' in t}")
 from services import pdf_today
-a=pdf_today.render_estimate_pdf(dict(est),bp); g=lambda b:[pypdfium2.PdfDocument(b)[i].get_textpage().get_text_range() for i in range(len(pypdfium2.PdfDocument(b)))]
-print('owner/client copy unchanged:', g(a)==g(open(O+'real.pdf','rb').read()))
+print("client/owner copy unchanged:", words(pdf_today.render_estimate_pdf(dict(est),bp))==words(b), "| after a crew render too:", words(pdf.render_estimate_pdf(dict(est),bp))==words(b))
