@@ -1,6 +1,6 @@
 # Roadmap
 
-One step at a time. A step is done when its tests pass and it has been tried on a real drawing.
+One step at a time. Check `WATCHLIST.md` before starting one. A step is done when its tests pass and it has been tried on a real drawing.
 
 1. **Interior floor plan to draft estimate.** Built, passes on the sample. **Next: try it on one real job that has already been priced.**
 2. **Exterior surfaces from elevations.** Measure one side of a building (say, the left elevation) and name its items: fascia, gutter, eaves, cladding, trims, doors, windows.
