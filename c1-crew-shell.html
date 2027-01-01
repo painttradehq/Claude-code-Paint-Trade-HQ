@@ -14,7 +14,7 @@
   --font-display:'Fraunces',Georgia,'Times New Roman',serif;
   --font-body:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
   --font-mono:'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
-  --cal-job:#2E9E5B; --cal-event:#3E86C7; --cal-bday:#C4699A; --cal-off:#B45309;   /* the owner's calendar colours; amber is the crew's own day off */
+  --cal-job:#2E9E5B; --cal-event:#3E86C7; --cal-bday:#C4699A; --cal-off:#B45309; --cal-job-bg:#E7F5EC; --cal-job-ink:#1E7A43; --cal-event-bg:#E9F1FA; --cal-event-ink:#2B5F8F; --cal-bday-bg:#FAE9F1; --cal-bday-ink:#9A3F6E; --cal-off-bg:#FCF0E1; --cal-off-ink:#8A4A08; --cal-line:rgba(30,28,26,.09);   /* the owner's calendar colours; amber is the crew's own day off */
   --radius-sm:10px; --radius-md:14px; --radius-lg:18px;
   --shadow-card:0 1px 2px rgba(30,28,26,.04),0 1px 8px rgba(30,28,26,.03);
   --tabbar:64px;
@@ -78,6 +78,10 @@ input{font-family:inherit}
 .hdr h1:first-child{margin-top:10px}
 .hdr-row{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
 .hdr-row h1{margin-top:10px}
+/* C24 — no page name on a tab page: the tab bar says where you are */
+.hdr.bare{padding-bottom:0}
+.hdr.backrow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:max(6px,env(safe-area-inset-top));padding-bottom:4px}
+.hdr.backrow .hdr-link{display:inline-flex;align-items:center;min-height:44px}
 .hdr-row a{font-size:13.5px;font-weight:600;color:var(--accent);padding-bottom:6px}
 .body{flex:1;overflow-y:auto;padding:4px 16px calc(var(--tabbar) + env(safe-area-inset-bottom) + 20px)}
 .body.nobar{padding-bottom:calc(env(safe-area-inset-bottom) + 24px)}
@@ -502,28 +506,35 @@ textarea.tin{min-height:84px;resize:none;line-height:1.4}
 .cal-add{height:40px;padding:0 16px 0 12px;border-radius:10px;background:var(--accent);color:#fff;font-size:14px;font-weight:600;display:inline-flex;align-items:center;gap:7px;flex:none;margin-bottom:1px}
 .cal-add:active{background:var(--accent-hover)}
 .cal-add i{font-style:normal;font-size:19px;font-weight:400;line-height:1;margin-top:-2px}
-.cal-title{font-family:var(--font-display);font-size:20px;line-height:26px;font-weight:600;margin:6px 4px 10px}
-.cal-nav{display:flex;align-items:center;gap:8px}
-.cal-nav button{height:44px;border-radius:10px;border:1px solid var(--border);background:var(--surface);font-size:13.5px;font-weight:600;padding:0 16px;display:inline-flex;align-items:center;justify-content:center}
-.cal-nav button:active{background:var(--surface-sunken)}
-.cal-nav button.ar{width:44px;padding:0}
-.cal-nav svg{width:17px;height:17px}
-#t-cal .seg{margin:10px 0 12px}
+.cal-top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-left:16px;padding-right:12px;padding-bottom:10px}
+.hdr h1.cal-title{font-size:25px;line-height:32px;margin:0;white-space:nowrap}
+.cal-top .cal-add{height:44px;margin:0}
+#t-cal .body{padding-left:6px;padding-right:6px;padding-top:0}
 .cal-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;overflow:hidden}
-.cal-grid{padding:6px 2px 6px}
-.cal-wd,.cal-wk{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
-.cal-wd span{padding:8px 0 6px;font-size:12.5px;letter-spacing:.04em;font-weight:600;color:var(--text-muted);text-align:center}
-.cal-d{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:62px;padding:4px 0;margin:1px 0;border-radius:12px;min-width:0}
-.cal-d.other{opacity:.45}
-.cal-d.off{background:var(--warning-bg)}
+/* C24 — the month: nearly the full width of the phone, tall days, see-through lines between the days and the weeks; what is on is a coloured line across its days; slide it sideways for another month */
+.cal-wd{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-bottom:1px solid var(--cal-line)}
+.cal-wd span{padding:8px 0 7px;font-size:12.5px;letter-spacing:.04em;font-weight:600;color:var(--text-muted);text-align:center}
+.cal-win{overflow:hidden;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
+.cal-track{display:flex;width:300%;height:100%;transform:translateX(-33.3333%)}
+.cal-track.go{transition:transform .24s cubic-bezier(.25,.1,.25,1)}
+.cal-m{width:33.3333%;flex:none;display:flex;flex-direction:column}
+.cal-wk{flex:1;min-height:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));position:relative}
+.cal-wk + .cal-wk{border-top:1px solid var(--cal-line)}
+.cal-d{position:relative;height:100%;padding:4px 0 0;min-width:0;display:flex;flex-direction:column;align-items:center}
+.cal-d + .cal-d{border-left:1px solid var(--cal-line)}
 .cal-d.sel{background:var(--accent-bg)}
-.cal-d.off.sel{box-shadow:inset 0 0 0 1.5px var(--accent)}
-.cal-d.off.sel{background:var(--warning-bg)}
-.cal-d b{width:36px;height:36px;border-radius:18px;display:inline-flex;align-items:center;justify-content:center;font-family:var(--font-body);font-size:17px;font-weight:600}
-.cal-d.today b{background:var(--accent);color:#fff}
-.cal-dots{display:flex;align-items:center;justify-content:center;gap:3px;height:8px}
-.cal-dots i{width:7px;height:7px;border-radius:4px}
-.cal-list{margin-top:12px}
+.cal-d b{width:27px;height:27px;border-radius:14px;display:inline-flex;align-items:center;justify-content:center;font-family:var(--font-body);font-size:15.5px;font-weight:600}
+.cal-d.other b{color:var(--text-muted);opacity:.75}
+.cal-d.today b{background:var(--accent);color:#fff;opacity:1}
+.cal-d .more{position:absolute;left:0;right:0;text-align:center;height:18px;line-height:18px;font-size:11.5px;font-weight:600;color:var(--text-secondary)}
+.cal-bar{position:absolute;height:18px;border-radius:5px;padding:0 5px;font-size:11.5px;line-height:18px;font-weight:600;color:#fff;white-space:nowrap;overflow:hidden;pointer-events:none}
+.cal-bar.cl{border-top-left-radius:0;border-bottom-left-radius:0}
+.cal-bar.cr{border-top-right-radius:0;border-bottom-right-radius:0}
+@media (prefers-reduced-motion: reduce){.cal-track.go{transition:none}}
+/* on the Calendar the time clock's line stays, without its arrow, and its touch strip is the margin only, so Monday is Monday */
+#s-app:not(.hide):has(#t-cal.on) ~ .edge-handle{width:10px}
+#s-app:not(.hide):has(#t-cal.on) ~ .edge-handle svg{display:none}
+.cal-list{margin-top:10px}
 .cal-band{display:flex;align-items:baseline;gap:8px;padding:8px 14px;background:var(--surface-sunken);border-bottom:1px solid var(--border);font-size:13px}
 .cal-day + .cal-day .cal-band{border-top:1px solid var(--border)}
 .cal-band b{font-weight:600}
@@ -577,13 +588,22 @@ button.cal-row:active{background:var(--surface-sunken)}
 .dm-lbl{font-size:6.5px;font-weight:700;letter-spacing:.08em;color:var(--text-muted);text-transform:uppercase;margin:9px 0 4px}
 .dm-card{background:var(--surface);border:1px solid var(--border);border-radius:9px;padding:8px 9px;margin-top:8px}
 .dm-finger{position:absolute;width:22px;height:22px;border-radius:11px;background:var(--accent);opacity:0;z-index:5;pointer-events:none}
-/* C19 — 1: the calendar, a day tapped · 2: a day off · 3: where Jobs and Training went */
-.dm-cal{background:var(--surface);border:1px solid var(--border);border-radius:9px;padding:6px 5px;margin-top:7px;display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
-.dm-cal div{height:15px;border-radius:4px;display:flex;align-items:flex-end;justify-content:center;padding-bottom:3px;position:relative}
-.dm-cal div::before{content:'';position:absolute;top:3px;width:7px;height:3px;border-radius:2px;background:var(--border-strong)}
-.dm-cal i{width:3.5px;height:3.5px;border-radius:2px;margin:0 .5px}
+/* C24 — 1: the lines draw themselves, then a day is tapped · 2: the month slides, then the Calendar button · a new crew member also gets C19's day off */
+.dm-cal{position:relative;background:var(--surface);border:1px solid var(--border);border-radius:9px;overflow:hidden;margin-top:7px;display:grid;grid-template-columns:repeat(7,1fr)}
+.dm-cal div{height:27px;position:relative;border-left:1px solid var(--cal-line);border-top:1px solid var(--cal-line)}
+.dm-cal div:nth-child(7n+1){border-left:0}.dm-cal div:nth-child(-n+7){border-top:0}
+.dm-cal div::before{content:'';position:absolute;top:4px;left:50%;margin-left:-3.5px;width:7px;height:3px;border-radius:2px;background:var(--border-strong)}
+.dm-cal i{position:absolute;height:5px;border-radius:2px;transform-origin:left}
+.dm-cal i.l{border-radius:0 2px 2px 0}.dm-cal i.r{border-radius:2px 0 0 2px}
 .dm-cal .hit{animation:dmHit 5.2s infinite}
-.dm-cal .offd{animation:dmOffd 5.2s infinite}
+.dm-cal .g1{animation:dmG1 5.2s infinite}.dm-cal .g2{animation:dmG2 5.2s infinite}.dm-cal .g3{animation:dmG3 5.2s infinite}
+.dm-cal .offl{animation:dmOffd 5.2s infinite}
+.dm-mon{position:relative;height:14px;flex:1;font-family:var(--font-display);font-size:12px;line-height:14px;font-weight:600;color:var(--text-primary)}
+.dm-mon b{position:absolute;left:0;top:0;font-weight:600}.dm-mon .m2{opacity:0;animation:dmM2 5.2s infinite}.dm-mon .m1{animation:dmM1 5.2s infinite}
+.dm-win{overflow:hidden;border:1px solid var(--border);border-radius:9px;margin-top:7px;background:var(--surface)}
+.dm-win .dm-cal{width:50%;flex:none;margin:0;border:0;border-radius:0}
+.dm-tr{display:flex;width:200%;animation:dmTr 5.2s infinite}
+.dm-tabs .on{color:var(--accent)}
 .dm-lrow{display:flex;align-items:center;gap:5px;padding:5px 0}
 .dm-lrow + .dm-lrow{border-top:1px solid var(--border)}
 .dm-lrow s{width:3px;height:16px;border-radius:2px;flex:none;text-decoration:none}
@@ -596,31 +616,28 @@ button.cal-row:active{background:var(--surface-sunken)}
 .dm-sheet .c{display:flex;gap:3px;background:var(--surface-sunken);border-radius:6px;padding:2px;margin-bottom:6px}.dm-sheet .c div{flex:1;height:14px;border-radius:4px;font-size:7px;font-weight:700;color:var(--text-secondary);display:flex;align-items:center;justify-content:center}.dm-sheet .c .on{background:var(--surface);color:var(--text-primary);box-shadow:var(--shadow-card)}
 .dm-sheet .f{display:flex;gap:6px}.dm-sheet .f div{flex:1;height:18px;border:1px solid var(--border-strong);border-radius:5px;font-size:7px;font-weight:600;color:var(--text-secondary);display:flex;align-items:center;padding-left:6px}
 .dm-dim{position:absolute;inset:0;background:rgba(31,27,46,.35);opacity:0;animation:dmDim 5.2s infinite;z-index:2}
-.dm-c1{left:86px;top:88px;animation:dmC1 5.2s infinite}
+.dm-c1{left:78px;top:73px;animation:dmC1 5.2s infinite}
+.dm-c3{animation:dmC3 5.2s infinite}
 .dm-c2{animation:dmC2 5.2s infinite}
 .dm-btn{height:20px;border-radius:6px;background:var(--accent);margin-top:9px;color:#fff;font-size:8px;font-weight:700;display:flex;align-items:center;justify-content:center}
 .dm-tabs{position:absolute;left:0;right:0;bottom:0;height:34px;border-top:1px solid var(--border);background:var(--surface);display:flex}
 .dm-tabs div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:5.4px;font-weight:600;color:var(--text-muted)}
 .dm-tabs svg{width:11px;height:11px}
-.dm-tabs .ta{animation:dmTa 5.2s infinite}.dm-tabs .tb{animation:dmTb 5.2s infinite}
-.dm-page{position:absolute;left:0;right:0;top:0;bottom:34px;padding:16px 13px 0 17px;background:var(--bg)}
-.dm-page .h{font-family:var(--font-display);font-size:14px;font-weight:600;color:var(--text-primary);margin-bottom:8px}
-.dm-page .r{display:flex;align-items:center;gap:6px;height:27px;font-size:8.5px;font-weight:600;color:var(--text-primary)}
-.dm-page .r + .r{border-top:1px solid var(--border)}
-.dm-page .r svg{width:12px;height:12px;color:var(--accent)}
-.dm-page .r.new{background:var(--accent-bg);margin:0 -9px;padding:0 9px;border-radius:7px}
-.dm-page.pb{animation:dmPb 5.2s infinite}
-@keyframes dmHit{0%,24%{background:transparent;box-shadow:inset 0 0 0 1px transparent}30%,92%{background:var(--accent-bg);box-shadow:inset 0 0 0 1px var(--accent)}100%{background:transparent}}
-@keyframes dmList{0%,28%{opacity:0;transform:translateY(5px)}38%,92%{opacity:1;transform:none}100%{opacity:0}}
-@keyframes dmC1{0%,8%{opacity:0}14%,26%{opacity:.42}32%,100%{opacity:0}}
+@keyframes dmHit{0%,52%{background:transparent;box-shadow:inset 0 0 0 1px transparent}56%,94%{background:var(--accent-bg);box-shadow:inset 0 0 0 1px var(--accent)}100%{background:transparent}}
+@keyframes dmList{0%,54%{opacity:0;transform:translateY(5px)}62%,94%{opacity:1;transform:none}100%{opacity:0}}
+@keyframes dmC1{0%,42%{opacity:0}47%,55%{opacity:.42}60%,100%{opacity:0}}
+@keyframes dmG1{0%,6%{transform:scaleX(0);opacity:1}18%,96%{transform:none;opacity:1}100%{transform:none;opacity:0}}
+@keyframes dmG2{0%,18%{transform:scaleX(0);opacity:1}28%,96%{transform:none;opacity:1}100%{transform:none;opacity:0}}
+@keyframes dmG3{0%,28%{opacity:0}35%,96%{opacity:1}100%{opacity:0}}
+@keyframes dmTr{0%,12%{transform:none}30%,62%{transform:translateX(-50%)}72%,100%{transform:none}}
+@keyframes dmM1{0%,17%{opacity:1}20%,68%{opacity:0}71%,100%{opacity:1}}
+@keyframes dmM2{0%,21%{opacity:0}24%,64%{opacity:1}67%,100%{opacity:0}}
+@keyframes dmC3{0%,5%{opacity:0;left:126px;top:96px}10%,12%{opacity:.42;left:126px;top:96px}30%{opacity:.42;left:34px;top:96px}35%{opacity:0;left:34px;top:96px}48%{opacity:0;left:41px;top:205px}54%,62%{opacity:.42;left:41px;top:205px}68%,100%{opacity:0;left:41px;top:205px}}
 @keyframes dmSheet{0%,20%{transform:translateY(105%)}32%,58%{transform:none}68%,100%{transform:translateY(105%)}}
 @keyframes dmDim{0%,20%{opacity:0}32%,58%{opacity:1}68%,100%{opacity:0}}
-@keyframes dmOffd{0%,66%{background:transparent;box-shadow:inset 0 0 0 1px transparent}72%,96%{background:var(--warning-bg);box-shadow:inset 0 0 0 1px var(--cal-off)}100%{background:transparent}}
+@keyframes dmOffd{0%,66%{opacity:0}72%,96%{opacity:1}100%{opacity:0}}
 @keyframes dmC2{0%,4%{opacity:0;left:134px;top:12px}9%,17%{opacity:.42;left:134px;top:12px}22%{opacity:0;left:134px;top:12px}44%{opacity:0;left:76px;top:203px}49%,57%{opacity:.42;left:76px;top:203px}62%,100%{opacity:0;left:76px;top:203px}}
-@keyframes dmTa{0%,46%{color:var(--accent)}52%,94%{color:var(--text-muted)}100%{color:var(--accent)}}
-@keyframes dmTb{0%,46%{color:var(--text-muted)}52%,94%{color:var(--accent)}100%{color:var(--text-muted)}}
-@keyframes dmPb{0%,46%{opacity:0}52%,94%{opacity:1}100%{opacity:0}}
-@media (prefers-reduced-motion: reduce){.dm-phone *{animation:none !important}.dm-finger{display:none}.dm-cal .hit{background:var(--accent-bg);box-shadow:inset 0 0 0 1px var(--accent)}.dm-cal .offd{background:var(--warning-bg);box-shadow:inset 0 0 0 1px var(--cal-off)}.dm-tabs .ta{color:var(--accent)}.dm-page.pb{opacity:0}}
+@media (prefers-reduced-motion: reduce){.dm-phone *{animation:none !important}.dm-finger{display:none}.dm-cal .hit{background:var(--accent-bg);box-shadow:inset 0 0 0 1px var(--accent)}}
 /* ---- C14 — the job page breathes: more room between the blocks, top to bottom (this page only) */
 #s-job .jobhdr{gap:10px;padding-bottom:16px}
 #jobBody > .sect{margin-top:28px;margin-bottom:10px}
@@ -811,27 +828,16 @@ button.cal-row:active{background:var(--surface-sunken)}
     </div>
 
     <!-- CALENDAR (C19) -->
-    <div class="pane" id="t-cal" data-testid="crew-pane-calendar">
-      <div class="hdr"><div class="hdr-row"><h1>Calendar</h1><button class="cal-add" id="calAdd" data-testid="crew-cal-new"><i>+</i>New event</button></div></div>
+    <div class="pane" id="t-cal" role="region" aria-label="Calendar" data-testid="crew-pane-calendar">
+      <div class="hdr cal-top"><h1 class="cal-title" id="calTitle" data-testid="crew-cal-title" aria-live="polite"></h1><button class="cal-add" id="calAdd" data-testid="crew-cal-new"><i>+</i>New event</button></div>
       <div class="body">
-        <div class="cal-title" id="calTitle" data-testid="crew-cal-title"></div>
-        <div class="cal-nav">
-          <button id="calToday" data-testid="crew-cal-today">Today</button>
-          <button class="ar" id="calPrev" data-testid="crew-cal-prev" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
-          <button class="ar" id="calNext" data-testid="crew-cal-next" aria-label="Forward"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
-        </div>
-        <div class="seg" id="calSeg" data-testid="crew-cal-views">
-          <button data-view="month" data-testid="crew-cal-view-month">Month</button>
-          <button data-view="week" data-testid="crew-cal-view-week">Week</button>
-          <button data-view="day" data-testid="crew-cal-view-day">Day</button>
-        </div>
         <div id="calView" data-testid="crew-cal-body"></div>
       </div>
     </div>
 
     <!-- JOBS -->
-    <div class="pane" id="t-jobs" data-testid="crew-pane-jobs">
-      <div class="hdr"><a href="#" class="hdr-link" id="jobsBack" data-testid="crew-jobs-back" style="margin-left:-4px">‹ Operations</a><h1 style="margin-top:2px">Projects</h1></div>
+    <div class="pane" id="t-jobs" role="region" aria-label="Projects" data-testid="crew-pane-jobs">
+      <div class="hdr backrow"><a href="#" class="hdr-link" id="jobsBack" data-testid="crew-jobs-back">‹ Operations</a></div>
       <div class="body">
         <div class="seg" id="jobsSeg">
           <button class="on" data-seg="now" data-testid="crew-jobs-seg-now">Now</button>
@@ -843,8 +849,8 @@ button.cal-row:active{background:var(--surface-sunken)}
     </div>
 
     <!-- INBOX -->
-    <div class="pane" id="t-inbox" data-testid="crew-pane-inbox">
-      <div class="hdr"><a href="#" class="hdr-link" id="inboxBack" data-testid="crew-inbox-back" style="margin-left:-4px">‹ Dashboard</a><div class="hdr-row"><h1>Inbox</h1><a href="#" id="readAll" data-testid="crew-inbox-readall">Mark all read</a></div></div>
+    <div class="pane" id="t-inbox" role="region" aria-label="Inbox" data-testid="crew-pane-inbox">
+      <div class="hdr backrow"><a href="#" class="hdr-link" id="inboxBack" data-testid="crew-inbox-back">‹ Dashboard</a><a href="#" class="hdr-link" id="readAll" data-testid="crew-inbox-readall">Mark all read</a></div>
       <div class="body">
         <div class="list">
           <button class="row" data-testid="crew-inbox-message" data-go="/employee/feedback">
@@ -859,24 +865,24 @@ button.cal-row:active{background:var(--surface-sunken)}
     </div>
 
     <!-- OPERATIONS (C19: jobs, my hours and my equipment) -->
-    <div class="pane" id="t-ops" data-testid="crew-pane-ops">
-      <div class="hdr"><h1>Operations</h1></div>
+    <div class="pane" id="t-ops" role="region" aria-label="Operations" data-testid="crew-pane-ops">
+      <div class="hdr bare"></div>
       <div class="body">
         <div class="list" id="opsList" data-testid="crew-ops-list"></div>
       </div>
     </div>
 
     <!-- LEARN -->
-    <div class="pane" id="t-learn" data-testid="crew-pane-learn">
-      <div class="hdr"><h1>Learn</h1></div>
+    <div class="pane" id="t-learn" role="region" aria-label="Learn" data-testid="crew-pane-learn">
+      <div class="hdr bare"></div>
       <div class="body">
         <div class="list" id="learnList"></div>
       </div>
     </div>
 
     <!-- ME -->
-    <div class="pane" id="t-me" data-testid="crew-pane-me">
-      <div class="hdr"><h1>Me</h1></div>
+    <div class="pane" id="t-me" role="region" aria-label="Me" data-testid="crew-pane-me">
+      <div class="hdr bare"></div>
       <div class="body">
         <div class="card">
           <button class="me" data-testid="crew-me-profile" data-go="/employee/profile">
@@ -1752,7 +1758,7 @@ button.cal-row:active{background:var(--surface-sunken)}
     $('#edgeHandle').classList.remove('hide');
     $('#alertsCard').classList.toggle('hide', state.alertsOn);
     renderMustCard();
-    if (q.get('demo') === '1' && !demo.seen && (tab || 'today') === 'today') openDemo();   // C10 — live: the first Dashboard after the update, once
+    if (['1', 'new'].includes(q.get('demo')) && !demo.seen && (tab || 'today') === 'today') openDemo();   // C10 — live: the first Dashboard after the update, once
   }
   function showLogin(){ hideC5();
     $('#s-app').classList.add('hide'); $('#s-job').classList.add('hide'); $('#s-hours').classList.add('hide'); $('#s-login').classList.remove('hide');
@@ -1760,7 +1766,7 @@ button.cal-row:active{background:var(--surface-sunken)}
     $('#password').value = ''; renderLoginMode();
   }
 
-  document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => showTab(t.dataset.tab)));
+  document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => { if (t.dataset.tab === 'cal') cal.day = CAL_TODAY; showTab(t.dataset.tab); }));
   document.querySelectorAll('#jobsSeg button').forEach(b => b.addEventListener('click', () => { state.seg = b.dataset.seg; renderJobs(); }));
   $('#clockBtn').addEventListener('click', () => { if (state.busy) return; state.signedIn ? startSignOut() : openPicker(); });
   $('#pickerCancel').addEventListener('click', closePicker);
@@ -2445,9 +2451,10 @@ button.cal-row:active{background:var(--surface-sunken)}
     ], bdays: q.get('birthdays') === '0' ? [] : [{ name: 'Tom', md: '10-23' }, { name: 'Lee', md: '12-02' }, { name: 'Mia', md: '12-28', me: true }] };
   const JOB_DATES = { j1: ['2025-10-06', '2025-10-17'], j2: ['2025-10-20', '2025-10-29'], j3: ['2025-09-29', '2025-10-03'] };   // start_date, target_end_date (completed_date when done)
   const CAL_TODAY = '2025-10-11';
-  const cal = { view: ['week', 'day'].includes(q.get('view')) ? q.get('view') : 'month', day: q.get('day') || CAL_TODAY, open: null,
+  const cal = { day: q.get('day') || CAL_TODAY, open: null,
     off: q.get('off') === '0' ? [] : [{ id: 'd1', kind: 'off', from: '2025-10-31', to: '2025-10-31', note: 'Long weekend' }, { id: 'd2', kind: 'other', name: 'Dentist', from: '2025-10-30', to: '2025-10-30', t1: '09:00', t2: '11:00', note: '' }] };
   if (q.get('leave') === '1') cal.off.push({ id: 'lv', kind: 'off', from: '2025-10-27', to: '2025-10-28', note: '', owner: true, type: 'annual' });   // one the owner put in: shown, never removable here
+  if (q.get('busy') === '1') ev.items.push({ id: 'b1', title: 'Safety week', from: '2025-10-13', to: '2025-10-17', time: '', when: 'Mon 13 – Fri 17 Oct', where: '', note: '', going: null, count: 0 }, { id: 'b2', title: 'Paint rep visit', from: '2025-10-16', to: '2025-10-16', time: '12:00', when: 'Thu 16 Oct · 12:00 pm', where: 'The yard', note: '', going: null, count: 0 });   // a week with more than three things on one day
   const WD = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], MO = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
   const pd = (k) => new Date(+k.slice(0, 4), +k.slice(5, 7) - 1, +k.slice(8, 10));
   const kd = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -2460,11 +2467,10 @@ button.cal-row:active{background:var(--surface-sunken)}
   const tmLong = (t) => { const [h, m] = t.split(':').map(Number); return `${h % 12 || 12}:${String(m).padStart(2, '0')} ${h < 12 ? 'am' : 'pm'}`; };
   const mineName = (o) => o.owner ? 'Annual leave' : o.kind === 'other' ? o.name : o.t1 ? 'Time off' : 'Day off';
   const mineSpan = (o) => o.t1 ? (o.from === o.to ? `Until ${tmTxt(o.t2)}` : `${dayTxt(o.from)} ${tmTxt(o.t1)} – ${dayTxt(o.to)} ${tmTxt(o.t2)}`) : o.from !== o.to ? spanTxt(o.from, o.to) : '';
-  const wholeDay = (o, k) => !o.t1 || (o.from < k && k < o.to);   // this day is off from morning to night → the square is shaded; a few hours → the dot only
   const CATC = { job: 'var(--cal-job)', event: 'var(--cal-event)', bday: 'var(--cal-bday)', off: 'var(--cal-off)' };
   function onDay(k){
     const out = [];
-    cal.off.filter(o => o.from <= k && o.to >= k).forEach(o => out.push({ cat: 'off', id: o.id, time: o.t1 && o.from === k ? o.t1 : '', whole: wholeDay(o, k), title: mineName(o), sub: [mineSpan(o), o.note].filter(Boolean).join(' · '), tap: !o.owner }));
+    cal.off.filter(o => o.from <= k && o.to >= k).forEach(o => out.push({ cat: 'off', id: o.id, time: o.t1 && o.from === k ? o.t1 : '', title: mineName(o), sub: [mineSpan(o), o.note].filter(Boolean).join(' · '), tap: !o.owner }));
     jobs.forEach(j => { const d = JOB_DATES[j.id]; if (d && d[0] <= k && d[1] >= k) out.push({ cat: 'job', id: j.id, time: '', title: j.name, sub: 'Project · ' + spanTxt(d[0], d[1]), tap: true }); });
     if (ev.on) {
       ev.items.filter(e => e.from <= k && e.to >= k).forEach(e => out.push({ cat: 'event', id: e.id, time: e.time, title: e.title, sub: ['Team event', e.from !== e.to ? spanTxt(e.from, e.to) : e.where].filter(Boolean).join(' · '), tap: true }));
@@ -2474,19 +2480,58 @@ button.cal-row:active{background:var(--surface-sunken)}
   }
   const calRow = (e, first) => { const tag = e.tap ? 'button' : 'div'; return `<${tag} class="cal-row ${first ? 'first' : ''} ${e.sub ? '' : 'one'}" data-testid="crew-cal-row" data-cat="${e.cat}" ${e.tap ? `data-cal="${e.cat}:${e.id}"` : ''}><span class="st" style="background:${CATC[e.cat]}"></span><span class="tm">${tmTxt(e.time)}</span><span class="tx"><b>${esc(e.title)}</b>${e.sub ? `<span>${esc(e.sub)}</span>` : ''}</span></${tag}>`; };
   const dayList = (k) => { const L = onDay(k), t = k === CAL_TODAY; return `<div class="cal-day" data-testid="crew-cal-day" data-k="${k}"><div class="cal-band ${t ? 'today' : ''}" data-testid="crew-cal-band"><b>${dayTxt(k)}${t ? ' · Today' : ''}</b>${L.length ? `<span>${L.length}</span>` : ''}</div>${L.length ? L.map((e, i) => calRow(e, i === 0)).join('') : '<div class="cal-none" data-testid="crew-cal-none">Nothing on.</div>'}</div>`; };
-  function renderCal(){
-    const a = cal.day, w0 = monOf(a), w6 = addD(w0, 6);
-    document.querySelectorAll('#calSeg button').forEach(b => { const on = b.dataset.view === cal.view; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
-    $('#calTitle').textContent = cal.view === 'month' ? `${MONTHS[pd(a).getMonth()]} ${a.slice(0, 4)}` : cal.view === 'week' ? `${pd(w0).getDate()}${w0.slice(0, 7) !== w6.slice(0, 7) ? ' ' + MO[pd(w0).getMonth()] : ''} – ${pd(w6).getDate()} ${MO[pd(w6).getMonth()]} ${w6.slice(0, 4)}` : `${dayTxt(a)} ${a.slice(0, 4)}`;
-    if (cal.view !== 'month') { $('#calView').innerHTML = `<div class="cal-card">${(cal.view === 'day' ? [a] : Array.from({ length: 7 }, (_, i) => addD(w0, i))).map(dayList).join('')}</div>`; return; }
-    const mk = a.slice(0, 7), weeks = []; for (let w = monOf(mk + '-01'); w.slice(0, 7) <= mk && weeks.length < 6; w = addD(w, 7)) weeks.push(w);
-    $('#calView').innerHTML = `<div class="cal-card cal-grid" data-testid="crew-cal-grid"><div class="cal-wd">${['M', 'T', 'W', 'T', 'F', 'S', 'S'].map(d => `<span>${d}</span>`).join('')}</div>${weeks.map(w => `<div class="cal-wk">${Array.from({ length: 7 }, (_, i) => addD(w, i)).map(k => { const L = onDay(k), cats = [...new Set(L.map(e => e.cat))]; return `<button class="cal-d ${k.slice(0, 7) !== mk ? 'other' : ''} ${k === CAL_TODAY ? 'today' : ''} ${k === a ? 'sel' : ''} ${L.some(e => e.whole) ? 'off' : ''}" data-day="${k}" data-testid="crew-cal-cell" aria-pressed="${k === a}" aria-label="${dayTxt(k)}, ${L.length ? L.length + ' on' : 'nothing on'}"><b>${pd(k).getDate()}</b><span class="cal-dots">${cats.map(c => `<i data-cat="${c}" style="background:${CATC[c]}"></i>`).join('')}</span></button>`; }).join('')}</div>`).join('')}</div><div class="cal-card cal-list" data-testid="crew-cal-list">${dayList(a)}</div>`;
+  // C24 — the month as coloured lines. Everything that touches a week is put on a level (the longest first, as the owner's calendar does);
+  // a line runs across all its days, breaks at the week's end and goes on in the next week. When a day has more than fit, the last level says "+N".
+  // The month takes all the room on the phone but the chosen day's first entry (PEEK), whatever the number of weeks; the levels follow from the height of a day.
+  const PEEK = 104, BAR_TOP = 34, BAR_STEP = 20;
+  const calH = () => { const b = $('#t-cal .body'); return Math.round(Math.min(640, Math.max(440, b.clientHeight - document.querySelector('.tabbar').offsetHeight - 34 - 2 - 10 - PEEK))); };
+  function calItems(a, b){
+    const L = [];
+    jobs.forEach(j => { const d = JOB_DATES[j.id]; if (d) L.push({ cat: 'job', title: j.name, from: d[0], to: d[1], time: '' }); });
+    if (ev.on) { ev.items.forEach(e => L.push({ cat: 'event', title: e.title, from: e.from, to: e.to, time: e.time }));
+      ev.bdays.forEach(x => [a, b].map(k => k.slice(0, 5) + x.md).filter((k, i, A) => A.indexOf(k) === i).forEach(k => L.push({ cat: 'bday', title: x.me ? 'Your birthday' : `${x.name}'s birthday`, from: k, to: k, time: '' }))); }
+    cal.off.forEach(o => L.push({ cat: 'off', title: mineName(o), from: o.from, to: o.to, time: o.t1 || '' }));
+    return L.filter(e => e.from <= b && e.to >= a);
   }
-  const calNav = (n) => { const d = pd(cal.day); cal.day = cal.view === 'month' ? kd(new Date(d.getFullYear(), d.getMonth() + n, 1)) : addD(cal.day, n * (cal.view === 'week' ? 7 : 1)); renderCal(); };
-  $('#calToday').addEventListener('click', () => { cal.day = CAL_TODAY; renderCal(); });
-  $('#calPrev').addEventListener('click', () => calNav(-1)); $('#calNext').addEventListener('click', () => calNav(1));
-  $('#calSeg').addEventListener('click', (e) => { const b = e.target.closest('[data-view]'); if (b) { cal.view = b.dataset.view; renderCal(); } });
+  const gap = (a, b) => Math.round((pd(b) - pd(a)) / 864e5);
+  function calWeek(w, mk, live, lv){
+    const end = addD(w, 6), used = [], over = Array(7).fill(0);
+    const L = calItems(w, end).map(e => ({ ...e, c0: Math.max(0, gap(w, e.from)), c1: Math.min(6, gap(w, e.to)), len: gap(e.from, e.to) }))
+      .sort((x, y) => (y.len > 0) - (x.len > 0) || (x.len && y.len ? x.from.localeCompare(y.from) || y.len - x.len : (x.time ? 1 : 0) - (y.time ? 1 : 0) || x.time.localeCompare(y.time)));
+    L.forEach(e => { let n = 0; while ((used[n] || []).slice(e.c0, e.c1 + 1).some(Boolean)) n++; used[n] = used[n] || Array(7).fill(false); for (let i = e.c0; i <= e.c1; i++) used[n][i] = true; e.lv = n; });
+    const show = used.length > lv ? lv - 1 : lv;
+    L.filter(e => e.lv >= show).forEach(e => { for (let i = e.c0; i <= e.c1; i++) over[i]++; });
+    const bars = L.filter(e => e.lv < show).map(e => { const cl = e.from < w, cr = e.to > end, soft = e.time && !e.len, l = cl ? 0 : 2, r = cr ? 0 : 2;
+      return `<span class="cal-bar ${cl ? 'cl' : ''} ${cr ? 'cr' : ''}" ${live ? 'data-testid="crew-cal-bar"' : ''} data-cat="${e.cat}" data-from="${addD(w, e.c0)}" data-to="${addD(w, e.c1)}" style="top:${BAR_TOP + e.lv * BAR_STEP}px;left:calc(${e.c0 / 7 * 100}% + ${l}px);width:calc(${(e.c1 - e.c0 + 1) / 7 * 100}% - ${l + r}px);${soft ? `background:var(--cal-${e.cat}-bg);color:var(--cal-${e.cat}-ink)` : `background:${CATC[e.cat]}`}">${esc(e.title)}</span>`; }).join('');
+    return `<div class="cal-wk">${Array.from({ length: 7 }, (_, i) => addD(w, i)).map((k, i) => { const n = onDay(k).length; return `<button class="cal-d ${k.slice(0, 7) !== mk ? 'other' : ''} ${k === CAL_TODAY ? 'today' : ''} ${live && k === cal.day ? 'sel' : ''}" ${live ? `data-day="${k}" data-testid="crew-cal-cell" aria-pressed="${k === cal.day}" aria-label="${dayTxt(k)}, ${n ? n + ' on' : 'nothing on'}"` : 'tabindex="-1"'}><b>${pd(k).getDate()}</b>${over[i] ? `<span class="more" style="top:${BAR_TOP + show * BAR_STEP}px" ${live ? 'data-testid="crew-cal-more"' : ''}>+${over[i]}</span>` : ''}</button>`; }).join('')}${bars}</div>`;
+  }
+  const monthAt = (k, n) => kd(new Date(pd(k).getFullYear(), pd(k).getMonth() + n, 1));
+  const weeksOf = (first) => { const mk = first.slice(0, 7), W = []; for (let w = monOf(first); w.slice(0, 7) <= mk && W.length < 6; w = addD(w, 7)) W.push(w); return W; };
+  const calMonth = (first, live) => `<div class="cal-m" ${live ? 'data-testid="crew-cal-month"' : 'aria-hidden="true"'}>${weeksOf(first).map((w, i, W) => calWeek(w, first.slice(0, 7), live, Math.floor((calH() / W.length - BAR_TOP) / BAR_STEP))).join('')}</div>`;
+  function renderCal(){
+    const first = cal.day.slice(0, 8) + '01';
+    $('#calTitle').textContent = `${MONTHS[pd(first).getMonth()]} ${first.slice(0, 4)}`;
+    if (!$('#calTrack')) $('#calView').innerHTML = `<div class="cal-card" data-testid="crew-cal-grid"><div class="cal-wd">${['M', 'T', 'W', 'T', 'F', 'S', 'S'].map(d => `<span>${d}</span>`).join('')}</div><div class="cal-win" id="calWin"><div class="cal-track" id="calTrack"></div></div></div><div class="cal-card cal-list" id="calList" data-testid="crew-cal-list"></div>`;
+    const tr = $('#calTrack'); tr.classList.remove('go'); tr.style.transform = '';
+    tr.innerHTML = calMonth(monthAt(first, -1), false) + calMonth(first, true) + calMonth(monthAt(first, 1), false);   // last month and next month wait on either side
+    $('#calWin').style.height = calH() + 'px'; $('#calList').innerHTML = dayList(cal.day);
+  }
+  // Slide the month: it follows the finger; let go past a quarter of the way, or flick, and the next one comes in. This month opens on today, any other on its first day.
+  const slide = { on: false, x: 0, y: 0, t: 0, dx: 0, lock: '', done: 0, busy: false };
+  function calGo(n){ const first = monthAt(cal.day, n), tr = $('#calTrack'); slide.busy = true; tr.classList.add('go'); tr.style.transform = `translateX(${n > 0 ? -66.6667 : 0}%)`;
+    setTimeout(() => { slide.busy = false; cal.day = first.slice(0, 7) === CAL_TODAY.slice(0, 7) ? CAL_TODAY : first; renderCal(); }, 250); }
+  $('#calView').addEventListener('pointerdown', (e) => { if (!e.target.closest('#calWin') || slide.busy || e.clientX - phoneEl.getBoundingClientRect().left <= 24) return; Object.assign(slide, { on: true, x: e.clientX, y: e.clientY, t: Date.now(), dx: 0, lock: '' }); });   // the left strip is the time clock's
+  window.addEventListener('pointermove', (e) => { if (!slide.on) return; const dx = e.clientX - slide.x, dy = e.clientY - slide.y;
+    if (!slide.lock) { if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return; slide.lock = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y'; if (slide.lock === 'y') { slide.on = false; return; } }
+    slide.dx = dx; const tr = $('#calTrack'); tr.classList.remove('go'); tr.style.transform = `translateX(calc(-33.3333% + ${dx}px))`; });
+  const slideEnd = (cancel) => { if (!slide.on) return; slide.on = false; if (slide.lock !== 'x') return; slide.done = Date.now();
+    const w = $('#calWin').clientWidth, fast = Math.abs(slide.dx) > 24 && Math.abs(slide.dx) / Math.max(1, Date.now() - slide.t) > .3;
+    if (!cancel && (Math.abs(slide.dx) > w / 4 || fast)) { calGo(slide.dx < 0 ? 1 : -1); return; }
+    const tr = $('#calTrack'); tr.classList.add('go'); tr.style.transform = ''; };
+  window.addEventListener('resize', () => { if ($('#t-cal').classList.contains('on') && !$('#s-app').classList.contains('hide')) renderCal(); });
+  window.addEventListener('pointerup', () => slideEnd(false)); window.addEventListener('pointercancel', () => slideEnd(true));
   $('#calView').addEventListener('click', (e) => {
+    if (Date.now() - slide.done < 350) return;   // a slide is not a tap
     const d = e.target.closest('[data-day]'); if (d) { cal.day = d.dataset.day; renderCal(); return; }
     const r = e.target.closest('[data-cal]'); if (!r) return; const [cat, id] = r.dataset.cal.split(':');
     if (cat === 'job') openJob(id); else openCalSheet(cat, id);
@@ -2511,7 +2556,7 @@ button.cal-row:active{background:var(--surface-sunken)}
     const b = e.target.closest('[data-rsvp]'); if (b) { const x = ev.items.find(i => i.id === b.dataset.rsvp); x.going = !x.going; x.count += x.going ? 1 : -1; openCalSheet('event', x.id); document.body.dataset.lastGo = 'POST /events/' + x.id + '/rsvp'; return; }
     if (e.target.closest('[data-remove]')) { const id = cal.open.id; cal.off = cal.off.filter(o => o.id !== id); closeCalSheet(); renderCal(); document.body.dataset.lastGo = 'DELETE /employees/me/time-off/' + id; }
   });
-  function openCalEvent(id){ const x = ev.items.find(i => i.id === id); if (x) { cal.view = 'month'; cal.day = x.from; } showTab('cal'); if (x) openCalSheet('event', id); }
+  function openCalEvent(id){ const x = ev.items.find(i => i.id === id); if (x) cal.day = x.from; showTab('cal'); if (x) openCalSheet('event', id); }
   // New event: my own only — a day off, or something else that takes me away (Other, with a name). All day, or from a time to a time. Today or later.
   // Saved straight away (no approval step); the owner sees it on their calendar as this person away. It never makes a team event.
   const nw = { type: 'off', all: true, touched: false };
@@ -2569,25 +2614,30 @@ button.cal-row:active{background:var(--surface-sunken)}
   ['copy', 'cut', 'contextmenu', 'dragstart', 'selectstart'].forEach((ev) => $('#s-quote').addEventListener(ev, (e) => { const el = e.target && e.target.nodeType === 1 ? e.target : (e.target && e.target.parentElement); if (el && el.closest('.paper')) { e.preventDefault(); document.body.dataset.lastBlocked = ev; } }));
   // ---- C10: the crew demo. Live: shown once per crew member on the Dashboard (a flag on the phone), and again from Me. In the prototype it opens with &demo=1 or from Me. ----
   const DM_BARS = (ws) => ws.map(w => `<div class="dm-bar" style="width:${w}%"></div>`).join('');
-  const dmGrid = (hit, off) => `<div class="dm-cal">${Array.from({ length: 28 }, (_, i) => { const wk = i % 7, d = []; if (i >= 7 && i <= 18) d.push('var(--cal-job)'); if (i === 10) d.push('var(--cal-event)'); if (i === 24) d.push('var(--cal-bday)'); return `<div class="${i === hit ? 'hit' : ''} ${i === off ? 'offd' : ''}">${d.map(c => `<i style="background:${c}"></i>`).join('')}</div>`; }).join('')}</div>`;
+  // 28 small squares and the lines over them: [week, from, to, level, colour, class]; `l`/`r` = it came from, or goes on into, the next week
+  const dmCal = (lines, hit = -1) => `<div class="dm-cal">${Array.from({ length: 28 }, (_, i) => `<div class="${i === hit ? 'hit' : ''}"></div>`).join('')}${lines.map(([w, a, b, lv, c, k]) => `<i class="${k}" style="top:${w * 27 + 10 + lv * 7}px;left:calc(${a / 7 * 100}% + ${/\bl\b/.test(k) ? 0 : 1.5}px);width:calc(${(b - a + 1) / 7 * 100}% - ${/\b[lr]\b/.test(k) ? 1.5 : 3}px);background:var(--cal-${c})"></i>`).join('')}</div>`;
+  const DM_OCT = [[1, 0, 6, 0, 'job', 'r g1'], [2, 0, 4, 0, 'job', 'l g2'], [1, 3, 3, 1, 'event', 'g3'], [3, 1, 1, 0, 'bday', 'g3'], [3, 4, 5, 0, 'off', 'g3']], DM_NOV = [[0, 2, 6, 0, 'job', 'r'], [1, 0, 2, 0, 'job', 'l'], [2, 4, 4, 0, 'event', '']];
+  const still = (L) => L.map(x => [...x.slice(0, 5), x[5].replace(/ ?g\d/, '')]);
   const dmI = (n) => `<svg><use href="#i-${n}"/></svg>`;
+  // C24 — what changed this time. Live: key v3; a phone that never saw C19's pages (a new crew member) also gets the time off page, last. Here: &demo=new.
   const DEMO = [
-    { title: 'Your calendar is here',
-      body: 'Your projects, team events and birthdays are on one calendar. Tap a day to see what is on. Tap a project to open it, or an event to say you are going.',
-      stage: `<div class="dm-phone" data-testid="crew-demo-pic-calendar"><div class="dm-pad"><div class="dm-top"><div class="dm-bar dark" style="width:52%;margin:0"></div></div>${dmGrid(10, -1)}
+    { title: 'Your projects are lines now',
+      body: 'A green line runs from your project\'s first day to its last. Events are blue, birthdays pink and your time off amber. Tap a day to see what is on.',
+      stage: `<div class="dm-phone" data-testid="crew-demo-pic-lines"><div class="dm-pad"><div class="dm-top"><div class="dm-mon"><b>October</b></div><div class="dm-pill">+ New event</div></div>${dmCal(DM_OCT, 10)}
         <div class="dm-card dm-list"><div class="dm-lrow"><s style="background:var(--cal-job)"></s><div class="dm-bar dark" style="width:62%;height:6px"></div></div><div class="dm-lrow"><s style="background:var(--cal-event)"></s><div class="dm-bar dark" style="width:46%;height:6px"></div></div></div></div>
         <div class="dm-finger dm-c1"></div></div>` },
+    { title: 'Slide to change the month',
+      body: 'Slide the calendar left for next month, or right for last month. To come back to today, tap Calendar at the bottom.',
+      stage: `<div class="dm-phone" data-testid="crew-demo-pic-slide"><div class="dm-pad"><div class="dm-top"><div class="dm-mon"><b class="m1">October</b><b class="m2">November</b></div><div class="dm-pill">+ New event</div></div><div class="dm-win"><div class="dm-tr">${dmCal(still(DM_OCT))}${dmCal(DM_NOV)}</div></div></div>
+        <div class="dm-tabs"><div>${dmI('dash')}Dashboard</div><div class="on">${dmI('cal')}Calendar</div><div>${dmI('ops')}Operations</div><div>${dmI('learn')}Learn</div><div>${dmI('me')}Me</div></div><div class="dm-finger dm-c3"></div></div>` },
+  ];
+  const DEMO_OFF =
     { title: 'Put in your time off',
       body: 'Tap New event. Take whole days, or just a few hours. Your employer sees it on their calendar. To take it off again, tap it and then Remove.',
-      stage: `<div class="dm-phone" data-testid="crew-demo-pic-dayoff"><div class="dm-pad"><div class="dm-top"><div class="dm-bar dark" style="width:46%;margin:0"></div><div class="dm-pill">+ New event</div></div>${dmGrid(-1, 25)}</div>
+      stage: `<div class="dm-phone" data-testid="crew-demo-pic-dayoff"><div class="dm-pad"><div class="dm-top"><div class="dm-mon"><b>October</b></div><div class="dm-pill">+ New event</div></div>${dmCal([...still(DM_OCT).slice(0, 4), [3, 4, 4, 0, 'off', 'offl']])}</div>
         <div class="dm-dim"></div><div class="dm-sheet"><div class="t">New event</div><div class="c"><div class="on">Day off</div><div>Other</div></div><div class="f"><div>Fri 31 Oct</div><div>Fri 31 Oct</div></div><div class="dm-btn">Save</div></div>
-        <div class="dm-finger dm-c2"></div></div>` },
-    { title: 'Two things have moved',
-      body: 'Jobs is now called Projects and is in Operations, with your hours and your equipment. Training is now in Learn, with your coaching.',
-      stage: `<div class="dm-phone" data-testid="crew-demo-pic-moved"><div class="dm-page"><div class="h">Operations</div><div class="dm-card" style="padding:2px 9px"><div class="r new">${dmI('jobs')}Projects</div><div class="r">${dmI('clock')}My hours</div><div class="r">${dmI('gear')}My equipment</div></div></div>
-        <div class="dm-page pb"><div class="h">Learn</div><div class="dm-card" style="padding:2px 9px"><div class="r new">${dmI('play')}Training</div><div class="r">${dmI('coach')}Coaching</div><div class="r">${dmI('check')}My performance</div></div></div>
-        <div class="dm-tabs"><div>${dmI('dash')}Dashboard</div><div>${dmI('cal')}Calendar</div><div class="ta">${dmI('ops')}Operations</div><div class="tb">${dmI('learn')}Learn</div><div>${dmI('me')}Me</div></div></div>` },
-  ];
+        <div class="dm-finger dm-c2"></div></div>` };
+  if (q.get('demo') === 'new') DEMO.push(DEMO_OFF);
   const demo = { i: 0, seen: false };
   function renderDemo(){
     const d = DEMO[demo.i], last = demo.i === DEMO.length - 1;
