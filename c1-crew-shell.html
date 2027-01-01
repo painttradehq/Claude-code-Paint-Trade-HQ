@@ -2482,9 +2482,9 @@ button.cal-row:active{background:var(--surface-sunken)}
   const dayList = (k) => { const L = onDay(k), t = k === CAL_TODAY; return `<div class="cal-day" data-testid="crew-cal-day" data-k="${k}"><div class="cal-band ${t ? 'today' : ''}" data-testid="crew-cal-band"><b>${dayTxt(k)}${t ? ' · Today' : ''}</b>${L.length ? `<span>${L.length}</span>` : ''}</div>${L.length ? L.map((e, i) => calRow(e, i === 0)).join('') : '<div class="cal-none" data-testid="crew-cal-none">Nothing on.</div>'}</div>`; };
   // C24 — the month as coloured lines. Everything that touches a week is put on a level (the longest first, as the owner's calendar does);
   // a line runs across all its days, breaks at the week's end and goes on in the next week. When a day has more than fit, the last level says "+N".
-  // The month takes all the room on the phone but the chosen day's first entry (PEEK), whatever the number of weeks; the levels follow from the height of a day.
+  // The month takes all the room on the phone but the chosen day's first entry (PEEK), whatever the number of weeks (456 is six weeks with room for two lines); the levels follow from the height of a day.
   const PEEK = 104, BAR_TOP = 34, BAR_STEP = 20;
-  const calH = () => { const b = $('#t-cal .body'); return Math.round(Math.min(640, Math.max(440, b.clientHeight - document.querySelector('.tabbar').offsetHeight - 34 - 2 - 10 - PEEK))); };
+  const calH = () => { const b = $('#t-cal .body'); return Math.round(Math.min(640, Math.max(456, b.clientHeight - document.querySelector('.tabbar').offsetHeight - 34 - 2 - 10 - PEEK))); };
   function calItems(a, b){
     const L = [];
     jobs.forEach(j => { const d = JOB_DATES[j.id]; if (d) L.push({ cat: 'job', title: j.name, from: d[0], to: d[1], time: '' }); });
