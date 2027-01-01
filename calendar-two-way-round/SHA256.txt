@@ -1,0 +1,9 @@
+Two-way calendar round — two front-end files. "today" is GitHub main 70827e8.
+
+frontend/components/calendar/CalendarSettings.tsx
+  today  2cbd28d3913976849c8ee5538b20f5b84af0aabd49e94e1398a6f91d17d23cb3
+  after  1d24f9b70715adea01adb0d6f827f4a810d1a22513431f6843b9268f994a5f11
+
+frontend/components/estimate/v2/Builder.tsx
+  today  7d8f31dd0d30fc27ab4cf3dcafb72845e027ee1075eeea6aa40829fe89a4e075
+  after  d7b41c794c16fe38d1a7dab2fcc2f331bb5fb0fdb6074f482ab10a84a719d317
