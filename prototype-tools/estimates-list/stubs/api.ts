@@ -105,6 +105,7 @@ const CRM_SUMMARY = { clients: 12, new_leads: 1, open_leads: 1, unread: 0, open_
 const ok = (data: any, headers: any = {}) => Promise.resolve({ data, headers, status: 200 });
 const api: any = {
   get: (url: string) => {
+    const over = (globalThis as any).__get?.(url); if (over !== undefined) return ok(over);  // a preview's own answers first
     if (url === '/estimates') return ok(ROWS, { 'x-archived-count': '4' });
     // the quote builder (variations preview): one sample accepted quote for any id
     if (/^\/estimates\/[^/?]+$/.test(url)) return ok(JSON.parse(JSON.stringify(SAMPLE_EST)));
