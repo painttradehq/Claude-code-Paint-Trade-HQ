@@ -1,21 +1,42 @@
-# C24 — The crew's calendar as lines, and no page names (spec v1.0, 2 Jan 2027)
+# C24 — The crew's calendar as lines, and no page names (spec v1.1, 2 Jan 2027)
 
-Josh, 1 Jan: take the page name off the top of every page. On the Calendar also take away Today, Month · Week · Day and the two arrows: "the function of the two arrows needs to be done by sliding". Make the calendar longer and wider with taller days, see-through lines between the days and the weeks, and lines instead of the dots, "like what we have in the admin calendar or google calendar … the project is 7 days so the line continues for the 7 days". Then a What's new for it. Look and words: the prototype, `?screen=calendar`, `?screen=calendar&busy=1&day=2025-10-16`, `?screen=app&tab=ops` (also `learn`, `me`, `jobs`, `inbox`) and `?screen=app&tab=today&demo=1` (`demo=new` for a new crew member), at 390 × 844, then 360 × 800. Live facts read from `main` at dabad1c.
+Josh, 1 Jan: take the page name off the top of every page (2 Jan: the daily report and document pages too). On the Calendar also take away Today, Month · Week · Day and the two arrows: "the function of the two arrows needs to be done by sliding". Make the calendar longer and wider with taller days, see-through lines between the days and the weeks, and lines instead of the dots, "like what we have in the admin calendar or google calendar … the project is 7 days so the line continues for the 7 days". Then a What's new for it. Look and words: the prototype, `?screen=calendar`, `?screen=calendar&busy=1&day=2025-10-16`, `?screen=app&tab=ops` (also `learn`, `me`, `jobs`, `inbox`) `?screen=reports` (also `report-new`, `docs`, `hours`, `profile`, `training`, `coaching`, `must`, `going`, `equip`, `feedback`, `quote`) and `?screen=app&tab=today&demo=1` (`demo=new` for a new crew member), at 390 × 844, then 360 × 800. Live facts read from `main` at dabad1c.
 
 ## 1. What this round builds
 
-**A.** The page names go from the tab pages. **B.** The Calendar is one month that slides. **C.** What is on is a coloured line across its days. **D.** The crew's What's new has two new pages. Front end only: `GET /employees/me/calendar` and every other route stay as they are.
+**A.** The page names go from every page of the crew app. **B.** The Calendar is one month that slides. **C.** What is on is a coloured line across its days. **D.** The crew's What's new has two new pages. Front end only: `GET /employees/me/calendar` and every other route stay as they are.
 
-## 2. Page names (`app/employee/(tabs)/_layout.tsx` and the tab pages)
+## 2. Page names
 
-`TabHeader`'s `title` becomes optional; without it no title row is drawn.
+**The tab pages (`app/employee/(tabs)/`).** `TabHeader`'s `title` becomes optional; without it no title row is drawn.
 
 1. **Operations, Learn, Me:** no name. What is left of the header is the space at the top: `Math.max(16, insets.top)`, nothing below it, and the 8 px spacer that opens each page's `Body` goes. It stays outside the scroller, so the page never runs under the phone's clock.
 2. **Projects:** only "‹ Operations". **Inbox:** "‹ Dashboard" at the left and, when something is unread, "Mark all read" at the right of the same line. Both 44 tall.
 3. **Calendar:** §3.
 4. **Dashboard** keeps the date, the weather and the greeting: a greeting is not a page name.
-5. Pages opened from a row (My hours, Training, Quote, a project …) keep their small title: they are not touched.
-6. Each of the six pages keeps its name for a screen reader: `role="region"` and `aria-label` (Calendar, Operations, Learn, Me, Projects, Inbox) on the page's outer view. Nothing on screen.
+
+**The pages opened from a row.** The name goes; Back stays where it is, 44 tall, and the page starts right under it. A line that says something stays under Back, in its size and colour.
+
+| Page | File (`app/employee/`) | Under Back |
+|---|---|---|
+| Daily reports | `daily-report/index.tsx` | nothing |
+| Today's report, Edit report | `daily-report/new.tsx` | the date line (`crew-report-form-date`) |
+| My documents | `contracts.tsx`, the list | "1 to sign" / "Nothing waiting for your signature" |
+| My hours | `time-clock.tsx` | nothing |
+| Profile | `profile.tsx` | nothing |
+| Training | `training/index.tsx` | nothing; All · Saved moves up to the right of Back, on the same line |
+| Coaching | `strike-system.tsx` | its line |
+| Must reads | `must-reads.tsx` | its line |
+| My performance | `my-validations/index.tsx` | nothing |
+| My equipment | `request-equipment/index.tsx` | "3 items with you" |
+| My feedback | `feedback.tsx` | its line |
+| Quote | `project/[id]/quote.tsx` | "{number} · without the prices" |
+
+`StackHdr` (in `training/index.tsx`) gets the same change as `TabHeader`: `title` optional, and without it `right` sits on Back's line.
+
+**These keep the title, because it is the name of the thing that was opened, not of the page:** a project, one report (the project's name), one document (its name), a video, one rating, one piece of equipment. Their pages are not touched. Sheets ("New event", "Report a problem" …) and the pages before sign-in (sign in, PIN, reset, joining, the crew notice) stay as they are.
+
+**For a screen reader** every page that loses its name keeps it: `role="region"` and `aria-label` (the old name; the report form: "Today's report" or "Edit report") on the page's outer view. Nothing on screen.
 
 ## 3. The Calendar page (`app/employee/(tabs)/calendar.tsx`)
 
@@ -86,10 +107,10 @@ TS_ rows for one month: a project of 12 days over a week's end; a second project
 8. Mondays halfway down the page can be tapped at their left side; the time clock still opens by swiping in from the edge, and the month does not move. On Operations the line and its arrow are as before.
 9. New event, a day off of three days over a weekend: one amber line over both weeks at once; Remove: gone, also after sliding away and back. I'm going on an event still works. An event alert opens its month, day and sheet.
 10. The calendar request fails (block it): the error card and Try again, no "Nothing on."; then it loads. The Network list: no request longer than 62 days, no 400.
-11. Operations, Learn, Me, Projects, Inbox: no name, the first card about 20 below the top; Back links and Mark all read 44 tall and working. Dashboard: date, weather and greeting as before. My hours and a project page: as before.
+11. Operations, Learn, Me, Projects, Inbox: no name, the first card about 20 below the top; Back links and Mark all read 44 tall and working. Dashboard: date, weather and greeting as before. All twelve pages in the table of §2, opened from their row: no name, the right line under Back, Back 44 tall and going where it went before; the report form both new and edit; Training's All · Saved beside Back, working. A project, a report, a document, a video, a rating and an item still show their own name.
 12. What's new: with v1 and v2 set, two pages, both pictures moving; seen once, again from Me. With no keys: four pages in the order of §6. Reduced motion: still.
 13. The owner's calendar at 1440 and 390 looks as before (no file of it is touched).
-14. Pictures in `memory/reports/roundC24/`, at 390 and 360: the month with the lines, the crowded day, the month halfway through a slide, Operations, Inbox, both What's new pages.
+14. Pictures in `memory/reports/roundC24/`, at 390 and 360: the month with the lines, the crowded day, the month halfway through a slide, Operations, Inbox, Daily reports, the report form, My documents, Training, both What's new pages.
 
 No server change, so no backend test run.
 
@@ -100,11 +121,11 @@ One card in the current draft, in the shape of the cards already there. Title **
 ## 9. Decisions (reversible)
 
 1. The week and day views go with their buttons: the day's list under the month does the same job.
-2. The names also go from Projects and Inbox, which share the same header; their back links say where they came from.
+2. The names go from every page, also the ones opened from a row; the row that was tapped and the page itself say what it is. The name of an opened thing stays: without it two documents look the same.
 3. Lines are not buttons: 18 px is too small for a thumb. The day is the button, the list opens the thing.
 4. The old shaded square for a day off is replaced by its line: one sign for one thing.
 5. Someone who cannot slide changes month by tapping a greyed day at the month's edge.
 
 ## 10. Test ids
 
-New: `crew-cal-month` (the month on screen), `crew-cal-bar` (`data-cat` project / event / birthday / time_off, `data-from`, `data-to`), `crew-cal-more`, `crew-demo-pic-lines`, `crew-demo-pic-slide`. Kept: `crew-pane-calendar`, `crew-cal-title`, `crew-cal-new`, `crew-cal-grid`, `crew-cal-cell` (only on the month on screen), `crew-cal-list`, `crew-cal-day`, `crew-cal-band`, `crew-cal-row`, `crew-cal-none`, `crew-cal-error`, `crew-cal-retry`, `crew-cal-body`, the sheets' ids, `crew-title-<greeting>` on the Dashboard, `crew-demo*`, `crew-demo-pic-dayoff`, `crew-demo-pic-clock`. Gone: the other `crew-title-*`, `crew-cal-today`, `crew-cal-prev`, `crew-cal-next`, `crew-cal-views`, `crew-cal-view-*`, `crew-demo-pic-calendar`, `crew-demo-pic-moved`.
+New: `crew-cal-month` (the month on screen), `crew-cal-bar` (`data-cat` project / event / birthday / time_off, `data-from`, `data-to`), `crew-cal-more`, `crew-demo-pic-lines`, `crew-demo-pic-slide`. Kept: `crew-pane-calendar`, `crew-cal-title`, `crew-cal-new`, `crew-cal-grid`, `crew-cal-cell` (only on the month on screen), `crew-cal-list`, `crew-cal-day`, `crew-cal-band`, `crew-cal-row`, `crew-cal-none`, `crew-cal-error`, `crew-cal-retry`, `crew-cal-body`, the sheets' ids, `crew-title-<greeting>` on the Dashboard, `crew-demo*`, `crew-demo-pic-dayoff`, `crew-demo-pic-clock`. Gone: the other `crew-title-*`, `crew-reports-title`, `crew-report-form-title`, `crew-hours-title`, `crew-feedback-title`, `crew-quote-title`, `crew-cal-today`, `crew-cal-prev`, `crew-cal-next`, `crew-cal-views`, `crew-cal-view-*`, `crew-demo-pic-calendar`, `crew-demo-pic-moved`.

@@ -313,6 +313,7 @@ textarea.tin{min-height:84px;resize:none;line-height:1.4}
 .jobhdr{padding:max(12px,env(safe-area-inset-top)) 16px 12px;display:flex;flex-direction:column;gap:8px}
 .back{display:inline-flex;align-items:center;gap:4px;height:44px;font-size:15px;font-weight:600;color:var(--accent);padding-right:10px}
 .back svg{width:20px;height:20px}
+.jobhdr.bare{padding-bottom:4px}
 .job-title{font-family:var(--font-display);font-weight:600;font-size:27px;line-height:1.15;letter-spacing:-.01em}
 .note{padding:14px 16px;font-size:15px;line-height:1.5}
 .note.access{border-left:4px solid var(--warning);background:var(--warning-bg);border-color:var(--warning-bg);color:#5A2E0B}
@@ -760,20 +761,18 @@ button.cal-row:active{background:var(--surface-sunken)}
   </section>
 
   <!-- ================= C7: THE QUOTE (the owner's paper, field by field, without the money) ================= -->
-  <section id="s-quote" class="hide" data-testid="crew-quote" style="flex:1;display:flex;flex-direction:column;min-height:0">
+  <section id="s-quote" role="region" aria-label="Quote" class="hide" data-testid="crew-quote" style="flex:1;display:flex;flex-direction:column;min-height:0">
     <div class="jobhdr">
       <div class="row2"><button class="back" id="quoteBack" data-testid="crew-quote-back"><svg><use href="#i-back"/></svg><span id="quoteBackLbl">Project</span></button></div>
-      <div class="job-title" id="quoteTitle" data-testid="crew-quote-title">Quote</div>
       <div class="meta" id="quoteMeta" data-testid="crew-quote-meta"></div>
     </div>
     <div class="form-body" id="quoteBody" data-testid="crew-quote-body" style="padding-top:4px"></div>
   </section>
 
   <!-- ================= C6b: MY FEEDBACK (Inbox › Message {owner}) ================= -->
-  <section id="s-feedback" class="hide" data-testid="crew-feedback" style="flex:1;display:flex;flex-direction:column;min-height:0">
+  <section id="s-feedback" role="region" aria-label="My feedback" class="hide" data-testid="crew-feedback" style="flex:1;display:flex;flex-direction:column;min-height:0">
     <div class="jobhdr">
       <div class="row2"><button class="back" id="fbBack" data-testid="crew-feedback-back"><svg><use href="#i-back"/></svg>Inbox</button></div>
-      <div class="job-title" data-testid="crew-feedback-title">My feedback</div>
       <div class="meta" data-testid="crew-feedback-meta">Messages to Josh and the replies. Only you and your employer see them.</div>
     </div>
     <div class="form-body" id="fbBody" data-testid="crew-feedback-body" style="padding-top:4px"></div>
@@ -951,10 +950,9 @@ button.cal-row:active{background:var(--surface-sunken)}
   </section>
 
   <!-- ================= MY HOURS (stack screen, no tab bar) ================= -->
-  <section id="s-hours" class="hide" data-testid="crew-hours" style="flex:1;display:flex;flex-direction:column;min-height:0">
-    <div class="jobhdr">
+  <section id="s-hours" role="region" aria-label="My hours" class="hide" data-testid="crew-hours" style="flex:1;display:flex;flex-direction:column;min-height:0">
+    <div class="jobhdr bare">
       <button class="back" id="hoursBack" data-testid="crew-hours-back"><svg><use href="#i-back"/></svg>Operations</button>
-      <div class="job-title">My hours</div>
     </div>
     <div class="body nobar" id="hoursScroll">
       <div class="wknav">
@@ -971,19 +969,17 @@ button.cal-row:active{background:var(--surface-sunken)}
   </section>
 
   <!-- ================= DAILY REPORTS: list (stack, no tab bar) ================= -->
-  <section id="s-reports" class="hide" data-testid="crew-reports" style="flex:1;display:flex;flex-direction:column;min-height:0">
-    <div class="jobhdr">
+  <section id="s-reports" role="region" aria-label="Daily reports" class="hide" data-testid="crew-reports" style="flex:1;display:flex;flex-direction:column;min-height:0">
+    <div class="jobhdr bare">
       <button class="back" id="reportsBack" data-testid="crew-reports-back"><svg><use href="#i-back"/></svg>Back</button>
-      <div class="job-title">Daily reports</div>
     </div>
     <div class="body nobar" id="reportsBody"></div>
   </section>
 
   <!-- ================= DAILY REPORT: the form (stack) ================= -->
-  <section id="s-report-new" class="hide" data-testid="crew-report-form" style="flex:1;display:flex;flex-direction:column;min-height:0">
+  <section id="s-report-new" role="region" aria-label="Today's report" class="hide" data-testid="crew-report-form" style="flex:1;display:flex;flex-direction:column;min-height:0">
     <div class="jobhdr">
       <div class="row2"><button class="back" id="rfBack" data-testid="crew-report-form-back"><svg><use href="#i-back"/></svg>Back</button></div>
-      <div class="job-title" id="rfTitle">Today's report</div>
       <div class="meta" id="rfDate">Saturday 11 October</div>
     </div>
     <div class="form-body" id="rfBody"></div>
@@ -1039,20 +1035,18 @@ button.cal-row:active{background:var(--surface-sunken)}
   </section>
 
   <!-- ================= C5: PROFILE (stack) ================= -->
-  <section id="s-profile" class="hide" data-testid="crew-profile" style="flex:1;display:flex;flex-direction:column;min-height:0">
-    <div class="jobhdr">
+  <section id="s-profile" role="region" aria-label="Profile" class="hide" data-testid="crew-profile" style="flex:1;display:flex;flex-direction:column;min-height:0">
+    <div class="jobhdr bare">
       <div class="row2"><button class="back" id="profBack" data-testid="crew-profile-back"><svg><use href="#i-back"/></svg>Me</button></div>
-      <div class="job-title">Profile</div>
     </div>
     <div class="form-body" id="profBody"></div>
     <div class="sendbar"><button class="btn btn-primary" id="profSave" data-testid="crew-profile-save">Save changes</button></div>
   </section>
 
   <!-- ================= C5: MY DOCUMENTS (stack) ================= -->
-  <section id="s-docs" class="hide" data-testid="crew-docs" style="flex:1;display:flex;flex-direction:column;min-height:0">
+  <section id="s-docs" role="region" aria-label="My documents" class="hide" data-testid="crew-docs" style="flex:1;display:flex;flex-direction:column;min-height:0">
     <div class="jobhdr">
       <div class="row2"><button class="back" id="docsBack" data-testid="crew-docs-back"><svg><use href="#i-back"/></svg>Me</button></div>
-      <div class="job-title">My documents</div>
       <div class="meta" id="docsMeta" data-testid="crew-docs-meta"></div>
     </div>
     <div class="form-body" id="docsBody"></div>
@@ -1071,10 +1065,9 @@ button.cal-row:active{background:var(--surface-sunken)}
 
   <!-- C5 sheets -->
   <!-- ================= C6: TRAINING (stack) ================= -->
-  <section id="s-training" class="hide" data-testid="crew-training" style="flex:1;display:flex;flex-direction:column;min-height:0">
-    <div class="jobhdr">
+  <section id="s-training" role="region" aria-label="Training" class="hide" data-testid="crew-training" style="flex:1;display:flex;flex-direction:column;min-height:0">
+    <div class="jobhdr bare">
       <div class="row2"><button class="back" id="trainingBack" data-testid="crew-training-back"><svg><use href="#i-back"/></svg>Learn</button><div class="seg2 hide" id="trainSeg" data-testid="crew-training-seg"><button data-seg="all" class="on">All</button><button data-seg="saved">Saved</button></div></div>
-      <div class="job-title">Training</div>
     </div>
     <div class="form-body"><div class="reqline hide" id="trainReq" data-testid="crew-training-required"></div><div id="trainBody"></div></div>
   </section>
@@ -1090,30 +1083,27 @@ button.cal-row:active{background:var(--surface-sunken)}
   </section>
 
   <!-- ================= C6: COACHING (stack) ================= -->
-  <section id="s-coaching" class="hide" data-testid="crew-coaching" style="flex:1;display:flex;flex-direction:column;min-height:0">
+  <section id="s-coaching" role="region" aria-label="Coaching" class="hide" data-testid="crew-coaching" style="flex:1;display:flex;flex-direction:column;min-height:0">
     <div class="jobhdr">
       <div class="row2"><button class="back" id="coachBack" data-testid="crew-coaching-back"><svg><use href="#i-back"/></svg>Learn</button></div>
-      <div class="job-title">Coaching</div>
       <div class="meta" data-testid="crew-coaching-intro">Notes from Josh. Tap Got it once you've read one.</div>
     </div>
     <div class="form-body" id="coachBody" style="padding-top:12px"></div>
   </section>
 
   <!-- ================= C12: MUST READS (stack) ================= -->
-  <section id="s-must" class="hide" data-testid="crew-must" style="flex:1;display:flex;flex-direction:column;min-height:0">
+  <section id="s-must" role="region" aria-label="Must reads" class="hide" data-testid="crew-must" style="flex:1;display:flex;flex-direction:column;min-height:0">
     <div class="jobhdr">
       <div class="row2"><button class="back" id="mustBack" data-testid="crew-must-back"><svg><use href="#i-back"/></svg><span id="mustBackT">Me</span></button></div>
-      <div class="job-title">Must reads</div>
       <div class="meta" id="mustIntro" data-testid="crew-must-intro"></div>
     </div>
     <div class="form-body" id="mustBody" style="padding-top:12px"></div>
   </section>
 
   <!-- ================= C6: HOW I'M GOING (stack) ================= -->
-  <section id="s-going" class="hide" data-testid="crew-going" style="flex:1;display:flex;flex-direction:column;min-height:0">
-    <div class="jobhdr">
+  <section id="s-going" role="region" aria-label="My performance" class="hide" data-testid="crew-going" style="flex:1;display:flex;flex-direction:column;min-height:0">
+    <div class="jobhdr bare">
       <div class="row2"><button class="back" id="goingBack" data-testid="crew-going-back"><svg><use href="#i-back"/></svg>Learn</button></div>
-      <div class="job-title">My performance</div>
     </div>
     <div class="form-body" id="goingBody"></div>
   </section>
@@ -1129,10 +1119,9 @@ button.cal-row:active{background:var(--surface-sunken)}
   </section>
 
   <!-- ================= C6: MY EQUIPMENT (stack) ================= -->
-  <section id="s-equip" class="hide" data-testid="crew-equip" style="flex:1;display:flex;flex-direction:column;min-height:0">
+  <section id="s-equip" role="region" aria-label="My equipment" class="hide" data-testid="crew-equip" style="flex:1;display:flex;flex-direction:column;min-height:0">
     <div class="jobhdr">
       <div class="row2"><button class="back" id="equipBack" data-testid="crew-equip-back"><svg><use href="#i-back"/></svg>Operations</button></div>
-      <div class="job-title">My equipment</div>
       <div class="meta" id="equipMeta" data-testid="crew-equip-meta"></div>
     </div>
     <div class="form-body" id="equipBody"></div>
@@ -1576,7 +1565,7 @@ button.cal-row:active{background:var(--surface-sunken)}
     Object.assign(form, r ? { job: r.job, site: r.job === 'general' ? r.title : '', hours: String(r.hours ?? ''), done: r.done.length ? r.done.slice() : [''], photos: r.photos, problem: !!r.problems, problemText: r.problems, weather: r.weather.slice(), team: r.team.slice(), extra: '', tomorrow: r.tomorrow.length ? r.tomorrow.slice() : [''], checklist: Object.assign({}, r.checklist), notes: r.notes, editing: r.id, tried: false }
       : { job: jid, site: '', hours: state.signedIn ? '2.6' : '7.5', done: [''], photos: 0, problem: false, problemText: '', weather: wxChips(jobs.find(x => x.id === jid)), team: null, extra: '', tomorrow: [''], checklist: {}, notes: '', editing: null, tried: false });
     if (form.team === null) { const j = jobs.find(x => x.id === form.job); form.team = j ? j.crew.slice() : []; }
-    $('#rfTitle').textContent = r ? 'Edit report' : "Today's report";
+    $('#s-report-new').setAttribute('aria-label', r ? 'Edit report' : "Today's report");   // C24 — no page name on screen
     $('#rfDate').textContent = r ? r.day + ' · sent ' + r.sent : 'Saturday 11 October';
     $('#rfSend').textContent = r ? 'Save changes' : 'Send report';
     renderReportForm();
