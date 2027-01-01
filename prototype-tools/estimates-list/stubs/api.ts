@@ -123,7 +123,8 @@ const api: any = {
     if (url.startsWith('/projects/stats/yearly')) return ok(yearly(Number((url.split('year=')[1] || '').slice(0, 4)) || new Date().getFullYear()));
     return ok(url.includes('plan') ? {} : []);
   },
-  post: () => ok({}), patch: () => ok({}), put: (_u: string, body: any) => ok(body || {}), delete: () => ok({}),
+  post: (u: string, body: any) => { const o = (globalThis as any).__post?.(u, body); return o !== undefined ? (o instanceof Promise ? o : ok(o)) : ok({}); }, patch: () => ok({}), put: (_u: string, body: any) => ok(body || {}),
+  delete: (u: string) => { const o = (globalThis as any).__delete?.(u); return o !== undefined ? ok(o) : ok({}); },
   defaults: { headers: { common: {} } }, interceptors: { request: { use: () => 0 }, response: { use: () => 0 } },
 };
 export { api };

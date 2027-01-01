@@ -1,0 +1,9 @@
+Receipts round — two front-end files. "today" is GitHub main f377e43 (the quick fixes round does not touch either file).
+
+frontend/app/admin/project/[id].tsx
+  today  d56bf3dcd51fdda5c93f0e8a995f75098b9666001443b71b03464955f5190f0e
+  after  83ff03d0fab19dd53be227669a8efaabb44d522168252970bd213bd9d12e50a4
+
+frontend/components/project/detail/ExpensesCard.tsx
+  today  (new file — not there yet)
+  after  507e832ef0e66d30867fa23bc99f3c3b8c78d977905e84b532056ac2f78c98b3

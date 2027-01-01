@@ -22,6 +22,7 @@ const plugin = { name: 'pthq', setup(b) {
   b.onResolve({ filter: /^@react-native\/assets-registry/ }, () => ({ path: stub('assets-registry.ts') }));
   b.onResolve({ filter: /^@react-native-async-storage\/async-storage$/ }, () => ({ path: stub('async-storage.ts') }));
   b.onResolve({ filter: /^@markerjs\/markerjs3$/ }, () => ({ path: stub('markerjs.ts') }));
+  b.onResolve({ filter: /^leaflet$/ }, () => ({ path: stub('markerjs.ts') }));  // the map is not drawn in a preview
 } };
 await esbuild.build({ entryPoints: [path.join(HERE, process.env.ENTRY || 'entry.tsx')], bundle: true, minify: true, format: 'iife', jsx: 'automatic', target: 'es2019', outfile: SP + '/rnweb/bundle.js',
   plugins: [plugin], nodePaths: [NM], resolveExtensions: ['.web.tsx', '.web.ts', '.web.js', '.tsx', '.ts', '.js', '.json'],
