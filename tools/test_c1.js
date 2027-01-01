@@ -122,19 +122,27 @@ async function run(b, W, H, tag) {
   await p.locator(T('crew-job-row')).first().click(); await p.waitForTimeout(200);
 
   // ---- Job screen ----
-  ok('job screen opens as a stack screen: no tab bar, back to Jobs, name + address, Directions + Daily report' + full, await p.locator(T('crew-job')).isVisible() && !(await p.locator(T('crew-tabbar')).isVisible()) && (await txt('#jobTitle')) === 'Wattle St repaint' && (await txt('#jobAddr')) === 'Linh Nguyen · 14 Wattle St, Brunswick' && await p.locator(T('crew-job-directions')).isVisible() && await p.locator(T('crew-job-report-btn')).isVisible() && (await go()) === '/employee/project/j1');
+  ok('job screen opens as a stack screen: no tab bar, back to Projects, the name alone in the header, the client card first; no Directions or Daily report buttons up top (C23)' + full, await p.locator(T('crew-job')).isVisible() && !(await p.locator(T('crew-tabbar')).isVisible()) && (await txt('#jobTitle')) === 'Wattle St repaint' && /Linh Nguyen14 Wattle St, Brunswick/.test((await txt(T('crew-job-client'))).replace(/\s*\n\s*/g, '')) && (await p.locator('#s-job .jobhdr .btn').count()) === 0 && (await go()) === '/employee/project/j1');
+  const jobSeq = () => p.evaluate(() => [...document.querySelectorAll('#jobBody > .list.client, #jobBody > .sect')].map(e => e.classList.contains('client') ? 'client' : e.textContent.trim().replace(/ · \d+$/, '')).join(' > '));
+  ok('C23: the order Josh asked for' + full, (await jobSeq()) === 'client > Access & notes > The quote > Dates & crew > Paints & colours > Files > My reports > Content');
+  ok('C23: the client card is a 60 px row with the person icon and an arrow, and it is the first thing under the name' + full, (await box(T('crew-job-client'))).height >= 60 && (await p.locator(T('crew-job-client') + ' .chev').count()) === 1 && (await p.evaluate(() => Math.round(document.querySelector('#jobBody > .list').getBoundingClientRect().top - document.getElementById('jobTitle').getBoundingClientRect().bottom))) <= 28);
+  await p.click(T('crew-job-client')); await p.waitForTimeout(150);
+  ok('C23 client: the sheet has the name, the address and Directions; no site contact on this one; no price, no client phone or email' + full, await p.locator(T('crew-client-sheet')).isVisible() && (await txt(T('crew-client-name'))) === 'Linh Nguyen' && (await txt(T('crew-client-address'))) === '14 Wattle St, Brunswick' && await p.locator(T('crew-job-directions')).isVisible() && !/@|\$|04\d\d/.test(await txt(T('crew-client-sheet'))));
+  await p.screenshot({ path: OUT + `c23-client-${tag}.png` });
+  await p.click(T('crew-job-directions')); await p.waitForTimeout(80); ok('C23 client: Directions opens maps' + full, (await go()) === 'maps');
+  await p.click(T('crew-client-close')); await p.waitForTimeout(100); ok('C23 client: Close goes back to the project' + full, !(await p.locator(T('crew-client-sheet')).isVisible()) && await p.locator(T('crew-job')).isVisible());
   ok('job: no site-contact row on a job without one' + full, (await p.locator(T('crew-job-site-contact')).count()) === 0);
   ok('job: dates & crew, access note from the owner' + full, /Mon 6 Oct → Fri 17 Oct/.test(await txt(T('crew-job-crew'))) && /Mia, Tom/.test(await txt(T('crew-job-crew'))) && /From Josh:/.test(await txt(T('crew-job-notes'))) && /alarm code 4471/.test(await txt(T('crew-job-notes'))));
-  ok('job: the work = the label with the quote\'s size, the added work marked, then the quote row; no task list (C18), no prices anywhere' + full, /\d+ areas? · \d+ lines?/.test(await txt(T('crew-job-work'))) && (await p.locator(T('crew-scope-area')).count()) === 0 && (await p.locator(T('crew-scope-line')).count()) === 0 && (await p.locator(T('crew-scope-added')).count()) === 1 && /approved 9 Oct/.test(await txt(T('crew-scope-added'))) && await p.locator(T('crew-job-quote')).isVisible() && !/Skirting & architraves/.test(await txt('#jobBody')) && !/\$/.test(await txt('#jobBody')));
+  ok('job: the quote card = the quoted words, Open the quote with its size, the added work marked; no task list (C18), no prices anywhere' + full, (await txt(T('crew-job-work'))) === 'The quote' && /4 areas · 8 lines/.test(await txt(T('crew-job-quote'))) && (await p.locator(T('crew-scope-area')).count()) === 0 && (await p.locator(T('crew-scope-line')).count()) === 0 && (await p.locator(T('crew-scope-added')).count()) === 1 && /Added work/.test(await txt(T('crew-scope-added'))) && /Approved 9 Oct/.test(await txt(T('crew-scope-added'))) && await p.locator(T('crew-job-quote')).isVisible() && !/Skirting & architraves/.test(await txt('#jobBody')) && !/\$/.test(await txt('#jobBody')));
   ok('job: paints & colours with swatches' + full, (await p.locator(T('crew-job-paints') + ' .swatch').count()) === 3 && /Natural White · walls/.test(await txt(T('crew-job-paints'))));
   ok('job: files the owner marked crew-visible' + full, (await p.locator(T('crew-job-file')).count()) === 2 && /Strata approval\.pdf/.test(await txt(T('crew-job-files'))));
-  ok('job: photo grid with Add, my reports with Replied' + full, (await p.locator(T('crew-job-photos') + ' .ph').count()) === 6 && await p.locator(T('crew-job-photo-add')).isVisible() && /Replied/.test(await txt(T('crew-job-reports'))));
+  ok('job: Content with Add photo or video and the filters on one line; My reports with its button on top and Replied' + full, (await p.locator(T('crew-job-photos') + ' .shot').count()) === 3 && (await txt(T('crew-job-photo-add'))) === 'Add photo or video' && (await box(T('crew-job-content-filter'))).height < 50 && (await p.evaluate(() => { const l = document.querySelector('[data-testid="crew-job-reports"]'); return !!l.firstElementChild.querySelector('[data-testid="crew-job-report-btn"]'); })) && (await txt(T('crew-job-report-btn'))) === 'New daily report' && (await box(T('crew-job-report-btn'))).height >= 44 && /Replied/.test(await txt(T('crew-job-reports'))) && (await p.locator(T('crew-job-reports-all')).count()) === 0);
   ok('job: back row ≥ 44 px; no horizontal scroll' + full, (await box(T('crew-job-back'))).height >= 44 && await noHScroll());
   await p.screenshot({ path: OUT + `c1-job-${tag}.png` });
   await p.evaluate(() => { document.getElementById('jobBody').scrollTop = 99999; }); await p.waitForTimeout(100);
   await p.screenshot({ path: OUT + `c1-job-bottom-${tag}.png` });
   await p.click(T('crew-job-report-btn')); await p.waitForTimeout(150);
-  ok('job: Daily report button opens the report form with this job preselected' + full, await p.locator(T('crew-report-form')).isVisible() && (await go()) === '/employee/daily-report/new?project=j1' && /Wattle St repaint/.test(await txt(T('crew-report-job'))));
+  ok('job: New daily report opens the report form with this job preselected' + full, await p.locator(T('crew-report-form')).isVisible() && (await go()) === '/employee/daily-report/new?project=j1' && /Wattle St repaint/.test(await txt(T('crew-report-job'))));
   await p.click(T('crew-report-form-back')); await p.waitForTimeout(100); await p.click(T('crew-reports-back')); await p.waitForTimeout(100);
   await closeEdge(); await p.click(T('crew-tab-ops')); await p.waitForTimeout(100); await p.click(T('crew-ops-jobs')); await p.waitForTimeout(100); await p.locator(T('crew-job-row')).first().click(); await p.waitForTimeout(150);
   await p.click(T('crew-job-back')); await p.waitForTimeout(150);
@@ -240,8 +248,11 @@ async function run(b, W, H, tag) {
   ok('empty states: no jobs → "No projects assigned to you yet."; nothing unread → "You\'re up to date."; General on the clock; no badge' + full, await p.locator(T('crew-today-nojob')).isVisible() && await p.locator(T('crew-today-notifs-empty')).isVisible() && /Project: General/.test(await txt(T('crew-today-job'))) && !(await p.locator(T('crew-tab-dashboard-badge')).isVisible()));
   await p.screenshot({ path: OUT + `c1-today-empty-${tag}.png` });
   await p.goto(U + '?screen=job&id=j2'); await p.waitForTimeout(300);
-  ok('deep link: site-contact row with a tel: link when the job has one' + full, (await txt(T('crew-job-site-contact'))).includes('Priya Raman') && /Site contact · 0412 555 018/.test(await txt(T('crew-job-site-contact'))) && (await p.locator(T('crew-job-site-contact')).getAttribute('href')) === 'tel:0412555018' && (await box(T('crew-job-site-contact'))).height >= 44);
-  ok('deep link: a coming-up job with no files shows "No files shared for this project." and no reports' + full, (await txt('#jobTitle')) === '2/88 Lygon St, Carlton' && (await txt('#jobAddr')) === 'Harrow Strata' && /No files shared for this project/.test(await txt(T('crew-job-files'))) && /No reports for this project yet/.test(await txt(T('crew-job-reports'))));
+  await p.click(T('crew-job-client')); await p.waitForTimeout(150);
+  ok('deep link: the client sheet has the site contact with a tel: link when the client has one' + full, (await txt(T('crew-job-site-contact'))).includes('Priya Raman') && /Site contact · 0412 555 018/.test(await txt(T('crew-job-site-contact'))) && (await p.locator(T('crew-job-site-contact')).getAttribute('href')) === 'tel:0412555018' && (await box(T('crew-job-site-contact'))).height >= 44);
+  await p.screenshot({ path: OUT + `c23-client-site-${tag}.png` }); await p.mouse.click(40, 40); await p.waitForTimeout(100);
+  ok('C23 client: a tap outside the sheet closes it' + full, !(await p.locator(T('crew-client-sheet')).isVisible()));
+  ok('deep link: a coming-up job with no files shows "No files shared for this project." and no reports' + full, (await txt('#jobTitle')) === '2/88 Lygon St, Carlton' && /^Harrow Strata\s*Details and directions$/.test(await txt(T('crew-job-client'))) && /No files shared for this project/.test(await txt(T('crew-job-files'))) && /No reports for this project yet/.test(await txt(T('crew-job-reports'))));
   await p.goto(U + '?error=restricted'); await p.waitForTimeout(200);
   ok('deep link: restricted error on login' + full, await p.locator(T('employee-login-error')).isVisible());
   // ---- C3 deep links ----
@@ -481,7 +492,7 @@ async function run(b, W, H, tag) {
 
   // ---- C7: the scope on the job page (was Follow-up E's Scope screen), and the quote ----
   await p.goto(U + '?screen=job&id=j1'); await p.waitForTimeout(300);
-  ok('job page: The work is the label "4 areas · 8 lines", the summary card and the added work; no area sections, no area notes, no task rows, no ticks, no bar (C18); no money' + full, /4 areas · 8 lines/.test(await txt(T('crew-job-work'))) && /Full interior repaint/.test(await txt(T('crew-scope-summary'))) && (await p.locator(T('crew-scope-area')).count()) === 0 && (await p.locator(T('crew-scope-area-note')).count()) === 0 && (await p.locator(T('crew-scope-line')).count()) === 0 && (await p.locator(T('crew-scope-tick')).count()) === 0 && (await p.locator(T('crew-scope-progress')).count()) === 0 && (await p.locator(T('crew-scope-added')).count()) === 1 && (await p.locator(T('crew-job-scope')).count()) === 0 && !/\$/.test(await txt('#jobBody')));
+  ok('job page: the quote card holds the quoted words, Open the quote ("4 areas · 8 lines") and the added work; no area sections, no area notes, no task rows, no ticks, no bar (C18); no money' + full, /4 areas · 8 lines/.test(await txt(T('crew-job-quote'))) && /Full interior repaint/.test(await txt(T('crew-scope-summary'))) && (await p.locator(T('crew-scope-area')).count()) === 0 && (await p.locator(T('crew-scope-area-note')).count()) === 0 && (await p.locator(T('crew-scope-line')).count()) === 0 && (await p.locator(T('crew-scope-tick')).count()) === 0 && (await p.locator(T('crew-scope-progress')).count()) === 0 && (await p.locator(T('crew-scope-added')).count()) === 1 && (await p.locator(T('crew-job-scope')).count()) === 0 && !/\$/.test(await txt('#jobBody')));
   ok('…and the "Open the quote" row after the work, 44 px; no horizontal scroll' + full, /Open the quote/.test(await txt(T('crew-job-quote'))) && (await box(T('crew-job-quote'))).height >= 44 && await noHScroll());
   ok('C18: a task\'s own words, paint and photos are not on the job page; no photo viewer, nothing in the work block opens' + full, !/Hairline cracks/.test(await txt('#jobBody')) && (await p.locator(T('crew-scope-detail')).count()) === 0 && (await p.locator(T('crew-scope-photo')).count()) === 0 && (await p.locator(T('crew-scope-lightbox')).count()) === 0 && (await p.locator(T('crew-scope-summary') + ' .chev').count()) === 0);
   await p.screenshot({ path: OUT + `c18-job-work-${tag}.png` });
@@ -494,18 +505,18 @@ async function run(b, W, H, tag) {
   await p.click(T('crew-quote-back')); await p.waitForTimeout(150);
   ok('Back returns to the job page' + full, await p.locator(T('crew-job')).isVisible() && !(await p.locator(T('crew-quote')).isVisible()));
   await p.goto(U + '?screen=job&id=j1&hours=1'); await p.waitForTimeout(300);
-  ok('with the owner\'s planned-hours switch on: the work label carries the total (one decimal, whole numbers bare); added work shows its timeframe, never hours' + full, /about 46\.5 h planned/.test(await txt(T('crew-job-work'))) && /half a day/.test(await txt(T('crew-scope-added'))) && !/\d h\b/.test(await txt(T('crew-scope-added'))));
+  ok('with the owner\'s planned-hours switch on: the quote row carries the total (one decimal, whole numbers bare); added work shows its timeframe, never hours' + full, /about 46\.5 h planned/.test(await txt(T('crew-job-quote'))) && /half a day/.test(await txt(T('crew-scope-added'))) && !/\d h\b/.test(await txt(T('crew-scope-added'))));
   await p.screenshot({ path: OUT + `c7-job-hours-${tag}.png` });
   await p.goto(U + '?screen=quote&id=j1&hours=1'); await p.waitForTimeout(300);
   ok('…the quote never carries hours, switch or no switch (the client\'s copy has none)' + full, (await p.locator(T('crew-quote-line')).count()) === 8 && !/ \d+(\.\d)? h\b/.test(await txt('#quoteBody')));
   await p.goto(U + '?screen=job&id=j1&summary=0'); await p.waitForTimeout(300);
-  ok('no scope summary on the quote → no card; the added work follows the label' + full, (await p.locator(T('crew-scope-summary')).count()) === 0 && (await p.locator(T('crew-scope-area')).count()) === 0 && (await p.locator(T('crew-scope-added')).count()) === 1);
+  ok('no scope summary on the quote → no words; the added work still shows' + full, (await p.locator(T('crew-scope-summary')).count()) === 0 && (await p.locator(T('crew-scope-area')).count()) === 0 && (await p.locator(T('crew-scope-added')).count()) === 1);
   await p.goto(U + '?screen=job&id=j1&photos=0'); await p.waitForTimeout(300);
-  ok('with the owner\'s Photos switch off the work block is the same (it holds no photos now)' + full, (await p.locator(T('crew-scope-photos')).count()) === 0 && /4 areas · 8 lines/.test(await txt(T('crew-job-work'))));
+  ok('with the owner\'s Photos switch off the work block is the same (it holds no photos now)' + full, (await p.locator(T('crew-scope-photos')).count()) === 0 && /4 areas · 8 lines/.test(await txt(T('crew-job-quote'))));
   await p.goto(U + '?screen=quote&id=j1&photos=0'); await p.waitForTimeout(300);
   ok('…the quote shows no photos either way (C18: the task photos are no longer shown to the crew)' + full, (await p.locator('#quoteBody .ph').count()) === 0 && (await p.locator(T('crew-quote-line')).count()) === 8);
   await p.goto(U + '?screen=job&id=j2'); await p.waitForTimeout(300);
-  ok('a job with a bare quote: the label "1 area · 3 lines", no summary, no task rows; the quote row sits straight under the label (about 10 px), not 30' + full, /1 area · 3 lines/.test(await txt(T('crew-job-work'))) && (await p.locator(T('crew-scope-area')).count()) === 0 && (await p.locator(T('crew-scope-line')).count()) === 0 && (await p.locator(T('crew-scope-summary')).count()) === 0 && await p.locator(T('crew-job-quote')).isVisible() && (await p.evaluate(() => Math.round(document.querySelector('[data-testid="crew-job-quote"]').getBoundingClientRect().top - document.querySelector('[data-testid="crew-job-work"]').getBoundingClientRect().bottom))) <= 12);
+  ok('a job with a bare quote: "1 area · 3 lines" on the quote row, no summary, no task rows; the quote row sits straight under the label (about 10 px), not 30' + full, /1 area · 3 lines/.test(await txt(T('crew-job-quote'))) && (await p.locator(T('crew-scope-area')).count()) === 0 && (await p.locator(T('crew-scope-line')).count()) === 0 && (await p.locator(T('crew-scope-summary')).count()) === 0 && await p.locator(T('crew-job-quote')).isVisible() && (await p.evaluate(() => Math.round(document.querySelector('[data-testid="crew-job-quote"]').getBoundingClientRect().top - document.querySelector('[data-testid="crew-job-work"]').getBoundingClientRect().bottom))) <= 12);
   // ---- C9: the quote is copy-protected ----
   await p.goto(U + '?screen=quote&id=j1'); await p.waitForTimeout(300);
   const us = (sel) => p.evaluate((q2) => { const e = document.querySelector(q2); const c = getComputedStyle(e); return c.userSelect || c.webkitUserSelect; }, sel);
@@ -952,9 +963,8 @@ async function run(b, W, H, tag) {
   // ---- C18: the task list is off the job page (C13's ticks, bar and report fill are gone) ----
   await p.goto(U + '?screen=job&id=j1'); await p.waitForTimeout(300);
   ok('C18 job: no ticks, no "n of N done" bar, no area counts, no "Done by" words' + full, (await p.locator(T('crew-scope-tick')).count()) === 0 && (await p.locator(T('crew-scope-progress')).count()) === 0 && (await p.locator(T('crew-scope-area-done')).count()) === 0 && (await p.locator(T('crew-scope-done')).count()) === 0 && !/Done by| of \d+ done/.test(await txt('#jobBody')));
-  const workSeq = () => p.evaluate(() => { const k = [...document.querySelectorAll('#jobBody > *')]; const i = k.findIndex(e => e.dataset.testid === 'crew-job-work'); const out = []; for (const e of k.slice(i)) { if (/^Paints/.test(e.textContent.trim())) break; const q = !!e.querySelector('[data-testid="crew-job-quote"]'); out.push(e.dataset.testid || (q ? 'quote' : e.textContent.trim())); } return out.join(' > '); });
-  const gapAbove = (sel) => p.evaluate((s) => { const e = document.querySelector(s).closest('.list'); return Math.round(e.getBoundingClientRect().top - e.previousElementSibling.getBoundingClientRect().bottom); }, sel);
-  ok('C18 job: after the label come the summary card, the quote row and Added work, in that order (C21); the quote row sits 20 px under the summary' + full, (await workSeq()) === 'crew-job-work > crew-scope-summary > quote > Added work > crew-scope-added' && Math.abs((await gapAbove(T('crew-job-quote'))) - 20) <= 1);
+  const workSeq = () => p.evaluate(() => [...document.querySelector('[data-testid="crew-job-quote-card"]').children].map(e => e.dataset.testid).join(' > '));
+  ok('C18/C23 job: one quote card: the quoted words, the quote row, the added work, in that order (C21)' + full, (await workSeq()) === 'crew-scope-summary > crew-job-quote > crew-scope-added');
   const goBefore = await go();
   await p.click(T('crew-scope-summary')); await p.waitForTimeout(120); await p.click(T('crew-scope-added')); await p.waitForTimeout(120);
   ok('C18 job: a tap on the summary or on added work does nothing (nothing opens, nothing is posted)' + full, (await go()) === goBefore && await p.locator(T('crew-job')).isVisible() && await noHScroll());
@@ -962,13 +972,13 @@ async function run(b, W, H, tag) {
   await p.click(T('crew-job-quote')); await p.waitForTimeout(250);
   ok('C18 job: the quote row still opens the quote, where the areas and tasks are' + full, await p.locator(T('crew-quote')).isVisible() && (await p.locator(T('crew-quote-area')).count()) === 4 && (await p.locator(T('crew-quote-line')).count()) === 8);
   await p.goto(U + '?screen=job&id=j1&summary=0'); await p.waitForTimeout(300);
-  ok('C18 job: no summary on the quote: label, quote row, Added work: never two headings in a row (C21)' + full, (await workSeq()) === 'crew-job-work > quote > Added work > crew-scope-added' && Math.abs((await gapAbove(T('crew-job-quote'))) - 10) <= 1);
+  ok('C18/C23 job: no summary on the quote: the quote row, then the added work' + full, (await workSeq()) === 'crew-job-quote > crew-scope-added');
   await p.goto(U + '?screen=job&id=j2'); await p.waitForTimeout(300);
-  ok('C18 job: neither summary nor added work: the quote row is the first thing under the label' + full, (await workSeq()) === 'crew-job-work > quote');
+  ok('C18/C23 job: neither summary nor added work: the quote row alone' + full, (await workSeq()) === 'crew-job-quote');
   await p.screenshot({ path: OUT + `c18-job-bare-${tag}.png` });
   for (const tv of ['mine', 'all', '0']) {
     await p.goto(U + '?screen=job&id=j1&ticks=' + tv); await p.waitForTimeout(250);
-    ok(`C18 job: whatever was ticked before (ticks=${tv}) the page is the same: no ticks, no bar` + full, (await p.locator(T('crew-scope-tick')).count()) === 0 && (await p.locator(T('crew-scope-progress')).count()) === 0 && (await workSeq()) === 'crew-job-work > crew-scope-summary > quote > Added work > crew-scope-added');
+    ok(`C18 job: whatever was ticked before (ticks=${tv}) the page is the same: no ticks, no bar` + full, (await p.locator(T('crew-scope-tick')).count()) === 0 && (await p.locator(T('crew-scope-progress')).count()) === 0 && (await workSeq()) === 'crew-scope-summary > crew-job-quote > crew-scope-added');
   }
   const doneVals = () => p.locator('#rfBody input[data-key="done"]').evaluateAll(els => els.map(e => e.value));
   await p.goto(U + '?screen=report-new&project=j1&ticks=mine'); await p.waitForTimeout(300);
@@ -980,10 +990,9 @@ async function run(b, W, H, tag) {
 
   // ---- C14: the job page breathes ----
   await p.goto(U + '?screen=job&id=j1&long=1'); await p.waitForTimeout(300);
-  const gapOf = (a, b) => p.evaluate(([x, y]) => { const A = document.querySelector(x).getBoundingClientRect(), B = document.querySelector(y).getBoundingClientRect(); return Math.round(B.top - A.bottom); }, [a, b]);
-  ok('C14 job header: the address sits 6 px under the name, the buttons at least 20 px under the address, on a job whose words wrap' + full, (await gapOf('#jobTitle', '#jobAddr')) >= 5 && (await gapOf('#jobAddr', '.job-acts')) >= 20 && (await p.evaluate(() => document.getElementById('jobAddr').getBoundingClientRect().height)) > 40);
   const tops = await p.evaluate(() => [...document.querySelectorAll('#jobBody > .sect')].map(e => parseFloat(getComputedStyle(e).marginTop)));
-  ok('C14/C16 job body: the first label 24 px down (C16, was 14), every other section 28 px from the block above' + full, tops[0] === 24 && tops.length >= 6 && tops.slice(1).every(v => v === 28));
+  ok('C14 job body: every section 28 px from the block above' + full, tops.length >= 7 && tops.every(v => v === 28));
+  ok('C23 job: a long client name wraps inside its card, never cut' + full, (await p.evaluate(() => { const e = document.querySelector('[data-testid="crew-job-client"] .row-title'); return e.scrollWidth <= e.clientWidth && e.getBoundingClientRect().height > 30; })));
   ok('C14 job body: a label sits 10 px above its card; the note cards have 16 × 18 px inside; nothing scrolls sideways' + full, (await p.evaluate(() => parseFloat(getComputedStyle(document.querySelector('#jobBody > .sect')).marginBottom))) === 10 && (await p.evaluate(() => { const c = getComputedStyle(document.querySelector('#jobBody .card.note')); return c.paddingTop + ' ' + c.paddingLeft; })) === '16px 18px' && await noHScroll());
   await p.screenshot({ path: OUT + `c14-job-${tag}.png` });
   await p.goto(U + '?screen=app&tab=today'); await p.waitForTimeout(300);
@@ -1013,12 +1022,15 @@ async function run(b, W, H, tag) {
 
   // ---- C16: small fixes — the repeated address, the two gaps, the Profile's emergency box ----
   await p.goto(U + '?screen=job&id=j1&long=1'); await p.waitForTimeout(300);
-  ok('C16 job: a job named after its address shows the client alone under the name (the address is not repeated)' + full, (await txt('#jobTitle')) === '12 Harbourside Promenade, Docklands' && (await txt('#jobAddr')) === 'Owners Corporation 4 – PS000000X (12 Harbourside Promenade)');
-  ok('C16 job: the first label sits 24 px under the header block' + full, (await p.evaluate(() => parseFloat(getComputedStyle(document.querySelector('#jobBody > .sect')).marginTop))) === 24);
+  ok('C16 job: a job named after its address does not repeat it: the client card says "Details and directions"' + full, (await txt('#jobTitle')) === '12 Harbourside Promenade, Docklands' && /Owners Corporation 4 – PS000000X \(12 Harbourside Promenade\)\s*Details and directions/.test(await txt(T('crew-job-client'))));
   ok('C16 job: every row on the job page is at least 60 px tall; nothing scrolls sideways' + full, (await p.evaluate(() => Math.min(...[...document.querySelectorAll('#jobBody .row')].map(e => e.getBoundingClientRect().height)))) >= 60 && await noHScroll());
   await p.screenshot({ path: OUT + `c16-job-${tag}.png` });
   await p.goto(U + '?screen=job&id=j1'); await p.waitForTimeout(300);
-  ok('C16 job: a job whose name does not hold the address keeps client and address' + full, (await txt('#jobAddr')) === 'Linh Nguyen · 14 Wattle St, Brunswick');
+  ok('C16 job: a job whose name does not hold the address shows it on the client card' + full, /Linh Nguyen\s*14 Wattle St, Brunswick/.test(await txt(T('crew-job-client'))));
+  await p.goto(U + '?screen=job&id=j1&reports=many'); await p.waitForTimeout(300);
+  ok('C23 reports: the latest three, then Show all 8' + full, (await p.locator(T('crew-job-report')).count()) === 3 && (await txt(T('crew-job-reports-all'))) === 'Show all 8' && (await box(T('crew-job-reports-all'))).height >= 44);
+  await p.click(T('crew-job-reports-all')); await p.waitForTimeout(150);
+  ok('C23 reports: a tap opens the rest in place; the button goes' + full, (await p.locator(T('crew-job-report')).count()) === 8 && (await p.locator(T('crew-job-reports-all')).count()) === 0 && await noHScroll());
   ok('C16 rule: only an address that starts with a street number can be left out (a place name is kept); whole words only' + full, await p.evaluate(() => { const w = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim(); const inName = (name, addr) => { const h = w(addr).split(' ').slice(0, 3).join(' '); return /\d/.test(h.split(' ')[0]) && (' ' + w(name) + ' ').includes(' ' + h + ' '); }; return inName('12 Harbourside Promenade — repaint', '12 Harbourside Promenade, Docklands VIC 3008') && !inName('Carlton Primary School — hall repaint', 'Carlton Primary School, 150 Drummond St') && !inName('114 High St shopfront', '14 High St, Kew') && !inName('Wattle St repaint', '14 Wattle St, Brunswick') && inName('12A Smith St – fence', '12a Smith St'); }));
   await p.goto(U + '?screen=report-new&project=j1&long=1'); await p.waitForTimeout(300);
   ok('C16 daily report: the job row follows the same rule (the client alone for a job named after its address)' + full, (await txt(T('crew-report-job') + ' .row-sub')) === 'Owners Corporation 4 – PS000000X (12 Harbourside Promenade)');

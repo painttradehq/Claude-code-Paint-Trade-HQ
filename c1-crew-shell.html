@@ -310,9 +310,6 @@ textarea.tin{min-height:84px;resize:none;line-height:1.4}
 .back{display:inline-flex;align-items:center;gap:4px;height:44px;font-size:15px;font-weight:600;color:var(--accent);padding-right:10px}
 .back svg{width:20px;height:20px}
 .job-title{font-family:var(--font-display);font-weight:600;font-size:27px;line-height:1.15;letter-spacing:-.01em}
-.job-addr{font-size:15px;color:var(--text-secondary)}
-.job-acts{display:flex;gap:10px;margin-top:6px}
-.job-acts .btn{flex:1}
 .note{padding:14px 16px;font-size:15px;line-height:1.5}
 .note.access{border-left:4px solid var(--warning);background:var(--warning-bg);border-color:var(--warning-bg);color:#5A2E0B}
 .note.access b{color:var(--warning)}
@@ -672,11 +669,24 @@ button.cal-row:active{background:var(--surface-sunken)}
 @media (prefers-reduced-motion: reduce){.dm-phone *{animation:none !important}.dm-finger{display:none}.dm-cal .hit{background:var(--accent-bg);box-shadow:inset 0 0 0 1px var(--accent)}.dm-cal .offd{background:var(--warning-bg);box-shadow:inset 0 0 0 1px var(--cal-off)}.dm-tabs .ta{color:var(--accent)}.dm-page.pb{opacity:0}}
 /* ---- C14 — the job page breathes: more room between the blocks, top to bottom (this page only) */
 #s-job .jobhdr{gap:10px;padding-bottom:16px}
-#s-job .job-addr{margin-top:6px;line-height:1.4}
-#s-job .job-acts{margin-top:12px}
 #jobBody > .sect{margin-top:28px;margin-bottom:10px}
-#jobBody > .sect:first-child{margin-top:24px}   /* C16 — was 14 */
 #jobBody .card.note{padding:16px 18px}
+/* ---- C23 — the project page in order: client, notes, quote, dates, paints, files, reports, content */
+#jobBody > .list:first-child{margin-top:4px}
+#jobBody .client .row-title{font-size:16.5px;overflow-wrap:anywhere}
+#jobBody .client .row-sub{font-size:14px}
+.qsum{padding:16px 18px;font-size:15px;line-height:1.5}
+.qsum + .row{border-top:1px solid var(--border)}
+.in-btn{padding:14px 16px}
+.in-btn + .row,.in-btn + .empty{border-top:1px solid var(--border)}
+.more-row{width:100%;min-height:52px;border-top:1px solid var(--border);font-size:15px;font-weight:600;color:var(--accent);text-align:center}
+.cfilt{display:flex;gap:5px;padding:0 16px 12px}
+.cfilt span{font-size:12.5px;font-weight:600;border:1px solid var(--border);border-radius:9px;padding:7px 8px;background:var(--surface);white-space:nowrap}
+.cfilt span.on{border-color:var(--accent);background:var(--accent-bg);color:var(--accent)}
+.shots{display:grid;gap:12px;padding:0 16px 16px}
+.shot{border:1px solid var(--border);border-radius:10px;overflow:hidden}
+.shot .ph{aspect-ratio:auto;height:140px;border-radius:0}
+.shot p{margin:0;padding:8px 10px;font-size:12px;color:var(--text-secondary)} .shot b{display:block;font-size:13px;color:var(--text-primary)}
 /* ---- C12 — must reads */
 .must-t{font-family:var(--font-display);font-size:18px;font-weight:600;line-height:1.25;flex:1;min-width:0}
 .must-x{font-size:15.5px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
@@ -975,11 +985,6 @@ button.cal-row:active{background:var(--surface-sunken)}
       <button class="back" id="jobBack" data-testid="crew-job-back"><svg><use href="#i-back"/></svg><span id="jobBackTxt">Projects</span></button>
       <div>
         <div class="job-title" id="jobTitle"></div>
-        <div class="job-addr" id="jobAddr"></div>
-      </div>
-      <div class="job-acts">
-        <button class="btn btn-outline btn-sm" data-testid="crew-job-directions" id="jobDirections">Directions</button>
-        <button class="btn btn-primary btn-sm" data-testid="crew-job-report-btn" id="jobReport">Daily report</button>
       </div>
     </div>
     <div class="body nobar" id="jobBody"></div>
@@ -1247,6 +1252,15 @@ button.cal-row:active{background:var(--surface-sunken)}
       <div style="display:flex;gap:10px;margin-top:12px"><button class="btn btn-outline" id="newCancel" data-testid="crew-new-cancel" style="flex:1;margin:0">Cancel</button><button class="btn btn-primary" id="newSave" data-testid="crew-new-save" style="flex:1;margin:0">Save</button></div>
     </div>
   </div>
+  <!-- C23 — the client card opened: who, where, directions, the site contact -->
+  <div class="scrim hide" id="clientSheet" data-testid="crew-client-sheet">
+    <div class="sheet" role="dialog" aria-label="Client">
+      <div class="sheet-grab"></div>
+      <h2 id="clientName" data-testid="crew-client-name"></h2>
+      <div class="sheet-scroll" id="clientBody"></div>
+      <div id="clientFoot" style="display:flex;gap:10px;margin-top:16px"></div>
+    </div>
+  </div>
   <div class="scrim hide" id="calSheet" data-testid="crew-cal-sheet">
     <div class="sheet" role="dialog" aria-label="On the calendar">
       <div class="sheet-grab"></div>
@@ -1317,7 +1331,7 @@ button.cal-row:active{background:var(--surface-sunken)}
       ],
       paints: [['#F3F1EA', 'Dulux Wash&Wear Low Sheen', 'Natural White · walls', ['Living room', 'Hallway', 'Stairwell', 'Laundry']], ['#FDFDFB', 'Dulux Ceiling White', 'White · ceilings', ['Living room', 'Laundry']], ['#F7F7F4', 'Dulux Aquanamel Gloss', 'Vivid White · trim and doors', ['Living room', 'Hallway', 'Stairwell']]],
       files: [['Strata approval.pdf', 'PDF · 240 KB'], ['Colour schedule.jpg', 'Image · 1.1 MB']],
-      photos: 5, reports: [['Fri 10 Oct', '7.5 h · Living room walls second coat, ceiling done', true], ['Thu 9 Oct', '8 h · Prep and first coat living room', true]],
+      photos: 3, reports: [['Fri 10 Oct', '7.5 h · Living room walls second coat, ceiling done', true], ['Thu 9 Oct', '8 h · Prep and first coat living room', true]],
       scope: { summary: 'Full interior repaint of the living areas, hallway and stairwell in Natural White, ceilings in Ceiling White, all trim and doors in Vivid White gloss. Walls washed and patched, two coats throughout; the stairwell handrail stripped back and primed.', hours: 46.5, areaPhotos: [],
         areas: [
           { name: 'Living room', dims: '5.1 × 4.2 m', note: 'The TV wall first — the installer comes Thursday.', hours: 14, lines: [
@@ -1723,31 +1737,48 @@ button.cal-row:active{background:var(--surface-sunken)}
   }
 
   // ---- render: Job screen ----
-  function openJob(id){
+  // C23 — the card's second line: the address, or what is inside when the project is already named after the address
+  const job = { allReports: false };
+  const clientSub = (j) => (j.addr && j.addr !== j.name && !addrInName(j) ? j.addr : 'Details and directions');
+  function openClient(id){
+    const j = jobs.find(x => x.id === id); if (!j) return;
+    $('#clientName').textContent = j.client;
+    $('#clientBody').innerHTML = `<div class="cal-sheet-when" data-testid="crew-client-address">${esc(j.addr)}</div>${j.site ? `<div class="list" style="margin-top:14px"><a class="row" data-testid="crew-job-site-contact" href="tel:${j.site.phone.replace(/\s/g, '')}" style="text-decoration:none;color:inherit"><span class="ico"><svg><use href="#i-phone"/></svg></span><span class="row-t"><span class="row-title">${esc(j.site.name)}</span><span class="row-sub">Site contact · ${esc(j.site.phone)}</span></span><span class="pill soon">Call</span></a></div>` : ''}`;
+    $('#clientFoot').innerHTML = `<button class="btn btn-outline" data-x="1" data-testid="crew-client-close" style="flex:1;margin:0">Close</button><button class="btn btn-primary" data-maps="1" data-testid="crew-job-directions" style="flex:1;margin:0">Directions</button>`;
+    $('#clientSheet').classList.remove('hide');
+  }
+  const closeClient = () => $('#clientSheet').classList.add('hide');
+  function openJob(id, keep){ if (!keep) job.allReports = false;
     const j = jobs.find(x => x.id === id); if (!j) return; closeEdge();   // C7 — leaving the clock panel for a screen
     $('#jobTitle').textContent = j.name;
     $('#jobBackTxt').textContent = $('#t-cal').classList.contains('on') ? 'Calendar' : 'Projects';   // C19
-    $('#jobAddr').textContent = subOf(j);
     const paints = j.paints.map(p => `<div class="row" style="min-height:60px"><span class="swatch" style="background:${p[0]}"></span><span class="row-t"><span class="row-title">${esc(p[2])}</span><span class="row-sub">${esc(p[1])}</span></span></div>`).join('');
     const files = j.files.length ? j.files.map(f => `<button class="row" data-testid="crew-job-file"><span class="ico"><svg><use href="#i-file"/></svg></span><span class="row-t"><span class="row-title">${esc(f[0])}</span><span class="row-sub">${esc(f[1])}</span></span><svg class="chev"><use href="#i-chev"/></svg></button>`).join('') : '<div class="empty">No files shared for this project.</div>';
-    const photos = `<div class="grid" data-testid="crew-job-photos">${Array.from({ length: Math.min(j.photos, 5) }, (_, i) => `<div class="ph ${i % 2 ? 'after' : ''}"><span>${i % 2 ? 'After' : 'Before'}</span></div>`).join('')}<button class="ph add" data-testid="crew-job-photo-add">+ Add</button></div>`;
-    const reports = j.reports.length ? j.reports.map(r => `<div class="row" style="min-height:60px"><span class="ico ${r[2] ? 'ok' : ''}"><svg><use href="#i-report"/></svg></span><span class="row-t"><span class="row-title">${esc(r[0])}</span><span class="row-sub">${esc(r[1])}</span></span>${r[2] ? '<span class="pill done">Replied</span>' : ''}</div>`).join('') : '<div class="empty">No reports for this project yet.</div>';
+    const shots = Array.from({ length: j.photos }, (_, i) => `<div class="shot"><div class="ph ${i % 2 ? 'after' : ''}"><span>${i ? 'Before' : 'Process'}</span></div><p><b>Site · ${j.photos - i}</b>${esc(j.crew[i % j.crew.length])} · ${esc(j.dates.split(' → ')[0])}</p></div>`).join('');
+    const nB = Math.max(0, j.photos - 1);
+    const content = `<div class="in-btn" style="padding-bottom:12px"><button class="btn btn-outline btn-sm" data-testid="crew-job-photo-add">Add photo or video</button></div><div class="cfilt" data-testid="crew-job-content-filter"><span class="on">All</span><span>Before · ${nB}</span><span>Process · ${j.photos - nB}</span><span>After · 0</span></div><div class="shots">${shots || '<div class="empty" style="padding:6px 0 10px">No photos here yet.</div>'}</div>`;
+    const repRow = (r) => `<div class="row" style="min-height:60px" data-testid="crew-job-report"><span class="ico ${r[2] ? 'ok' : ''}"><svg><use href="#i-report"/></svg></span><span class="row-t"><span class="row-title">${esc(r[0])}</span><span class="row-sub">${esc(r[1])}</span></span>${r[2] ? '<span class="pill done">Replied</span>' : ''}</div>`;
+    const reps = q.get('reports') === 'many' ? j.reports.concat(Array.from({ length: 6 }, (_, i) => [`${['Wed', 'Tue', 'Mon', 'Fri', 'Thu', 'Wed'][i]} ${[8, 7, 6, 3, 2, 1][i]} Oct`, '8 h · Prep and first coat', false])) : j.reports;
+    const REP_TOP = 3;   // the latest three; the rest open in place, so Content is never pushed far down
+    const reports = `<div class="in-btn"><button class="btn btn-primary btn-sm" data-testid="crew-job-report-btn" data-newreport="${j.id}">New daily report</button></div>${reps.length ? reps.slice(0, job.allReports ? 999 : REP_TOP).map(repRow).join('') + (!job.allReports && reps.length > REP_TOP ? `<button class="more-row" data-allreports="1" data-testid="crew-job-reports-all">Show all ${reps.length}</button>` : '') : '<div class="empty">No reports for this project yet.</div>'}`;
+    const sub = clientSub(j), S = scopeOf(j);
+    const size = `${plural(S.areas.length, 'area')} · ${plural(S.areas.reduce((n, a) => n + a.lines.length, 0), 'line')}${sc.hours && S.hours ? ` · about ${hrs(S.hours)} planned` : ''}`;
+    const added = (S.added || []).map(w => `<div class="row" style="min-height:60px" data-testid="crew-scope-added"><span class="row-t"><span class="row-title">${esc(w.title)}</span><span class="row-sub wrap">Added work · ${esc(w.sub)}${w.timeframe ? ' · ' + esc(w.timeframe) : ''}</span></span><span class="pill added">${esc(w.approved.replace(/^a/, 'A'))}</span></div>`).join('');
     $('#jobBody').innerHTML = `
+      <div class="list client"><button class="row" data-client="${j.id}" data-testid="crew-job-client"><span class="ico"><svg><use href="#i-me"/></svg></span><span class="row-t"><span class="row-title">${esc(j.client)}</span><span class="row-sub wrap">${esc(sub)}</span></span><svg class="chev"><use href="#i-chev"/></svg></button></div>
+      ${j.access ? `<div class="sect">Access &amp; notes</div><div class="card note access" data-testid="crew-job-notes"><b>From Josh:</b> ${esc(j.access)}</div>` : ''}
+      <div class="sect" data-testid="crew-job-work">The quote</div>
+      <div class="list" data-testid="crew-job-quote-card">${sc.summary && S.summary ? `<div class="qsum" data-testid="crew-scope-summary">${esc(S.summary)}</div>` : ''}<button class="row" data-testid="crew-job-quote" data-quote="${j.id}"><span class="ico"><svg><use href="#i-file"/></svg></span><span class="row-t"><span class="row-title">Open the quote</span><span class="row-sub wrap">${size}</span></span><svg class="chev"><use href="#i-chev"/></svg></button>${added}</div>
       <div class="sect">Dates &amp; crew</div>
       <div class="card note" data-testid="crew-job-crew">${esc(j.dates)}<br><span style="color:var(--text-secondary)">${esc(j.crew.join(', '))}</span></div>
-      ${j.site ? `<div class="list" style="margin-top:8px"><a class="row" data-testid="crew-job-site-contact" href="tel:${j.site.phone.replace(/\s/g, '')}" style="text-decoration:none;color:inherit"><span class="ico"><svg><use href="#i-phone"/></svg></span><span class="row-t"><span class="row-title">${esc(j.site.name)}</span><span class="row-sub">Site contact · ${esc(j.site.phone)}</span></span><span class="pill soon">Call</span></a></div>` : ''}
-      ${j.access ? `<div class="sect">Access &amp; notes</div><div class="card note access" data-testid="crew-job-notes"><b>From Josh:</b> ${esc(j.access)}</div>` : ''}
-      ${scopeHtml(j)}
-      <div class="list" style="margin-top:${workBare(j) ? 0 : 20}px"><button class="row" data-testid="crew-job-quote" data-quote="${j.id}"><span class="ico"><svg><use href="#i-file"/></svg></span><span class="row-t"><span class="row-title">Open the quote</span><span class="row-sub wrap">The whole quote as your employer built it, without the prices</span></span><svg class="chev"><use href="#i-chev"/></svg></button></div>
-      ${addedHtml(j)}
       <div class="sect">Paints &amp; colours</div>
       <div class="list" data-testid="crew-job-paints">${paints}</div>
       <div class="sect">Files</div>
       <div class="list" data-testid="crew-job-files">${files}</div>
-      <div class="sect">Photos · ${j.photos}</div>
-      <div class="list">${photos}</div>
       <div class="sect">My reports</div>
-      <div class="list" data-testid="crew-job-reports">${reports}</div>`;
+      <div class="list" data-testid="crew-job-reports">${reports}</div>
+      <div class="sect">Content · ${j.photos}</div>
+      <div class="list" data-testid="crew-job-photos">${content}</div>`;
     $('#s-app').classList.add('hide'); $('#s-job').classList.remove('hide'); $('#jobBody').scrollTop = 0;
     document.body.dataset.lastGo = '/employee/project/' + id;
   }
@@ -1802,8 +1833,7 @@ button.cal-row:active{background:var(--surface-sunken)}
   $('#wkPrev').addEventListener('click', () => { if (wk < weeks.length - 1) { wk++; renderHours(); $('#hoursScroll').scrollTop = 0; } });
   $('#wkNext').addEventListener('click', () => { if (wk > 0) { wk--; renderHours(); $('#hoursScroll').scrollTop = 0; } });
   $('#jobBack').addEventListener('click', closeJob);
-  $('#jobReport').addEventListener('click', () => { const id = document.body.dataset.lastGo.split('/').pop(); openReportNew(id); });
-  $('#jobDirections').addEventListener('click', () => { document.body.dataset.lastGo = 'maps'; });
+  $('#clientSheet').addEventListener('click', (e) => { if (e.target === $('#clientSheet') || e.target.closest('[data-x]')) { closeClient(); return; } if (e.target.closest('[data-maps]')) document.body.dataset.lastGo = 'maps'; });
   document.body.addEventListener('click', (e) => {
     const pk = e.target.closest('[data-pick]');
     if (pk) { startSignIn(pk.dataset.pick); return; }
@@ -2564,18 +2594,12 @@ button.cal-row:active{background:var(--surface-sunken)}
   const hrs = (h) => `${Number.isInteger(h) ? h : h.toFixed(1)} h`;   // the route sends hours to one decimal; whole numbers print bare
   const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
   const scopeOf = (j) => j.scope || { summary: '', hours: 0, bare: true, areas: j.work.filter(a => !a.added).map(a => ({ name: a.area, dims: a.meta, note: '', hours: 0, lines: a.lines.map(l => ({ name: l[0], qty: '', sub: l[1], hours: 0, photos: [] })) })), added: j.work.filter(a => a.added).map(a => ({ title: a.lines[0][0], approved: a.added.replace('Added work · ', ''), sub: a.lines[0][1] })) };   // a quote with no detail still renders its skeleton (never a blank screen)
-  // true when nothing is drawn between the label and the quote row (no summary card) · C21 — Added work comes after the quote row
-  const workBare = (j) => { const S = scopeOf(j); return !(sc.summary && S.summary); };
-  function scopeHtml(j){
-    const S = scopeOf(j);
-    const nLines = S.areas.reduce((n, a) => n + a.lines.length, 0);
-    return `<div class="sect" data-testid="crew-job-work">The work<span class="sect-sub"> · ${plural(S.areas.length, 'area')} · ${plural(nLines, 'line')}${sc.hours && S.hours ? ` · about ${hrs(S.hours)} planned` : ''}</span></div>${sc.summary && S.summary ? `<div class="card note" data-testid="crew-scope-summary">${esc(S.summary)}</div>` : ''}`;
-  }
-  function addedHtml(j){
-    const S = scopeOf(j);
-    return S.added && S.added.length ? `<div class="sect">Added work</div><div class="list" data-testid="crew-scope-added">${S.added.map(w => `<div class="row" style="min-height:60px"><span class="row-t"><span class="row-title">${esc(w.title)}</span><span class="row-sub">${esc(w.sub)}${w.timeframe ? ' · ' + esc(w.timeframe) : ''}</span></span><span class="pill added">${esc(w.approved)}</span></div>`).join('')}</div>` : '';
-  }
-  $('#jobBody').addEventListener('click', (e) => { const qb = e.target.closest('[data-quote]'); if (qb) openQuote(qb.dataset.quote); });
+  $('#jobBody').addEventListener('click', (e) => {
+    const qb = e.target.closest('[data-quote]'); if (qb) { openQuote(qb.dataset.quote); return; }
+    const c = e.target.closest('[data-client]'); if (c) { openClient(c.dataset.client); return; }
+    const r = e.target.closest('[data-newreport]'); if (r) { openReportNew(r.dataset.newreport); return; }
+    if (e.target.closest('[data-allreports]')) { job.allReports = true; const y = $('#jobBody').scrollTop; openJob($('[data-client]').dataset.client, true); $('#jobBody').scrollTop = y; }
+  });
 
   // ---- C7: the quote = the client's PDF (services/pdf.py, section order hero → about → prepared for/job details → what we will do → materials → optional extras → products and colours → terms → thank-you), rendered for the phone with every money field left out; GET /projects/mine/{id}/quote is an allow-list of the same ----
   const qu = { job: null };
