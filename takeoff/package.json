@@ -1,0 +1,14 @@
+{
+  "name": "paint-takeoff",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "sample": "node scripts/make-sample.mjs",
+    "build": "node scripts/build.mjs",
+    "test": "node --test test/core.test.mjs test/plan.test.mjs",
+    "test:e2e": "npm run build && node --test test/e2e.test.mjs"
+  },
+  "dependencies": { "pdfjs-dist": "6.5.438" },
+  "devDependencies": { "esbuild": "^0.25.0" }
+}
