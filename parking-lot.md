@@ -40,7 +40,7 @@ Updated 29 Dec 2026 (evening). Your word starts any of these. The date is when y
 
 20. **The CRM — a major redo.** *(30 Nov)* **Josh, 1 Jan 2027:** not now.
 21. **Mobile and landline on a client**, so "Text client" texts the mobile (B-036). **Josh, 1 Jan 2027:** "one number is ok" — dropped.
-22. **Two-way calendar sync** — events made in the app show in your Google, Outlook or Apple calendar. *(26 Nov)* **Josh, 1 Jan 2027:** **yes, soon** ("we need to do this soon").
+22. **Two-way calendar sync** — events made in the app show in your Google, Outlook or Apple calendar. *(26 Nov)* **Josh, 1 Jan 2027:** **yes, soon** ("we need to do this soon"). **Josh's answers, 1 Jan:** write into "the calendar that the app already has" (today the app reads every visible calendar in the connected account and has none of its own — read as: the connected account's main calendar, with a "Write into" choice; confirming with Josh); send Events, Jobs, Reminders and Quote follow-ups; a job changed in Google/Outlook is put back (app only), events both ways; Google and Outlook now (Outlook once the Entra return address + `Calendars.ReadWrite` are added), Apple stays read-only. Next: preview of the calendar connection panel.
 
 ## Lucy and AI
 
