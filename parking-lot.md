@@ -73,6 +73,9 @@ Updated 2 Jan 2027. Your word starts any of these. The date is when you parked i
 
 ## Added since 20 Dec
 
+52. **Calendar copies in the app's colours** (Josh, 2 Jan: "all booking colours should follow the same colour patterns that are in the app. make sure the conectores and the lucy know this"). Jobs & crew green, Meetings & site visits blue, Reminders & follow-ups purple (money red, birthdays pink, documents dark red for events given those). Google: each copy's event colour; Outlook: its built-in coloured categories. Connector + Lucy event wording says which category gives which colour. With it: a multi-day timed event with no end time is copied as 1 hour on day one (fix), and the sync nudge fires only on follow-up changes. **To write up after the signed-PDF round.**
+53. **Three app events repeat their jobs** (EST-0034, EST-0062, EST-0064 `project` events made before the "no event for a job's working days" rule), so those jobs show twice in Google. Josh to delete them in the app (copy any notes into the job first).
+
 
 45. **Test-only stand-ins can't be refused in the live app** (the one security finding left from 22 Dec): the app has no way to tell the live version from the preview. None is switched on, so no risk today. *(29 Dec)*
 46. **Website → app sign-up and subscriptions go live.** painttradehq.com sells three packages through a live Stripe payment link the app doesn't know about; the app has its own sign-up, trial (90 days) and plan prices ($59/$179/$249 vs the website's $98/$178/$249 + GST). His answers so far: everyone starts on the website (Sign in → `/admin/login`, Sign up → `/signup`), Stripe's prices, 30-day trial. Still open: extra seats, the payment link, the Terms (tester "No fee is charged" + 30 days' notice; §6 "does not take payments from your clients"). *(23 Dec — **parked by Josh until the end of January**: "not sure about it yet. park this for the end of jan"; reminder set for 28 Jan 2027, 9am Melbourne)*
