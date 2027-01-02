@@ -340,3 +340,4 @@ Everything above this line is history; most of it is built (push, invites, flagg
 - **Crew deleting their own account: not wanted.** Only the owner can. Closed.
 - **Store app (Play Store): not now.** The package name of the old listing is no longer being waited for.
 - **For the admin side, as a note sent with Round C25:** the Privacy Policy still says crew emergency contacts are collected; the owner's side of crew time off is not built; stored emergency contacts stay until Josh says "erase".
+- **Small, for the next crew round (from C25's check):** the start alert must show the new date also when the project's name is long; a crew member taken off a project while its page is open should lose the page, not only see "This project is not on your list."
