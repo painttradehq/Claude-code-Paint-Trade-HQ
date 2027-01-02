@@ -1,4 +1,4 @@
-# Signed quote PDF round (parking lot 7) — SENT 2 Jan 2027 ~00:45 UTC on Josh's "send it."
+# Signed quote PDF round (parking lot 7) — SENT 2 Jan 2027 ~00:40 UTC on Josh's "send it."
 
 Preview `signed-quote-pdf-preview.html`: the real PDF, made with the app's own `services/pdf.py` via weasyprint 69.0 on the extracted backend, sample data. Files `signed-quote-pdf-round/` (`backend/services/pdf.py` + `SHA256.txt`), base GitHub `main` `3dca289`. Made by `prototype-tools/quote-pdf/make_signed.py --final`; checked with `render_signed.py` (block present when accepted, with and without the owner's signature; absent on today's code, the crew copy and a sent quote).
 
