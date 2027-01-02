@@ -301,9 +301,10 @@ textarea.tin{min-height:84px;resize:none;line-height:1.4}
 .seg{display:flex;background:var(--surface-sunken);border-radius:12px;padding:3px;margin:8px 0 14px}
 .seg button{flex:1;height:38px;border-radius:9px;font-size:14px;font-weight:600;color:var(--text-secondary)}
 .seg button.on{background:var(--surface);color:var(--text-primary);box-shadow:var(--shadow-card)}
-.jobrow{display:flex;flex-direction:column;gap:4px;padding:16px 18px;width:100%;text-align:left;border-top:1px solid var(--border);min-height:64px}
+.jobrow{display:flex;align-items:center;gap:10px;padding:16px 18px;width:100%;text-align:left;border-top:1px solid var(--border);min-height:64px}
+.jobrow-in{display:flex;flex-direction:column;gap:4px;flex:1;min-width:0}
 .jobrow:first-child{border-top:0}
-.jobrow:active{background:var(--surface-sunken)}
+button.jobrow:active{background:var(--surface-sunken)}
 .jobrow-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .jobrow-name{font-size:16.5px;font-weight:600}
 .jobrow-addr{font-size:14px;color:var(--text-secondary)}
@@ -989,7 +990,7 @@ button.cal-row:active{background:var(--surface-sunken)}
   <!-- ================= DAILY REPORT: one report (stack) ================= -->
   <section id="s-report" class="hide" data-testid="crew-report" style="flex:1;display:flex;flex-direction:column;min-height:0">
     <div class="jobhdr">
-      <div class="row2"><button class="back" id="rpBack" data-testid="crew-report-back"><svg><use href="#i-back"/></svg>Daily reports</button><button class="hdr-link hide" id="rpEdit" data-testid="crew-report-edit">Edit</button></div>
+      <div class="row2"><button class="back" id="rpBack" data-testid="crew-report-back"><svg><use href="#i-back"/></svg><span id="rpBackTxt">Daily reports</span></button><button class="hdr-link hide" id="rpEdit" data-testid="crew-report-edit">Edit</button></div>
       <div class="job-title" id="rpTitle"></div>
       <div class="meta" id="rpMeta"></div>
     </div>
@@ -1268,6 +1269,11 @@ button.cal-row:active{background:var(--surface-sunken)}
   const esc = (s) => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
 
   // ---- mock data (fixed so the tests are deterministic) ----
+  const TODAY = q.get('today') || '2025-10-11';
+  const JOB_DATES = { j1: ['2025-10-06', '2025-10-17'], j2: ['2025-10-20', '2025-10-29'], j3: ['2025-09-29', '2025-10-03'] };   // start_date, target_end_date (completed_date when done)
+  // C25 — who can be opened: on the go = yes; coming up = from the day before its start date (the server decides, in the business's own day); done, or no start date yet = no
+  const dayBefore = (k) => { const d = new Date(+k.slice(0, 4), +k.slice(5, 7) - 1, +k.slice(8, 10) - 1); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+  const canOpen = (j) => !!j && (j.status === 'now' || (j.status === 'up' && !!JOB_DATES[j.id] && TODAY >= dayBefore(JOB_DATES[j.id][0])));
   const jobs = [
     { id: 'j1', name: 'Wattle St repaint', client: 'Linh Nguyen', addr: '14 Wattle St, Brunswick', status: 'now', pill: 'In progress', dates: 'Mon 6 Oct → Fri 17 Oct', crew: ['Mia', 'Tom'], weather: { emoji: '⛅', temp: 21, cond: 'Partly cloudy', rain: 10, wind: 18, max: 23 },
       access: 'Key under the pot plant, alarm code 4471. Biscuit the dog stays in the laundry.',
@@ -1316,6 +1322,10 @@ button.cal-row:active{background:var(--surface-sunken)}
     const a = j.scope.areas[0]; Object.assign(a, { name: 'Front of building (29 town homes)', dims: '', note: 'Work order #0000 (approved quote QT00000). One full external side of each town home, including garden walls, the parking-entrance gate and the Level 3 foyer ceilings.' });
     Object.assign(a.lines[0], { name: 'Front of building incl. garden walls – full repaint', qty: '1 item', sub: '', note: 'Clean, sand and 2-coat system on all external walls and downpipes. Clean and 1 coat on all timber screens and the entrance gate.' }); j.scope.summary = ''; }
   if (q.get('noquote') === '1') { const j = jobs.find(x => x.id === 'j1'); delete j.quote; j.scope.summary = ''; }   // C23 — a project made by hand, without a quote
+  // C25 — &moved=1: the owner moved Lygon St three days on; every page shows the new dates and the day it opens moves with them
+  if (q.get('moved') === '1') { JOB_DATES.j2 = ['2025-10-23', '2025-11-03']; Object.assign(jobs.find(x => x.id === 'j2'), { pill: 'Starts Thu 23 Oct', dates: 'Thu 23 Oct → Mon 3 Nov' }); }
+  if (q.get('reopen') === '1') Object.assign(jobs.find(x => x.id === 'j3'), { status: 'now', pill: 'In progress', dates: 'Mon 29 Sep' });   // C25 — the owner put a done project back to in progress: it opens again
+  if (q.get('only') === 'up') { jobs.splice(0, 1); }   // C25 — nothing on the go: the Dashboard's card is the next one coming up
   if (q.get('jobs') === '0') jobs.length = 0;
   if (q.get('weather') === '0') jobs.forEach(j => { delete j.weather; });   // Open-Meteo gave nothing (no pin, or the call failed)
   const state = {
@@ -1338,6 +1348,7 @@ button.cal-row:active{background:var(--surface-sunken)}
       // C15 — the owner's two reminders (the live words). A tap opens the Dashboard with the time clock open, never My hours.
       ...(q.get('remind') === 'in'  ? [{ id: 'nr', kind: 'bell', title: 'Time to sign in', sub: 'Sign in on the Wattle St repaint project when you reach the site.', when: '7:00 am', link: '/employee/dashboard?clock=1', read: false }] : []),
       ...(q.get('remind') === 'out' ? [{ id: 'nr', kind: 'bell', title: 'Don\'t forget to sign out', sub: 'It\'s 4:00 pm — sign out when you leave Wattle St repaint.', when: '4:00 pm', link: '/employee/dashboard?clock=1', read: false }] : []),
+      ...(q.get('moved') === '1' ? [{ id: 'nm', kind: 'bell', title: '2/88 Lygon St, Carlton now starts Thu 23 Oct', sub: 'It was Mon 20 Oct.', when: '9:12 am', link: '/employee/project/j2', read: false }] : []),
       { id: 'n1', kind: 'contract',  title: 'Your contract is ready to sign',   sub: 'Employment agreement · from Josh',      when: '8:12 am',   link: '/employee/contracts', read: false },
       { id: 'n2', kind: 'equipment', title: 'Equipment request approved',       sub: 'Extension pole · pick up at the shed',  when: 'Yesterday', link: '/employee/request-equipment', read: false },
       { id: 'n3', kind: 'report',    title: 'Josh replied to your daily report', sub: '"Great finish on the hallway, thanks."', when: 'Yesterday', link: '/employee/daily-report?report=r1', read: false },
@@ -1420,8 +1431,8 @@ button.cal-row:active{background:var(--surface-sunken)}
       $('#clockBig').textContent = state.elapsed + ' on the clock';
       $('#clockLine').textContent = 'Since ' + state.since + ' today';
       $('#clockJobText').innerHTML = 'Project: <b>' + esc(jobName(state.job)) + '</b>';
-      $('#clockJobChev').classList.toggle('hide', state.job === 'general');
-      $('#clockJob').dataset.job = state.job === 'general' ? '' : state.job;
+      const jo = canOpen(jobs.find(x => x.id === state.job)); $('#clockJobChev').classList.toggle('hide', !jo);
+      $('#clockJob').dataset.job = jo ? state.job : '';
       // off-site: the backend's warning (sign-in) or status.session.outside_radius; wording as the owner's Timesheets
       $('#clockOff').innerHTML = '<b>820 m off site</b>Further than ' + state.radius + ' m from the project. Your hours still count; your employer sees the distance.';
       $('#clockNoGps').textContent = 'No location from this phone. Your employer sees this sign-in without a position.';
@@ -1617,8 +1628,10 @@ button.cal-row:active{background:var(--surface-sunken)}
     reports.unshift(Object.assign({ id: 'r' + (reports.length + 1), day: 'Today', sent: '3:41 pm', reply: null, edited: false, canEdit: true }, data));
     $('#s-report-new').classList.add('hide'); openReports();
   }
+  let rpFrom = '';   // C25 — the project a report was opened from
   function openReport(id){
     const r = reports.find(x => x.id === id); if (!r) return;
+    $('#rpBackTxt').textContent = rpFrom ? 'Project' : 'Daily reports';
     $('#rpTitle').textContent = r.title;
     $('#rpMeta').textContent = r.day + ' · sent ' + r.sent + ' · ' + hoursTxt(r.hours) + (r.edited ? ' · edited' : '');
     $('#rpEdit').classList.toggle('hide', !r.canEdit); $('#rpEdit').dataset.edit = r.id;
@@ -1647,6 +1660,12 @@ button.cal-row:active{background:var(--surface-sunken)}
     if (j && j.weather) wx.innerHTML = `<span class="wx">${j.weather.emoji}</span>${j.weather.temp}° · ${esc(j.weather.cond)}`;
     if (!j) { el.innerHTML = '<div class="card"><div class="empty" data-testid="crew-today-nojob">No projects assigned to you yet.</div></div>'; return; }
     const others = j.crew.filter(n => n !== 'Mia');
+    if (!canOpen(j)) { el.innerHTML = `
+      <div class="card jobcard" data-testid="crew-today-jobcard">
+        <div class="jobcard-top"><div><div class="jobcard-name">${esc(j.name)}</div><div class="jobcard-addr">${esc(subOf(j))}</div></div><span class="pill soon">${esc(j.pill)}</span></div>
+        <div class="jobcard-meta"><svg><use href="#i-people"/></svg><span data-testid="crew-today-jobcard-crew">${j.crew.length} on the crew</span></div>
+        <div class="jobcard-acts"><button class="btn btn-outline btn-sm" data-testid="crew-today-directions">Directions</button></div>
+      </div>`; return; }   // C25 — not open yet: no Open project, no access notes
     el.innerHTML = `
       <button class="card jobcard" data-testid="crew-today-jobcard" data-job="${j.id}">
         <div class="jobcard-top"><div><div class="jobcard-name">${esc(j.name)}</div><div class="jobcard-addr">${esc(subOf(j))}</div></div><span class="pill ${j.status === 'now' ? 'live' : 'soon'}">${esc(j.pill)}</span></div>
@@ -1678,12 +1697,13 @@ button.cal-row:active{background:var(--surface-sunken)}
     document.querySelectorAll('#jobsSeg button').forEach(b => b.classList.toggle('on', b.dataset.seg === state.seg));
     const rows = jobs.filter(j => j.status === state.seg);
     const empty = { now: 'No project on the go right now.', up: 'Nothing booked yet.', done: 'No finished projects yet.' }[state.seg];
-    $('#jobsList').innerHTML = rows.length ? rows.map(j => `
-      <button class="jobrow" data-testid="crew-job-row" data-job="${j.id}">
-        <div class="jobrow-top"><span class="jobrow-name">${esc(j.name)}</span><span class="pill ${j.status === 'now' ? 'live' : j.status === 'up' ? 'soon' : 'done'}">${esc(j.pill)}</span></div>
+    $('#jobsList').innerHTML = rows.length ? rows.map(j => { const o = canOpen(j), tag = o ? 'button' : 'div'; return `
+      <${tag} class="jobrow" data-testid="crew-job-row" ${o ? `data-job="${j.id}"` : ''}>
+        <div class="jobrow-in"><div class="jobrow-top"><span class="jobrow-name">${esc(j.name)}</span><span class="pill ${j.status === 'now' ? 'live' : j.status === 'up' ? 'soon' : 'done'}">${esc(j.pill)}</span></div>
         <div class="jobrow-addr">${esc(subOf(j))}</div>
-        <div class="jobrow-meta">${esc(j.dates)} · ${j.crew.length} on the crew</div>
-      </button>`).join('') : `<div class="empty" data-testid="crew-jobs-empty">${empty}</div>`;
+        <div class="jobrow-meta">${esc(j.dates)} · ${j.crew.length} on the crew</div></div>
+        ${o ? '<svg class="chev"><use href="#i-chev"/></svg>' : ''}
+      </${tag}>`; }).join('') : `<div class="empty" data-testid="crew-jobs-empty">${empty}</div>`;
   }
 
   // ---- render: Job screen ----
@@ -1699,7 +1719,9 @@ button.cal-row:active{background:var(--surface-sunken)}
   }
   const closeClient = () => $('#clientSheet').classList.add('hide');
   function openJob(id, keep){ if (!keep) job.allReports = false;
-    const j = jobs.find(x => x.id === id); if (!j) return; closeEdge();   // C7 — leaving the clock panel for a screen
+    const j = jobs.find(x => x.id === id); if (!j) return;
+    if (!canOpen(j)) { state.seg = j.status; renderJobs(); closeEdge(); $('#s-job').classList.add('hide'); $('#s-app').classList.remove('hide'); showTab('jobs'); document.body.dataset.lastGo = '/employee/jobs?seg=' + j.status; return; }   // C25 — an old link or an alert: its row in the list, never the page
+    closeEdge();   // C7 — leaving the clock panel for a screen
     $('#jobTitle').textContent = j.name;
     $('#jobBackTxt').textContent = $('#t-cal').classList.contains('on') ? 'Calendar' : 'Projects';   // C19
     const paints = j.paints.map(p => `<div class="row" style="min-height:60px"><span class="swatch" style="background:${p[0]}"></span><span class="row-t"><span class="row-title">${esc(p[2])}</span><span class="row-sub">${esc(p[1])}</span></span></div>`).join('');
@@ -1707,10 +1729,11 @@ button.cal-row:active{background:var(--surface-sunken)}
     const shots = Array.from({ length: j.photos }, (_, i) => `<div class="shot"><div class="ph ${i % 2 ? 'after' : ''}"><span>${i ? 'Before' : 'Process'}</span></div><p><b>Site · ${j.photos - i}</b>${esc(j.crew[i % j.crew.length])} · ${esc(j.dates.split(' → ')[0])}</p></div>`).join('');
     const nB = Math.max(0, j.photos - 1);
     const content = `<div class="in-btn" style="padding-bottom:12px"><button class="btn btn-outline btn-sm" data-testid="crew-job-photo-add">Add photo or video</button></div><div class="cfilt" data-testid="crew-job-content-filter"><span class="on">All</span><span>Before · ${nB}</span><span>Process · ${j.photos - nB}</span><span>After · 0</span></div><div class="shots">${shots || '<div class="empty" style="padding:6px 0 10px">No photos here yet.</div>'}</div>`;
-    const repRow = (r) => `<div class="row" style="min-height:60px" data-testid="crew-job-report"><span class="ico ${r[2] ? 'ok' : ''}"><svg><use href="#i-report"/></svg></span><span class="row-t"><span class="row-title">${esc(r[0])}</span><span class="row-sub">${esc(r[1])}</span></span>${r[2] ? '<span class="pill done">Replied</span>' : ''}</div>`;
+    const repId = (r) => (reports.find(x => x.job === j.id && x.day === r[0]) || {}).id || 'r2';   // C25 — a report opens, and Back comes back here
+    const repRow = (r) => `<button class="row" style="min-height:60px" data-testid="crew-job-report" data-report="${repId(r)}" data-from="${j.id}"><span class="ico ${r[2] ? 'ok' : ''}"><svg><use href="#i-report"/></svg></span><span class="row-t"><span class="row-title">${esc(r[0])}</span><span class="row-sub">${esc(r[1])}</span></span>${r[2] ? '<span class="pill done">Replied</span>' : ''}<svg class="chev"><use href="#i-chev"/></svg></button>`;
     const reps = q.get('reports') === 'many' ? j.reports.concat(Array.from({ length: 6 }, (_, i) => [`${['Wed', 'Tue', 'Mon', 'Fri', 'Thu', 'Wed'][i]} ${[8, 7, 6, 3, 2, 1][i]} Oct`, '8 h · Prep and first coat', false])) : j.reports;
     const REP_TOP = 3;   // the latest three; the rest open in place, so Content is never pushed far down
-    const reports = `<div class="in-btn"><button class="btn btn-primary btn-sm" data-testid="crew-job-report-btn" data-newreport="${j.id}">Create new report</button></div>${reps.length ? reps.slice(0, job.allReports ? 999 : REP_TOP).map(repRow).join('') + (!job.allReports && reps.length > REP_TOP ? `<button class="more-row" data-allreports="1" data-testid="crew-job-reports-all">Show all ${reps.length}</button>` : '') : '<div class="empty">No reports for this project yet.</div>'}`;
+    const repHtml = `<div class="in-btn"><button class="btn btn-primary btn-sm" data-testid="crew-job-report-btn" data-newreport="${j.id}">Create new report</button></div>${reps.length ? reps.slice(0, job.allReports ? 999 : REP_TOP).map(repRow).join('') + (!job.allReports && reps.length > REP_TOP ? `<button class="more-row" data-allreports="1" data-testid="crew-job-reports-all">Show all ${reps.length}</button>` : '') : '<div class="empty">No reports for this project yet.</div>'}`;
     const sub = clientSub(j), S = scopeOf(j);
     const size = `${plural(S.areas.length, 'area')} · ${plural(S.areas.reduce((n, a) => n + a.lines.length, 0), 'line')}${sc.hours && S.hours ? ` · about ${hrs(S.hours)} planned` : ''}`;
     const added = (j.quote ? [] : S.added || []).map(w => `<div class="row" style="min-height:60px" data-testid="crew-scope-added"><span class="row-t"><span class="row-title">${esc(w.title)}</span><span class="row-sub wrap">Added work · ${esc(w.sub)}${w.timeframe ? ' · ' + esc(w.timeframe) : ''}</span></span><span class="pill added">${esc(w.approved.replace(/^a/, 'A'))}</span></div>`).join('');
@@ -1726,7 +1749,7 @@ button.cal-row:active{background:var(--surface-sunken)}
       <div class="sect">Files</div>
       <div class="list" data-testid="crew-job-files">${files}</div>
       <div class="sect">My reports</div>
-      <div class="list" data-testid="crew-job-reports">${reports}</div>
+      <div class="list" data-testid="crew-job-reports">${repHtml}</div>
       <div class="sect">Content · ${j.photos}</div>
       <div class="list" data-testid="crew-job-photos">${content}</div>`;
     $('#s-app').classList.add('hide'); $('#s-job').classList.remove('hide'); $('#jobBody').scrollTop = 0;
@@ -1765,7 +1788,7 @@ button.cal-row:active{background:var(--surface-sunken)}
   $('#hoursBack').addEventListener('click', closeHours);
   $('#reportsBack').addEventListener('click', closeReports);
   $('#rfBack').addEventListener('click', () => { $('#s-report-new').classList.add('hide'); if (form.editing) openReport(form.editing); else openReports(); });
-  $('#rpBack').addEventListener('click', () => { $('#s-report').classList.add('hide'); openReports(); });
+  $('#rpBack').addEventListener('click', () => { $('#s-report').classList.add('hide'); if (rpFrom) openJob(rpFrom); else openReports(); });
   $('#rpEdit').addEventListener('click', () => { $('#s-report').classList.add('hide'); openReportNew(null, $('#rpEdit').dataset.edit); });
   $('#rfSend').addEventListener('click', sendReport);
   $('#rfBody').addEventListener('click', (e) => {
@@ -1788,7 +1811,7 @@ button.cal-row:active{background:var(--surface-sunken)}
     const pk = e.target.closest('[data-pick]');
     if (pk) { startSignIn(pk.dataset.pick); return; }
     const rr = e.target.closest('[data-report]');
-    if (rr) { openReport(rr.dataset.report); return; }
+    if (rr) { rpFrom = rr.dataset.from || ''; openReport(rr.dataset.report); return; }
     if (e.target.closest('#reportsNew')) { openReportNew(null); return; }
     const jb = e.target.closest('[data-job]');
     if (jb) { if (jb.dataset.job) openJob(jb.dataset.job); return; }
@@ -1807,6 +1830,7 @@ button.cal-row:active{background:var(--surface-sunken)}
     if (row.dataset.testid === 'crew-inbox-message') { openFeedback(); return; }
     if (row.dataset.id && /^\/employee\/daily-report\?report=/.test(row.dataset.go)) { const n = state.notifs.find(x => x.id === row.dataset.id); if (n) { n.read = true; renderNotifs(); } openReport(row.dataset.go.split('=')[1]); return; }
     if (row.dataset.id) { const n = state.notifs.find(x => x.id === row.dataset.id); if (n) { n.read = true; renderNotifs(); } }
+    if (row.dataset.go.startsWith('/employee/project/')) { openJob(row.dataset.go.split('/').pop()); return; }   // C25
     if (row.dataset.go.startsWith('/employee/calendar?event=')) { openCalEvent(row.dataset.go.split('=')[1]); }   // C19
     if (row.dataset.go === '/employee/dashboard?clock=1') { showTab('today'); openEdge(); }   // C15 — a sign-in or sign-out reminder: the Dashboard, the time clock already open
     document.body.dataset.lastGo = row.dataset.go; // prototype: records the route the real app would push
@@ -2438,8 +2462,7 @@ button.cal-row:active{background:var(--surface-sunken)}
       { id: 'e2', title: 'End of year BBQ', from: '2025-12-13', to: '2025-12-13', time: '16:00', when: 'Sat 13 Dec · from 4 pm', where: 'Josh\'s place, 9 Hope St Brunswick', note: 'Partners and kids welcome. Bring a plate if you like; drinks sorted.', invited: false, going: false, count: 3 },
       { id: 'e3', title: 'Christmas shutdown', from: '2025-12-22', to: '2026-01-09', time: '', when: 'Mon 22 Dec – Fri 9 Jan', where: '', note: 'Last day Friday 19 Dec. Back Monday 12 Jan.', invited: false, going: null, count: 0 },
     ], bdays: q.get('birthdays') === '0' ? [] : [{ name: 'Tom', md: '10-23' }, { name: 'Lee', md: '12-02' }, { name: 'Mia', md: '12-28', me: true }] };
-  const JOB_DATES = { j1: ['2025-10-06', '2025-10-17'], j2: ['2025-10-20', '2025-10-29'], j3: ['2025-09-29', '2025-10-03'] };   // start_date, target_end_date (completed_date when done)
-  const CAL_TODAY = '2025-10-11';
+  const CAL_TODAY = TODAY;
   const cal = { day: q.get('day') || CAL_TODAY, open: null,
     off: q.get('off') === '0' ? [] : [{ id: 'd1', kind: 'off', from: '2025-10-31', to: '2025-10-31', note: 'Long weekend' }, { id: 'd2', kind: 'other', name: 'Dentist', from: '2025-10-30', to: '2025-10-30', t1: '09:00', t2: '11:00', note: '' }] };
   if (q.get('leave') === '1') cal.off.push({ id: 'lv', kind: 'off', from: '2025-10-27', to: '2025-10-28', note: '', owner: true, type: 'annual' });   // one the owner put in: shown, never removable here
@@ -2460,7 +2483,7 @@ button.cal-row:active{background:var(--surface-sunken)}
   function onDay(k){
     const out = [];
     cal.off.filter(o => o.from <= k && o.to >= k).forEach(o => out.push({ cat: 'off', id: o.id, time: o.t1 && o.from === k ? o.t1 : '', title: mineName(o), sub: [mineSpan(o), o.note].filter(Boolean).join(' · '), tap: !o.owner }));
-    jobs.forEach(j => { const d = JOB_DATES[j.id]; if (d && d[0] <= k && d[1] >= k) out.push({ cat: 'job', id: j.id, time: '', title: j.name, sub: 'Project · ' + spanTxt(d[0], d[1]), tap: true }); });
+    jobs.forEach(j => { const d = JOB_DATES[j.id]; if (d && d[0] <= k && d[1] >= k) out.push({ cat: 'job', id: j.id, time: '', title: j.name, sub: 'Project · ' + spanTxt(d[0], d[1]), tap: canOpen(j) }); });
     if (ev.on) {
       ev.items.filter(e => e.from <= k && e.to >= k).forEach(e => out.push({ cat: 'event', id: e.id, time: e.time, title: e.title, sub: ['Team event', e.from !== e.to ? spanTxt(e.from, e.to) : e.where].filter(Boolean).join(' · '), tap: true }));
       ev.bdays.filter(b => b.md === k.slice(5)).forEach(b => out.push({ cat: 'bday', id: 'b-' + b.name, time: '', title: b.me ? 'Your birthday' : `${b.name}'s birthday`, sub: '', tap: false }));

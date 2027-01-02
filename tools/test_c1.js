@@ -248,7 +248,7 @@ async function run(b, W, H, tag) {
   await p.goto(U + '?screen=app&tab=today&state=in&notifs=0&jobs=0'); await p.waitForTimeout(300); await openEdge();
   ok('empty states: no jobs → "No projects assigned to you yet."; nothing unread → "You\'re up to date."; General on the clock; no badge' + full, await p.locator(T('crew-today-nojob')).isVisible() && await p.locator(T('crew-today-notifs-empty')).isVisible() && /Project: General/.test(await txt(T('crew-today-job'))) && !(await p.locator(T('crew-tab-dashboard-badge')).isVisible()));
   await p.screenshot({ path: OUT + `c1-today-empty-${tag}.png` });
-  await p.goto(U + '?screen=job&id=j2'); await p.waitForTimeout(300);
+  await p.goto(U + '?screen=job&id=j2&today=2025-10-19'); await p.waitForTimeout(300);
   await p.click(T('crew-job-client')); await p.waitForTimeout(150);
   ok('deep link: the client sheet has the site contact with a tel: link when the client has one' + full, (await txt(T('crew-job-site-contact'))).includes('Priya Raman') && /Site contact · 0412 555 018/.test(await txt(T('crew-job-site-contact'))) && (await p.locator(T('crew-job-site-contact')).getAttribute('href')) === 'tel:0412555018' && (await box(T('crew-job-site-contact'))).height >= 44);
   await p.screenshot({ path: OUT + `c23-client-site-${tag}.png` }); await p.mouse.click(40, 40); await p.waitForTimeout(100);
@@ -516,7 +516,7 @@ async function run(b, W, H, tag) {
   ok('with the owner\'s Photos switch off the work block is the same (it holds no photos now)' + full, (await p.locator(T('crew-scope-photos')).count()) === 0 && /4 areas · 8 lines/.test(await txt(T('crew-job-quote'))));
   await p.goto(U + '?screen=quote&id=j1&photos=0'); await p.waitForTimeout(300);
   ok('…and with Photos off' + full, await pagesOk(3));
-  await p.goto(U + '?screen=job&id=j2'); await p.waitForTimeout(300);
+  await p.goto(U + '?screen=job&id=j2&today=2025-10-19'); await p.waitForTimeout(300);
   ok('a job with a bare quote: "1 area · 3 lines" on the quote row, no summary, no task rows; the quote row sits straight under the label (about 10 px), not 30' + full, /1 area · 3 lines/.test(await txt(T('crew-job-quote'))) && (await p.locator(T('crew-scope-area')).count()) === 0 && (await p.locator(T('crew-scope-line')).count()) === 0 && (await p.locator(T('crew-scope-summary')).count()) === 0 && await p.locator(T('crew-job-quote')).isVisible() && (await p.evaluate(() => Math.round(document.querySelector('[data-testid="crew-job-quote"]').getBoundingClientRect().top - document.querySelector('[data-testid="crew-job-work"]').getBoundingClientRect().bottom))) <= 12);
   // ---- C9: the quote is copy-protected ----
   await p.goto(U + '?screen=quote&id=j1'); await p.waitForTimeout(300);
@@ -530,7 +530,7 @@ async function run(b, W, H, tag) {
   await p.emulateMedia({ media: 'screen' });
   await p.goto(U + '?screen=job&id=j1'); await p.waitForTimeout(300);
   ok('…the job page stays selectable (addresses, paint names): the protection is the quote\'s alone' + full, (await us(T('crew-job-work'))) !== 'none' && !(await p.evaluate(() => { const el = document.querySelector('[data-testid="crew-job-work"]'); const e = new Event('copy', { bubbles: true, cancelable: true }); el.dispatchEvent(e); return e.defaultPrevented; })));
-  await p.goto(U + '?screen=quote&id=j2'); await p.waitForTimeout(300);
+  await p.goto(U + '?screen=quote&id=j2&today=2025-10-19'); await p.waitForTimeout(300);
   ok('…its quote: Q-0047, two pages, never blank' + full, /Q-0047/.test(await txt(T('crew-quote-meta'))) && await pagesOk(2));
   await p.goto(U + '?screen=scope&id=j1'); await p.waitForTimeout(300);
   ok('the old Scope deep link lands on the job page' + full, await p.locator(T('crew-job')).isVisible() && await p.locator(T('crew-job-work')).isVisible());
@@ -1008,9 +1008,9 @@ async function run(b, W, H, tag) {
   ok('C18/C23 job: no summary on the quote: the quote row alone' + full, (await workSeq()) === 'crew-job-quote');
   await p.goto(U + '?screen=job&id=j1&noquote=1'); await p.waitForTimeout(300);
   ok('C23 job: a project without a quote still shows its approved added work, under "Added work"; no quote row' + full, (await txt(T('crew-job-work'))) === 'Added work' && (await workSeq()) === 'crew-scope-added' && /Approved 9 Oct/.test(await txt(T('crew-scope-added'))));
-  await p.goto(U + '?screen=job&id=j3'); await p.waitForTimeout(300);
+  await p.goto(U + '?screen=job&id=j3&reopen=1'); await p.waitForTimeout(300);
   ok('C23 job: no quote and no added work: the section is left out' + full, (await p.locator(T('crew-job-work')).count()) === 0 && (await p.locator(T('crew-job-quote-card')).count()) === 0);
-  await p.goto(U + '?screen=job&id=j2'); await p.waitForTimeout(300);
+  await p.goto(U + '?screen=job&id=j2&today=2025-10-19'); await p.waitForTimeout(300);
   ok('C18/C23 job: neither summary nor added work: the quote row alone' + full, (await workSeq()) === 'crew-job-quote');
   await p.screenshot({ path: OUT + `c18-job-bare-${tag}.png` });
   for (const tv of ['mine', 'all', '0']) {
@@ -1080,6 +1080,56 @@ async function run(b, W, H, tag) {
   await p.goto(U + '?screen=must&must=2'); await p.waitForTimeout(300);
   ok('C16 must reads: Got it is an outlined button (white, a grey line, dark words), not a solid one' + full, await p.evaluate(() => { const c = getComputedStyle(document.querySelector('button[data-testid="crew-must-gotit"]')); return c.borderTopWidth === '1px' && c.backgroundColor !== 'rgb(75, 60, 138)' && c.color !== 'rgb(255, 255, 255)'; }));
 
+  // ---- C25: coming up opens the day before it starts; done never opens; the dates follow the owner; a report opens from the project ----
+  const jrow = () => p.locator(T('crew-job-row')).evaluateAll(els => els.map(e => e.tagName + '|' + e.querySelectorAll('.chev').length + '|' + e.querySelector('.pill').textContent + '|' + e.querySelector('.jobrow-meta').textContent));
+  const seg = async (k) => { await p.click(T('crew-jobs-seg-' + k)); await p.waitForTimeout(100); };
+  const segOn = () => p.locator('#jobsSeg .on').textContent();
+  const onList = async (word) => await p.locator(T('crew-pane-jobs')).isVisible() && !(await p.locator(T('crew-job')).isVisible()) && (await segOn()) === word;
+  await p.goto(U + '?screen=app&tab=jobs'); await p.waitForTimeout(300);
+  ok('C25 Projects: Now opens, with an arrow' + full, JSON.stringify(await jrow()) === JSON.stringify(['BUTTON|1|In progress|Mon 6 Oct → Fri 17 Oct · 2 on the crew']));
+  await seg('up');
+  ok('C25 Projects: nine days before, Coming up shows its name and dates, no arrow, not a button' + full, JSON.stringify(await jrow()) === JSON.stringify(['DIV|0|Starts Mon 20 Oct|Mon 20 Oct → Wed 29 Oct · 1 on the crew']));
+  await p.locator(T('crew-job-row')).click(); await p.waitForTimeout(150);
+  ok('C25 Projects: a tap on it does nothing' + full, await onList('Coming up'));
+  await p.screenshot({ path: OUT + `c25-up-${tag}.png` });
+  await seg('done');
+  ok('C25 Projects: Done shows its name and dates, no arrow, not a button' + full, JSON.stringify(await jrow()) === JSON.stringify(['DIV|0|Done Fri 3 Oct|Mon 29 Sep → Fri 3 Oct · 3 on the crew']) && await noHScroll());
+  await p.locator(T('crew-job-row')).click(); await p.waitForTimeout(150); ok('C25 Projects: …a tap does nothing' + full, await onList('Done'));
+  await p.screenshot({ path: OUT + `c25-done-${tag}.png` });
+  for (const [d, o] of [['2025-10-18', false], ['2025-10-19', true], ['2025-10-20', true], ['2025-10-22', true]]) {
+    await p.goto(U + '?screen=app&tab=jobs&today=' + d); await p.waitForTimeout(250); await seg('up'); const r = (await jrow())[0];
+    ok(`C25 lock: starts Mon 20 Oct, today ${d.slice(8)} Oct: ${o ? 'opens' : 'does not open'}` + full, r.startsWith(o ? 'BUTTON|1' : 'DIV|0'));
+    if (d.endsWith('19')) { await p.screenshot({ path: OUT + `c25-up-open-${tag}.png` }); await p.locator(T('crew-job-row')).click(); await p.waitForTimeout(150); ok('C25 lock: …and the page is there' + full, (await txt('#jobTitle')) === '2/88 Lygon St, Carlton'); }
+  }
+  await p.goto(U + '?screen=app&tab=jobs&moved=1&today=2025-10-19'); await p.waitForTimeout(250); await seg('up');
+  ok('C25 dates: the owner moved the start three days: the row has the new dates and is closed again' + full, JSON.stringify(await jrow()) === JSON.stringify(['DIV|0|Starts Thu 23 Oct|Thu 23 Oct → Mon 3 Nov · 1 on the crew']));
+  await p.goto(U + '?screen=app&tab=jobs&moved=1&today=2025-10-22'); await p.waitForTimeout(250); await seg('up');
+  ok('C25 dates: it opens the day before the new start' + full, (await jrow())[0].startsWith('BUTTON|1|Starts Thu 23 Oct'));
+  await p.goto(U + '?screen=app&tab=today&moved=1'); await p.waitForTimeout(300); await closeEdge();
+  ok('C25 alert: the new start, and what it was' + full, /2\/88 Lygon St, Carlton now starts Thu 23 Oct/.test(await txt(T('crew-notif-row'))) && /It was Mon 20 Oct\./.test(await txt(T('crew-notif-row'))));
+  await p.screenshot({ path: OUT + `c25-alert-${tag}.png` });
+  await p.locator(T('crew-notif-row') + ':visible').first().click(); await p.waitForTimeout(200);
+  ok('C25 alert: a tap lands on Projects, Coming up, never on the closed page' + full, await onList('Coming up') && (await jrow())[0].includes('Starts Thu 23 Oct'));
+  await p.goto(U + '?screen=job&id=j3'); await p.waitForTimeout(250);
+  ok('C25 old link to a done project: Projects, Done' + full, await onList('Done'));
+  await p.goto(U + '?screen=app&tab=today&only=up'); await p.waitForTimeout(300); await closeEdge();
+  ok('C25 Dashboard: the next project, not open yet: name, start, crew and Directions; no Open project, no access notes' + full, (await p.locator(T('crew-today-jobcard')).evaluate(e => e.tagName)) === 'DIV' && /Starts Mon 20 Oct/.test(await txt(T('crew-today-jobcard'))) && !/Open project|Lift key/.test(await txt(T('crew-today-jobcard'))) && (await txt(T('crew-today-directions'))) === 'Directions' && (await box(T('crew-today-directions'))).height >= 44);
+  await p.screenshot({ path: OUT + `c25-dash-${tag}.png` });
+  await p.goto(U + '?screen=app&tab=today&only=up&today=2025-10-19'); await p.waitForTimeout(300); await closeEdge();
+  ok('C25 Dashboard: the day before, Open project and the access notes are there' + full, /Open project/.test(await txt(T('crew-today-jobcard'))) && /Lift key/.test(await txt(T('crew-today-jobcard'))));
+  const jobCal = T('crew-cal-row') + '[data-cat="job"]';
+  await p.goto(U + '?screen=calendar&day=2025-10-21'); await p.waitForTimeout(300);
+  ok('C25 Calendar: a project not open yet keeps its line and its row; the row opens nothing' + full, (await p.locator(jobCal).evaluate(e => e.tagName + e.textContent)).startsWith('DIVAll day2/88 Lygon St, Carlton'));
+  await p.goto(U + '?screen=calendar&day=2025-10-01'); await p.waitForTimeout(300);
+  ok('C25 Calendar: nor does a done one' + full, (await p.locator(jobCal).evaluate(e => e.tagName)) === 'DIV');
+  await p.goto(U + '?screen=calendar&day=2025-10-23&moved=1'); await p.waitForTimeout(300);
+  ok('C25 Calendar: the moved project starts on its new day' + full, /23 Oct – 3 Nov/.test(await txt(jobCal)) && (await p.locator(T('crew-cal-bar') + '[data-cat="job"]').evaluateAll(els => els.map(e => e.dataset.from))).includes('2025-10-23'));
+  await p.goto(U + '?screen=job&id=j1'); await p.waitForTimeout(300);
+  ok('C25 project: a report row is a button with an arrow' + full, (await p.locator(T('crew-job-report')).first().evaluate(e => e.tagName + e.querySelectorAll('.chev').length)) === 'BUTTON1' && await noHScroll());
+  await p.locator(T('crew-job-reports')).scrollIntoViewIfNeeded(); await p.screenshot({ path: OUT + `c25-reports-${tag}.png` });
+  await p.locator(T('crew-job-report')).first().click(); await p.waitForTimeout(150);
+  ok('C25 project: …it opens that report; Back says Project' + full, await p.locator(T('crew-report')).isVisible() && /Fri 10 Oct/.test(await txt('#rpMeta')) && (await txt(T('crew-report-back'))) === 'Project');
+  await p.click(T('crew-report-back')); await p.waitForTimeout(150); ok('C25 project: …and goes back to it' + full, await p.locator(T('crew-job')).isVisible() && (await txt('#jobTitle')) === 'Wattle St repaint');
   }
   ok('no page errors' + full, errs.length === 0); if (errs.length) console.log(errs);
   await p.close();

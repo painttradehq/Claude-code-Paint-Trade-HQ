@@ -335,3 +335,8 @@ Everything above this line is history; most of it is built (push, invites, flagg
 - Apple: a sole trader joins as an individual, no D-U-N-S; the App Store then shows the person's legal name as seller. Corrects the earlier advice to apply for a D-U-N-S number.
 - Small: Me > Phone alerts still says "(see Today)"; the page is now called Dashboard.
 - Production: erasing the emergency contacts already stored still waits for Josh's word (PRD, `backend/scripts/erase_emergency_contacts.py`; admin chat).
+
+## Decisions, 2 Jan 2027
+- **Crew deleting their own account: not wanted.** Only the owner can. Closed.
+- **Store app (Play Store): not now.** The package name of the old listing is no longer being waited for.
+- **For the admin side, as a note sent with Round C25:** the Privacy Policy still says crew emergency contacts are collected; the owner's side of crew time off is not built; stored emergency contacts stay until Josh says "erase".
