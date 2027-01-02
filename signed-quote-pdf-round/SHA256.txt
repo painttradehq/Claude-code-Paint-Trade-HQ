@@ -1,0 +1,5 @@
+Signed quote PDF round — one backend file. "today" is GitHub main 3dca289.
+
+backend/services/pdf.py
+  today  2d3d1610cd56756bb167c85018d96e062e783c02f4efd8616375ff4b05f0d67a
+  after  a9c9b8b4ed88b122447ca95f3a83a205ecccb2ea773807ed8a24ad67685f8673
