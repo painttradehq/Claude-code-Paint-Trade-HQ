@@ -75,6 +75,9 @@ Updated 2 Jan 2027. Your word starts any of these. The date is when you parked i
 
 52. **Calendar copies in the app's colours** (Josh, 2 Jan: "all booking colours should follow the same colour patterns that are in the app. make sure the conectores and the lucy know this"). Jobs & crew green, Meetings & site visits blue, Reminders & follow-ups purple (money red, birthdays pink, documents dark red for events given those). Google: each copy's event colour; Outlook: its built-in coloured categories. Connector + Lucy event wording says which category gives which colour. With it: a multi-day timed event with no end time is copied as 1 hour on day one (fix), and the sync nudge fires only on follow-up changes. **To write up after the signed-PDF round.**
 53. **Three app events repeat their jobs** (EST-0034, EST-0062, EST-0064 `project` events made before the "no event for a job's working days" rule), so those jobs show twice in Google. Josh to delete them in the app (copy any notes into the job first).
+54. **Privacy policy still says crew emergency contacts are collected** (from the crew chat's note, 2 Jan). `backend/content/legal/privacy.md` — take the words out, new version and date; Josh approves the wording.
+55. **Owner side of crew time off** (crew chat's note, 2 Jan; `memory/specs/admin/admin-note-crew-time-off.md` items 1–4): the calendar drawer is empty for `kind: "time_off"`, part-day time off shows without its hours, and Settings › Alerts has no switch. A screen changes — preview first.
+56. **Saved crew emergency contacts still in the live database** (crew chat's note, 2 Jan). `backend/scripts/erase_emergency_contacts.py` is ready. **Not to be run on any database until Josh says "erase".**
 
 
 45. **Test-only stand-ins can't be refused in the live app** (the one security finding left from 22 Dec): the app has no way to tell the live version from the preview. None is switched on, so no risk today. *(29 Dec)*
